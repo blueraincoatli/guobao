@@ -176,6 +176,7 @@ function createServer(options = {}) {
   function sameOrigin(req) { return !req.headers.origin || req.headers.origin===requestOrigin(req); }
   server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
+    if(url.pathname==='/healthz'&&(req.method==='GET'||req.method==='HEAD'))return json(res,200,{ok:true,version:engine.version,cards:Object.keys(engine.cards).length});
     if(url.pathname==='/api/network'&&req.method==='GET'){
       const port=server.address().port;return json(res,200,{port,addresses:localAddresses(),urls:localAddresses().map(ip=>'http://'+ip+':'+port+'/room.html'),localUrl:'http://127.0.0.1:'+port+'/room.html',publicUrl:publicOrigin?publicOrigin+'/room.html':null});
     }
@@ -219,7 +220,7 @@ function createServer(options = {}) {
     clients.forEach(c=>{if(!c.alive){c.socket.destroy();detach(c);return;}c.alive=false;try{c.socket.write(Buffer.from([0x89,0]));}catch(_){detach(c);}});
     for(const [id,room]of rooms)if(!room.hosts.size&&room.players.every(p=>!p||!p.conn)&&Date.now()-room.updated>12*60*60*1000){stopFinish(room);rooms.delete(id);}
   },20000);heartbeat.unref();
-  function listen(port=options.port==null?Number(process.env.PORT)||8787:options.port,host=options.host||'0.0.0.0') {return new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,()=>{server.removeListener('error',reject);resolve(server.address());});});}
+  function listen(port=options.port==null?Number(process.env.PORT)||8787:options.port,host=options.host||process.env.HOST||'0.0.0.0') {return new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,()=>{server.removeListener('error',reject);resolve(server.address());});});}
   function close(){clearInterval(heartbeat);rooms.forEach(stopFinish);clients.forEach(c=>{detach(c);c.socket.destroy();});return new Promise(resolve=>server.close(resolve));}
   return {server,listen,close,rooms};
 }
@@ -231,5 +232,5 @@ if(require.main===module){
     localAddresses().forEach(ip=>console.log('手机同一Wi-Fi打开：http://'+ip+':'+address.port+'/room.html'));
     console.log('按 Ctrl+C 关闭客厅。\n');
   }).catch(e=>{console.error('无法启动客厅：'+e.message);process.exitCode=1;});
-  process.on('SIGINT',()=>app.close().then(()=>process.exit(0)));
+  ['SIGINT','SIGTERM'].forEach(signal=>process.on(signal,()=>app.close().then(()=>process.exit(0))));
 }

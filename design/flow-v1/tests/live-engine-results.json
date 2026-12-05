@@ -45,10 +45,10 @@
       "seed": 1,
       "left": 0,
       "right": 0,
-      "actions": 28,
+      "actions": 25,
       "total": [
-        16,
-        8
+        10,
+        0
       ],
       "winner": 0
     },
@@ -56,9 +56,9 @@
       "seed": 1,
       "left": 0,
       "right": 1,
-      "actions": 20,
+      "actions": 22,
       "total": [
-        15,
+        25,
         0
       ],
       "winner": 0
@@ -67,10 +67,10 @@
       "seed": 1,
       "left": 0,
       "right": 2,
-      "actions": 28,
+      "actions": 26,
       "total": [
-        7,
-        9
+        10,
+        16
       ],
       "winner": 1
     },
@@ -78,106 +78,62 @@
       "seed": 1,
       "left": 1,
       "right": 0,
-      "actions": 21,
+      "actions": 29,
       "total": [
-        19,
+        5,
         9
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 1,
+      "actions": 23,
+      "total": [
+        28,
+        0
       ],
       "winner": 0
     },
     {
       "seed": 1,
       "left": 1,
+      "right": 2,
+      "actions": 31,
+      "total": [
+        10,
+        7
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 0,
+      "actions": 27,
+      "total": [
+        13,
+        10
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 2,
       "right": 1,
       "actions": 27,
       "total": [
-        21,
-        5
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 1,
-      "left": 1,
-      "right": 2,
-      "actions": 29,
-      "total": [
-        10,
-        15
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 1,
-      "left": 2,
-      "right": 0,
-      "actions": 26,
-      "total": [
-        8,
-        0
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 1,
-      "left": 2,
-      "right": 1,
-      "actions": 26,
-      "total": [
-        14,
-        23
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 1,
-      "left": 2,
-      "right": 2,
-      "actions": 28,
-      "total": [
-        8,
-        14
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 0,
-      "actions": 25,
-      "total": [
-        11,
-        4
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 1,
-      "actions": 22,
-      "total": [
-        8,
-        22
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 2,
-      "actions": 28,
-      "total": [
-        5,
+        6,
         6
       ],
-      "winner": 1
+      "winner": -1
     },
     {
-      "seed": 2,
-      "left": 1,
-      "right": 0,
-      "actions": 22,
+      "seed": 1,
+      "left": 2,
+      "right": 2,
+      "actions": 27,
       "total": [
         8,
         12
@@ -186,23 +142,67 @@
     },
     {
       "seed": 2,
-      "left": 1,
-      "right": 1,
-      "actions": 25,
+      "left": 0,
+      "right": 0,
+      "actions": 28,
       "total": [
         13,
-        4
+        6
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 0,
+      "right": 1,
+      "actions": 23,
+      "total": [
+        15,
+        11
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 0,
+      "right": 2,
+      "actions": 30,
+      "total": [
+        10,
+        8
       ],
       "winner": 0
     },
     {
       "seed": 2,
       "left": 1,
-      "right": 2,
-      "actions": 27,
+      "right": 0,
+      "actions": 29,
       "total": [
-        12,
+        5,
         17
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 1,
+      "actions": 23,
+      "total": [
+        0,
+        24
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 2,
+      "actions": 26,
+      "total": [
+        0,
+        21
       ],
       "winner": 1
     },
@@ -210,10 +210,10 @@
       "seed": 2,
       "left": 2,
       "right": 0,
-      "actions": 25,
+      "actions": 29,
       "total": [
-        20,
-        8
+        18,
+        6
       ],
       "winner": 0
     },
@@ -221,9 +221,9 @@
       "seed": 2,
       "left": 2,
       "right": 1,
-      "actions": 24,
+      "actions": 25,
       "total": [
-        19,
+        17,
         8
       ],
       "winner": 0
@@ -232,13 +232,13 @@
       "seed": 2,
       "left": 2,
       "right": 2,
-      "actions": 30,
+      "actions": 31,
       "total": [
-        8,
-        0
+        10,
+        17
       ],
-      "winner": 0
+      "winner": 1
     }
   ],
-  "searches": 461
+  "searches": 481
 }

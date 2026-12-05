@@ -1,10 +1,10 @@
 /* 离线只读审阅：范围按离散坐标投影，不解释落牌资格和效果。 */
 (function () {
   'use strict';
-  var data = window.FlowData || {}, audit = window.TacticsAudit || {};
+  var data = window.FlowData || {}, audit = {proposals:[]};
   var cards = data.cards || [], proposals = audit.proposals || [];
   var params = new URLSearchParams(window.location.search);
-  var state = { id: params.get('card') || 'c05', candidate: params.get('candidate') === '1', facing: 1, row: 1, col: 1, query: '', type: 'all', range: 'all' };
+  var state = { id: params.get('card') || 'c05', wire:'',candidate:false, facing: 1, row: 1, col: 1, query: '', type: 'all', range: 'all' };
   function byId(list, id) { return list.filter(function (item) { return item.id === id; })[0]; }
   function el(id) { return document.getElementById(id); }
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -44,7 +44,7 @@
   function proposal() { return byId(proposals, state.id); }
   function activeCard() {
     var card = selected(), option = proposal();
-    return state.candidate && option ? Object.assign({}, card, { Y: option.Y || [], R: option.R || [] }) : card;
+    return window.GuobaoEngine.flylineCard(card,state.wire)||card;
   }
   function renderList() {
     var visible = cards.filter(function (card) {
@@ -56,7 +56,8 @@
     }).join('') : '<p class="tactics-empty">没有符合条件的卡牌。</p>';
   }
   function renderDetail() {
-    var card = selected(), active = activeCard(), option = proposal();
+    var card = selected();if(['c04','c08'].indexOf(card.id)<0)state.wire='';var active = activeCard(), option = proposal();
+    el('wire-mode').disabled=['c04','c08'].indexOf(card.id)<0;el('wire-mode').value=state.wire;
     var ability = window.CardCopy ? window.CardCopy.text(active) : '';
     if (!option) state.candidate = false;
     el('mode-current').setAttribute('aria-pressed', !state.candidate);
@@ -64,7 +65,7 @@
     el('mode-candidate').disabled = !option;
     el('mode-candidate').title = option ? '仅投影范围候选，尚未配平' : '这张卡没有范围候选';
     el('card-detail').innerHTML = '<p class="tactics-mode-note' + (state.candidate ? ' is-candidate' : '') + '">' + (state.candidate ? esc(option.name) + ' / 候选 · 未配平' : '现行') + '</p>' +
-      '<div class="setup-card-preview tactics-device" role="img" aria-label="' + esc(card.name) + '，' + (state.candidate ? '候选' : '现行') + '5乘5范围，' + (state.facing === 1 ? '朝右' : '朝左') + '"><div class="setup-card-art"><img src="' + esc(card.art) + '" alt="">' + rangeGrid(active) + '</div>' + window.CardUI.footer(card) + '</div>' +
+      '<div class="setup-card-preview tactics-device" role="img" aria-label="' + esc(card.name) + '，' + (state.candidate ? '候选' : '现行') + '5乘5范围，' + (state.facing === 1 ? '朝右' : '朝左') + '"><div class="setup-card-art"><img src="' + esc(card.art) + '" alt="">' + rangeGrid(active) + '</div>' + window.CardUI.footer(active) + '</div>' +
       '<div class="tactics-card-heading"><h3>' + esc(card.name) + '</h3><span>' + esc(card.id) + ' / ' + esc(card.typeLabel) + '</span></div>' +
       (ability ? '<p class="tactics-effect">' + esc(ability) + '</p>' : '');
   }
@@ -91,6 +92,7 @@
   el('card-search').addEventListener('input', function () { state.query = this.value.trim().toLowerCase(); renderList(); });
   el('type-filter').addEventListener('change', function () { state.type = this.value; renderList(); });
   el('range-filter').addEventListener('change', function () { state.range = this.value; renderList(); });
+  el('wire-mode').addEventListener('change',function(){state.wire=this.value;renderDetail();renderProjection();});
   el('mode-current').addEventListener('click', function () { state.candidate = false; renderDetail(); renderProjection(); });
   el('mode-candidate').addEventListener('click', function () { if (!proposal()) return; state.candidate = true; renderDetail(); renderProjection(); });
   el('face-right').addEventListener('click', function () { state.facing = 1; renderDetail(); renderProjection(); });

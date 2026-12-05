@@ -10,6 +10,7 @@
 
 ## 开发入口
 
+- [本轮交付与试玩清单](DELIVERY.md)
 - [当前进度与交接](HANDOFF.md)
 - [下一会话交接与夜间目标](HANDOFF-NEXT.md)
 - [当前开发计划](CURRENT-PLAN.md)
@@ -22,6 +23,7 @@
 ```powershell
 node design/flow-v1/tools/build-engine.cjs
 node design/flow-v1/tools/sync-help.cjs
+node design/flow-v1/tools/sync-tactics.cjs
 node design/flow-v1/tests/death-grow-validation.cjs
 node design/flow-v1/tests/feedback-v14-validation.cjs
 node design/flow-v1/tests/live-engine-validation.cjs

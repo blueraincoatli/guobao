@@ -1,3 +1,15 @@
+# 最新接续 V15.1（2026-12-06）
+
+本轮交接目标已执行，详见根DELIVERY.md和PROGRESS.md。分支feature/overnight-playable；最新服务版本candidate-v15.1，需重启旧服务、新建房。
+
+新增tools/action-search.cjs统一AI行动，game/campaign.js与profile.js管理独立成长账本/兼容备份，game/challenges.js四对手，pages/campaign.js收藏/六槽，tools/lessons.cjs三个真实一手局面，game/presentation.js与battle/character-feedback.js公开表现，tools/build-release.cjs零依赖发行包。当前42卡战术由tools/sync-tactics.cjs生成。
+
+本机自动规则、存档、真实页面与三端验证通过，部署包可单独启动。未进行真人/实体设备/公网发布与Docker实际构建；不把2.5D灯带反馈描述为可拆装3D模型，不把AI自战描述为配平。旧HTML未改。
+
+以下为历史交接。
+
+---
+
 # 《义体过保》流程样稿交接
 
 ## 当前 V14.2：余烬回收核与术语

@@ -1,0 +1,26 @@
+services:
+  game:
+    build: .
+    environment:
+      PORT: "8787"
+      PUBLIC_ORIGIN: "https://${DOMAIN:?请在.env中填写域名}"
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: "${DOMAIN:?请在.env中填写域名}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      game:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

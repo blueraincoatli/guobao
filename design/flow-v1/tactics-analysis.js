@@ -1,3 +1,4 @@
+// 历史2026-12-05候选资料；当前tactics.html不再引用。不得作为现行卡表。
 // 只读战术审查与范围候选；不覆盖FlowData或正式卡表。
 window.TacticsAudit = {
   "date": "2026-12-05",

@@ -14,7 +14,7 @@
   <header class="help-top">
     <a class="wordmark" href="index.html#home" aria-label="义体过保，返回首页">义体过保</a>
     <span>使用帮助</span>
-    <nav aria-label="返回游戏"><a href="index.html#setup">返回组牌</a><a href="tactics.html">范围试验</a></nav>
+    <nav aria-label="返回游戏"><a href="index.html#setup">返回组牌</a><a href="tactics.html">当前范围</a></nav>
   </header>
   <main class="help-main">
     <header class="help-heading">
@@ -43,7 +43,7 @@
       </div></details>
       <details><summary>切换预组会丢掉修改吗？刷新后还在吗？</summary><div class="help-answer">
         <p>同一页面内，各副预组的修改和自选草稿分别保留。切换时可继续之前的组牌；“恢复此预组”恢复该副预组的原始组成，“清空重选”清空自选牌组。</p>
-        <p>双方角色、牌组、各预组草稿与场景设置自动保存在本机浏览器，刷新后恢复。首页“场景设置”可以导出、导入备份。同一地址下的旧版收藏一起备份；导入时合并已拥有的卡，保留新增稀有卡。更换设备、网址或清理浏览器前请导出。</p>
+        <p>双方角色、牌组、各预组草稿与场景设置自动保存在本机浏览器，刷新后恢复。首页“场景设置”可以导出、导入备份。同一地址下的旧版收藏一起备份；收藏、首胜与交易账本合并，较早备份不会撤销新消费。成长只属于本机单人征战，没有云存档。更换设备、网址或清理浏览器前请导出。</p>
       </div></details>
       <details><summary>配件、协议、换装和禁装有什么不同？</summary><div class="help-answer">
         <dl><dt>配件</dt><dd>安装到己方空接口，接口等级须达到卡牌等级；在场的牌以自身当前威力计入对应路线。</dd>
@@ -51,6 +51,11 @@
         <dt>换装</dt><dd>拆除一张己方旧牌，在原格安装新牌，无视接口等级。以旧牌的归属作为条件，不要求脚下接口仍归己方，也不会自动夺回该接口。</dd>
         <dt>禁装</dt><dd>整副牌合计最多1张，安装需要己方空的三级接口。</dd></dl>
       </div></details>
+    </section>
+
+    <section class="help-section" id="campaign"><div class="help-section-title"><h2>收藏与征战</h2><a href="#contents">目录</a></div>
+      <details><summary>如何成长、保存六副牌组？</summary><div class="help-answer"><p>首页进入街区征战，选择四位对手之一。收藏模式只允许已解锁的卡，拥有集合是种类而非数量；六个牌组槽可切换、改名、保存，合法15张才可开赛。初始牌组与旧收藏自动迁入，旧原文不覆盖。全卡自由试打可使用所有42卡，不发成长奖励。</p><p>胜利获得80/100/100/120星尘，失败15，平局30；每位对手首胜依次奖励c09/c10/c12/c22。首胜后胜利有50%机会从未拥有的掉落牌中获得一张。结果按本场match id记录一次，重进结果页不能重复领。</p><p>兑换：普通80、稀有180、史诗350、禁装500星尘。卡包160星尘，一张未拥有卡；沿用旧版10%史诗、35%稀有、其余普通的选择逻辑，某档无牌时回退，集齐后不扣款。稀有度不是固定卡池抽样概率。</p></div></details>
+      <details><summary>先打一手怎么使用？</summary><div class="help-answer"><p>三个短练习分别教布线、拆起势、死亡成长。直接进入固定局面，选牌与点格先预演，再点当前格或浮牌确认；取消不改变局面，一手后可重试。练习不发奖励。</p></div></details>
     </section>
 
     <section class="help-section" id="ranges" aria-labelledby="ranges-title">
@@ -70,9 +75,9 @@
         <p>范围按独立终点计算，没有射线路径、遮挡或连线存续规则。两格偏移可以跳过中间有牌的格，也不会自动影响中间格。当前牌库已有跳格布线与两格远的攻击。</p>
       </div></details>
       <details><summary>投影亮起的格子都可以落牌吗？</summary><div class="help-answer">
-        <p>范围试验页允许选择任意锚点，只用于核对坐标、朝向和裁边。投影不代表该格可以合法落牌，也不执行技能结算。</p>
+        <p>当前范围页允许选择任意锚点，只用于核对坐标、朝向和裁边。投影不代表该格可以合法落牌，也不执行技能结算。</p>
         <p>合法部署另看牌的类型、接口归属与等级、格子是否被占用。技能有颜色覆盖，也不等于一定有合适目标。</p>
-        <p><a href="tactics.html">进入范围试验</a></p>
+        <p><a href="tactics.html">进入当前范围</a></p>
       </div></details>
     </section>
 
@@ -167,14 +172,14 @@
     <section class="help-section" id="preview" aria-labelledby="preview-title">
       <div class="help-section-title"><h2 id="preview-title"><small>05 /</small> 试玩说明</h2><a href="#contents">目录</a></div>
       <details><summary>当前可以怎样完整对战？</summary><div class="help-answer">
-        <p>电脑同屏双人和单人对战可以直接离线打开。双方分别选择四位拳手之一，从42卡配置合法15张牌组；配置真实驱动抽牌和本场结算。四位角色已有各自的主动绝技。试玩仍可自由使用全部42张卡，卡包、星尘和收藏奖励循环未接入。</p>
+        <p>电脑同屏双人和单人对战可以直接离线打开。双方分别选择四位拳手之一，从42卡配置合法15张牌组；配置真实驱动抽牌和本场结算。四位角色已有各自的主动绝技。全卡自由试打保留；首页“街区征战”使用独立收藏牌组和六个命名槽，真实完成本机单人对局才发奖励。“先打一手”提供三个可重试练习，不发奖励。</p>
         <p>三设备客厅：先双击根目录“启动义体过保客厅.cmd”，电脑打开其中地址创建客厅，连接同一家庭网络的两部手机扫描同一二维码，各自配置并就绪后由电脑开始。电脑/投影只显示公共棋盘，手机分别收到自己的手牌；不能用手机预演窥探另一位。服务关闭后房间不保留。</p>
         <p>当前真实规则由game/engine.js结算；根目录旧版保留作历史参照。更新后请关闭旧启动窗口、重新启动客厅并建新房，让服务器与手机使用相同版本。</p>
         <p>互联网对战可把同一房间服务部署到公网，配置PUBLIC_ORIGIN并通过HTTPS/WSS访问；开发说明见README。当前本机启动方式仍用于家庭网络，尚未部署公共服务器。</p>
       </div></details>
-      <details><summary>卡图和范围候选是最终内容吗？</summary><div class="help-answer">
+      <details><summary>卡图和当前范围如何核对？</summary><div class="help-answer">
         <p>侧步驱动、供能注入、热插拔和过载有独立待装配部件示意，其他卡复用相应类型的部件图，尚非42张独立原画。效果和范围以卡表文字及覆盖格为准。</p>
-        <p>范围试验的六个候选只改变几何投影，没有配平，不代表最终数值与机制，也没有写入正式卡表、正式游戏或存档。几何命中检查不能代替合法部署、完整效果或平衡性验证。</p>
+        <p>当前范围的六个候选只改变几何投影，没有配平，不代表最终数值与机制，也没有写入正式卡表、正式游戏或存档。几何命中检查不能代替合法部署、完整效果或平衡性验证。</p>
       </div></details>
       <details><summary>关闭、刷新和减少动态设置</summary><div class="help-answer">
         <p>原生弹窗可按Escape关闭，按钮与折叠项可使用Tab、Enter或空格操作。样稿遵循系统减少动态设置，也提供本次预览的减少动态选项。</p>
@@ -185,9 +190,10 @@
     <section class="help-section" id="tactics" aria-labelledby="tactics-title">
       <div class="help-section-title"><h2 id="tactics-title"><small>06 /</small> 战术资料</h2><a href="#contents">目录</a></div>
       <div class="help-references">
-        <a href="tactics.html"><strong>范围试验</strong><span>42卡、三路投影、左右朝向与六个候选对照。</span></a>
+        <a href="tactics.html"><strong>当前范围</strong><span>42卡、三路投影、左右朝向与实际飞线。</span></a>
+        <a href="CURRENT-TACTICS.md"><strong>逐卡战术分析与参考来源</strong><span>当前42卡的数值、范围、能力和三个可复现练习局面。</span></a>
         <a href="CYBER-NAMING.md"><strong>命名与规则核对</strong><span>配件型号、显示约定、预组组成与规则映射。</span></a>
-        <a href="README.md"><strong>样稿说明与验收记录</strong><span>静态流程、素材来源、交付边界与验证方法。</span></a>
+        <a href="DEPLOY.md"><strong>启动与部署说明</strong><span>本地启动、HTTPS/WSS、健康检查和交付边界。</span></a>
       </div>
     </section>
   </main>

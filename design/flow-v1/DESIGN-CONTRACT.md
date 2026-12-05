@@ -1,3 +1,5 @@
+> 历史记录（2026-12-06归档标记）：本文描述当时样稿/候选，不是当前规则或开发边界。当前42卡与候选版请读 [CURRENT-TACTICS.md](./CURRENT-TACTICS.md)、[README.md](./README.md) 和根 CURRENT-PLAN.md。旧41卡、无两格范围、无存档等描述已失效。
+
 # 《义体过保》完整流程 · 制作契约
 
 日期：2026-12-05。工作目录限 design/flow-v1/，其他目录只读。零依赖、普通 script，保证 file:// 离线使用。
