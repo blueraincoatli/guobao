@@ -4,6 +4,7 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const {createServer}=require('../server.cjs');
 const Engine=require('../game/engine.js');
+const Presentation=require('../game/presentation.js');
 
 async function run(){
   const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -37,6 +38,8 @@ async function run(){
     await send(host,{type:'start'});await host.waitForFunction(()=>client.latest.view.phase==='swap');
     check((await view(left)).hand.length===5&&(await view(right)).hand.length===5,'各自手机获得5张起手牌');
     check(!Object.hasOwn(await view(host),'hand'),'真实开局公共投影仍无hand字段');
+    check(Number.isInteger((await view(host)).presentationSeed),'公开表现种子存在');
+    const seed=(await view(host)).presentationSeed;check((await view(left)).presentationSeed===seed&&(await view(right)).presentationSeed===seed,'三端使用同一权威表现种子');
     const p1Hand=(await view(right)).hand;
     check(JSON.stringify(p1Hand)===JSON.stringify(app.rooms.get(room.roomId).match.view(1).hand),'手机仅收到其绑定座位真实手牌');
     const ready0=(await view(left)).revision;await action(left,{type:'ready'},'ready-0');await waitRevision(right,ready0+1);
@@ -79,6 +82,7 @@ async function run(){
     const ending=await view(host);
     check(ending.phase==='ended'&&turns<100,'三个真实连接完成整局真实结算',{turns,result:ending.result});
     check(JSON.stringify((await view(left)).result)===JSON.stringify(ending.result)&&JSON.stringify((await view(right)).result)===JSON.stringify(ending.result),'三端真实结果一致');
+    for(const page of pages){const v=await view(page);check(JSON.stringify(Presentation.finale(v))===JSON.stringify(Presentation.finale(ending)),'三端胜负收尾姿态与变体一致');check(JSON.stringify(Presentation.installed(v,Engine.cards))===JSON.stringify(Presentation.installed(ending,Engine.cards)),'三端公开安装外观一致');}
     for(let i=0;i<pages.length;i++){
       const wire=await pages[i].evaluate(()=>wire);
       for(const m of wire){

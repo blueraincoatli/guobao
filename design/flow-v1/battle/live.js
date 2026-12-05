@@ -16,7 +16,7 @@
   function control(){return !!current&&!pending&&!concealed&&!current.paused&&(current.seat===0||current.seat===1)&&((current.phase==='swap'&&!current.swapDone[current.seat])||(current.phase==='playing'&&current.turn===current.seat));}
   function showHand(){return !!current&&!concealed&&current.seat>=0&&current.phase!=='animating'&&!current.paused;}
   function notify(message){statusText=message||'';paintControls();}
-  function clearWork(){epoch++;clearTimeout(timer);timer=0;pending=false;swap=[];document.querySelectorAll('.live-ability-active').forEach(function(node){node.classList.remove('live-ability-active');});if(window.BattleEffects)window.BattleEffects.clear();}
+  function clearWork(){if(window.CharacterFeedback)window.CharacterFeedback.clear();epoch++;clearTimeout(timer);timer=0;pending=false;swap=[];document.querySelectorAll('.live-ability-active').forEach(function(node){node.classList.remove('live-ability-active');});if(window.BattleEffects)window.BattleEffects.clear();}
   function isLocalAI(){return !isRoom&&config&&config.mode==='ai';}
   var controller={control:control,showHand:showHand,controls:paintControls,ability:function(ti){return perform({type:'ability',ti:ti});},commit:function(hi,ti,wire){return perform({type:'place',hi:hi,ti:ti,wire:wire||''});},windup:function(ti){return perform({type:'windup',ti:ti});},reset:restart,toggleSwap:function(hi){
     if(!control()||current.phase!=='swap'||hi<0||hi>=current.hand.length)return;
@@ -42,10 +42,10 @@
     footer.innerHTML='<span class="live-turn" role="status">'+esc(text)+'</span><span class="live-counts">'+(p>=0?'牌库 '+current.deckCounts[p]+' · 手牌 '+current.handCounts[p]:'')+'</span><div class="live-actions">'+buttons+'</div>';
     footer.querySelectorAll('[data-live-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.liveAction;if(action==='cancel-ability'){api.clearSelection();return;}if(action==='start'){client.send({type:'start'});return;}if(action==='pass'&&!confirm('确认本回合轮空？双方连续轮空将结束对局。'))return;perform(action==='swap'?{type:'swap',indices:swap.slice()}:{type:action});};});
     var fighter=(current.fighters||[])[p>=0?p:current.turn],ability=engine.abilities[fighter],spent=(current.abilitySpent||[])[p>=0?p:current.turn];
-    abilityButton.hidden=!ability||role==='host'&&isRoom;abilityButton.disabled=!control()||!engine.abilityOptions(current,p).length;abilityButton.textContent=ability?'绝技 · '+ability.name+(spent?' · 已用':' · 1次'):'';abilityButton.title=ability?ability.text+' 每局一次，占用一回合，不抽牌。':'';abilityButton.setAttribute('aria-pressed',String(!!picking));
+    abilityButton.hidden=!!current.lesson||!ability||role==='host'&&isRoom;abilityButton.disabled=!control()||!engine.abilityOptions(current,p).length;abilityButton.textContent=ability?'绝技 · '+ability.name+(spent?' · 已用':' · 1次'):'';abilityButton.title=ability?ability.text+' 每局一次，占用一回合，不抽牌。':'';abilityButton.setAttribute('aria-pressed',String(!!picking));
     document.querySelectorAll('#hand .hand-card').forEach(function(card,i){card.classList.toggle('is-swap-mark',swap.indexOf(i)>=0);card.disabled=!control()&&phase==='swap';});
     var options=current.phase==='playing'&&control()?engine.windupOptions(current,p):[];
-    document.getElementById('windup-toggle').disabled=!options.length;
+    document.getElementById('windup-toggle').hidden=!!current.lesson;document.getElementById('windup-toggle').disabled=!options.length;
     document.getElementById('windup-toggle').setAttribute('aria-pressed',String(!!api.getState().windupPicking));
     document.getElementById('side-toggle').disabled=true;
     document.getElementById('reset').hidden=isRoom;
@@ -63,12 +63,12 @@
     current=view;
     if(isRoom&&embedded)window.parent.postMessage({type:'guobao-room-phase',phase:view.phase},'*');
     if(isRoom)concealed=false;
-    api.setLiveView(view,controller);paintControls();
+    api.setLiveView(view,controller);paintControls();if(window.CharacterFeedback)window.CharacterFeedback.sync(view,motion);
     var key=view.id+':'+view.revision;
     if(motion&&motionKey!==key){motionKey=key;if(window.BattleEffects)window.BattleEffects.playMotion(motion);var landed=document.querySelector('[data-ti="'+motion.placement.ti+'"]'),landEpoch=epoch;landed.classList.add('live-landed');landed.dataset.landToken=key;setTimeout(function(){if(epoch===landEpoch&&landed.dataset.landToken===key){landed.classList.remove('live-landed');delete landed.dataset.landToken;}},450);}
     if(motion&&motion.placement.ability){var actor=motion.placement.p,figure=document.getElementById(actor===0?'fighter-left':'fighter-right'),abilityEpoch=epoch;figure.classList.add('live-ability-active');footer.querySelector('.live-turn').textContent=(view.names||[])[actor]+' · '+engine.abilities[motion.placement.ability].name;setTimeout(function(){if(epoch===abilityEpoch)figure.classList.remove('live-ability-active');},1250);}
     if(view.phase==='ended'&&view.lesson)showLessonResult(view);
-    else if(view.phase==='ended')showResult(view);
+    else if(view.phase==='ended'){if(window.CharacterFeedback)window.CharacterFeedback.finish(view,function(){showResult(view);});else showResult(view);}
     else result.hidden=true;
   }
   function pushLocal(motion){
