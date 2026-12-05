@@ -120,7 +120,7 @@
       '<div class="eh-main-actions"><a class="btn primary eh-fight-button" href="room.html"><span><small>LIVING ROOM</small>三设备客厅</span><b aria-hidden="true">→</b></a>' +
       '<button class="btn eh-deck-button" data-eh-mode="pvp"><span><small>TWO PLAYERS</small>电脑同屏双人</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
-      '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button><button class="btn text" data-eh-route="collection">收藏与兑换</button>' +
+      '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button><button class="btn text" data-eh-route="practice">先打一手 · 三个短练习</button><button class="btn text" data-eh-route="collection">收藏与兑换</button>' +
       '<button class="btn text" data-eh-route="setup">调整人物与牌组</button></div>' +
       '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
       '</div>' +

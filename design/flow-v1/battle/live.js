@@ -25,6 +25,7 @@
   function paintControls(){
     if(!current){footer.innerHTML='<span class="live-turn" role="status">'+esc(statusText||'正在连接')+'</span>';return;}
     var p=current.seat,phase=current.phase,names=current.names||['玩家一','玩家二'],text=statusText||current.notice||'',picking=api.getState().abilityPicking;
+    if(current.lesson&&!text)text=current.lesson.title+' · '+current.lesson.prompt;
     if(picking)text=engine.abilities[current.fighters[p]].text+' 点目标预演，再点确认。';
     if(!text){
       if(current.paused)text='连接已断开，等待重连';
@@ -36,7 +37,7 @@
     }
     var buttons='';
     if(phase==='swap'&&control())buttons='<button type="button" data-live-action="swap" '+(!swap.length?'disabled':'')+'>置换'+(swap.length||'')+'张</button><button type="button" data-live-action="ready">确认出阵</button>';
-    if(phase==='playing'&&control())buttons=(picking?'<button type="button" data-live-action="cancel-ability">取消绝技</button>':'')+'<button type="button" data-live-action="pass">轮空</button>';
+    if(phase==='playing'&&control()&&!current.lesson)buttons=(picking?'<button type="button" data-live-action="cancel-ability">取消绝技</button>':'')+'<button type="button" data-live-action="pass">轮空</button>';
     if(phase==='lobby'&&role==='host'&&current.canStart)buttons='<button type="button" data-live-action="start">开始对局</button>';
     footer.innerHTML='<span class="live-turn" role="status">'+esc(text)+'</span><span class="live-counts">'+(p>=0?'牌库 '+current.deckCounts[p]+' · 手牌 '+current.handCounts[p]:'')+'</span><div class="live-actions">'+buttons+'</div>';
     footer.querySelectorAll('[data-live-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.liveAction;if(action==='cancel-ability'){api.clearSelection();return;}if(action==='start'){client.send({type:'start'});return;}if(action==='pass'&&!confirm('确认本回合轮空？双方连续轮空将结束对局。'))return;perform(action==='swap'?{type:'swap',indices:swap.slice()}:{type:action});};});
@@ -66,7 +67,8 @@
     var key=view.id+':'+view.revision;
     if(motion&&motionKey!==key){motionKey=key;if(window.BattleEffects)window.BattleEffects.playMotion(motion);var landed=document.querySelector('[data-ti="'+motion.placement.ti+'"]'),landEpoch=epoch;landed.classList.add('live-landed');landed.dataset.landToken=key;setTimeout(function(){if(epoch===landEpoch&&landed.dataset.landToken===key){landed.classList.remove('live-landed');delete landed.dataset.landToken;}},450);}
     if(motion&&motion.placement.ability){var actor=motion.placement.p,figure=document.getElementById(actor===0?'fighter-left':'fighter-right'),abilityEpoch=epoch;figure.classList.add('live-ability-active');footer.querySelector('.live-turn').textContent=(view.names||[])[actor]+' · '+engine.abilities[motion.placement.ability].name;setTimeout(function(){if(epoch===abilityEpoch)figure.classList.remove('live-ability-active');},1250);}
-    if(view.phase==='ended')showResult(view);
+    if(view.phase==='ended'&&view.lesson)showLessonResult(view);
+    else if(view.phase==='ended')showResult(view);
     else result.hidden=true;
   }
   function pushLocal(motion){
@@ -100,7 +102,7 @@
     clearWork();finishedId='';motionKey='';config=options||{};
     try{
       match=engine.create(config);if(embedded)window.parent.postMessage({type:'guobao-live-start',matchId:match.view(-1).id},'*');localSeat=0;concealed=config.mode!=='ai';
-      if(isLocalAI())match.act(1,{type:'ready'});
+      if(isLocalAI()&&!config.practice)match.act(1,{type:'ready'});
       api.setBackground(config.background||'alley');
       document.body.classList.toggle('live-reduced',!!config.reducedMotion);
       pushLocal();
@@ -110,6 +112,9 @@
     if(isRoom){if(role==='host')client.send({type:'start'});return;}
     if(match&&!confirm('重新开始本局？当前进度将清空。'))return;
     start(config);
+  }
+  function showLessonResult(view){
+    result.hidden=false;result.innerHTML='<div class="live-result-box"><h2>'+ (view.lesson.success?'这一手，接通了':'再看一次布线')+'</h2><p>'+esc(view.lesson.success?'目标完成。':view.lesson.prompt)+'</p><button type="button" data-lesson-retry>重试这一课</button><a href="../index.html#practice" target="_parent">返回练习</a></div>';result.querySelector('[data-lesson-retry]').onclick=function(){start(config);};
   }
   function showResult(view){
     if(!view.result)return;

@@ -183,6 +183,9 @@ function factory() {
     var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
       swapDone: [false,false], windup: [null,null], windupSpent: [false,false],abilitySpent:[false,false], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
+    var lesson=config.practice?lessonState(config.practice):null;
+    if(config.practice&&!lesson)throw Error('无法识别的练习');
+    if(lesson){state.board=lesson.board;state.windup=lesson.windup;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.windupSpent=[true,true];}
     function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
     function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
     function finishResult() {
@@ -207,6 +210,7 @@ function factory() {
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
         windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
+      if(lesson)output.lesson={id:lesson.id,title:lesson.title,prompt:lesson.prompt,completed:state.phase==='ended',success:state.phase==='ended'?!!lessonOutcome(state,lesson.id):false};
       if (isSeat(seat)) output.hand = state.hands[seat].slice();
       return output;
     }
@@ -217,6 +221,7 @@ function factory() {
       if (state.phase === 'ended') return fail('对局已经结束');
       if (state.phase === 'animating') return fail('出牌结算中');
       var type = action.type;
+      if(lesson&&type!=='place')return fail('练习只需部署一张牌，可预演或重试');
       if (state.phase === 'swap') {
         if (state.swapDone[seat]) return fail('已经确认出阵');
         if (type === 'swap') {
@@ -268,6 +273,7 @@ function factory() {
     }
     function finish() {
       if (state.phase !== 'animating') return fail('没有待完成的动画');
+      if(lesson){state.phase='ended';state.revision++;return {ok:true,revision:state.revision};}
       state.phase = 'playing'; state.turn = 1 - state.turn; state.notice = ''; ensureTurn(); state.revision++;
       return { ok: true, revision: state.revision };
     }
@@ -299,7 +305,7 @@ function currentRule(name){
   if(name==='aiBoardValue')rule=rule.replace('eff.type==="grow"','(eff.type==="grow"||eff.type==="deathGrow")');
   return rule;
 }
-const inject = 'var ABILITIES='+JSON.stringify(patch.abilities)+';\nvar CARDS=' + JSON.stringify(cards,null,2) + ';\nvar DECKS=' + JSON.stringify(decks,null,2) + ';\nvar CMAP=Object.create(null);CARDS.forEach(function(c){CMAP[c.id]=c;});var G=null;\n' + names.map(currentRule).concat(destructionRules.map(fn=>fn.toString()),require('./action-search.cjs').map(fn=>fn.toString())).join('\n\n');
+const inject = 'var ABILITIES='+JSON.stringify(patch.abilities)+';\nvar CARDS=' + JSON.stringify(cards,null,2) + ';\nvar DECKS=' + JSON.stringify(decks,null,2) + ';\nvar CMAP=Object.create(null);CARDS.forEach(function(c){CMAP[c.id]=c;});var G=null;\n' + names.map(currentRule).concat(destructionRules.map(fn=>fn.toString()),require('./action-search.cjs').map(fn=>fn.toString()),require('./lessons.cjs').map(fn=>fn.toString())).join('\n\n');
 const output = '/* 自动生成：node tools/build-engine.cjs；规则来源为旧正式程序。 */\n(function(root,factory){if(typeof module===\'object\'&&module.exports)module.exports=factory();else root.GuobaoEngine=factory();})(typeof globalThis!==\'undefined\'?globalThis:this,' + factory.toString().replace('/* INJECT_RULES */',inject) + ');\n';
 if (/[\uD800-\uDBFF][\uDC00-\uDFFF]/.test(output)) throw Error('生成代码中包含未清理的表情符号');
 fs.mkdirSync(path.join(root,'game'),{recursive:true});

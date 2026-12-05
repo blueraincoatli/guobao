@@ -27,11 +27,13 @@
     if(summons>1)errors.push('禁装合计最多1张');return {valid:!errors.length,errors:errors};
   }
   function buildConfig(){
+    if(state.practice)return {mode:'ai',practice:state.practice,decks:[GuobaoEngine.decks[0].cards,GuobaoEngine.decks[1].cards],fighters:['linjin','baici'],names:['林烬','白瓷'],background:state.background,reducedMotion:!!state.reducedMotion};
     rememberSeat();var opponent=window.GuobaoChallenges[state.challengeIndex||0],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
     return {campaign:!!state.campaign,npc:state.challengeIndex||0,mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':'玩家'+(i+1))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
   }
   function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;update(clone(state.lineups[0]));go('setup');}
   function startChallenge(index,borrowed){rememberSeat();state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign){var c=window.GuobaoProfile.campaign();state.cards=c.slots[c.slot].cards.slice();state.setupCustom=true;state.setupDrafts={};}go('setup');}
+  function startPractice(id){rememberSeat();Object.assign(state,clone(state.lineups[0]));state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
   function loadRoomClient(){return new Promise(function(resolve,reject){if(window.GuobaoRoom){resolve();return;}var script=document.createElement('script');script.src='game/room-client.js';script.onload=resolve;script.onerror=function(){reject(Error('连接组件未能载入，请刷新重试'));};document.head.appendChild(script);});}
   function configureRoom(){
     if(pendingRoom)return pendingRoom;
@@ -77,12 +79,13 @@
     var config=state.liveConfig||buildConfig();
     return {lanes:clone(lanes),total:total,winner:winner,fighters:Array.isArray(fighters)&&fighters.length===2?fighters.slice():config.fighters.slice(),names:Array.isArray(names)&&names.length===2?names.slice():config.names.slice()};
   }
-  window.Flow={state:state,data:data,go:go,update:update,fighter:function(){return find(data.fighters,state.fighter)||data.fighters[0];},deck:function(){return state.setupCustom?{id:'custom',name:'自选牌组',title:'自选牌组',cards:state.cards.slice()}:find(data.decks,state.deck)||data.decks[0];},showDialog:showDialog,getRoute:function(){return route;},startMode:startMode,startChallenge:startChallenge,selectSetupSeat:selectSeat,rememberSeat:rememberSeat,confirmSetup:confirmSetup,buildConfig:buildConfig,validateCards:validateCards};
+  window.Flow={state:state,data:data,go:go,update:update,fighter:function(){return find(data.fighters,state.fighter)||data.fighters[0];},deck:function(){return state.setupCustom?{id:'custom',name:'自选牌组',title:'自选牌组',cards:state.cards.slice()}:find(data.decks,state.deck)||data.decks[0];},showDialog:showDialog,getRoute:function(){return route;},startMode:startMode,startChallenge:startChallenge,startPractice:startPractice,selectSetupSeat:selectSeat,rememberSeat:rememberSeat,confirmSetup:confirmSetup,buildConfig:buildConfig,validateCards:validateCards};
   window.Flow.exportSave=function(){persist();var blob=new Blob([window.GuobaoProfile.backup()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='义体过保-本机备份-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);};
   window.Flow.importSave=async function(file){if(!file||file.size>2*1024*1024)throw Error('请选择小于2MB的义体过保备份文件');var p=window.GuobaoProfile.restore(await file.text(),validProfile);state.setupSeat=0;restoreProfile(p);render();};
   if(!room&&params.get('mode')==='ai')state.mode='ai';
   function render(){
     var next=location.hash.slice(1)||(room?'setup':'enter');route=['enter','home','setup','battle','result','challenge','collection','practice'].indexOf(next)>=0?next:'enter';
+    if(route==='setup'&&state.practice){state.practice=null;Object.assign(state,clone(state.lineups[0]));}
     if(route==='setup'&&roomPlaying()){
       history.replaceState(null,'','#battle');route='battle';
       if(document.querySelector('.battle-route iframe')){updateRoomControls();return;}
@@ -101,7 +104,7 @@
         state.liveConfig=config;state.activeMatchId='';state.result=null;
       }
       screen.innerHTML='<section class="battle-route" aria-label="真实牌局"><iframe title="义体过保 · 对局" src="'+src+'"></iframe><div class="battle-bridge"><button class="btn back-setup" type="button" id="battle-back">返回配置</button><button class="btn text" type="button" id="battle-fullscreen">全屏棋盘</button></div></section>';
-      document.getElementById('battle-back').onclick=function(){go('setup');};
+      document.getElementById('battle-back').textContent=state.practice?'返回练习':'返回配置';document.getElementById('battle-back').onclick=function(){go(state.practice?'practice':'setup');};
       document.getElementById('battle-fullscreen').onclick=function(){var frame=screen.querySelector('iframe');if(frame.requestFullscreen)frame.requestFullscreen();};
       updateRoomControls();
     }else if(window.FlowPages[route])window.FlowPages[route](screen);else screen.innerHTML='<div class="screen-inner"><h1 class="page-title">义体过保</h1><p>页面正在载入。</p></div>';
