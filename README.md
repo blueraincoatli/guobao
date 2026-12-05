@@ -11,6 +11,8 @@
 ## 开发入口
 
 - [当前进度与交接](HANDOFF.md)
+- [下一会话交接与夜间目标](HANDOFF-NEXT.md)
+- [当前开发计划](CURRENT-PLAN.md)
 - [规则、玩法与设计](设计文档-赛博朋克义体改造.md)
 - [当前程序与验证说明](design/flow-v1/README.md)
 - [浏览器与 Node 共用引擎](design/flow-v1/game/engine.js)
