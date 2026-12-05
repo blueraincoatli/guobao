@@ -1,8 +1,8 @@
 {
   "passed": true,
-  "sha256": "19645197d7a2a78de8862a3673dc1af508379aa039dab95f118c4bdabe33aef1",
+  "sha256": "cf23f4ae3bfa6ad1bc0a6afa5083291bc2aab6d1aba371258748a4fb8f114d93",
   "files": 85,
-  "bytes": 25852855,
+  "bytes": 25852403,
   "checks": [
     "双次打包字节一致",
     "tar校验和与逐文件SHA256",

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),workspace=path.resolve(root,'../..');
 function hash(buffer){return crypto.createHash('sha256').update(buffer).digest('hex');}
 function buildRelease(){
- const files=new Map(),add=(name,file)=>files.set(name,fs.readFileSync(file));
+ const files=new Map(),add=(name,file)=>{var data=fs.readFileSync(file);if(!/\.(png|woff2?|ttf)$/.test(name)){var text=data.toString('utf8').replace(/\r\n?/g,'\n');data=Buffer.from(name.endsWith('.cmd')?text.replace(/\n/g,'\r\n'):text);}files.set(name,data);};
  const top=['index.html','room.html','room.js','room.css','server.cjs','data.js','flow.js','theme.css','hud.css','card-ui.js','card-ui.css','card-copy.js','device-card.css','help.html','help.css','tactics.html','tactics.js','tactics.css','CURRENT-TACTICS.md'];
  for(const name of top)add(name,path.join(root,name));
  function tree(relative,allowed){for(const entry of fs.readdirSync(path.join(root,relative),{withFileTypes:true})){const rel=relative+'/'+entry.name;if(entry.isDirectory())tree(rel,allowed);else if(entry.isFile()&&allowed.test(entry.name))add(rel,path.join(root,rel));}}
