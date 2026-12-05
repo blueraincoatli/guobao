@@ -56,7 +56,7 @@
     rememberSeat();
     if(state.mode==='room')return configureRoom();
     if(state.mode==='pvp'&&state.setupSeat===0){selectSeat(1);return Promise.resolve('next');}
-    if(state.campaign){var have=window.GuobaoCampaign.owned(window.GuobaoProfile.campaign());if(state.cards.some(function(id){return have.indexOf(id)<0;}))return Promise.reject(Error('收藏征战只能使用已解锁的卡牌'));window.GuobaoProfile.updateCampaign(function(c){c.slots[c.slot].cards=state.cards.slice();});}
+    if(state.campaign){var have=window.GuobaoCampaign.owned(window.GuobaoProfile.campaign());if(state.cards.some(function(id){return have.indexOf(id)<0;}))return Promise.reject(Error('收藏征战只能使用已解锁的卡牌'));try{window.GuobaoProfile.updateCampaign(function(c){c.slots[c.slot].cards=state.cards.slice();});}catch(e){return Promise.reject(e);}}
     var first=validateCards(state.campaign?state.cards:state.lineups[0].cards),second=state.mode==='ai'?{valid:true}:validateCards(state.lineups[1].cards);
     if(!first.valid||!second.valid){selectSeat(first.valid?1:0);return Promise.reject(Error('请先完成双方的15张牌组'));}
     state.liveConfig=buildConfig();state.result=null;go('battle');return Promise.resolve('battle');

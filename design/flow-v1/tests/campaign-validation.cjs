@@ -13,5 +13,6 @@ for(const n of require('../game/challenges.js'))assert(E.validateDeck(n.deck).va
 const fresh=C.migrate();assert(E.validateDeck(fresh.slots[0].cards).valid);assert(fresh.slots[0].cards.every(id=>C.owned(fresh).includes(id)));
 const full=C.migrate({owned:cards.map(c=>c.id),dust:999});assert.throws(()=>C.purchase(full,cards));assert.equal(C.balance(full),999);
 const bad=JSON.parse(backup);bad.campaign.transactions=[{id:'x',dust:NaN,cards:[]}];assert.throws(()=>P.restore(JSON.stringify(bad)));
+const duplicate=JSON.parse(backup);duplicate.campaign.transactions.push(duplicate.campaign.transactions[0]);assert.throws(()=>P.restore(JSON.stringify(duplicate)));
 const denied=factory({getItem:()=>null,setItem:()=>{throw Error('full');}});assert.throws(()=>denied.updateCampaign(c=>C.claim(c,'x',0,0)));
 console.log(JSON.stringify({passed:true,checks:['旧档案原文与迁移快照','六槽初始牌组','消费不可被旧备份回滚','奖励按match id幂等','新旧格式备份合并收藏和首胜','开包不重复与全收藏不扣款','四副挑战牌组合法','损坏备份与存储失败拒绝']}));
