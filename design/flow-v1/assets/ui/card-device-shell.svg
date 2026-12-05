@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 146" overflow="visible">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b5beb5"/><stop offset=".08" stop-color="#606c69"/><stop offset=".28" stop-color="#303f40"/><stop offset=".72" stop-color="#52615e"/><stop offset=".94" stop-color="#253134"/><stop offset="1" stop-color="#141e22"/></linearGradient>
+    <linearGradient id="upper" x2="0" y2="1"><stop stop-color="#d2d5c3"/><stop offset=".3" stop-color="#73827c"/><stop offset=".6" stop-color="#263534"/><stop offset="1" stop-color="#61746c"/></linearGradient>
+    <linearGradient id="depth" x2="1" y2=".3"><stop stop-color="#090f12"/><stop offset=".5" stop-color="#445653"/><stop offset="1" stop-color="#101b1e"/></linearGradient>
+    <linearGradient id="socket" x2="0" y2="1"><stop stop-color="#050b0d"/><stop offset=".4" stop-color="#142b2c"/><stop offset="1" stop-color="#0b171a"/></linearGradient>
+    <pattern id="grain" width="4" height="2" patternUnits="userSpaceOnUse"><path d="M0 1H3" stroke="#f0f1d8" stroke-opacity=".08" stroke-width=".3"/></pattern>
+  </defs>
+  <path d="M2 99 L99 99 L106 106 V138 L97 146 H5 L-1 139 V109Z" fill="#02090b" opacity=".7" transform="translate(1 1)"/>
+  <path d="M99 99 L105 105 V137 L98 144 V133Z" fill="url(#depth)" stroke="#131e21" stroke-width=".8"/>
+  <path d="M3 134 H98 L105 137 L98 144 H7 L2 140Z" fill="url(#depth)" stroke="#172528" stroke-width=".6"/>
+  <path d="M2 99 H97 L100 103 V132 L95 138 H5 L0 133 V104Z" fill="url(#metal)" stroke="#909c8e" stroke-width=".7"/>
+  <path d="M2 99 H97 L100 103 L96 107 H4 L0 104Z" fill="url(#upper)" stroke="#a4b5a4" stroke-width=".35"/>
+  <path d="M4 108 H95 V130 L92 134 H7 L4 131Z" fill="#18292b" stroke="#bec0a0" stroke-opacity=".5" stroke-width=".5"/>
+  <path d="M7 111 H92 V128 L89 131 H10 L7 128Z" fill="url(#socket)" stroke="#050c0e" stroke-width="1.3"/>
+  <path d="M7 111 H92 M7 112 V127" stroke="#8aaba0" stroke-opacity=".5" stroke-width=".5" fill="none"/>
+  <path d="M4 100 H96 V104 H4Z M3 133 H96 V138 H5Z" fill="url(#grain)"/>
+  <path d="M8 101 H20 M23 101 H28 M82 103 H92" stroke="#f7ebc7" stroke-width=".65" opacity=".65"/>
+  <path d="M11 135 H44 V138 H11Z" fill="#0b201f" stroke="#152627" stroke-width=".4"/>
+  <path d="M12 136 H21 L23 137 H31 L33 136 H43 M18 135 V138 M27 135 V138 M37 135 V138" stroke="#a4a375" stroke-width=".5" fill="none"/>
+  <path d="M51 135 V140 M55 135 V140 M59 135 V140 M63 135 V140 M67 135 V140 M71 135 V140 M75 135 V140" stroke="#0b1619" stroke-width="2"/>
+  <path d="M52 135 V139 M56 135 V139 M60 135 V139 M64 135 V139 M68 135 V139 M72 135 V139 M76 135 V139" stroke="#8d9b8c" stroke-width=".4"/>
+  <path d="M101 112 L104 114 M101 116 L104 118 M101 120 L104 122 M101 124 L104 126 M101 128 L104 130" stroke="#0c171a" stroke-width="1.4"/>
+  <g fill="#0b1619" stroke="#b0b7a4" stroke-width=".5"><circle cx="4" cy="106" r="1.4"/><circle cx="96" cy="108" r="1.4"/><circle cx="5" cy="132" r="1.3"/><circle cx="94" cy="132" r="1.3"/></g>
+  <path d="M3.3 105.3 L4.7 106.7 M95.3 107.3 L96.7 108.7 M4.4 131.4 L5.6 132.6 M93.4 131.4 L94.6 132.6" stroke="#82938b" stroke-width=".5"/>
+  <path d="M0 99 V3 L3 0 H98 L100 2 V99" fill="none" stroke="#c0d5c0" stroke-width=".65" opacity=".7"/>
+  <path d="M100 4 L101.3 5.3 V100 L100 99Z" fill="#607d75" opacity=".8"/>
+</svg>

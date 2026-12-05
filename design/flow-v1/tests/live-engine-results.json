@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-05",
+  "passed": true,
+  "checks": [
+    {
+      "name": "三预组合法且未知/原型属性卡ID被拒绝",
+      "ok": true
+    },
+    {
+      "name": "40卡使用第二轮数据后与原结算器一致；接口倍增另作专项验证",
+      "ok": true
+    },
+    {
+      "name": "起势公开mark恢复锁定引用，重名替换目标不误击",
+      "ok": true
+    },
+    {
+      "name": "换装继承、胜路加成、实际减益/归零/成长差分",
+      "ok": true
+    },
+    {
+      "name": "公开/私有视图隔离、rev去重、动画锁与finish幂等",
+      "ok": true
+    },
+    {
+      "name": "置换守恒、双方独立就绪、种子随机与额外抽牌",
+      "ok": true
+    },
+    {
+      "name": "三预组互打完整对局、守恒、合法轮空与真实结算",
+      "ok": true
+    },
+    {
+      "name": "主动双轮空按真实盘面结算",
+      "ok": true
+    },
+    {
+      "name": "真实局面起势占行动且不抽牌，下一次部署准确击破原目标",
+      "ok": true
+    }
+  ],
+  "probes": 2400,
+  "games": [
+    {
+      "seed": 1,
+      "left": 0,
+      "right": 0,
+      "actions": 28,
+      "total": [
+        16,
+        8
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 0,
+      "right": 1,
+      "actions": 20,
+      "total": [
+        15,
+        0
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 0,
+      "right": 2,
+      "actions": 28,
+      "total": [
+        7,
+        9
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 0,
+      "actions": 21,
+      "total": [
+        19,
+        9
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 1,
+      "actions": 27,
+      "total": [
+        21,
+        5
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 2,
+      "actions": 29,
+      "total": [
+        10,
+        15
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 0,
+      "actions": 26,
+      "total": [
+        8,
+        0
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 1,
+      "actions": 26,
+      "total": [
+        14,
+        23
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 2,
+      "actions": 28,
+      "total": [
+        8,
+        14
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 0,
+      "right": 0,
+      "actions": 25,
+      "total": [
+        11,
+        4
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 0,
+      "right": 1,
+      "actions": 22,
+      "total": [
+        8,
+        22
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 0,
+      "right": 2,
+      "actions": 28,
+      "total": [
+        5,
+        6
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 0,
+      "actions": 22,
+      "total": [
+        8,
+        12
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 1,
+      "actions": 25,
+      "total": [
+        13,
+        4
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 2,
+      "actions": 27,
+      "total": [
+        12,
+        17
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 2,
+      "right": 0,
+      "actions": 25,
+      "total": [
+        20,
+        8
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 2,
+      "right": 1,
+      "actions": 24,
+      "total": [
+        19,
+        8
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 2,
+      "right": 2,
+      "actions": 30,
+      "total": [
+        8,
+        0
+      ],
+      "winner": 0
+    }
+  ],
+  "searches": 461
+}

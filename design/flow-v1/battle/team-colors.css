@@ -1,0 +1,109 @@
+/* 阵营只改变装置与屏幕底色；范围网格仍保留金/青/绿/白的规则编码。 */
+:is(.hand-dock[data-side="0"] .card-face,.sample-wrap[data-side="0"] .card-face,.field-card.owner-0,.placement-ghost[data-side="0"] .card-face){
+  --team-rgb:255,157,59;
+  --team-line:#ffb15b;
+  --team-light:#ffe1ae;
+  --team-screen:#82451e;
+  --team-screen-dark:#291e16;
+  --team-screen-edge:#bb672c;
+  --team-readout:#57351e;
+  --team-ink:#fff1d6;
+}
+:is(.hand-dock[data-side="1"] .card-face,.sample-wrap[data-side="1"] .card-face,.field-card.owner-1,.placement-ghost[data-side="1"] .card-face){
+  --team-rgb:62,197,255;
+  --team-line:#53d4ff;
+  --team-light:#c5f5ff;
+  --team-screen:#155879;
+  --team-screen-dark:#102336;
+  --team-screen-edge:#267baf;
+  --team-readout:#164b64;
+  --team-ink:#dbf7ff;
+}
+
+/* 染色来自透明部件背后的玻璃，不对整张卡或范围符号加色相滤镜。 */
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-art{
+  border-color:var(--team-line)!important;
+  background:radial-gradient(ellipse at 52% 38%,var(--team-screen),var(--team-screen-dark) 79%)!important;
+  box-shadow:inset 0 0 0 1px var(--team-screen-edge),inset 0 0 23px rgba(var(--team-rgb),.16),0 0 4px rgba(var(--team-rgb),.26);
+}
+.field-card:is(.owner-0,.owner-1)>img{
+  border-color:var(--team-line)!important;
+  background:radial-gradient(ellipse at 52% 38%,var(--team-screen),var(--team-screen-dark) 79%);
+  box-shadow:inset 0 0 0 1px var(--team-screen-edge),0 0 4px rgba(var(--team-rgb),.25);
+}
+.field-card:is(.owner-0,.owner-1)>.art-grid{
+  border-color:var(--team-line)!important;
+  box-shadow:inset 0 0 0 1px rgba(var(--team-rgb),.3);
+}
+
+/* 底仓保留银钢材质，读数窗与边缘信号对应屏幕的阵营色。 */
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-readout{
+  background:linear-gradient(90deg,var(--team-readout),rgba(var(--team-rgb),.055) 90%);
+  box-shadow:inset 0 -1px var(--team-line),-2px 0 rgba(var(--team-rgb),.65);
+}
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-name{
+  color:var(--team-ink);
+  text-shadow:0 1px #020a0c,0 0 4px rgba(var(--team-rgb),.35);
+}
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-value{
+  color:var(--team-light);
+  text-shadow:0 0 5px rgba(var(--team-rgb),.32);
+}
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-interface-port .interface-socket{
+  --socket-light:var(--team-line);
+}
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-interface-port .socket-ring{
+  stroke:var(--team-line);
+  filter:drop-shadow(0 0 1.1px rgba(var(--team-rgb),.8));
+}
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-interface-port .edge-status-led{
+  fill:var(--team-line);stroke:var(--team-light);
+  filter:drop-shadow(0 0 1px rgba(var(--team-rgb),.8));
+}
+:is(.hand-dock[data-side] .card-face,.sample-wrap[data-side] .card-face,.field-card.owner-0,.field-card.owner-1,.placement-ghost[data-side] .card-face) .card-interface-port .socket-notch{
+  fill:var(--team-light);
+}
+.hand-dock .is-selected .card-art{box-shadow:inset 0 0 0 1px var(--team-light),0 0 7px rgba(var(--team-rgb),.5)}
+.hand-dock .is-selected .card-interface-port .socket-ring{stroke:var(--team-light);filter:drop-shadow(0 0 1.8px var(--team-line))}
+
+/* 地面接口严格读取地盘归属；场上卡的阵营变量另由 owner 类定义。 */
+.slot.ground-0{
+  --ground-signal:#ffb15b;
+  --ground-light:#ffe1ae;
+  --ground-glow:#ff9d3b;
+  --hw-live:#ffb15b;
+  --hw-dim:#784b29;
+  --hw-copper:#cc8240;
+  border-color:#f0a6599c;
+  background:linear-gradient(135deg,#4b2c1ee6,#211b17ed 78%);
+}
+.slot.ground-1{
+  --ground-signal:#53d4ff;
+  --ground-light:#c5f5ff;
+  --ground-glow:#3ec5ff;
+  --hw-live:#53d4ff;
+  --hw-dim:#245b79;
+  --hw-copper:#3a9bc0;
+  border-color:#52c9ef9c;
+  background:linear-gradient(135deg,#143c53e8,#111d2bed 78%);
+}
+.slot:is(.ground-0,.ground-1)>.slot-hardware .interface-socket{--socket-light:var(--ground-signal)}
+.slot:is(.ground-0,.ground-1)>.slot-hardware .socket-ring{
+  stroke:var(--ground-signal);
+  filter:drop-shadow(0 0 1.4px var(--ground-glow));
+}
+.slot:is(.ground-0,.ground-1)>.slot-hardware .socket-notch{fill:var(--ground-light)}
+.slot.ground-0>.slot-hardware .socket-well{fill:#21110b;stroke:#a45e2c}
+.slot.ground-1>.slot-hardware .socket-well{fill:#071b2a;stroke:#2f85a4}
+.slot.ground-0>.slot-hardware .hw-chassis{fill:#29231f;stroke:#a98760}
+.slot.ground-1>.slot-hardware .hw-chassis{fill:#172830;stroke:#5f9cb2}
+.slot.ground-0>.slot-hardware .hw-bevel{fill:#1d1916;stroke:#886544}
+.slot.ground-1>.slot-hardware .hw-bevel{fill:#101f2c;stroke:#3d708c}
+.slot.ground-0>.slot-hardware .hw-inset{fill:#1d1612}
+.slot.ground-1>.slot-hardware .hw-inset{fill:#0b1926}
+.slot:is(.ground-0,.ground-1).is-legal:not(.occupied)>.slot-hardware .socket-ring{
+  stroke:var(--ground-light);
+  filter:drop-shadow(0 0 2.3px var(--ground-glow));
+}
+.slot:is(.ground-0,.ground-1).is-legal:not(.occupied)>.slot-hardware .hw-bevel{stroke:var(--ground-light)}
+.slot:is(.ground-0,.ground-1).is-picked>.slot-hardware .socket-shell{stroke:var(--ground-light)}

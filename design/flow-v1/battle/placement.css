@@ -1,0 +1,39 @@
+/* 紧凑的手牌带，顶部给人物与棋盘留空间；选中只增加12%。 */
+.game{--hand-row-height:calc(var(--hand-width) * 1.568 + 38px);--scene-headroom:clamp(40px,6svh,100px);min-height:100svh;grid-template-rows:48px minmax(0,.55fr) auto var(--hand-row-height) minmax(0,.45fr) 30px}
+.topbar{grid-row:1}
+.arena{grid-row:3;min-height:400px;margin-top:var(--scene-headroom)}
+.hand-dock{grid-row:4;padding:0;justify-content:flex-end;isolation:isolate}
+.page-footer{grid-row:6}
+.hand{position:relative;height:100%;padding:20px 18px 16px;overflow:visible;gap:26px}
+.hand .hand-card{width:var(--hand-width);flex:0 0 var(--hand-width)}
+.hand-card{transform-origin:center bottom;transition:transform .32s cubic-bezier(.2,.75,.2,1),filter .2s;will-change:transform}
+.hand-card.is-selected,.hand-card.is-selected:hover{transform:translateY(-6px) scale(var(--inspection-scale,1.12));z-index:8;opacity:1;filter:drop-shadow(0 9px 14px #0009) drop-shadow(0 0 5px #e5c36e50)}
+.hand-dock[data-side="1"] .hand-card.is-selected{filter:drop-shadow(0 9px 14px #0009) drop-shadow(0 0 5px #7ed9df55)}
+.hand-inspection-info[hidden]{display:none}
+.hand-inspection-info{position:absolute;left:0;top:0;z-index:12;width:max-content;max-width:calc(100% - 24px);min-height:32px;padding:5px 38px 5px 10px;display:flex;align-items:center;border-left:1px solid #aedbc770;background:linear-gradient(90deg,#0c1b17e6,#11231c85);white-space:nowrap}
+.hand-inspection-info:not(.has-copy){width:32px;padding:0;border:0;background:none}
+.inspection-copy{min-width:0;line-height:1.6;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.inspector-effect,.inspector-status{display:inline;margin:0;font-size:12px;line-height:1.6;color:#edf1da}
+.inspector-effect:empty,.inspector-status:empty{display:none}
+.inspector-status{color:#f2b47a;margin-left:8px}
+.inspector-close{position:absolute;right:2px;top:2px;border:0;background:#25423455;color:#d8e6cb;width:28px;height:28px;font-size:20px}
+.has-card-inspection .selection-bar{display:none}
+/* 外层沿同一棋盘平面位移；内层抬离地面，投影保留目标格的深度线索。 */
+.placement-ghost[hidden]{display:none}
+.placement-ghost{position:absolute;left:0;top:0;z-index:14;display:block;--ghost-lift:24px;cursor:grab;touch-action:none;pointer-events:none}
+.placement-ghost.can-move{transition:transform .28s cubic-bezier(.2,.75,.2,1)}
+.placement-ghost::before{content:"";position:absolute;inset:8% 2% -6% 5%;background:#010704b8;border-radius:4px;filter:blur(7px);box-shadow:0 0 0 1px #e5c36e35;pointer-events:none}
+.placement-ghost>.card-face{position:relative;width:100%;height:100%;transform:translateY(calc(-1 * var(--ghost-lift)));box-shadow:0 2px 1px #f7e3a150,0 7px 0 -3px #141f18;filter:drop-shadow(0 0 4px #e5c36e40);pointer-events:auto;touch-action:none}
+.is-card-dragging .placement-ghost{cursor:grabbing}
+.is-card-dragging .placement-ghost>.card-face{pointer-events:none}
+.slot.is-picked{outline:2px solid #f2d783;outline-offset:3px}
+#effect-floaters{position:fixed;inset:0;z-index:25;pointer-events:none}
+.effect-floater{position:absolute;transform:translate(-50%,-100%);font:800 30px/1.15 Doto,Consolas,monospace;color:#eaffac;text-shadow:0 0 3px #fff,0 0 10px #baff508c,0 0 22px #d5ff6270,-1px 2px 2px #00110b;white-space:nowrap}
+.effect-floater.is-loss{color:#ff9986;text-shadow:0 0 3px #ffc1ab,0 0 12px #ff542eaa,0 0 20px #e3493970,-1px 2px 2px #170606}
+.has-card-inspection .preview-change{visibility:hidden}
+.score-delta{font-weight:800;color:#eaffac;text-shadow:0 0 7px #d8ff6580}
+@media(max-width:850px){.game{--scene-headroom:32px}.hand{gap:16px}}
+@media(max-width:760px){.game{grid-template-rows:46px minmax(0,.55fr) auto var(--hand-row-height) minmax(0,.45fr) 36px}.arena{min-height:390px}}
+@media(min-width:1700px) and (max-height:1100px){.game{--plane-width:min(50.3vw,925px)}}
+@media(max-width:520px){.game{--hand-width:42px;--hand-row-height:calc(var(--hand-width) * 1.568 + 56px);--scene-headroom:24px}.hand{gap:12px}.inspector-effect,.inspector-status{font-size:11px}.placement-ghost{--ghost-lift:16px}.effect-floater{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.placement-ghost.can-move,.hand-card{transition:none}}

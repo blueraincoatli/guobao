@@ -1,0 +1,217 @@
+{
+  "k": 298,
+  "s": {
+    "board": [
+      {
+        "r": 0,
+        "c": 0,
+        "owner": 0,
+        "pawns": 1,
+        "card": null
+      },
+      {
+        "r": 0,
+        "c": 1,
+        "owner": -1,
+        "pawns": 0,
+        "card": null
+      },
+      {
+        "r": 0,
+        "c": 2,
+        "owner": -1,
+        "pawns": 0,
+        "card": null
+      },
+      {
+        "r": 0,
+        "c": 3,
+        "owner": 1,
+        "pawns": 1,
+        "card": null
+      },
+      {
+        "r": 0,
+        "c": 4,
+        "owner": 1,
+        "pawns": 1,
+        "card": null
+      },
+      {
+        "r": 1,
+        "c": 0,
+        "owner": 0,
+        "pawns": 2,
+        "card": {
+          "cid": "c01",
+          "owner": 0,
+          "power": 5,
+          "bonus": 0
+        }
+      },
+      {
+        "r": 1,
+        "c": 1,
+        "owner": 1,
+        "pawns": 2,
+        "card": {
+          "cid": "c14",
+          "owner": 1,
+          "power": 6,
+          "bonus": 0
+        }
+      },
+      {
+        "r": 1,
+        "c": 2,
+        "owner": 1,
+        "pawns": 2,
+        "card": {
+          "cid": "c01",
+          "owner": 0,
+          "power": 2,
+          "bonus": 0
+        }
+      },
+      {
+        "r": 1,
+        "c": 3,
+        "owner": 1,
+        "pawns": 1,
+        "card": null
+      },
+      {
+        "r": 1,
+        "c": 4,
+        "owner": 0,
+        "pawns": 2,
+        "card": {
+          "cid": "c07",
+          "owner": 0,
+          "power": 2,
+          "bonus": 0
+        }
+      },
+      {
+        "r": 2,
+        "c": 0,
+        "owner": 0,
+        "pawns": 2,
+        "card": null
+      },
+      {
+        "r": 2,
+        "c": 1,
+        "owner": 0,
+        "pawns": 2,
+        "card": {
+          "cid": "c14",
+          "owner": 0,
+          "power": 1,
+          "bonus": 0
+        }
+      },
+      {
+        "r": 2,
+        "c": 2,
+        "owner": -1,
+        "pawns": 0,
+        "card": null
+      },
+      {
+        "r": 2,
+        "c": 3,
+        "owner": -1,
+        "pawns": 0,
+        "card": null
+      },
+      {
+        "r": 2,
+        "c": 4,
+        "owner": 1,
+        "pawns": 1,
+        "card": null
+      }
+    ],
+    "windup": [
+      null,
+      null
+    ],
+    "names": [
+      "左",
+      "右"
+    ]
+  },
+  "deep": {
+    "move": {
+      "hi": 0,
+      "ti": 8,
+      "cid": "s02"
+    },
+    "score": 14.762500000000003,
+    "immediate": 17.950000000000003,
+    "plan": {
+      "reply": {
+        "hi": 13,
+        "ti": 9,
+        "cid": "c15"
+      },
+      "follow": {
+        "hi": 0,
+        "ti": 7,
+        "cid": "c07"
+      },
+      "value": 10.450000000000003
+    },
+    "stats": {
+      "roots": 10,
+      "replies": 31,
+      "simulations": 885,
+      "depth": 3
+    }
+  },
+  "shallow": {
+    "move": {
+      "hi": 0,
+      "ti": 6,
+      "cid": "s02"
+    },
+    "score": 22.450000000000003,
+    "immediate": 22.450000000000003,
+    "plan": null,
+    "stats": {
+      "roots": 10,
+      "replies": 0,
+      "simulations": 10,
+      "depth": 1
+    }
+  },
+  "without": {
+    "move": {
+      "hi": 0,
+      "ti": 6,
+      "cid": "s02"
+    },
+    "score": 9.384375,
+    "immediate": 22.450000000000003,
+    "plan": {
+      "reply": {
+        "hi": 12,
+        "ti": 11,
+        "cid": "c11"
+      },
+      "follow": {
+        "hi": 1,
+        "ti": 8,
+        "cid": "c04"
+      },
+      "value": -4.6
+    },
+    "stats": {
+      "roots": 10,
+      "replies": 31,
+      "simulations": 885,
+      "depth": 3
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "beforeHeight": "height: 1001px;",
+      "afterHeight": "height: 1001px;",
+      "unchanged": true
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "beforeHeight": "height: 806px;",
+      "afterHeight": "height: 806px;",
+      "unchanged": true
+    }
+  ],
+  "errors": []
+}

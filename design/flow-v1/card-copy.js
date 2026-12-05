@@ -1,0 +1,29 @@
+/* 主界面只显示核心能力；完整原文与规则留在帮助。 */
+(function () {
+  'use strict';
+  window.CardCopy = { text: function (card) {
+    var e = card.eff || {}, n = e.amt;
+    var trigger = card.type === 'spell' ? '注入：' : '部署：';
+    if(card.socketBoost)return '布线：同阵营接口 +2级，中立或敌方接口按常规夺取。';
+    switch (e.type) {
+      case 'buff': return card.id==='s01'?trigger+'上、下、前方三格友牌威力 +'+n+'。':trigger + '范围内友牌威力 +' + n + '。';
+      case 'debuff': return trigger + '范围内敌牌威力 −' + n + '，归零摧毁。';
+      case 'destroy': return trigger + '摧毁范围内敌牌。';
+      case 'suppress': return trigger + '范围内敌方接口降1级。';
+      case 'nova': return trigger + '范围内所有牌威力 −' + n + '，归零摧毁。';
+      case 'mimic': return trigger + '范围内每有1张敌牌，本牌威力 +' + n + '。';
+      case 'devour': return trigger + '拆解范围内威力最高的1张友牌，获得其威力。';
+      case 'grow': return '己方配件、换装或禁装部署后，本牌威力 +' + n + '。';
+      case 'deathGrow': return '此牌在场时，每有一张其他己方牌被摧毁，本牌威力 +'+n+'。献祭、拆解也计入。';
+      case 'shield': return '免疫敌方减益、摧毁及双方过载伤害。';
+      case 'inherit': return '继承被换装牌的当前威力。';
+      case 'lane': return '赢下本路时，总分 +' + n + '。';
+      case 'laneEcho': return '部署时，同路每张其他友牌使本牌威力 +1。';
+      case 'draw': return '额外抽' + n + '张。';
+      default:
+        if(card.type==='replace')return '替换友牌，无视接口等级。';
+        var route=(card.Y||[]).map(function(o){return (o[0]<0?'上'+(-o[0]):o[0]>0?'下'+o[0]:'')+(o[1]<0?'后'+(-o[1]):o[1]>0?'前'+o[1]:'');}).join('、');
+        return (route?'布线：'+route+'。':'不布线，以威力争夺本路。')+(['c04','c08'].indexOf(card.id)>=0?'可飞线：威力 −1，改为斜上或斜下。':'');
+    }
+  }};
+}());

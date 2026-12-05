@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>义体过保 · 客厅</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="room.css">
+  <script src="game/room-client.js" defer></script>
+  <script src="room.js" defer></script>
+</head>
+<body>
+  <main class="room-shell">
+    <header><a class="room-brand" href="index.html">义体过保</a><span>客厅对战</span><button type="button" id="room-fullscreen">全屏</button></header>
+    <section id="room-main" aria-live="polite">
+      <p class="room-kicker">公共棋盘 / 私密手牌</p>
+      <h1>两部手机，一场对决。</h1>
+      <p>电脑连接投影，两位玩家用自己的手机看牌、组牌和出牌。</p>
+      <button type="button" class="btn primary" id="room-create">创建客厅</button>
+      <a class="room-back" href="index.html">返回游戏</a>
+    </section>
+    <p id="room-status" role="status"></p>
+  </main>
+</body>
+</html>

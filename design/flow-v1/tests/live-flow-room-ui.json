@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "ok": true,
+      "name": "手机配置完成进入同房间真实牌局",
+      "detail": {
+        "route": "battle",
+        "mode": "room",
+        "frame": "http://127.0.0.1:51406/battle/index.html?embedded=1&background=alley&motion=auto&room=P7VQ6B&role=player&code=697826",
+        "token": "GcZ0pa_LMSGF8JP-uFlAnahqNhgtTYTD"
+      }
+    },
+    {
+      "ok": true,
+      "name": "配置连接身份令牌保留以供新iframe恢复"
+    },
+    {
+      "ok": true,
+      "name": "服务器收到玩家实际角色配置",
+      "detail": {
+        "fighter": "baici",
+        "configured": true
+      }
+    },
+    {
+      "ok": true,
+      "name": "服务器收到合法15张实际配牌"
+    },
+    {
+      "ok": true,
+      "name": "活动局隐藏返回配置并禁用顶部配置导航"
+    },
+    {
+      "ok": true,
+      "name": "赛中点击配置仍留在原牌局，不重建连接",
+      "detail": {
+        "route": "battle",
+        "phase": "playing",
+        "hash": "#battle"
+      }
+    },
+    {
+      "ok": true,
+      "name": "终局重新允许调整配置"
+    },
+    {
+      "ok": true,
+      "name": "手机配置浏览器无脚本错误",
+      "detail": []
+    }
+  ],
+  "errors": []
+}

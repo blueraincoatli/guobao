@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>过保 · 地下拳手的三路卡牌对决</title>
+<style>
+/* SECTION: base */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  /* 自适应基准：高度主导，保证对局整屏放下；宽屏另用双栏布局 */
+  --u:clamp(0.86px, 0.16vh, 2.0px);
+  --card-w:min(calc(132 * var(--u)), 30vw);
+  --board-max:min(100%, calc(430 * var(--u)));
+}
+html,body{min-height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:#0b0e1a;color:#e8ecf8;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,255,255,.7) 50%,transparent 51%),
+    radial-gradient(1px 1px at 32% 68%,rgba(255,255,255,.5) 50%,transparent 51%),
+    radial-gradient(2px 2px at 55% 12%,rgba(160,200,255,.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 42%,rgba(255,255,255,.5) 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 78%,rgba(255,220,180,.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 45% 88%,rgba(255,255,255,.4) 50%,transparent 51%),
+    radial-gradient(1px 1px at 8% 55%,rgba(200,180,255,.5) 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 65% 62%,rgba(255,255,255,.45) 50%,transparent 51%),
+    linear-gradient(160deg,#0b0e1a 0%,#131a33 55%,#0d1024 100%);
+  background-attachment:fixed;
+}
+#app{width:100%;max-width:1600px;margin:0 auto;padding:calc(8 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u));min-width:0}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;font-size:calc(15 * var(--u));min-height:calc(42 * var(--u))}
+.hidden{display:none!important}
+/* SECTION: home */
+.logo{text-align:center;padding:calc(22 * var(--u)) 0 calc(6 * var(--u))}
+.logo h1{font-size:calc(34 * var(--u));letter-spacing:calc(8 * var(--u));background:linear-gradient(120deg,#8ec9ff,#e6d2ff 45%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.logo p{color:#9aa4c8;font-size:calc(13 * var(--u));margin-top:calc(8 * var(--u));letter-spacing:2px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(300 * var(--u))),1fr));gap:calc(12 * var(--u));margin-top:calc(24 * var(--u))}
+.menu button{padding:calc(14 * var(--u)) calc(18 * var(--u));background:linear-gradient(135deg,#1d2747,#232e57);color:#e8ecf8;border:1px solid #3a4a80;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:calc(10 * var(--u))}
+.menu button small{color:#9aa4c8;font-size:calc(12 * var(--u));text-align:right}
+.menu button.primary{background:linear-gradient(135deg,#2c4d8f,#3f3a86);border-color:#5f77c9}
+.npc-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(340 * var(--u))),1fr));gap:calc(10 * var(--u));margin-top:calc(14 * var(--u))}
+.npc-card{background:#161d38;border:1px solid #2e3a66;border-radius:calc(14 * var(--u));padding:calc(12 * var(--u)) calc(14 * var(--u));display:flex;justify-content:space-between;align-items:center;gap:calc(8 * var(--u));min-width:0}
+.npc-card .info{min-width:0}
+.npc-card .nm{font-weight:700;font-size:calc(15 * var(--u))}
+.npc-card .sub{font-size:calc(12 * var(--u));color:#9aa4c8;margin-top:3px}
+.npc-card .reward{font-size:calc(11 * var(--u));color:#ffd9a0;margin-top:3px}
+.npc-card button{padding:calc(8 * var(--u)) calc(16 * var(--u));min-height:calc(40 * var(--u));background:#2c4d8f;color:#fff;flex:none}
+.badge{font-size:calc(11 * var(--u));color:#7ce0a3;margin-left:6px}
+/* SECTION: common ui */
+.topbar{display:flex;align-items:center;gap:calc(10 * var(--u));margin-bottom:calc(14 * var(--u))}
+.topbar .back{background:#1d2747;border:1px solid #3a4a80;color:#e8ecf8;padding:calc(8 * var(--u)) calc(14 * var(--u));min-height:calc(40 * var(--u));flex:none}
+.topbar h2{font-size:calc(18 * var(--u));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{background:#141a33;border:1px solid #2a3560;border-radius:calc(14 * var(--u));padding:calc(14 * var(--u))}
+.btn-row{display:flex;gap:calc(10 * var(--u));flex-wrap:wrap;margin-top:calc(14 * var(--u))}
+.btn-row button{flex:1 1 calc(120 * var(--u));padding:calc(12 * var(--u));background:#1d2747;border:1px solid #3a4a80;color:#e8ecf8;min-width:0}
+.btn-row button.gold{background:linear-gradient(135deg,#8a6d2f,#a9853d);border-color:#d4af5e;color:#fff}
+.btn-row button.danger{background:#5a2437;border-color:#8f3a55}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#22294aee;border:1px solid #4a5a9a;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:99;max-width:90vw;text-align:center}
+/* SECTION: card & pattern */
+.mini-pattern{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;width:calc(30 * var(--u));flex:none}
+.mini-pattern i{width:calc(8 * var(--u));height:calc(8 * var(--u));border-radius:2px;background:#232b4d;display:block}
+.mini-pattern i.self{background:#e8ecf8}
+.mini-pattern i.y{background:#ffd45e}
+.mini-pattern i.r{background:#ff5e7a}
+.cardchip{background:#1a2242;border:2px solid #3a4a80;border-radius:calc(12 * var(--u));padding:calc(8 * var(--u)) calc(10 * var(--u));min-width:var(--card-w);max-width:var(--card-w);aspect-ratio:5/7;flex:none;display:flex;flex-direction:column;gap:calc(4 * var(--u));position:relative}
+.cardchip.sel{border-color:#ffd45e;box-shadow:0 0 10px rgba(255,212,94,.45)}
+.cardchip.swapSel{border-color:#7ce0a3;box-shadow:0 0 10px rgba(124,224,163,.4)}
+.cardchip .row1{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.cardchip .rank{color:#ffd45e;font-size:calc(11 * var(--u));letter-spacing:1px}
+.cardchip .pow{font-size:calc(17 * var(--u));font-weight:800;color:#8ec9ff}
+.cardchip .nm{font-size:calc(12 * var(--u));font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardchip .art{flex:1;display:flex;align-items:center;justify-content:center;font-size:calc(30 * var(--u));color:#8ec9ff;text-shadow:0 0 12px rgba(142,201,255,.35);min-height:calc(24 * var(--u))}
+.cardchip .row2{display:flex;flex-direction:column;align-items:center;gap:calc(3 * var(--u))}
+.cardchip .eff{font-size:calc(10 * var(--u));color:#ff9db0;text-align:center;line-height:1.3;width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cardchip.rar-rare{border-color:#4a6adf}
+.cardchip.rar-epic{border-color:#a259d8}
+.cardchip.rar-epic .pow{color:#e0b3ff}
+.cardchip.rar-rare .pow{color:#a3c4ff}
+.cardchip.type-spell{background:#152a2a;border-style:dashed}
+.cardchip.type-spell .rank{color:#7ce0a3}
+.cardchip.type-spell .pow{color:#7ce0a3}
+.cardchip.type-replace .rank{color:#ff8fa3}
+.cardchip.type-summon{border-color:#ffd45e;box-shadow:0 0 8px rgba(255,212,94,.3)}
+.cardchip.type-summon .rank{color:#ffd45e;font-weight:700}
+/* SECTION: battle */
+.battle-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:calc(6 * var(--u))}
+.who{font-size:13px;padding:6px 12px;border-radius:16px;background:#1d2747;border:1px solid #3a4a80}
+.who.active{border-color:#ffd45e;color:#ffd45e}
+.enemy-hand{display:flex;gap:6px;justify-content:center;margin-bottom:calc(6 * var(--u))}
+.cardback{width:34px;height:48px;border-radius:6px;background:linear-gradient(150deg,#2a3560,#1a2242);border:1px solid #4a5a9a;position:relative;overflow:hidden}
+.cardback::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5f77c9;font-size:16px}
+.board-wrap{display:flex;gap:calc(8 * var(--u));align-items:stretch;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:calc(6 * var(--u));flex:1;min-width:0;max-width:var(--board-max)}
+.tile{aspect-ratio:1/1;border-radius:calc(10 * var(--u));background:#151c36;border:2px solid #2a3560;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:2px;min-width:0;overflow:hidden}
+.tile.o0{border-color:#3f7fa8;background:linear-gradient(150deg,#12233a,#152c44)}
+.tile.o1{border-color:#a85f7f;background:linear-gradient(150deg,#2a1526,#331a2c)}
+.tile.legal{border-color:#ffd45e;box-shadow:0 0 8px rgba(255,212,94,.5);animation:pulse 1.1s infinite}
+.tile.legal.spell-anchor{border-color:#7ce0a3;box-shadow:0 0 8px rgba(124,224,163,.55);animation:none}
+.tile.legal.sacrifice{border-color:#ff5e7a;box-shadow:0 0 8px rgba(255,94,122,.6);animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 4px rgba(255,212,94,.4)}50%{box-shadow:0 0 12px rgba(255,212,94,.8)}}
+.tile .pawns{display:flex;gap:calc(2 * var(--u))}
+.tile .pawns i{width:calc(6 * var(--u));height:calc(6 * var(--u));border-radius:50%;background:#3a4a80;display:block}
+.tile.o0 .pawns i{background:#5ec8ff}
+.tile.o1 .pawns i{background:#ff7fae}
+.tile .tcard{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.tile .tcard .p{font-size:calc(17 * var(--u));font-weight:800;line-height:1.1}
+.tile.o0 .tcard .p{color:#7fd4ff}
+.tile.o1 .tcard .p{color:#ff9fc2}
+.tile .tcard .n{font-size:calc(9.5 * var(--u));color:#c8d0ea;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.tile .tcard .rk{font-size:calc(8 * var(--u));color:#ffd45e;line-height:1}
+.lane-col{display:flex;flex-direction:column;gap:calc(6 * var(--u));flex:none;width:calc(52 * var(--u))}
+.lane-box{flex:1;border-radius:calc(8 * var(--u));background:#151c36;border:1px solid #2a3560;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(11 * var(--u));gap:1px}
+.lane-box .l0{color:#7fd4ff;font-weight:700}
+.lane-box .l1{color:#ff9fc2;font-weight:700}
+.lane-box .vs{color:#5a648a;font-size:calc(9 * var(--u))}
+.hand-area{margin-top:calc(8 * var(--u))}
+.hand-scroll{display:flex;gap:calc(8 * var(--u));overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.battle-log{font-size:calc(11 * var(--u));color:#9aa4c8;margin-top:4px;min-height:calc(24 * var(--u));line-height:1.4}
+.battle-btns{display:flex;gap:calc(8 * var(--u));margin-top:calc(6 * var(--u))}
+.battle-btns button{flex:1;padding:calc(10 * var(--u));background:#1d2747;border:1px solid #3a4a80;color:#c8d0ea;font-size:calc(14 * var(--u))}
+.swap-tip{font-size:calc(12 * var(--u));color:#7ce0a3;margin-bottom:6px}
+/* SECTION: overlay & modal */
+.battle-wrap .enemy-hand{align-items:center;flex-wrap:wrap}
+.battle-wrap .battle-btns{flex-wrap:wrap}
+.battle-wrap .battle-btns button{flex:1 1 auto}
+.battle-wrap button:disabled{opacity:.48;cursor:default}
+.tile[role=button],.hand-area .cardchip[role=button]{cursor:pointer}
+.tile:focus-visible,.cardchip:focus-visible{outline:2px solid white;outline-offset:2px}
+.battle-wrap .tile.unit-preview{border-style:dashed}
+.battle-wrap .tile.chosen{border-color:#fff4ce;outline:2px solid #ffdc71;outline-offset:-4px;animation:none}
+.battle-wrap .tile.traced{box-shadow:inset 0 0 0 1px #b7976f}
+.tile.strike-entry{box-shadow:inset 0 0 0 2px #f2c66c}
+.tile.strike-target{box-shadow:inset 0 0 0 2px #ff8296}
+.tile .tcard.blue-card .p{color:#8fd7ff}
+.tile .tcard.red-card .p{color:#ffa2c3}
+.tile .p del,.lane-box del{font-size:.72em;opacity:.7;margin-right:2px}
+.tile.gain .p{color:#80ecae!important}
+.tile.loss .p{color:#ffad9b!important}
+.tile.removed .tcard{opacity:.68;background:repeating-linear-gradient(140deg,transparent 0 8px,#e9797529 9px 10px)}
+.tile.removed .n{text-decoration:line-through}
+.tile .tile-flag{pointer-events:none;position:absolute;right:1px;top:1px;background:#192537;color:#ffe08c;border-radius:3px;padding:1px 3px;font:600 clamp(9px,1.2vw,12px)/1.15 system-ui}
+.tile .tile-flag.target{color:#ffc0c7;background:#482739}
+.tile .tile-flag.territory{top:auto;bottom:1px;color:#e6f0ff;background:#25334c}
+.battle-wrap .windup-note{margin:5px auto;text-align:center;color:#ffe0a1;font-size:clamp(12px,1.5vw,16px)}
+.battle-wrap .move-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:4px 0}
+.move-tools .move-caption{font-size:clamp(12px,1.5vw,15px);color:#c8d4eb}
+.move-tools button,.handoff button{min-height:40px;padding:5px 14px;border:1px solid #a88b4d;background:#483a27;color:#fff1d2}
+.move-tools button.commit{background:#334e70;border-color:#7798bf;color:#f1f6ff}
+.battle-wrap .handoff{text-align:center;padding:14px}
+.handoff button{margin-top:10px}
+.battle-wrap .swap-tip{line-height:1.5}
+@media(min-width:1100px){.battle-wrap .board{width:clamp(320px,49vh,580px)}}
+@media(max-width:520px){
+  .enemy-hand .cardback{width:16px;height:24px}
+  .battle-wrap .who{padding:4px 7px}
+  .battle-wrap .tile .tile-flag{font-size:9px}
+  .battle-wrap .tile .tcard > span{flex-shrink:0}
+  .battle-wrap .tile .tcard .rk{font-size:7px}
+  .battle-wrap .tile .tcard .p{font-size:16px}
+  .battle-wrap .tile .tcard .n{font-size:8px}
+  .battle-wrap .move-caption{flex-basis:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.battle-wrap .tile.legal{animation:none}}
+.overlay{position:fixed;inset:0;background:rgba(5,8,18,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:calc(20 * var(--u))}
+.overlay .box{background:#161d38;border:1px solid #3a4a80;border-radius:calc(18 * var(--u));padding:calc(24 * var(--u));max-width:min(94vw,calc(520 * var(--u)));width:100%;max-height:88vh;overflow-y:auto;text-align:center}
+.overlay h3{font-size:calc(22 * var(--u));margin-bottom:calc(12 * var(--u))}
+.overlay .big-win{color:#ffd45e}
+.overlay .big-lose{color:#8ec9ff}
+.lane-result{display:flex;flex-direction:column;gap:calc(6 * var(--u));margin:calc(14 * var(--u)) 0}
+.lane-result .lr{display:flex;justify-content:space-between;background:#10162c;border-radius:calc(8 * var(--u));padding:calc(8 * var(--u)) calc(14 * var(--u));font-size:calc(14 * var(--u))}
+.lr .w0{color:#7fd4ff;font-weight:700}
+.lr .w1{color:#ff9fc2;font-weight:700}
+.reward-card{margin:calc(14 * var(--u)) auto;display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--u))}
+.reward-card .cardchip{min-width:calc(160 * var(--u));max-width:calc(160 * var(--u))}
+.modal-card{background:#1a2242;border:2px solid #4a6adf;border-radius:calc(16 * var(--u));padding:calc(16 * var(--u));margin:calc(10 * var(--u)) auto;max-width:calc(300 * var(--u));text-align:left}
+.modal-card .hd{display:flex;justify-content:space-between;align-items:center}
+.modal-card .nm2{font-size:calc(18 * var(--u));font-weight:800}
+.modal-card .pow2{font-size:calc(26 * var(--u));font-weight:800;color:#8ec9ff}
+.modal-card .desc{font-size:calc(13 * var(--u));color:#c8d0ea;margin-top:calc(10 * var(--u));line-height:1.7}
+.modal-card .flavor{font-size:calc(11 * var(--u));color:#7a84a8;margin-top:calc(8 * var(--u));font-style:italic}
+.big-pattern{display:grid;grid-template-columns:repeat(3,calc(22 * var(--u)));gap:calc(3 * var(--u));margin:calc(12 * var(--u)) auto;width:max-content}
+.big-pattern i{width:calc(22 * var(--u));height:calc(22 * var(--u));border-radius:4px;background:#232b4d;display:block}
+.big-pattern i.self{background:#e8ecf8}
+.big-pattern i.y{background:#ffd45e}
+.big-pattern i.r{background:#ff5e7a}
+/* SECTION: collection & deck */
+.coll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(140 * var(--u)),1fr));gap:calc(10 * var(--u))}
+.coll-cell{position:relative;min-width:0}
+.coll-cell .cardchip{min-width:var(--card-w);max-width:var(--card-w);width:auto;margin:0 auto}
+.coll-cell.locked .cardchip{opacity:.4;filter:grayscale(.7)}
+.coll-cell .own-tag{position:absolute;top:4px;right:6px;font-size:calc(10 * var(--u));color:#7ce0a3}
+.coll-cell .pick-tag{position:absolute;top:4px;right:6px;font-size:calc(10 * var(--u));color:#ffd45e}
+.deck-count{font-size:calc(14 * var(--u));color:#9aa4c8;margin:calc(10 * var(--u)) 0}
+.deck-count b{color:#ffd45e;font-size:calc(18 * var(--u))}
+/* SECTION: rules */
+.rules-body{font-size:calc(14 * var(--u));line-height:1.9;color:#c8d0ea}
+.rules-body h4{color:#ffd9a0;margin:calc(14 * var(--u)) 0 4px;font-size:calc(15 * var(--u))}
+.rules-body ul{padding-left:calc(18 * var(--u))}
+.rules-body li{margin:4px 0}
+@media (max-width:400px){
+  .logo h1{letter-spacing:4px}
+}
+/* 宽屏：上方大棋盘居中，下方横排竖版手牌 */
+@media (min-width:1100px){
+  #app{max-width:1500px}
+  .board-wrap{justify-content:center}
+  .board{flex:none;width:min(calc(100% - 60 * var(--u)), calc((100vh - 620px) * 1.667));max-width:none}
+  .hand-scroll{justify-content:center;overflow-x:auto}
+  .battle-btns{justify-content:center}
+  .battle-btns button{flex:0 1 calc(180 * var(--u))}
+}
+/* 公开落子演出：保留清晰的阶段标签和静态描边。 */
+.gb-motion-status{margin:6px 0 9px;padding:8px 10px;border:1px solid #f5d46a;border-radius:8px;background:#18223c;color:#fff1bb;font-size:14px;line-height:1.4;text-align:center;min-height:38px}
+.gb-motion-status.side1{border-color:#ff9fc2;color:#ffd4e4}
+.board.gb-motion-board{pointer-events:none}
+.tile.gb-motion-anchor{outline:3px solid #fff0ae;outline-offset:-4px;z-index:1;animation:gb-land .42s ease-out both}
+.tile.gb-motion-territory{outline:3px solid #f5d46a;outline-offset:-4px;animation:gb-glow .5s ease-out both}
+.tile.gb-motion-effect{outline:3px solid #9aefc0;outline-offset:-4px;animation:gb-glow .55s ease-out both}
+.tile.gb-motion-loss{outline-color:#ff94a9}
+.gb-motion-label{position:absolute;bottom:2px;left:1px;right:1px;text-align:center;background:#10182ff2;color:#fff2bb;font-size:clamp(10px,2.3vw,13px);font-weight:800;line-height:1.35;z-index:3;padding:2px 0;white-space:normal}
+.tile.gb-motion-tagged .tcard{padding-bottom:17px}
+.gb-motion-old{font-size:.7em;opacity:.65;text-decoration:line-through;margin-right:4px}
+.gb-motion-vanish .tcard{opacity:.35;filter:grayscale(1)}
+@keyframes gb-land{0%{transform:scale(.87);filter:brightness(1.7)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes gb-glow{0%{filter:brightness(1.65)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.tile.gb-motion-anchor,.tile.gb-motion-territory,.tile.gb-motion-effect{animation:none}}
+@media(max-width:420px){
+  .tile.gb-motion-tagged .tcard{padding-bottom:0}
+  .tile.gb-motion-tagged .rk{display:none}
+  .tile.gb-motion-tagged .p{position:absolute;top:1px;font-size:14px;line-height:1}
+  .tile.gb-motion-tagged .n{position:absolute;bottom:12px;font-size:8px;line-height:1}
+  .gb-motion-label{bottom:0;padding:0;font-size:9px;line-height:12px;white-space:nowrap;letter-spacing:-.3px}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="logo"><h1>过保</h1><p>正在准备牌桌……请启用 JavaScript。</p></div></div>
+<div id="overlayRoot"></div>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<script>
+"use strict";
+/* SECTION: data - cards (全原创卡表：星空主题) */
+/* Y=黄色阵地延伸(相对偏移,dc+指向敌方,右方玩家自动镜像) R=红色技能区 */
+var CARDS=[
+ {id:"c01",name:"星光步兵",rank:1,power:2,rar:"common",sym:"✦",Y:[[0,1]],R:[],flavor:"最基础的星辉单位，向前延伸一格阵地。"},
+ {id:"c02",name:"彗星雏鸟",rank:1,power:1,rar:"common",sym:"☄",Y:[[-1,0],[0,1]],R:[],flavor:"掠过星轨的幼鸟，斜向拓展领地。"},
+ {id:"c03",name:"星云蟹",rank:1,power:1,rar:"common",sym:"♋",Y:[[0,1],[1,1]],R:[],flavor:"背着星云的横行家伙，向下前方铺开阵地。"},
+ {id:"c04",name:"北斗小熊",rank:1,power:3,rar:"common",sym:"✧",Y:[[0,1]],R:[],flavor:"小熊座的心跳，朴实的三点星光。"},
+ {id:"c05",name:"星芒鳐",rank:1,power:1,rar:"common",sym:"✺",Y:[[0,1]],R:[[-1,1]],eff:{type:"buff",amt:2},flavor:"部署时，红区内的友方卡牌威力+2。"},
+ {id:"c06",name:"暗流星",rank:2,power:3,rar:"common",sym:"☀",Y:[[0,1]],R:[[1,1]],eff:{type:"debuff",amt:2},flavor:"部署时，红区内的敌方卡牌威力-2（降到0则被摧毁）。"},
+ {id:"c13",name:"星尘散布者",rank:1,power:1,rar:"common",sym:"✵",Y:[[0,1]],R:[[-1,1],[1,1]],eff:{type:"debuff",amt:1},flavor:"部署时，红区内的敌方卡牌威力-1（降到0则被摧毁）。"},
+ {id:"c14",name:"双星之影",rank:1,power:2,rar:"common",sym:"⚹",Y:[[0,1],[0,-1]],R:[],flavor:"同时向前后铺开阵地的双子暗影。"},
+ {id:"c07",name:"蚀之守望者",rank:2,power:4,rar:"rare",sym:"◐",Y:[[0,1],[1,0]],R:[],flavor:"凝视日蚀的哨兵，纵向与前方同时拓阵。"},
+ {id:"c08",name:"冠卫兵",rank:2,power:5,rar:"rare",sym:"♆",Y:[[0,1]],R:[],flavor:"守护星冠的重装卫士，威力扎实。"},
+ {id:"c09",name:"虚空潜行者",rank:1,power:3,rar:"rare",sym:"⚝",Y:[],R:[],flavor:"不拓展任何阵地的孤高刺客，低耗高威。"},
+ {id:"c10",name:"星潮歌者",rank:2,power:2,rar:"rare",sym:"♒",Y:[[0,1]],R:[],eff:{type:"lane",amt:4},flavor:"所在车道获胜时，你的总分额外+4。"},
+ {id:"c11",name:"脉冲星机关",rank:2,power:2,rar:"rare",sym:"✹",Y:[[0,1],[-1,1]],R:[[1,1]],eff:{type:"buff",amt:2},flavor:"部署时，红区内的友方卡牌威力+2。"},
+ {id:"c15",name:"中子核骑士",rank:2,power:4,rar:"rare",sym:"⚔",Y:[[0,1],[1,0],[-1,0]],R:[],flavor:"致密如中子星的骑士，纵向全线推进。"},
+ {id:"c19",name:"流星雨指挥使",rank:2,power:4,rar:"rare",sym:"☄",Y:[[0,1]],R:[[-1,1],[1,1]],eff:{type:"buff",amt:1},flavor:"部署时，红区内的友方卡牌威力+1。"},
+ {id:"c21",name:"冠冕狮鹫",rank:2,power:3,rar:"rare",sym:"♌",Y:[[-1,1]],R:[[1,1]],eff:{type:"buff",amt:2},flavor:"部署时，红区内的友方卡牌威力+2。"},
+ {id:"c12",name:"极光祭司",rank:2,power:3,rar:"epic",sym:"❂",Y:[[0,1],[-1,0]],R:[[-1,1]],eff:{type:"buff",amt:3},flavor:"部署时，红区内的友方卡牌威力+3。"},
+ {id:"c16",name:"超新星巨像",rank:3,power:6,rar:"epic",sym:"✷",Y:[[0,1]],R:[],flavor:"恒星临终的怒吼，需要三级阵地才能召唤。"},
+ {id:"c17",name:"黑洞捕食者",rank:3,power:3,rar:"epic",sym:"●",Y:[[0,1]],R:[[1,1]],eff:{type:"destroy",amt:0},flavor:"部署时，摧毁红区内的一张敌方卡牌。"},
+ {id:"c18",name:"银河巨鲸",rank:3,power:5,rar:"epic",sym:"♓",Y:[[0,1],[-1,1],[1,1]],R:[],flavor:"横渡银河的巨影，一次吞下三格前方阵地。"},
+ {id:"c20",name:"事件视界",rank:3,power:2,rar:"epic",sym:"◉",Y:[[0,1]],R:[[-1,1],[1,1]],eff:{type:"debuff",amt:3},flavor:"部署时，红区内的敌方卡牌威力-3（降到0则被摧毁）。"},
+ {id:"c22",name:"群星之冠",rank:3,power:7,rar:"epic",sym:"♛",Y:[[0,1]],R:[],flavor:"传说中的星冠本体，七点威光无可匹敌。"},
+ {id:"c23",name:"星际赌徒",rank:2,power:2,rar:"rare",sym:"⚄",Y:[[0,1]],R:[],eff:{type:"draw",amt:1},flavor:"部署时，额外从牌组抽1张牌。"},
+ {id:"c24",name:"重力井",rank:2,power:2,rar:"rare",sym:"⊛",Y:[[0,1]],R:[[-1,1],[1,1]],eff:{type:"suppress",amt:1},flavor:"部署时，红区内敌方阵地棋子-1（降到0变为中立）。"},
+ {id:"c25",name:"成长星核",rank:1,power:1,rar:"rare",sym:"✚",Y:[[0,1]],R:[],eff:{type:"grow",amt:1},flavor:"此后你每部署一张卡牌，这张卡威力+1。"},
+ {id:"c26",name:"圣盾卫星",rank:2,power:3,rar:"rare",sym:"⛨",Y:[[0,1],[-1,0]],R:[],eff:{type:"shield",amt:0},flavor:"这张卡免疫敌方技能效果（减益/摧毁/超新星）。"},
+ {id:"c27",name:"吞噬星云",rank:2,power:2,rar:"epic",sym:"☍",Y:[[0,1]],R:[[-1,1],[1,1]],eff:{type:"devour",amt:0},flavor:"部署时，摧毁红区内威力最高的一张友方卡牌，这张卡威力+被吞噬卡的威力。"},
+ {id:"c28",name:"超新星引爆",rank:3,power:4,rar:"epic",sym:"✸",Y:[[0,1]],R:[[-1,1],[0,1],[1,1]],eff:{type:"nova",amt:2},flavor:"部署时，红区内所有卡牌（不分敌我）威力-2，降到0则被摧毁。"},
+ {id:"c29",name:"日冕反射者",rank:2,power:3,rar:"epic",sym:"⚊",Y:[[0,1]],R:[[0,1],[1,1]],eff:{type:"mimic",amt:2},flavor:"部署时，红区内每有一张敌方卡牌，这张卡威力+2。"},
+ {id:"c30",name:"星震仪",rank:2,power:1,rar:"common",sym:"〰",Y:[],R:[[-1,1],[0,1],[1,1]],eff:{type:"suppress",amt:1},flavor:"部署时，红区内敌方阵地棋子-1（降到0变为中立）。不延伸阵地。"},
+ {id:"c31",name:"星云幻象",rank:1,power:1,rar:"common",sym:"☁",Y:[[0,1]],R:[],eff:{type:"draw",amt:1},flavor:"部署时，额外从牌组抽1张牌。"},
+ {id:"c32",name:"熵能守护兽",rank:3,power:6,rar:"epic",sym:"⚕",Y:[[0,1],[1,0],[-1,0]],R:[],eff:{type:"shield",amt:0},flavor:"免疫敌方技能效果的高威力守护兽。"},
+ /* 法术牌 spell：不占格、不延伸阵地，只按红区结算，以目标格为锚点 */
+ {id:"s01",type:"spell",name:"星潮涨落",rank:0,power:0,rar:"common",sym:"≋",Y:[],R:[[-1,0],[0,-1],[0,1],[1,0]],eff:{type:"buff",amt:2},flavor:"法术：以己方一个阵地为锚点，相邻四格的友方卡牌威力+2。不占格。"},
+ {id:"s02",type:"spell",name:"陨星坠落",rank:0,power:0,rar:"rare",sym:"☄",Y:[],R:[[-1,0],[0,-1],[0,1],[1,0]],eff:{type:"debuff",amt:2},flavor:"法术：以己方一个阵地为锚点，相邻四格的敌方卡牌威力-2，归零则摧毁。不占格。"},
+ {id:"s03",type:"spell",name:"引力回响",rank:0,power:0,rar:"rare",sym:"◎",Y:[],R:[[-1,0],[0,-1],[0,1],[1,0]],eff:{type:"suppress",amt:1},flavor:"法术：以己方一个阵地为锚点，相邻四格的敌方阵地棋子-1，归零变中立。不占格。"},
+ {id:"s04",type:"spell",name:"星图重绘",rank:0,power:0,rar:"common",sym:"✎",Y:[],R:[],eff:{type:"draw",amt:2},flavor:"法术：任意己方阵地为锚点，抽2张牌。不占格、不延伸阵地。"},
+ /* 献祭牌 replace：摧毁己方一张卡，在该格直接落位，无视阵地等级 */
+ {id:"r01",type:"replace",name:"星屑转生",rank:0,power:4,rar:"rare",sym:"♻",Y:[[0,1]],R:[],flavor:"献祭：摧毁己方任意一张卡牌并在该格落位（无视阵地等级），向前延伸一格阵地。"},
+ {id:"r02",type:"replace",name:"星核裂变",rank:0,power:1,rar:"epic",sym:"⚛",Y:[[0,1]],R:[],eff:{type:"inherit",amt:0},flavor:"献祭：摧毁己方一张卡并在该格落位，威力+被献祭卡的威力。"},
+ {id:"r03",type:"replace",name:"超新星余烬",rank:0,power:3,rar:"epic",sym:"✹",Y:[[0,1]],R:[],eff:{type:"inherit",amt:0},flavor:"献祭：摧毁己方一张卡并在该格落位，威力+被献祭卡的威力，向前延伸一格阵地。"},
+ /* 召唤牌 summon：整套牌组限1张，需三级阵地 */
+ {id:"u01",type:"summon",name:"星冕降临",rank:3,power:5,rar:"epic",sym:"♕",Y:[[0,1]],R:[[-1,0],[0,-1],[0,1],[1,0]],eff:{type:"nova",amt:2},flavor:"召唤（限1张）：十字范围内所有卡牌威力-2，归零则摧毁。圣盾免疫。"},
+ {id:"u02",type:"summon",name:"银河回响",rank:3,power:4,rar:"epic",sym:"♬",Y:[[0,1],[-1,1],[1,1]],R:[],eff:{type:"laneEcho",amt:0},flavor:"召唤（限1张）：本车道每有一张己方卡牌，本卡威力+1。"}
+];
+var CMAP={};
+CARDS.forEach(function(c){if(!c.type)c.type="unit";CMAP[c.id]=c;});
+function maxCopies(card){if(card.type==="summon")return 1;return card.rar==="epic"?1:2;}
+/* 召唤牌：整套牌组合计只能带 1 张（不同召唤牌也互斥） */
+function summonCount(counts){
+  var n=0;
+  Object.keys(counts).forEach(function(id){
+    if(CMAP[id]&&CMAP[id].type==="summon")n+=counts[id];
+  });
+  return n;
+}
+var STARTER=["c01","c01","c02","c02","c03","c03","c04","c04","c05","c13","c14","c06","c07","c08","c11"];
+/* 借用预组只属于当前试打，不写收藏、牌组槽或奖励进度。 */
+var STYLE_DECKS=[
+ {id:"territory",name:"抢地 · 三线突进",desc:"雏鸟、星云蟹与双星铺路，中子核骑士接续拓地；抢入口，比堆单路更重要。",cards:["c01","c01","c02","c02","c03","c03","c14","c14","c04","c04","c15","c15","c24","s03","c18"]},
+ {id:"enhance",name:"强化 · 星核共振",desc:"先放成长星核，再部署积累威力；把主力放进星芒鳐、脉冲机关和法术的增益区。",cards:["c01","c01","c04","c04","c03","c03","c25","c25","c05","c05","c11","c11","c12","s01","s01"]},
+ {id:"rebuild",name:"献祭 · 余烬重开",desc:"用旧单位作献祭入口，再次向前拓地；裂变和余烬继承威力，陨星能清除敌牌准备跳板。",cards:["c01","c01","c02","c02","c03","c03","c14","c14","c04","r01","r01","r02","r03","s02","c07"]}
+];
+/* SECTION: data - npc */
+var NPCS=[
+ {name:"凛 · 见习占卜师",diff:1,deck:["c01","c01","c02","c02","c03","c03","c04","c04","c05","c13","c06","c14","c14","c31","c25"],reward:"c09",desc:"刚学会看星象的少女，出牌随性。"},
+ {name:"凯特 · 流浪佣兵",diff:2,deck:["c01","c01","c03","c03","c04","c09","c09","c13","c14","c14","c07","c08","s01","r01","c23"],reward:"c10",desc:"在各星港间流浪的老手，稳扎稳打，会用星潮法术。"},
+ {name:"薇 · 星读学者",diff:2,deck:["c01","c04","c04","c05","c05","c13","c14","c31","c06","c07","c10","s02","s04","r02","c26"],reward:"c12",desc:"计算过一万场对局的学者，擅长增益连携与献祭转生。"},
+ {name:"塞蕾娜 · 冠冕冠军",diff:3,deck:["c01","c04","c09","c09","c14","c25","c31","c07","c08","s03","r03","c28","c29","c16","u01"],reward:"c22",desc:"现役星冠赛冠军，手握召唤牌「星冕降临」。"}
+];
+/* 保留四位 NPC 的原索引、名字、难度和首胜奖励。 */
+[0,1,2].forEach(function(i){NPCS[i].deck=STYLE_DECKS[i].cards.slice();NPCS[i].desc=STYLE_DECKS[i].name+"："+STYLE_DECKS[i].desc;});
+var DROP_POOL=["c11","c13","c14","c15","c16","c17","c18","c19","c20","c21","c23","c24","c25","c26","c27","c28","c29","c30","c31","c32","s01","s02","s03","s04","r01","r02","r03","u01","u02"];
+/* SECTION: save */
+var SAVE_KEY="starlane_save_v1";
+function uniq(a){var seen={},out=[];a.forEach(function(x){if(!seen[x]){seen[x]=1;out.push(x);}});return out;}
+var DECK_SLOTS=6;
+function migrateDecks(s){
+  if(!s.decks||!s.decks.length){
+    s.decks=[];
+    for(var i=0;i<DECK_SLOTS;i++)s.decks.push({name:"牌组"+(i+1),cards:i===0?(s.deck||[]).slice():[]});
+  }
+  while(s.decks.length<DECK_SLOTS)s.decks.push({name:"牌组"+(s.decks.length+1),cards:[]});
+  if(s.deckSlot===undefined||s.deckSlot<0||s.deckSlot>=DECK_SLOTS)s.deckSlot=0;
+  s.deck=s.decks[s.deckSlot].cards;
+  return s;
+}
+function curDeck(){return SAVE.decks[SAVE.deckSlot].cards;}
+function loadSave(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(raw){var s=JSON.parse(raw);if(s&&s.owned&&s.owned.length){if(s.dust===undefined)s.dust=0;if(s.seenPacks===undefined)s.seenPacks=0;return migrateDecks(s);}}
+  }catch(e){}
+  return migrateDecks({owned:uniq(STARTER),deck:STARTER.slice(),wins:{},firstWin:{},dust:0,seenPacks:0});
+}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}}
+var SAVE=loadSave();
+/* SECTION: utils */
+function E(tag,cls,txt){var el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined&&txt!==null)el.textContent=txt;return el;}
+function shuffle(a){var arr=a.slice();for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+function toast(msg){
+  var root=document.getElementById("toastRoot");
+  root.textContent="";
+  var t=E("div","toast",msg);root.appendChild(t);
+  clearTimeout(toast._tm);toast._tm=setTimeout(function(){t.remove();},2200);
+}
+var app=document.getElementById("app");
+function show(el){app.textContent="";app.appendChild(el);}
+/* SECTION: card render helpers */
+function patternCells(card,big){
+  var wrap=E("div",big?"big-pattern":"mini-pattern");
+  var yset={},rset={};
+  card.Y.forEach(function(o){yset[o[0]+","+o[1]]=1;});
+  card.R.forEach(function(o){rset[o[0]+","+o[1]]=1;});
+  for(var dr=-1;dr<=1;dr++){
+    for(var dc=-1;dc<=1;dc++){
+      var cell=E("i");
+      var k=dr+","+dc;
+      if(dr===0&&dc===0)cell.className="self";
+      else if(yset[k])cell.className="y";
+      else if(rset[k])cell.className="r";
+      wrap.appendChild(cell);
+    }
+  }
+  return wrap;
+}
+function rankDots(rank){var s="";for(var i=0;i<rank;i++)s+="●";return s;}
+function cardChip(cid,cls){
+  var c=CMAP[cid];
+  var chip=E("div","cardchip rar-"+c.rar+" type-"+(c.type||"unit")+(cls?" "+cls:""));
+  var r1=E("div","row1");
+  r1.appendChild(E("span","rank",c.type==="spell"?"法术":(c.type==="replace"?"献祭":(c.type==="summon"?"召唤":"")+rankDots(c.rank))));
+  r1.appendChild(E("span","pow",c.type==="spell"?"—":String(c.power)));
+  chip.appendChild(r1);
+  var nm=E("div","nm",c.sym+" "+c.name);chip.appendChild(nm);
+  chip.appendChild(E("div","art",c.sym));
+  var r2=E("div","row2");
+  r2.appendChild(patternCells(c,false));
+  if(c.eff)r2.appendChild(E("span","eff",effText(c)));
+  else if(c.type==="replace")r2.appendChild(E("span","eff","毁己方卡落位"));
+  chip.appendChild(r2);
+  chip.dataset.cid=cid;
+  return chip;
+}
+function effText(c){
+  if(!c.eff)return"";
+  if(c.eff.type==="buff")return"友军威力+"+c.eff.amt;
+  if(c.eff.type==="debuff")return"敌军威力-"+c.eff.amt;
+  if(c.eff.type==="destroy")return"摧毁敌军";
+  if(c.eff.type==="lane")return"胜道总分+"+c.eff.amt;
+  if(c.eff.type==="draw")return"抽"+c.eff.amt+"张";
+  if(c.eff.type==="suppress")return"敌阵地棋子-1";
+  if(c.eff.type==="grow")return"每次部署威力+1";
+  if(c.eff.type==="shield")return"免疫敌方技能";
+  if(c.eff.type==="devour")return"吞噬友军获威力";
+  if(c.eff.type==="nova")return"红区全员-"+c.eff.amt;
+  if(c.eff.type==="mimic")return"每敌军+"+c.eff.amt+"威力";
+  if(c.eff.type==="inherit")return"继承献祭卡威力";
+  if(c.eff.type==="laneEcho")return"本道每友军+1";
+  return"";
+}
+function cardModal(cid){
+  var c=CMAP[cid];
+  var root=document.getElementById("modalRoot");
+  root.textContent="";
+  var ov=E("div","overlay");
+  var box=E("div","box");
+  var mc=E("div","modal-card");
+  var hd=E("div","hd");
+  hd.appendChild(E("span","nm2",c.sym+" "+c.name));
+  hd.appendChild(E("span","pow2",String(c.power)));
+  mc.appendChild(hd);
+  mc.appendChild(E("div","rank",(c.type==="spell"?"法术牌":(c.type==="replace"?"献祭牌":(c.type==="summon"?"召唤牌（限1张）":"等级 "+"●".repeat(c.rank))))+"　稀有度："+({common:"普通",rare:"稀有",epic:"史诗"})[c.rar]));
+  mc.appendChild(patternCells(c,true));
+  var desc;
+  if(c.type==="spell"){
+    desc="法术牌：不占格、不延伸阵地。选己方任意阵地格作为锚点施放";
+    if(c.R.length)desc+="，红色区域相对锚点生效";
+    desc+="。";
+  }else if(c.type==="replace"){
+    desc="献祭牌：点己方场上任意一张卡，将其摧毁并在该格落位，无视阵地等级。威力 "+c.power;
+  }else{
+    desc="威力 "+c.power+" · 等级 "+c.rank+"（需放置在棋子数≥等级的己方"+(c.type==="summon"?"":"")+"空阵地上）";
+    if(c.type==="summon")desc+="。召唤牌：整套牌组只能带 1 张";
+  }
+  if(c.Y.length)desc+="。放置后向黄色区域延伸1枚己方棋子（覆盖敌方棋子时保留数量）";
+  if(c.eff)desc+="。技能："+c.flavor;
+  mc.appendChild(E("div","desc",desc));
+  mc.appendChild(E("div","flavor",c.flavor));
+  box.appendChild(mc);
+  var btn=E("button",null,"关闭");
+  btn.style.cssText="background:#2c4d8f;color:#fff;padding:10px 30px";
+  btn.onclick=function(){root.textContent="";};
+  box.appendChild(btn);
+  ov.appendChild(box);
+  ov.onclick=function(e){if(e.target===ov)root.textContent="";};
+  root.appendChild(ov);
+}
+/* SECTION: screen home */
+function renderHome(){
+  cancelBattleWork();
+  if(typeof NET!=="undefined")NET.ignoreBattle=true;
+  G=null;
+  var wrap=E("div");
+  var logo=E("div","logo");
+  logo.appendChild(E("h1",null,"过保"));
+  logo.appendChild(E("p",null,"地下拳手的三路卡牌对决"));
+  wrap.appendChild(logo);
+  var menu=E("div","menu");
+  var practice=E("button","primary");
+  practice.appendChild(E("span",null,"先打一手"));
+  practice.appendChild(E("small",null,"白瓷盯上了你的主力。一张 1 分牌，能救一张 5 分牌吗？"));
+  practice.onclick=startPractice;
+  menu.appendChild(practice);
+  var styles=E("button");
+  styles.appendChild(E("span",null,"三种打法试打"));
+  styles.appendChild(E("small",null,"借用抢地、强化或献祭预组，任选对手，不改收藏和存档"));
+  styles.onclick=renderStyleTrial;
+  menu.appendChild(styles);
+  var b1=E("button");
+  b1.appendChild(E("span",null,"⚔ 单人征战"));
+  b1.appendChild(E("small",null,"挑战星港牌手，赢取新卡牌"));
+  b1.onclick=function(){renderNpcList();};
+  menu.appendChild(b1);
+  var b2=E("button");
+  b2.appendChild(E("span",null,"👥 双人同屏对战"));
+  b2.appendChild(E("small",null,"共用一台设备，轮流出牌与起势"));
+  b2.onclick=function(){startBattle("pvp",-1);};
+  menu.appendChild(b2);
+  var bNet=E("button");
+  bNet.appendChild(E("span",null,"📺 联机 · 客厅模式"));
+  bNet.appendChild(E("small",null,"手机私密手牌 + 电视投屏观战"));
+  bNet.onclick=renderLobby;
+  menu.appendChild(bNet);
+  var b3=E("button");
+  b3.appendChild(E("span",null,"🃏 我的收藏"));
+  b3.appendChild(E("small",null,"已获得 "+SAVE.owned.length+" / "+CARDS.length+" 张"));
+  b3.onclick=renderCollection;
+  menu.appendChild(b3);
+  var bShop=E("button");
+  bShop.appendChild(E("span",null,"✧ 星尘商店"));
+  bShop.appendChild(E("small",null,"用胜场星尘兑换 / 开包获取新卡（余额 "+SAVE.dust+"）"));
+  bShop.onclick=renderShop;
+  menu.appendChild(bShop);
+  var b4=E("button");
+  b4.appendChild(E("span",null,"🛠 牌组编辑"));
+  b4.appendChild(E("small",null,"当前牌组 "+SAVE.deck.length+" / 15 张"));
+  b4.onclick=renderDeck;
+  menu.appendChild(b4);
+  var b5=E("button");
+  b5.appendChild(E("span",null,"📖 规则说明"));
+  b5.appendChild(E("small",null,"三分钟学会过保"));
+  b5.onclick=renderRules;
+  menu.appendChild(b5);
+  wrap.appendChild(menu);
+  var note=E("p",null,"机制试玩 · 沿用《星冠对决》牌组和本机收藏");
+  note.style.cssText="text-align:center;color:#5a648a;font-size:11px;margin-top:26px";
+  wrap.appendChild(note);
+  show(wrap);
+}
+function topbar(title){
+  var bar=E("div","topbar");
+  var back=E("button","back","← 返回");
+  back.onclick=renderHome;
+  bar.appendChild(back);
+  bar.appendChild(E("h2",null,title));
+  return bar;
+}
+/* SECTION: screen npc list */
+function startPractice(){
+  startBattle("ai",1,{practice:true});
+}
+function setupPractice(game){
+  game.practice=true;
+  game.practiceOpening=true;
+  game.names=["你","白瓷"];
+  game.swapDone=[true,true];
+  game.hands=[["c03","c04","r01","c14","s01"],["c04","c02","c06","r01","c01"]];
+  game.decks=[
+    ["c01","c02","c03","c05","c06","c07","c11"],
+    ["c02","c03","c04","c05","c07","c13","c09"]
+  ];
+  function ground(index,side,level){
+    game.board[index].owner=side;
+    game.board[index].pawns=level;
+  }
+  function field(index,side,cid){
+    var card=CMAP[cid];
+    ground(index,side,card.rank);
+    game.board[index].card={cid:cid,owner:side,power:card.power,bonus:0};
+  }
+  field(1,0,"c01");
+  field(7,0,"c08");
+  field(10,0,"c04");
+  field(4,1,"c14");
+  field(9,1,"c08");
+  field(12,1,"c01"); /* 留出下路右端，避免救牌后只剩一个可被封死的入口。 */
+  ground(2,0,1);
+  ground(6,0,1);
+  ground(8,1,1);
+  ground(11,0,1);
+  ground(13,1,1);
+  game.windup[1]={ti:8,target:7,lockedCard:game.board[7].card};
+  game.windupSpent[1]=true;
+  game.log=["白瓷已经起势，目标是你中路的冠卫兵。轮到你。"];
+}
+function renderNpcList(){
+  var wrap=E("div");
+  wrap.appendChild(topbar("单人征战 · 选择对手"));
+  var drow=E("div","btn-row");
+  drow.style.marginTop="0";
+  var dbtn=E("button",null,"🛠 先编辑我的牌组（"+SAVE.deck.length+"/15张）");
+  dbtn.onclick=renderDeck;
+  drow.appendChild(dbtn);
+  wrap.appendChild(drow);
+  var list=E("div","npc-list");
+  NPCS.forEach(function(npc,idx){
+    var card=E("div","npc-card");
+    var info=E("div","info");
+    var nm=E("div");
+    nm.appendChild(E("span","nm",npc.name));
+    var w=SAVE.wins["npc"+idx]||0;
+    if(w>0)nm.appendChild(E("span","badge","胜"+w+"场"));
+    info.appendChild(nm);
+    info.appendChild(E("div","sub",npc.desc+"　难度 "+"★".repeat(npc.diff)));
+    var rw=CMAP[npc.reward];
+    info.appendChild(E("div","reward",SAVE.firstWin["npc"+idx]?"首胜奖励已获得":"首胜奖励："+rw.sym+" "+rw.name));
+    card.appendChild(info);
+    var b=E("button",null,"挑战");
+    b.onclick=function(){startBattle("ai",idx);};
+    card.appendChild(b);
+    list.appendChild(card);
+  });
+  wrap.appendChild(list);
+  var tip=E("p",null,"提示：胜利有几率额外掉落未拥有的卡牌。先去「牌组编辑」凑一套 15 张的牌组会更强。");
+  tip.style.cssText="color:#9aa4c8;font-size:12px;margin-top:14px;line-height:1.7";
+  wrap.appendChild(tip);
+  show(wrap);
+}
+function renderStyleTrial(){
+  var wrap=E("div");wrap.appendChild(topbar("三种打法试打"));
+  wrap.appendChild(E("p",null,"每副15张，临时借用全部所需卡牌。试打不发奖励、不写入六个牌组槽。"));
+  var list=E("div","npc-list");
+  STYLE_DECKS.forEach(function(style,si){
+    var box=E("div","npc-card"),info=E("div","info");
+    info.appendChild(E("div","nm",style.name));
+    info.appendChild(E("div","sub",style.desc));
+    var counts={};style.cards.forEach(function(id){counts[id]=(counts[id]||0)+1;});
+    info.appendChild(E("div","sub",Object.keys(counts).map(function(id){return CMAP[id].name+" ×"+counts[id];}).join("、")));
+    var row=E("div","btn-row");
+    NPCS.forEach(function(npc,ni){
+      var b=E("button",null,"挑战"+npc.name.split(" · ")[0]);
+      b.onclick=function(){startStyleTrial(si,ni);};row.appendChild(b);
+    });
+    info.appendChild(row);box.appendChild(info);list.appendChild(box);
+  });
+  wrap.appendChild(list);show(wrap);
+}
+function startStyleTrial(styleIndex,npcIndex){
+  if(!STYLE_DECKS[styleIndex]||!NPCS[npcIndex])return;
+  startBattle("ai",npcIndex,{trialStyle:styleIndex,p0:STYLE_DECKS[styleIndex].cards});
+}
+/* SECTION: screen collection */
+function renderCollection(){
+  var wrap=E("div");
+  wrap.appendChild(topbar("我的收藏（"+SAVE.owned.length+"/"+CARDS.length+"）"));
+  var grid=E("div","coll-grid");
+  CARDS.forEach(function(c){
+    var owned=SAVE.owned.indexOf(c.id)>=0;
+    var cell=E("div","coll-cell"+(owned?"":" locked"));
+    var chip=cardChip(c.id);
+    chip.onclick=function(){cardModal(c.id);};
+    cell.appendChild(chip);
+    cell.appendChild(E("span","own-tag",owned?"已拥有":"未获得"));
+    grid.appendChild(cell);
+  });
+  wrap.appendChild(grid);
+  show(wrap);
+}
+/* SECTION: screen shop */
+var PRICE={common:80,rare:180,epic:350};
+function cardPrice(c){return c.type==="summon"?500:PRICE[c.rar];}
+var PACK_COST=160;
+function buyCard(cid){
+  if(SAVE.owned.indexOf(cid)>=0){toast("这张卡你已经有了");return;}
+  var p=cardPrice(CMAP[cid]);
+  if((SAVE.dust||0)<p){toast("星尘不足，还需 "+(p-SAVE.dust)+"（打赢对局可获得星尘）");return;}
+  SAVE.dust-=p;SAVE.owned.push(cid);persist();
+  toast("兑换成功："+CMAP[cid].sym+CMAP[cid].name+"（-"+p+" 星尘）");
+  renderShop();
+}
+function buyPack(){
+  if((SAVE.dust||0)<PACK_COST){toast("星尘不足，一个卡包需要 "+PACK_COST+" 星尘");return;}
+  var un=CARDS.filter(function(c){return SAVE.owned.indexOf(c.id)<0;});
+  if(!un.length){toast("你已经集齐全部卡牌，无需开包");return;}
+  SAVE.dust-=PACK_COST;SAVE.seenPacks=(SAVE.seenPacks||0)+1;
+  var w={common:55,rare:35,epic:10};
+  var tier,rolled=Math.random()*100;
+  if(rolled<w.epic&&un.some(function(c){return c.rar==="epic";}))tier="epic";
+  else if(rolled<w.epic+w.rare&&un.some(function(c){return c.rar==="rare";}))tier="rare";
+  else tier="common";
+  var pickPool=un.filter(function(c){return c.rar===tier;});
+  if(!pickPool.length)pickPool=un;
+  var got=pickPool[Math.floor(Math.random()*pickPool.length)];
+  SAVE.owned.push(got.id);persist();
+  toast("开包！获得 "+got.sym+got.name+"（"+({common:"普通",rare:"稀有",epic:"史诗"})[got.rar]+"）");
+  renderShop();
+}
+function renderShop(){
+  var wrap=E("div");
+  wrap.appendChild(topbar("星尘商店"));
+  var bal=E("div","deck-count");
+  bal.appendChild(E("b",null,"✧ "+SAVE.dust));
+  bal.appendChild(document.createTextNode(" 星尘 · 胜场 "+(60+20*1)+"~"+(60+20*3)+" · 败场 15 · 平局 30"));
+  wrap.appendChild(bal);
+  var pkRow=E("div","btn-row");pkRow.style.marginTop="0";
+  var pkBtn=E("button","gold","开一个星尘卡包（"+PACK_COST+"）");
+  pkBtn.onclick=buyPack;
+  pkRow.appendChild(pkBtn);wrap.appendChild(pkRow);
+  wrap.appendChild(E("div","swap-tip","卡包开出你没有的卡：55%普通 / 35%稀有 / 10%史诗。也可以直接按下面的价格指定兑换。"));
+  var grid=E("div","coll-grid");
+  CARDS.forEach(function(c){
+    if(SAVE.owned.indexOf(c.id)>=0)return;
+    var cell=E("div","coll-cell locked");
+    var chip=cardChip(c.id);
+    chip.onclick=function(){cardModal(c.id);};
+    cell.appendChild(chip);
+    var b=E("button",null,"✧ "+cardPrice(c));
+    b.style.cssText="width:100%;margin-top:6px;min-height:34px;font-size:12px";
+    b.onclick=function(){buyCard(c.id);};
+    cell.appendChild(b);
+    grid.appendChild(cell);
+  });
+  if(!grid.childNodes.length)grid.appendChild(E("p",null,"全部卡牌已集齐！"));
+  wrap.appendChild(grid);
+  show(wrap);
+}
+/* SECTION: screen deck */
+function buildDeckFromCounts(counts){
+  var deck=[];
+  Object.keys(counts).forEach(function(id){
+    for(var i=0;i<counts[id];i++)deck.push(id);
+  });
+  return deck;
+}
+function renderDeck(){
+  var wrap=E("div");
+  wrap.appendChild(topbar("牌组编辑"));
+  var slotRow=E("div","btn-row");slotRow.style.marginTop="0";
+  SAVE.decks.forEach(function(d,i){
+    var b=E("button",i===SAVE.deckSlot?"gold":null,(i+1)+"·"+d.name+"("+d.cards.length+")");
+    b.style.flex="1 1 auto";b.style.fontSize="calc(12 * var(--u))";
+    b.onclick=function(){SAVE.deckSlot=i;SAVE.deck=curDeck();persist();renderDeck();};
+    slotRow.appendChild(b);
+  });
+  wrap.appendChild(slotRow);
+  var slotOps=E("div","btn-row");slotOps.style.marginTop="6px";
+  var renBtn=E("button",null,"重命名本槽");
+  renBtn.onclick=function(){
+    var nm=prompt("给「"+SAVE.decks[SAVE.deckSlot].name+"」起个名字：",SAVE.decks[SAVE.deckSlot].name);
+    if(nm&&nm.trim()){SAVE.decks[SAVE.deckSlot].name=nm.trim().slice(0,12);persist();renderDeck();}
+  };
+  slotOps.appendChild(renBtn);
+  var copyBtn=E("button",null,"复制到空槽");
+  copyBtn.onclick=function(){
+    var empty=-1;
+    for(var i=0;i<SAVE.decks.length;i++){if(!SAVE.decks[i].cards.length){empty=i;break;}}
+    if(empty<0){toast("没有空槽位，先清空一个槽再复制");return;}
+    SAVE.decks[empty].cards=curDeck().slice();
+    SAVE.decks[empty].name=SAVE.decks[SAVE.deckSlot].name+"·副本";
+    persist();toast("已复制到槽"+(empty+1));renderDeck();
+  };
+  slotOps.appendChild(copyBtn);
+  wrap.appendChild(slotOps);
+  var counts={};
+  curDeck().forEach(function(id){counts[id]=(counts[id]||0)+1;});
+  var total=curDeck().length;
+  var countLine=E("div","deck-count");
+  function refreshCount(){
+    total=0;Object.keys(counts).forEach(function(k){total+=counts[k];});
+    countLine.textContent="";
+    countLine.appendChild(E("b",null,String(total)));
+    countLine.appendChild(document.createTextNode(" / 15 张 · 普通/稀有最多 2 张、史诗仅 1 张（需凑满 15 张才能保存）"));
+  }
+  refreshCount();
+  wrap.appendChild(countLine);
+  var tip=E("div","swap-tip","点卡牌查看详情；用 − / ＋ 调整每种卡的份数，史诗卡全场仅能带 1 张。");
+  tip.style.marginBottom="10px";
+  wrap.appendChild(tip);
+  var grid=E("div","coll-grid");
+  function buildCell(cid){
+    var cell=E("div","coll-cell");
+    var chip=cardChip(cid);
+    chip.onclick=function(){cardModal(cid);};
+    cell.appendChild(chip);
+    var ctrl=E("div");
+    ctrl.style.cssText="display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px";
+    var minus=E("button",null,"−");
+    minus.style.cssText="min-height:36px;flex:1;background:#1d2747;border:1px solid #3a4a80;color:#e8ecf8;font-size:18px";
+    var cnt=E("span","pick-tag",(counts[cid]||0)+" 张");
+    cnt.style.cssText="position:static;font-size:12px;color:#ffd45e";
+    var plus=E("button",null,"＋");
+    plus.style.cssText="min-height:36px;flex:1;background:#1d2747;border:1px solid #3a4a80;color:#e8ecf8;font-size:18px";
+    minus.onclick=function(){
+      if(!counts[cid])return;
+      counts[cid]-=1;refreshCount();cnt.textContent=counts[cid]+" 张";
+    };
+    plus.onclick=function(){
+      var t=0;Object.keys(counts).forEach(function(k){t+=counts[k];});
+      var mx=maxCopies(CMAP[cid]);
+      if((counts[cid]||0)>=mx){toast((CMAP[cid].rar==="epic"?"史诗卡":"这种卡")+"最多带 "+mx+" 张");return;}
+      if(CMAP[cid].type==="summon"&&summonCount(counts)>=1){toast("整套牌组只能带 1 张召唤牌");return;}
+      if(t>=15){toast("牌组最多 15 张");return;}
+      counts[cid]=(counts[cid]||0)+1;refreshCount();cnt.textContent=counts[cid]+" 张";
+    };
+    ctrl.appendChild(minus);ctrl.appendChild(cnt);ctrl.appendChild(plus);
+    cell.appendChild(ctrl);
+    return cell;
+  }
+  SAVE.owned.forEach(function(cid){grid.appendChild(buildCell(cid));});
+  wrap.appendChild(grid);
+  var row=E("div","btn-row");
+  var saveBtn=E("button","gold","保存牌组");
+  saveBtn.onclick=function(){
+    var deck=buildDeckFromCounts(counts);
+    for(var i=0;i<CARDS.length;i++){
+      var cd=CARDS[i],n=counts[cd.id]||0;
+      if(n>maxCopies(cd)){toast(cd.name+" 最多带 "+maxCopies(cd)+" 张");return;}
+    }
+    if(summonCount(counts)>1){toast("整套牌组只能带 1 张召唤牌");return;}
+    if(deck.length>15){toast("牌组最多 15 张");return;}
+    if(deck.length<15){toast("牌组需凑满 15 张，还差 "+(15-deck.length)+" 张");return;}
+    SAVE.decks[SAVE.deckSlot].cards=deck;SAVE.deck=deck;persist();
+    var r1=deck.filter(function(id){return (CMAP[id].type==="unit")&&CMAP[id].rank<=1;}).length;
+    if(r1<4)toast("已保存，但1级单位卡只有"+r1+"张——开局阵地只有1枚棋子，建议带4张以上，否则容易轮空");
+    else toast("牌组已保存（"+deck.length+"张，1级单位卡"+r1+"张）");
+  };
+  row.appendChild(saveBtn);
+  var autoBtn=E("button",null,"一键最强");
+  autoBtn.onclick=function(){
+    var owned=SAVE.owned.slice();
+    var score=function(id){var c=CMAP[id];
+      if(c.type==="spell")return (c.eff?c.eff.amt*1.2:1.5)-0.5;
+      if(c.type==="replace")return c.power*0.8+(c.eff?2:0);
+      return c.power-c.rank*1.2+(c.eff?1.5:0);};
+    owned.sort(function(a,b){return score(b)-score(a);});
+    var nc={},t=0;
+    owned.filter(function(id){return CMAP[id].type==="unit"&&CMAP[id].rank<=1;}).forEach(function(id){
+      if(t>=6)return;
+      var add=Math.min(maxCopies(CMAP[id]),15-t,6-t);
+      if(add<=0)return;
+      nc[id]=add;t+=add;
+    });
+    owned.forEach(function(id){
+      if(t>=15)return;
+      if(nc[id])return;
+      if(CMAP[id].type==="summon"&&summonCount(nc)>=1)return;
+      var add=Math.min(maxCopies(CMAP[id]),15-t);
+      if(add<=0)return;
+      nc[id]=add;t+=add;
+    });
+    counts=nc;refreshCount();
+    grid.textContent="";
+    SAVE.owned.forEach(function(cid){grid.appendChild(buildCell(cid));});
+    toast("已自动构筑（低级卡打底+按稀有度限张），记得点保存");
+  };
+  row.appendChild(autoBtn);
+  var backBtn=E("button",null,"返回");
+  backBtn.onclick=renderHome;
+  row.appendChild(backBtn);
+  wrap.appendChild(row);
+  show(wrap);
+}
+/* SECTION: screen rules */
+function renderRules(){
+  var wrap=E("div");
+  wrap.appendChild(topbar("规则说明"));
+  var body=E("div","panel rules-body");
+  var html=[
+    ["h4","目标"],
+    ["p","棋盘为 3 条车道 × 5 格。对局结束时逐条车道比较双方「威力总和」：赢下的车道把你该道的全部分数计入总分，输掉的车道计 0 分，平局双方都计 0。总分高者获胜——每道分数都重要，赢下两道也可能输掉总分。"],
+    ["h4","阵地与棋子"],
+    ["p","开局你拥有最左侧一列（对手拥有最右侧一列），每格1枚己方棋子。出牌只能放在「己方棋子数 ≥ 卡牌等级」且没有卡牌的格子上。"],
+    ["p","每张卡下方的小九宫格：白=卡牌本体位置，黄=放置后延伸阵地的方向（对右方玩家自动镜像），红=技能影响范围。"],
+    ["ul",["黄色区域：己方格→棋子+1（最多3枚，棋子越多能放越高级的卡）；敌方格→夺取所有权但保留棋子数；空格→获得1枚棋子。","红色区域：按卡牌技能生效——增益/减益/摧毁/压制棋子（-1，归零变中立）/超新星（不分敌我-2）/吞噬友军/日冕反射。另有无需红区的技能：额外抽牌、成长星核（每部署+1威力）、圣盾（免疫敌方技能）、胜道加分。"]],
+    ["h4","卡牌类型"],
+    ["ul",["单位牌（●等级）：占格、延伸阵地，需己方棋子数≥等级。","法术牌（青框虚线）：不占格、不延伸阵地。选己方任意阵地格作锚点，红区相对锚点生效。棋盘上以绿色高亮标出可用锚点。","献祭牌（红字标记）：点己方场上任意一张卡，将其摧毁并在该格落位，无视阵地等级。棋盘上以红色高亮标出可献祭的卡。「星核裂变」「超新星余烬」还会继承被献祭卡的威力。","召唤牌（金框，整套限1张）：威力强大的三级单位，整套牌组只能编入1张（不同召唤牌之间也互斥）。"]],
+    ["h4","流程"],
+    ["p","牌组必须凑满15张才能保存：普通/稀有卡每种最多2张，史诗卡每种最多1张，召唤牌整套合计最多1张。开局抽5张入手，可在首回合前置换不想要的牌。之后双方轮流出一张牌，每出一张就从牌组随机补抽一张，手牌正常保持5张（部分技能会额外抽牌），直到牌组抽空；无牌可放（或主动放弃）时轮空，双方连续轮空即结束对局，进入车道结算。"],
+    ["h4","起势（单人及同屏）"],
+    ["p","每人每局一次。选择能部署单位或召唤牌的己方空格，点名正前方相邻敌牌（右方朝左，圣盾免疫），确认后本手结束，不消耗手牌或抽牌。对方行动后，你下一手在标记格部署单位或召唤牌，先摧毁原目标再结算卡牌。目标被替换、入口被夺、改走别处或轮空，机会结束。"],
+    ["h4","预演与确认"],
+    ["p","先选手牌，鼠标移到发光格或手机轻点看预演，再点格选定并确认出牌。可随时换牌换格，预演不抽牌也不推进回合。"],
+    ["h4","模式与获取"],
+    ["p","单人征战：挑战4位星港牌手，首胜必得指定卡牌，之后每胜一场有几率掉落未拥有的卡。胜场按对手难度获得80~120星尘、平局30、败场15，可在「星尘商店」开卡包或指定兑换新卡。「先打一手」从固定中局练习，不发收藏或星尘奖励；可继续至结算或转入完整对局。双人同屏交接设备后才显示下一位手牌。联机客厅模式沿用原规则，不含起势与预演；支持同一浏览器环境的房间号及跨设备 WebRTC 口令配对。"]
+  ];
+  html.forEach(function(item){
+    if(item[0]==="ul"){
+      var ul=E("ul");
+      item[1].forEach(function(li){ul.appendChild(E("li",null,li));});
+      body.appendChild(ul);
+    }else{
+      body.appendChild(E(item[0],null,item[1]));
+    }
+  });
+  wrap.appendChild(body);
+  var row=E("div","btn-row");
+  var b=E("button",null,"明白了");
+  b.onclick=renderHome;
+  row.appendChild(b);
+  wrap.appendChild(row);
+  show(wrap);
+}
+/* SECTION: battle state */
+var G=null;
+var battleWorkId=0;
+function cancelBattleWork(){
+  battleWorkId++;
+  if(G){clearTimeout(G.turnTimer);G.turnTimer=null;}
+  if(typeof GBMotion!=="undefined")GBMotion.cancel();
+  if(typeof NET!=="undefined"){NET.motionRunning=false;NET.pendingView=null;}
+}
+function publicBoardState(){
+  return {board:G.board.map(function(t){return {r:t.r,c:t.c,owner:t.owner,pawns:t.pawns,card:t.card?Object.assign({},t.card):null};}),lanes:laneScores(),log:[]};
+}
+function lockedBattle(){return !G||G.ended||G.busy||G.pendingPass||G.pendingSend;}
+function commitPlacement(p,hi,ti){
+  if(lockedBattle()||G.turn!==p||!G.swapDone[p])return false;
+  var battle=G,before=publicBoardState(),cid=G.hands[p][hi],logStart=G.log.length;
+  if(!applyPlace(p,hi,ti))return false;
+  var after=publicBoardState();after.log=G.log.slice(logStart);
+  G.passes=0;G.busy=true;G.sel=null;
+  G.motion={id:String(++battleWorkId),before:before,after:after,placement:{p:p,ti:ti,cid:cid}};
+  var motion=G.motion,work=battleWorkId;
+  renderBattle();
+  if(G.mode==="net")netPush();
+  var promise=typeof GBMotion!=="undefined"?GBMotion.play({before:before,after:after,placement:motion.placement,isCurrent:function(){return G===battle&&battleWorkId===work;}}):Promise.resolve();
+  function finished(){
+    if(G!==battle||battleWorkId!==work)return;
+    G.busy=false;G.turn=1-p;beginTurn();
+    if(G&&G.mode==="net")netPush();
+  }
+  promise.then(finished,finished);
+  return true;
+}
+function makeBoard(){
+  var board=[];
+  for(var r=0;r<3;r++){
+    for(var c=0;c<5;c++){
+      var owner=-1,pawns=0;
+      if(c===0){owner=0;pawns=1;}
+      if(c===4){owner=1;pawns=1;}
+      board.push({r:r,c:c,owner:owner,pawns:pawns,card:null});
+    }
+  }
+  return board;
+}
+function drawCard(p){
+  var deck=G.decks[p];
+  if(!deck.length)return null;
+  var ri=Math.floor(Math.random()*deck.length);
+  var cid=deck.splice(ri,1)[0];
+  G.hands[p].push(cid);
+  return cid;
+}
+function startBattle(mode,npcIdx,opts){
+  cancelBattleWork();
+  opts=opts||{};
+  if(mode==="net")NET.ignoreBattle=false;
+  var pDeck=shuffle(opts.p0||curDeck());
+  var eDeck;
+  if(mode==="ai")eDeck=shuffle(NPCS[npcIdx].deck);
+  else if(mode==="net")eDeck=shuffle(opts.p1||curDeck());
+  else eDeck=shuffle(curDeck());
+  G={
+    mode:mode,npcIdx:npcIdx,
+    board:makeBoard(),
+    decks:[pDeck.slice(5),eDeck.slice(5)],
+    hands:[pDeck.slice(0,5),eDeck.slice(0,5)],
+    turn:0,passes:0,ended:false,
+    swapDone:[false,false],
+    windup:[null,null],windupSpent:[false,false],
+    sel:null,legal:[],log:[],
+    pvpReady:false
+  };
+  G.mySeat=(mode==="net")?(opts.mySeat===1?1:0):-1;
+  G.trialStyle=typeof opts.trialStyle==="number"?opts.trialStyle:null;
+  G.names=(mode==="net")?(opts.names||["房主","客人"]):(mode==="pvp"?["玩家一","玩家二"]:["你",NPCS[npcIdx].name]);
+  G.log.push("对局开始！"+G.names[0]+" 先手。");
+  if(G.trialStyle!==null)G.log.push("借用预组："+STYLE_DECKS[G.trialStyle].name+"。本场试打无奖励，不改存档。");
+  if(opts.practice)setupPractice(G);
+  beginTurn();
+}
+function isDeployCard(card){return card.type==="unit"||card.type==="summon";}
+function canPlaceAt(p,card,t){
+  if(!card||!t)return false;
+  if(card.type==="spell")return t.owner===p;
+  if(card.type==="replace")return !!t.card&&t.card.owner===p;
+  return !t.card&&t.owner===p&&t.pawns>=card.rank;
+}
+function legalMoves(p){
+  var moves=[];
+  G.hands[p].forEach(function(cid,hi){
+    var card=CMAP[cid];
+    G.board.forEach(function(t,ti){
+      if(canPlaceAt(p,card,t))moves.push({hi:hi,ti:ti,cid:cid});
+    });
+  });
+  return moves;
+}
+function legalSetFor(p,card){
+  var set={};
+  G.board.forEach(function(t,ti){
+    if(canPlaceAt(p,card,t))set[ti]=1;
+  });
+  return set;
+}
+function windupOptions(p){
+  if(!G||G.mode==="net"||G.ended||G.windupSpent[p]||!G.swapDone[p])return [];
+  var units=G.hands[p].map(function(id){return CMAP[id];}).filter(isDeployCard);
+  var options=[],step=p===0?1:-1;
+  G.board.forEach(function(entry,ti){
+    if(entry.c+step<0||entry.c+step>=5||!units.some(function(card){return canPlaceAt(p,card,entry);}))return;
+    var target=G.board[ti+step].card;
+    if(!target||target.owner===p)return;
+    var skill=CMAP[target.cid].eff;
+    if(!skill||skill.type!=="shield")options.push({ti:ti,target:ti+step});
+  });
+  return options;
+}
+function liveWindup(state,p){
+  var mark=state.windup&&state.windup[p];
+  if(!mark)return false;
+  var entry=state.board[mark.ti];
+  return !entry.card&&entry.owner===p&&entry.pawns>0&&state.board[mark.target].card===mark.lockedCard;
+}
+function windupActive(p){return !!G&&liveWindup(G,p);}
+function declareWindup(p,ti){
+  if(lockedBattle()||G.turn!==p)return false;
+  var option=windupOptions(p).find(function(o){return o.ti===ti;});
+  if(!option)return false;
+  var target=G.board[option.target],entry=G.board[ti];
+  G.windup[p]={ti:ti,target:option.target,lockedCard:target.card};
+  G.windupSpent[p]=true;
+  if(p===0)G.practiceOpening=false;
+  G.log.push(G.names[p]+" 起势："+("上中下"[entry.r])+"路第"+(entry.c+1)+"格，锁定"+CMAP[target.card.cid].name+"。");
+  G.sel=null;G.legal=[];G.passes=0;
+  G.turn=1-p;
+  beginTurn();
+  return true;
+}
+function consumeWindup(state,p,card,ti){
+  var mark=state.windup&&state.windup[p];
+  if(!mark)return;
+  var hit=card&&isDeployCard(card)&&ti===mark.ti&&liveWindup(state,p)&&canPlaceAt(p,card,state.board[ti]);
+  state.windup[p]=null;
+  if(hit){
+    state.board[mark.target].card=null;
+    state.log.push(state.names[p]+" 的起势击破了 "+CMAP[mark.lockedCard.cid].name+"。");
+  }else{
+    state.log.push(state.names[p]+" 的起势结束。");
+  }
+}
+/* SECTION: battle flow */
+function beginTurn(){
+  if(!G||G.ended||G.busy||G.pendingPass)return;
+  clearTimeout(G.turnTimer);G.turnTimer=null;
+  var p=G.turn;
+  if(G.mode==="net"&&NET.role!=="host"){renderBattle(false);return;}
+  if(!G.swapDone[p]){
+    if(p===1&&G.mode==="ai"){aiSwap();G.swapDone[1]=true;beginTurn();return;}
+    renderBattle(true);return;
+  }
+  var moves=legalMoves(p);
+  if(moves.length===0){
+    var empty=G.board.some(function(t){return !t.card&&t.owner===p&&t.pawns>0;});
+    var reason=!G.hands[p].length?"没有手牌":(empty?"现有落点不满足手牌等级或类型":"己方没有可部署的空格，手牌也没有可用法术或献祭");
+    G.log.push(G.names[p]+" "+reason+"，本回合轮空。");
+    G.pendingPass=true;renderBattle();
+    var passedBattle=G,work=battleWorkId;
+    G.turnTimer=setTimeout(function(){if(G!==passedBattle||battleWorkId!==work)return;G.pendingPass=false;G.turnTimer=null;doPass();if(G&&G.mode==="net")netPush();},1100);
+    return;
+  }
+  if(p===1&&G.mode==="ai"){
+    renderBattle();var battle=G,work=battleWorkId;
+    G.turnTimer=setTimeout(function(){if(G!==battle||battleWorkId!==work)return;G.turnTimer=null;aiMove();},850);
+    return;
+  }
+  if(G.mode==="pvp"){G.pvpReady=false;renderBattle();return;}
+  renderBattle();
+}
+function doPass(){
+  if(lockedBattle())return;
+  if(G.turn===0)G.practiceOpening=false;
+  consumeWindup(G,G.turn,null,-1);
+  G.passes++;
+  if(G.passes>=2){endGame();return;}
+  G.turn=1-G.turn;
+  beginTurn();
+}
+function applyPlace(p,hi,ti){
+  if(!G||G.ended||G.busy||typeof hi!=="number"||hi%1!==0||typeof ti!=="number"||ti%1!==0||!G.hands[p])return false;
+  var cid=G.hands[p][hi];
+  var card=CMAP[cid];
+  if(!canPlaceAt(p,card,G.board[ti]))return false;
+  if(p===0)G.practiceOpening=false;
+  G.hands[p].splice(hi,1);
+  resolvePlacement(G,p,card,ti);
+  if(card.type==="spell"&&card.eff&&card.eff.type==="draw"){
+    for(var i=0;i<card.eff.amt;i++){
+      if(drawCard(p))G.log.push("　法术：抽1张（当前手牌"+G.hands[p].length+"张）。");
+    }
+  }
+  if(drawCard(p))G.log.push("　"+G.names[p]+" 随机补抽1张（牌组剩"+G.decks[p].length+"张）。");
+  if(card.type!=="spell"&&card.eff&&card.eff.type==="draw"){
+    if(drawCard(p))G.log.push("　技能：额外抽1张（当前手牌"+G.hands[p].length+"张）。");
+  }
+  G.sel=null;G.legal=[];
+  return true;
+}
+/* 真实出牌和悬停预览共用全部公开盘面效果；抽牌只在实际提交时执行。 */
+function resolvePlacement(state,p,card,ti){
+  consumeWindup(state,p,card,ti);
+  var t=state.board[ti],cid=card.id;
+  var mirror=(p===1)?-1:1;
+  /* 法术牌：不占格、不延伸阵地，只以锚点结算红区技能 */
+  if(card.type==="spell"){
+    state.log.push(state.names[p]+" 在"+("上中下"[t.r])+"路第"+(t.c+1)+"格施放法术 "+card.sym+card.name+"。");
+    resolveSkill(state,p,card,{power:0},t,mirror);
+    return;
+  }
+  /* 献祭牌：摧毁己方原有卡牌，在该格落位，可继承威力 */
+  var inherited=0;
+  if(card.type==="replace"&&t.card&&t.card.owner===p){
+    inherited=t.card.power;
+    state.log.push("　献祭：摧毁己方 "+CMAP[t.card.cid].name+"（威力"+inherited+"）腾出格位。");
+    t.card=null;
+  }
+  var placed={cid:cid,owner:p,power:card.power,bonus:(card.eff&&card.eff.type==="lane")?card.eff.amt:0};
+  if(card.type==="replace"&&card.eff&&card.eff.type==="inherit"){
+    placed.power+=inherited;
+    state.log.push("　裂变：继承被献祭卡威力+"+inherited+"（现"+placed.power+"）");
+  }
+  t.card=placed;
+  state.log.push(state.names[p]+" 在"+("上中下"[t.r])+"路第"+(t.c+1)+"格部署了 "+card.sym+card.name+"（威力"+placed.power+"）。");
+  card.Y.forEach(function(o){
+    var rr=t.r+o[0],cc=t.c+o[1]*mirror;
+    if(rr<0||rr>2||cc<0||cc>4)return;
+    var q=state.board[rr*5+cc];
+    if(q.owner===p){q.pawns=Math.min(3,q.pawns+1);}
+    else if(q.owner===1-p){/*夺取,保留棋子数*/q.owner=p;}
+    else{q.owner=p;q.pawns=1;}
+  });
+  resolveSkill(state,p,card,placed,t,mirror);
+  /* 召唤牌：本车道每张己方卡+1威力 */
+  if(card.eff&&card.eff.type==="laneEcho"){
+    var echo=0;
+    for(var ec=0;ec<5;ec++){
+      var eq=state.board[t.r*5+ec];
+      if(ec!==t.c&&eq.card&&eq.card.owner===p)echo++;
+    }
+    if(echo>0){
+      placed.power+=echo;
+      state.log.push("　召唤：银河回响，本车道每有己方卡+1，本卡威力+"+echo+"（现"+placed.power+"）");
+    }
+  }
+  state.board.forEach(function(q,qi){
+    if(qi!==ti&&q.card&&q.card.owner===p){
+      var cq=CMAP[q.card.cid];
+      if(cq.eff&&cq.eff.type==="grow"){
+        q.card.power+=cq.eff.amt;
+        state.log.push("　成长星核吸收星光，威力+"+cq.eff.amt+"（现"+q.card.power+"）");
+      }
+    }
+  });
+}
+/* 红区技能结算：从 applyPlace 抽出，供单位牌/法术牌/献祭牌共用 */
+function resolveSkill(state,p,card,placed,t,mirror){
+  if(!(card.eff&&card.R.length&&["buff","debuff","destroy","suppress","nova","mimic","devour"].indexOf(card.eff.type)>=0))return;
+  var enemiesHit=0,alliedBest=null;
+  card.R.forEach(function(o){
+    var rr=t.r+o[0],cc=t.c+o[1]*mirror;
+    if(rr<0||rr>2||cc<0||cc>4)return;
+    var q=state.board[rr*5+cc];
+    var eff=card.eff;
+    if(eff.type==="suppress"){
+      if(q.owner===1-p&&q.pawns>0){
+        q.pawns-=1;
+        if(q.pawns<=0){q.owner=-1;q.pawns=0;state.log.push("　技能：敌方阵地塌陷为中立。");}
+        else state.log.push("　技能：敌方阵地棋子-1。");
+      }
+      return;
+    }
+    if(!q.card)return;
+    var c2=CMAP[q.card.cid];
+    var prot=c2.eff&&c2.eff.type==="shield";
+    if(eff.type==="buff"&&q.card.owner===p){
+      q.card.power+=eff.amt;
+      state.log.push("　技能：友方 "+c2.name+" 威力+"+eff.amt+"（现"+q.card.power+"）");
+    }
+    if(eff.type==="debuff"&&q.card.owner===1-p){
+      if(prot){state.log.push("　技能：敌方 "+c2.name+" 的圣盾抵消了减益。");return;}
+      q.card.power-=eff.amt;
+      if(q.card.power<=0){
+        state.log.push("　技能：敌方 "+c2.name+" 威力归零，被摧毁！");
+        q.card=null;
+      }else{
+        state.log.push("　技能：敌方 "+c2.name+" 威力-"+eff.amt+"（现"+q.card.power+"）");
+      }
+    }
+    if(eff.type==="destroy"&&q.card.owner===1-p){
+      if(prot){state.log.push("　技能：敌方 "+c2.name+" 的圣盾免疫了吞噬。");return;}
+      state.log.push("　技能：敌方 "+c2.name+" 被黑洞吞噬！");
+      q.card=null;
+    }
+    if(eff.type==="nova"){
+      if(prot){state.log.push("　技能："+c2.name+" 的圣盾抵挡了超新星。");return;}
+      q.card.power-=eff.amt;
+      if(q.card.power<=0){state.log.push("　技能：超新星吞没 "+c2.name+"！");q.card=null;}
+      else state.log.push("　技能："+c2.name+" 受超新星冲击，威力-"+eff.amt+"（现"+q.card.power+"）");
+    }
+    if(eff.type==="mimic"&&q.card.owner===1-p)enemiesHit++;
+    if(eff.type==="devour"&&q.card.owner===p){
+      if(!alliedBest||q.card.power>alliedBest.card.power)alliedBest=q;
+    }
+  });
+  if(card.eff.type==="mimic"&&enemiesHit>0){
+    placed.power+=card.eff.amt*enemiesHit;
+    state.log.push("　技能：日冕反射，本卡威力+"+(card.eff.amt*enemiesHit)+"（现"+placed.power+"）");
+  }
+  if(card.eff.type==="devour"&&alliedBest){
+    var ap=alliedBest.card.power;
+    state.log.push("　技能：吞噬友方 "+CMAP[alliedBest.card.cid].name+"（威力"+ap+"），本卡威力+"+ap);
+    alliedBest.card=null;
+    placed.power+=ap;
+  }
+}
+/* 搜索和预演都只接触显式传入的公开盘面，不包含任何牌库或对方手牌。 */
+function clonePublicState(source){
+  var board=source.board.map(function(t){
+    return {r:t.r,c:t.c,owner:t.owner,pawns:t.pawns,card:t.card?Object.assign({},t.card):null};
+  });
+  var marks=(source.windup||[null,null]).map(function(mark){
+    if(!mark||mark.lockedCard!==source.board[mark.target].card)return null;
+    return {ti:mark.ti,target:mark.target,lockedCard:board[mark.target].card};
+  });
+  return {board:board,windup:marks,names:(source.names||["左方","右方"]).slice(),log:[]};
+}
+function simulatePublicMove(source,p,cid,ti){
+  var card=CMAP[cid];
+  if(!card||!canPlaceAt(p,card,source.board[ti]))return null;
+  var state=clonePublicState(source);
+  resolvePlacement(state,p,card,ti);
+  state.lanes=laneScores(state.board);
+  state.windupActive=[liveWindup(state,0),liveWindup(state,1)];
+  return state;
+}
+function previewMove(p,hi,ti){
+  if(!G||!G.hands[p])return null;
+  return simulatePublicMove(G,p,G.hands[p][hi],ti);
+}
+function playLocalMove(p,hi,ti){
+  if(!G||G.mode==="net")return false;
+  return commitPlacement(p,hi,ti);
+}
+function humanPlace(hi,ti){
+  if(lockedBattle())return;
+  if(G.mode==="net"){
+    if(NET.role!=="host"){G.pendingSend=true;renderBattle();}
+    NET.send({t:"act",a:"place",hi:hi,ti:ti});return;
+  }
+  if(G.mode!=="ai"||G.turn===0)playLocalMove(G.turn,hi,ti);
+}
+function voluntaryPass(){
+  if(lockedBattle()||(G.mode==="ai"&&G.turn===1))return;
+  if(!confirm("确定放弃本次出牌？双方连续放弃将直接结算。"))return;
+  if(G.mode==="net"){NET.send({t:"act",a:"pass"});return;}
+  G.log.push(G.names[G.turn]+" 主动放弃出牌。");
+  doPass();
+}
+/* SECTION: scoring & end */
+function laneScores(board){
+  board=board||G.board;
+  var res=[];
+  for(var r=0;r<3;r++){
+    var s=[0,0],bonus=[0,0];
+    for(var c=0;c<5;c++){
+      var t=board[r*5+c];
+      if(t.card){s[t.card.owner]+=t.card.power;if(t.card.bonus)bonus[t.card.owner]+=t.card.bonus;}
+    }
+    var win=-1;
+    if(s[0]>s[1])win=0;else if(s[1]>s[0])win=1;
+    if(win>=0)s[win]+=bonus[win];
+    res.push({s:s,win:win});
+  }
+  return res;
+}
+function endGame(){
+  G.ended=true;
+  var res=laneScores();
+  var total=[0,0];
+  res.forEach(function(l){if(l.win===0)total[0]+=l.s[0];if(l.win===1)total[1]+=l.s[1];});
+  G.result={res:res,total:total,winner:total[0]>total[1]?0:(total[1]>total[0]?1:-1)};
+  var rewards=[];
+  var dustGain=0;
+  if(G.mode==="ai"&&!G.practice&&G.trialStyle==null){
+    var key="npc"+G.npcIdx;
+    if(G.result.winner===0){
+      dustGain=60+NPCS[G.npcIdx].diff*20;
+      SAVE.wins[key]=(SAVE.wins[key]||0)+1;
+      if(!SAVE.firstWin[key]){
+        SAVE.firstWin[key]=true;
+        var rw=NPCS[G.npcIdx].reward;
+        if(SAVE.owned.indexOf(rw)<0){SAVE.owned.push(rw);rewards.push(rw);}
+      }else if(Math.random()<0.5){
+        var pool=DROP_POOL.filter(function(id){return SAVE.owned.indexOf(id)<0;});
+        if(pool.length){var drop=pool[Math.floor(Math.random()*pool.length)];SAVE.owned.push(drop);rewards.push(drop);}
+      }
+    }else if(G.result.winner===1){dustGain=15;}
+    else{dustGain=30;}
+    if(dustGain){SAVE.dust=(SAVE.dust||0)+dustGain;}
+    persist();
+  }
+  G.result.rewards=rewards;
+  G.result.dustGain=dustGain;
+  if(G.mode==="net"&&NET.role==="host")renderBattle(false,netTVView());
+  else if(G.mode==="net"&&NET.view)renderBattle(false,NET.view);
+  else renderBattle();
+  showResult();
+}
+function showResult(){
+  var root=document.getElementById("overlayRoot");
+  root.textContent="";
+  var ov=E("div","overlay");
+  var box=E("div","box");
+  var youWin=G.mode==="pvp"?-2:G.result.winner;
+  var title;
+  if(youWin===-2)title="对局结束";
+  else if(youWin===0)title="胜利！";
+  else if(youWin===1)title=G.mode==="pvp"?"玩家二获胜":"败北…";
+  else title="平局";
+  var h3=E("h3",youWin===0?"big-win":"big-lose",title);
+  box.appendChild(h3);
+  if(G.mode==="pvp"&&G.result.winner>=0){
+    box.appendChild(E("p",null,("玩家"+(G.result.winner===0?"一":"二"))+" 取得胜利"));
+  }
+  var lr=E("div","lane-result");
+  ["上","中","下"].forEach(function(nm,i){
+    var l=G.result.res[i];
+    var row=E("div","lr");
+    row.appendChild(E("span","w0",nm+"路 "+l.s[0]+(l.win===0?" ✔":"")));
+    row.appendChild(E("span","vs",l.win===-1?"平局双方0分":"胜方得分"));
+    row.appendChild(E("span","w1",(l.win===1?"✔ ":"")+l.s[1]+" "+nm+"路"));
+    lr.appendChild(row);
+  });
+  box.appendChild(lr);
+  box.appendChild(E("p",null,"总分　你方 "+G.result.total[0]+" : "+G.result.total[1]+" 对方（败方车道不计分）"));
+  if(G.result.dustGain){
+    box.appendChild(E("p",null,"✧ 获得星尘 +"+G.result.dustGain+"（余额 "+SAVE.dust+"，可在星尘商店兑换卡牌）"));
+  }
+  if(G.result.rewards&&G.result.rewards.length){
+    var rw=E("div","reward-card");
+    rw.appendChild(E("p",null,"🎁 获得新卡牌！"));
+    G.result.rewards.forEach(function(cid){
+      var chip=cardChip(cid);
+      chip.onclick=function(){cardModal(cid);};
+      rw.appendChild(chip);
+    });
+    box.appendChild(rw);
+  }else if(G.mode==="ai"&&!G.practice&&G.trialStyle==null&&G.result.winner===0){
+    box.appendChild(E("p",null,"本场没有掉落新卡，再赢一场试试手气。"));
+  }
+  var row=E("div","btn-row");
+  if(G.trialStyle!=null)box.appendChild(E("p",null,"预组试打结束：本场不发奖励，原收藏与牌组槽保持原样。"));
+  var again=E("button","gold",G.practice?"再试这个局面":"再来一局");
+  again.onclick=function(){
+    root.textContent="";
+    if(G.practice)startPractice();else if(G.trialStyle!=null)startStyleTrial(G.trialStyle,G.npcIdx);else startBattle(G.mode,G.npcIdx);
+  };
+  if(G.practice){
+    var full=E("button",null,"打完整对局");
+    full.onclick=function(){root.textContent="";renderNpcList();};
+    row.appendChild(full);
+  }
+  var home=E("button",null,"回到主页");
+  home.onclick=function(){root.textContent="";renderHome();};
+  row.appendChild(again);row.appendChild(home);
+  box.appendChild(row);
+  ov.appendChild(box);
+  root.appendChild(ov);
+}
+/* SECTION: AI */
+function aiSwap(){
+  var hand=G.hands[1],deck=G.decks[1];
+  var low=hand.filter(function(id){return isDeployCard(CMAP[id])&&CMAP[id].rank===1;}).length;
+  if(low>=2||!deck.length)return;
+  /* 与玩家相同的随机置换：只看己方手牌，不从牌库挑选指定卡。 */
+  var selected=hand.map(function(id,i){return {i:i,card:CMAP[id]};}).filter(function(x){return !(isDeployCard(x.card)&&x.card.rank===1);}).sort(function(a,b){return b.card.rank-a.card.rank;}).slice(0,Math.min(3,deck.length));
+  var returned=[];
+  selected.forEach(function(x){returned.push(hand[x.i]);hand[x.i]=deck.splice(Math.floor(Math.random()*deck.length),1)[0];});
+  Array.prototype.push.apply(deck,returned);
+}
+/* 只用公开阵地与己方剩余手牌评估续招，防止为眼前分数耗尽所有入口。 */
+function aiSafetyValue(p,view,hand){
+  var available=[];
+  view.board.forEach(function(t,i){if(!t.card&&t.owner===p&&hand.some(function(id){return isDeployCard(CMAP[id])&&canPlaceAt(p,CMAP[id],t);}))available.push(i);});
+  var exits=view.board.filter(function(t){return !t.card&&t.owner===p&&t.pawns>0;}).length;
+  if(!hand.some(function(id){return isDeployCard(CMAP[id]);}))return Math.min(exits,5)*1.2;
+  var worst=0;
+  view.board.forEach(function(t){
+    if(t.card||t.owner!==1-p||t.pawns<1)return;
+    /* 未知对手手牌：用公开卡表估计一手可能抢走多少入口。 */
+    CARDS.forEach(function(card){
+      if(!isDeployCard(card)||card.rank>t.pawns)return;
+      var hit=0;
+      card.Y.forEach(function(o){var r=t.r+o[0],c=t.c+o[1]*(p===0?-1:1);if(r>=0&&r<3&&c>=0&&c<5&&available.indexOf(r*5+c)>=0)hit++;});
+      worst=Math.max(worst,hit);
+    });
+  });
+  return Math.min(available.length,6)*2.5+Math.min(exits,6)*1.1-worst*2.2-(available.length===0?22:0)-(available.length>0&&worst>=available.length?16:0);
+}
+/* 同一条车道既有局面威力，也有赢下整道后计入的分数。 */
+function aiLaneValue(p,lanes){
+  var value=0;
+  lanes.forEach(function(lane){
+    value+=(lane.s[p]-lane.s[1-p])*0.7;
+    if(lane.win>=0)value+=(lane.win===p?1:-1)*lane.s[lane.win]*0.55;
+  });
+  return value;
+}
+function aiBoardValue(p,view){
+  var value=aiLaneValue(p,view.lanes);
+  view.board.forEach(function(t){
+    if(t.card){
+      var eff=CMAP[t.card.cid].eff;
+      if(eff&&eff.type==="grow")value+=t.card.owner===p?1:-1;
+      return;
+    }
+    if(t.owner<0)return;
+    var forward=t.owner===0?t.c:4-t.c;
+    var access=1.1+forward*0.35+(t.pawns-1)*0.6;
+    value+=t.owner===p?access:-access;
+  });
+  return value;
+}
+/* 假设公开标记的卡被摧毁，计算对该卡一方的分道损失。 */
+function aiThreatValue(view,target){
+  var tile=view.board[target];
+  if(!tile.card)return 0;
+  var side=tile.card.owner;
+  var board=view.board.slice();
+  board[target]={r:tile.r,c:tile.c,owner:tile.owner,pawns:tile.pawns,card:null};
+  return aiLaneValue(side,view.lanes)-aiLaneValue(side,laneScores(board));
+}
+function movesForState(state,p,hand){
+  var moves=[],seen={};
+  hand.forEach(function(cid,hi){
+    if(seen[cid])return;seen[cid]=true;
+    state.board.forEach(function(t,ti){if(canPlaceAt(p,CMAP[cid],t))moves.push({hi:hi,ti:ti,cid:cid});});
+  });
+  return moves;
+}
+function aiStateValue(p,state,hand){
+  var view=state.lanes?state:{board:state.board,lanes:laneScores(state.board)};
+  var value=aiBoardValue(p,view)+aiSafetyValue(p,view,hand);
+  var threat=state.windup&&state.windup[1-p];
+  if(threat&&liveWindup(state,1-p))value-=aiThreatValue(view,threat.target)*0.85;
+  return value;
+}
+/* 对手手牌未知：以公开卡表生成可能的正常行动和反抢风险，不声称它持有这些牌。
+   保留两个正常高分回应、两个封锁本方真实续招的回应。没有合法公开行动才轮空。 */
+function aiPublicReplies(state,p,ownHand,stats){
+  var enemy=1-p,ranked=[],seen={},normal=[],risk=[];
+  var ids=CARDS.map(function(card){return card.id;});
+  movesForState(state,enemy,ids).forEach(function(mv){
+    var view=simulatePublicMove(state,enemy,mv.cid,mv.ti);stats.simulations++;
+    var normalValue=aiBoardValue(enemy,view);
+    var blocked=aiSafetyValue(p,state,ownHand)-aiSafetyValue(p,view,ownHand);
+    ranked.push({move:mv,state:view,normal:normalValue,risk:blocked+normalValue*0.08});
+  });
+  if(!ranked.length){
+    var pass=clonePublicState(state);consumeWindup(pass,enemy,null,-1);
+    pass.lanes=laneScores(pass.board);return [{state:pass,move:null}];
+  }
+  normal=ranked.slice().sort(function(a,b){return b.normal-a.normal;});
+  risk=ranked.slice().sort(function(a,b){return b.risk-a.risk;});
+  var replies=[];
+  function add(item){var key=item.move.cid+":"+item.move.ti;if(!seen[key]){seen[key]=true;replies.push(item);}}
+  normal.slice(0,2).forEach(add);risk.slice(0,2).forEach(add);
+  return replies;
+}
+/* 有界三层：现在出一张、对手正常行动/公开反抢、再出一张原本就在手里的牌。
+   最多10个首手、4个回应；第二手不补牌、不模拟未知抽牌，每次行动重新规划。 */
+function aiChooseMove(p,publicState,ownHand,opts){
+  opts=opts||{};
+  var state=clonePublicState(publicState),hand=ownHand.slice();
+  var stats={roots:0,replies:0,simulations:0,depth:opts.depth===1?1:3};
+  var roots=movesForState(state,p,hand).map(function(mv){
+    var view=simulatePublicMove(state,p,mv.cid,mv.ti);stats.simulations++;
+    var remaining=hand.filter(function(_,i){return i!==mv.hi;});
+    var score=aiStateValue(p,view,remaining);
+    /* 只让手里确有可接牌的全新落点进入候选，不凭空借未来抽牌。 */
+    var unlocked=0;
+    remaining.forEach(function(id){if(!isDeployCard(CMAP[id]))return;
+      view.board.forEach(function(t,i){if(canPlaceAt(p,CMAP[id],t)&&!canPlaceAt(p,CMAP[id],state.board[i]))unlocked++;});
+    });
+    return {move:mv,state:view,remaining:remaining,score:score,priority:score+Math.min(unlocked,4)*2};
+  });
+  if(!roots.length)return {move:null,score:-Infinity,stats:stats};
+  roots.sort(function(a,b){return (opts.depth===1?b.score-a.score:b.priority-a.priority)||b.score-a.score||a.move.hi-b.move.hi||a.move.ti-b.move.ti;});
+  var best=null;
+  roots.slice(0,10).forEach(function(root){
+    stats.roots++;
+    var score=root.score,plan=null;
+    if(opts.depth!==1&&root.remaining.length){
+      var replies=aiPublicReplies(root.state,p,root.remaining,stats),values=[];
+      replies.forEach(function(reply){
+        stats.replies++;
+        var follow=movesForState(reply.state,p,root.remaining),top=null;
+        follow.forEach(function(mv){
+          var after=simulatePublicMove(reply.state,p,mv.cid,mv.ti);stats.simulations++;
+          var rest=root.remaining.filter(function(_,i){return i!==mv.hi;});
+          var value=aiStateValue(p,after,rest);
+          if(!top||value>top.value)top={move:mv,value:value};
+        });
+        if(!top){var pass=clonePublicState(reply.state);consumeWindup(pass,p,null,-1);top={move:null,value:aiStateValue(p,pass,root.remaining)};}
+        values.push(top.value);
+        if(!plan||top.value<plan.value)plan={reply:reply.move,follow:top.move,value:top.value};
+      });
+      var avg=values.reduce(function(a,b){return a+b;},0)/values.length;
+      score=root.score*0.35+avg*0.45+Math.min.apply(null,values)*0.20;
+    }
+    if(!best||score>best.score)best={move:root.move,score:score,immediate:root.score,plan:plan};
+  });
+  best.stats=stats;return best;
+}
+function aiMove(){
+  if(lockedBattle()||G.mode!=="ai"||G.turn!==1)return;
+  var best=aiChooseMove(1,G,G.hands[1]);
+  if(!best.move){doPass();return;}
+  var mv=best.move,card=CMAP[mv.cid],view=previewMove(1,mv.hi,mv.ti);
+  if(!windupActive(0)&&isDeployCard(card)){
+    var mark=windupOptions(1).find(function(option){return option.ti===mv.ti;});
+    /* 起势沿用原来的公开威胁估值；仍占行动且允许对手拆招。 */
+    if(mark&&aiThreatValue(view,mark.target)*0.65>4.5){declareWindup(1,mark.ti);return;}
+  }
+  playLocalMove(1,mv.hi,mv.ti);
+}
+/* SECTION: battle render */
+function battleSquare(ti){
+  return "上中下"[Math.floor(ti/5)]+"路第"+(ti%5+1)+"格";
+}
+function battleChipKey(chip){
+  chip.tabIndex=0;
+  chip.setAttribute("role","button");
+  chip.onkeydown=function(e){
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();chip.click();}
+  };
+}
+function renderBattle(swapPhase,V){
+  if(!G)return;
+  if(G.mode==="net"&&!V)V=NET.role==="host"?(NET.hostMode==="player"?netViewFor(0):netTVView()):(NET.view||netTVView());
+  var local=G.mode!=="net";
+  var p=V?V.seat:(G.mode==="ai"?0:G.turn);
+  V=V||{seat:p,hand:G.hands[p],deckCount:G.decks[p].length,oppCount:G.hands[1-p].length,oppDeck:G.decks[1-p].length,control:G.turn===p&&(local||p===G.mySeat),showHand:true,names:G.names};
+  if(G.busy)V=Object.assign({},V,{control:false,showHand:false});
+  var handoff=G.mode==="pvp"&&G.localShownSeat!==p&&!G.ended;
+  var canPlay=V.control&&V.showHand&&!G.ended&&!handoff&&!swapPhase&&!G.busy&&!G.pendingPass&&!G.pendingSend;
+  var wrap=E("div","battle-wrap");
+  var head=E("div","battle-head");
+  head.appendChild(E("span","who"+(G.turn===0?" active":""),"蓝方 "+V.names[0]));
+  head.appendChild(E("span","who",G.ended?"结算中":(G.busy?"出牌结算中":(G.pendingPass?"本回合轮空":(handoff?"交接设备":(V.control?"你的回合":"等待 "+V.names[G.turn]))))));
+  head.appendChild(E("span","who"+(G.turn===1?" active":""),"红方 "+V.names[1]));
+  wrap.appendChild(head);
+  var eh=E("div","enemy-hand");
+  for(var k=0;k<V.oppCount;k++)eh.appendChild(E("div","cardback"));
+  eh.appendChild(E("span",null,V.names[1-p]+"手牌 "+V.oppCount+" · 牌组 "+V.oppDeck));
+  wrap.appendChild(eh);
+  if(local&&G.practiceOpening&&G.turn===0&&!G.ended){
+    wrap.appendChild(E("div","windup-note","白瓷要打掉你中路的 5 分牌。试试把「星云蟹」放到上路第 3 格，或者自己找另一手。"));
+  }
+  var threats=local?(G.windup||[]):[];
+  threats.forEach(function(mark,side){
+    if(!mark||G.ended)return;
+    var info=V.names[side]+"已起势："+battleSquare(mark.ti)+" → "+battleSquare(mark.target);
+    info+=windupActive(side)?"。下次从标记格部署，就能摧毁目标。":"。出击条件已解除。";
+    wrap.appendChild(E("p","windup-note",info));
+  });
+
+  var bw=E("div","board-wrap");
+  var board=E("div","board");
+  var laneCol=E("div","lane-col");
+  var cells=[],laneBoxes=[],chips=[];
+  var live=laneScores();
+  var selectingWindup=false,pinned=null,hovered=null;
+  var options=canPlay&&local?windupOptions(p):[];
+  var entries={};
+  options.forEach(function(o){entries[o.ti]=o.target;});
+  var toolsBar=E("div","move-tools");
+  var caption=E("span","move-caption");
+  var windupButton=E("button");
+  var commit=E("button","commit");
+  var tip;
+  toolsBar.appendChild(caption);
+  toolsBar.appendChild(windupButton);
+  toolsBar.appendChild(commit);
+
+  function selected(){
+    return canPlay&&G.sel!==null?CMAP[V.hand[G.sel]]:null;
+  }
+  function candidates(){
+    if(selectingWindup)return entries;
+    var card=selected();
+    return card?legalSetFor(p,card):{};
+  }
+  function allows(set,ti){
+    return ti!==null&&Object.prototype.hasOwnProperty.call(set,ti);
+  }
+  function scoreText(node,a,b){
+    node.textContent="";
+    if(a!==b)node.appendChild(E("del",null,String(a)));
+    node.appendChild(E("span",null,String(b)));
+  }
+  function drawTile(i,next,probe,allowed,card){
+    var tile=cells[i],before=G.board[i],after=next?next.board[i]:before;
+    var had=before.card,now=after.card,display=now||had;
+    var removed=had&&!now;
+    var anchored=probe===i;
+    var area=card&&probe!==null&&card.R.some(function(off){
+      return Math.floor(probe/5)+off[0]===before.r&&probe%5+off[1]*(p===1?-1:1)===before.c;
+    });
+    var cls="tile"+(after.owner<0?"":" o"+after.owner);
+    if(allows(allowed,i))cls+=" legal"+(card&&card.type==="spell"?" spell-anchor":(card&&card.type==="replace"?" sacrifice":""));
+    if(anchored)cls+=" chosen";
+    if(area)cls+=" traced";
+    var entering=now&&anchored&&card&&card.type!=="spell";
+    if(entering)cls+=" unit-preview";
+    var changed=had&&now&&!entering&&had.power!==now.power;
+    if(changed)cls+=had.power<now.power?" gain":" loss";
+    if(removed)cls+=" removed";
+    var flag="",flagClass="";
+    threats.forEach(function(m){
+      if(!m)return;
+      if(i===m.ti){cls+=" strike-entry";flag="入口";}
+      if(i===m.target){cls+=" strike-target";flag="目标";flagClass=" target";}
+    });
+    if(selectingWindup&&probe!==null&&entries[probe]===i){cls+=" strike-target";flag="目标";flagClass=" target";}
+    if(removed){flag="移除";flagClass=" target";}
+    else if(area&&display&&card.eff&&CMAP[display.cid].eff&&CMAP[display.cid].eff.type==="shield"){
+      var skill=card.eff.type;
+      if(skill==="nova"||((skill==="destroy"||skill==="debuff")&&display.owner!==p))flag="免疫";
+    }
+    tile.className=cls;tile.textContent="";
+    if(display){
+      var tc=E("div","tcard "+(display.owner===0?"blue-card":"red-card"));
+      var cd=CMAP[display.cid];
+      tc.appendChild(E("span","rk",rankDots(cd.rank)));
+      var pow=E("span","p");
+      if(removed){pow.appendChild(E("del",null,String(had.power)));}
+      else scoreText(pow,changed?had.power:display.power,display.power);
+      tc.appendChild(pow);tc.appendChild(E("span","n",cd.sym+cd.name));tile.appendChild(tc);
+    }else{
+      var pw=E("div","pawns");
+      for(var j=0;j<after.pawns;j++)pw.appendChild(E("i"));
+      tile.appendChild(pw);
+    }
+    var change="";
+    if(before.owner!==after.owner){
+      change=after.owner<0?"中立":(before.owner<0?"开拓":"夺取")+(after.pawns>1?String(after.pawns):"");
+    }else if(before.pawns!==after.pawns)change=before.pawns+"→"+after.pawns;
+    if(change)tile.appendChild(E("span","tile-flag territory",change));
+    if(flag)tile.appendChild(E("span","tile-flag"+flagClass,flag));
+    var usable=allows(allowed,i)||Boolean(had);
+    tile.tabIndex=usable?0:-1;
+    if(usable)tile.setAttribute("role","button");else tile.removeAttribute("role");
+    var label=battleSquare(i)+"，"+(after.owner<0?"中立":(after.owner===0?"蓝方":"红方")+after.pawns+"子");
+    if(display)label+="，"+(display.owner===0?"蓝方":"红方")+CMAP[display.cid].name+"，"+(removed?"移除":"威力"+display.power);
+    if(change)label+="，"+change;
+    if(flag)label+="，"+flag;
+    tile.setAttribute("aria-label",label);
+  }
+  function paint(){
+    var card=selected(),allowed=candidates();
+    if(!allows(allowed,pinned))pinned=null;
+    if(!allows(allowed,hovered))hovered=null;
+    var probe=hovered!==null?hovered:pinned;
+    var prediction=local&&!selectingWindup&&card&&probe!==null?previewMove(p,G.sel,probe):null;
+    cells.forEach(function(_,i){drawTile(i,prediction,probe,allowed,card);});
+    laneBoxes.forEach(function(lb,r){
+      var scores=prediction?prediction.lanes[r]:live[r];
+      scoreText(lb.children[0],live[r].s[0],scores.s[0]);
+      scoreText(lb.children[2],live[r].s[1],scores.s[1]);
+    });
+    chips.forEach(function(chip,idx){chip.classList.toggle("sel",!selectingWindup&&G.sel===idx);});
+    if(!local||!canPlay)return;
+    var spent=G.windupSpent&&G.windupSpent[p];
+    windupButton.textContent=selectingWindup?"取消起势":(spent?"起势已用":"起势");
+    windupButton.disabled=!selectingWindup&&(spent||options.length===0);
+    windupButton.title="每局一次。标记空格及其正前方敌牌，给对方一手应对。";
+    commit.textContent=selectingWindup?"确认起势":"确认出牌";
+    commit.disabled=pinned===null;
+    if(selectingWindup)caption.textContent=probe===null?"选择发光入口，预告下次出击。":battleSquare(probe)+" → "+battleSquare(entries[probe])+(pinned===probe?"":" · 点入口选定");
+    else if(probe!==null)caption.textContent=card.name+" · "+battleSquare(probe)+(pinned===probe?"":" · 点格选定");
+    else if(card)caption.textContent=Object.keys(allowed).length?"移到发光格看结果，点格选定。":"这张牌暂无可用落点，可改选手牌。";
+    else caption.textContent=options.length?"选一张手牌，或起势预告下一手。":"选手牌，再选落点。";
+  }
+  G.board.forEach(function(t,ti){
+    var tile=E("div","tile");
+    tile.dataset.ti=String(ti);
+    function peek(){
+      if(local&&allows(candidates(),ti)&&hovered!==ti){hovered=ti;paint();}
+    }
+    tile.onpointerenter=function(e){if(e.pointerType==="mouse"||e.pointerType==="pen")peek();};
+    tile.onfocus=peek;
+    tile.onclick=function(){
+      if(allows(candidates(),ti)){
+        if(!local){humanPlace(G.sel,ti);return;}
+        pinned=ti;hovered=null;paint();
+      }else if(t.card){cardModal(t.card.cid);}
+    };
+    tile.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tile.click();}};
+    board.appendChild(tile);cells.push(tile);
+  });
+  board.onpointerleave=function(){if(hovered!==null){hovered=null;paint();}};
+  ["上","中","下"].forEach(function(nm){
+    var lb=E("div","lane-box");
+    lb.appendChild(E("span","l0"));lb.appendChild(E("span","vs",nm+"路"));lb.appendChild(E("span","l1"));
+    laneBoxes.push(lb);laneCol.appendChild(lb);
+  });
+  bw.appendChild(board);bw.appendChild(laneCol);wrap.appendChild(bw);
+  if(G.busy){
+    var wait=E("div","battle-btns");var leave=E("button",null,"退出对局");leave.onclick=function(){if(confirm("确定退出当前对局？"))renderHome();};wait.appendChild(leave);wrap.appendChild(wait);
+  }else if(handoff){
+    var panel=E("div","panel handoff");
+    panel.appendChild(E("p",null,"请把设备交给 "+V.names[p]));
+    var ready=E("button",null,"我是"+V.names[p]+"，查看手牌");
+    ready.onclick=function(){G.localShownSeat=p;G.pvpReady=true;renderBattle(!G.swapDone[p]);};
+    panel.appendChild(ready);wrap.appendChild(panel);
+  }else if(!G.ended&&swapPhase&&!G.swapDone[p]&&V.showHand&&V.control){
+    wrap.appendChild(E("div","swap-tip","开局置换：点选想换掉的牌。准备好后确认出阵。"));
+    var swapHand=E("div","hand-scroll");
+    V.hand.forEach(function(cid,hi){
+      var chip=cardChip(cid,(G.swapSel&&G.swapSel.indexOf(hi)>=0)?" swapSel":"");
+      battleChipKey(chip);
+      chip.onclick=function(){
+        G.swapSel=G.swapSel||[];
+        var ii=G.swapSel.indexOf(hi);
+        if(ii>=0)G.swapSel.splice(ii,1);else G.swapSel.push(hi);
+        renderBattle(true,V);
+      };
+      swapHand.appendChild(chip);
+    });
+    wrap.appendChild(swapHand);
+    var srow=E("div","battle-btns");
+    var swapBtn=E("button",null,"置换所选"+((G.swapSel||[]).length?"（"+G.swapSel.length+"张）":""));
+    swapBtn.onclick=function(){
+      if(!G.swapSel||!G.swapSel.length){toast("先点击要置换的手牌");return;}
+      if(!local){NET.send({t:"act",a:"swap",idx:G.swapSel.slice()});G.swapSel=[];return;}
+      var deck=G.decks[p];
+      if(deck.length<G.swapSel.length){toast("本次最多能置换 "+deck.length+" 张");return;}
+      var returned=G.swapSel.map(function(hi){
+        var replaced=G.hands[p][hi];
+        var ri=Math.floor(Math.random()*deck.length);
+        G.hands[p][hi]=deck.splice(ri,1)[0];
+        return replaced;
+      });
+      Array.prototype.push.apply(deck,returned);
+      G.swapSel=[];renderBattle(true);toast("置换完成");
+    };
+    var ok=E("button",null,"确认出阵");
+    ok.onclick=function(){
+      if(!local){NET.send({t:"act",a:"swapok"});G.swapSel=[];return;}
+      G.swapDone[p]=true;G.swapSel=[];beginTurn();
+    };
+    srow.appendChild(swapBtn);srow.appendChild(ok);wrap.appendChild(srow);
+  }else if(!G.ended&&V.showHand){
+    if(local&&canPlay){
+      windupButton.onclick=function(){
+        selectingWindup=!selectingWindup;G.sel=null;pinned=null;hovered=null;paint();
+      };
+      commit.onclick=function(){
+        if(lockedBattle()||pinned===null||!allows(candidates(),pinned)||G.turn!==p)return;
+        if(selectingWindup)declareWindup(p,pinned);
+        else humanPlace(G.sel,pinned);
+      };
+      wrap.appendChild(toolsBar);
+    }
+    var ha=E("div","hand-area");
+    tip=V.control?(local?"点击手牌切换，再点已选牌看详情":"点击选牌，再点发光格放置"):"等待 "+V.names[G.turn]+" 出牌";
+    ha.appendChild(E("div","swap-tip",V.names[p]+"的手牌 · 牌组 "+V.deckCount+" · "+tip));
+    var hs=E("div","hand-scroll");
+    V.hand.forEach(function(cid,hi){
+      var chip=cardChip(cid,G.sel===hi?" sel":"");
+      if(local&&p===1)chip.querySelector(".mini-pattern").style.transform="scaleX(-1)";
+      if(canPlay){
+        battleChipKey(chip);
+        chip.onclick=function(){
+          if(G.sel===hi&&!selectingWindup){cardModal(cid);return;}
+          selectingWindup=false;G.sel=hi;hovered=null;paint();
+        };
+      }
+      chips.push(chip);hs.appendChild(chip);
+    });
+    if(!V.hand.length)hs.appendChild(E("span",null,"（无手牌）"));
+    ha.appendChild(hs);wrap.appendChild(ha);
+    if(canPlay){
+      var brow=E("div","battle-btns");
+      var pass=E("button",null,"放弃出牌");pass.onclick=voluntaryPass;brow.appendChild(pass);
+      var rules=E("button",null,"规则");rules.onclick=cardModalHelp;brow.appendChild(rules);
+      var quit=E("button",null,"退出对局");
+      quit.onclick=function(){if(confirm("确定退出当前对局？"))renderHome();};
+      brow.appendChild(quit);wrap.appendChild(brow);
+    }
+  }
+  if(!canPlay&&!G.busy&&!G.ended){
+    var idleRow=E("div","battle-btns"),idleQuit=E("button",null,"退出对局");idleQuit.onclick=function(){if(confirm("确定退出当前对局？"))renderHome();};idleRow.appendChild(idleQuit);wrap.appendChild(idleRow);
+  }
+  var log=E("div","battle-log");
+  G.log.filter(function(line){return line.indexOf("补抽")<0&&line.indexOf("法术：抽")<0&&line.indexOf("技能：额外抽")<0;}).slice(-4).forEach(function(line){log.appendChild(E("div",null,line));});
+  wrap.appendChild(log);
+  paint();show(wrap);
+}
+function cardModalHelp(){
+  var root=document.getElementById("modalRoot");
+  root.textContent="";
+  var ov=E("div","overlay");
+  var box=E("div","box");
+  box.appendChild(E("h3",null,"快速规则"));
+  var b=E("div","rules-body");
+  b.style.textAlign="left";
+  if(G&&G.mode!=="net")b.appendChild(E("p",null,"每人每局可起势一次。选一个能部署单位或召唤牌的己方空格，标记正前方的敌牌，本手结束。对方行动后，你下一手从标记格部署即可摧毁原目标。右方朝左，圣盾免疫。先摧毁原目标再结算卡牌；抢格、替换目标、改走别处或轮空都会结束机会。"));
+  b.appendChild(E("p",null,"· 单位牌：只能放在「己方棋子数≥卡等级」且无卡的格子上（金色高亮）。"));
+  b.appendChild(E("p",null,"· 法术牌：不占格，点己方任意阵地格作锚点施放（绿色高亮）。"));
+  b.appendChild(E("p",null,"· 献祭牌：点己方场上一张卡，摧毁它并在该格落位，无视等级（红色高亮）。"));
+  b.appendChild(E("p",null,"· 召唤牌：三级大招，整套牌组限带1张。"));
+  b.appendChild(E("p",null,"· 黄色区域延伸己方棋子：己方格+1（上限3）、敌方格夺取所有权、空格得1子。"));
+  b.appendChild(E("p",null,"· 红色区域触发技能：增益友军 / 减益或摧毁敌军。"));
+  b.appendChild(E("p",null,"· 结束时逐车道比威力总和，胜方车道分计入总分，败方计0；总分高者胜。"));
+  box.appendChild(b);
+  var cb=E("button",null,"继续对局");
+  cb.style.cssText="margin-top:14px;background:#2c4d8f;color:#fff;padding:10px 30px";
+  cb.onclick=function(){root.textContent="";};
+  box.appendChild(cb);
+  ov.appendChild(box);
+  ov.onclick=function(e){if(e.target===ov)root.textContent="";};
+  root.appendChild(ov);
+}
+/* SECTION: net (三端客厅联机：房主权威 + 手机控制器 + 电视观战) */
+var NET={role:null,seat:-1,kind:null,pc:null,dc:null,bc:null,room:null,peers:{},view:null,ready:{},deck:{},names:{},hostMode:"player",pending:{},hostPc:{}};
+function netSendTo(dc,obj){try{dc.send(JSON.stringify(obj));}catch(e){}}
+function netBroadcast(obj){
+  if(NET.kind==="bc"){try{NET.bc.postMessage(obj);}catch(e){}return;}
+  Object.keys(NET.peers).forEach(function(k){netSendTo(NET.peers[k],obj);});
+}
+NET.send=function(obj){
+  if(NET.role==="host"){if(NET.hostMode==="player")netOnMessage(obj,0);return;}
+  if(NET.kind==="bc"){try{NET.bc.postMessage(obj);}catch(e){}return;}
+  netSendTo(NET.dc,obj);
+};
+function netViewFor(seat){
+  var s=seat;
+  return {seat:s,hand:G.hands[s],deckCount:G.decks[s].length,oppCount:G.hands[1-s].length,oppDeck:G.decks[1-s].length,control:(G.turn===s&&!G.ended&&!G.busy&&!G.pendingPass),showHand:true,names:G.names};
+}
+function netPublic(){
+  return {board:G.board,turn:G.turn,ended:G.ended,passes:G.passes,swapDone:G.swapDone,log:G.log.slice(-6),names:G.names,counts:[G.hands[0].length,G.hands[1].length],decks:[G.decks[0].length,G.decks[1].length],result:G.result||null,busy:!!G.busy,pendingPass:!!G.pendingPass,motion:G.motion||null};
+}
+function netPush(){
+  if(NET.role!=="host"||!G)return;
+  netBroadcast({t:"pub",pub:netPublic()});
+  [0,1].forEach(function(s){
+    var v=netViewFor(s);
+    if(NET.peers["seat"+s])netSendTo(NET.peers["seat"+s],{t:"view",seat:s,view:v,pub:netPublic()});
+    if(NET.kind==="bc")netBroadcast({t:"view",seat:s,view:v,pub:netPublic()});
+  });
+  var hostV=NET.hostMode==="player"?netViewFor(0):netTVView();
+  renderBattle(NET.hostMode==="player"&&G.turn===0&&!G.swapDone[0],hostV);
+}
+function netTVView(){
+  return {seat:G.turn,hand:[],deckCount:0,oppCount:G.hands[1-G.turn].length,oppDeck:G.decks[1-G.turn].length,control:false,showHand:false,names:G.names};
+}
+function netApplyView(m){
+  if(NET.ignoreBattle)return;
+  if(NET.motionRunning){NET.pendingView=m;return;}
+  NET.view=m.view;
+  var pub=m.pub,motion=pub.motion;
+  var animate=!!(motion&&pub.busy&&NET.motionSeen!==motion.id);
+  G={mode:"net",mySeat:m.seat,board:pub.board,turn:pub.turn,ended:pub.ended,passes:pub.passes,swapDone:pub.swapDone,log:pub.log,names:pub.names,result:pub.result,hands:[[],[]],decks:[[],[]],sel:null,legal:[],pvpReady:true,busy:!!pub.busy,pendingPass:!!pub.pendingPass,motion:motion};
+  if(m.seat>=0)G.hands[m.seat]=m.view.hand;
+  renderBattle(!pub.swapDone[pub.turn]&&pub.turn===m.seat,m.view);
+  if(animate){
+    NET.motionSeen=motion.id;NET.motionRunning=true;
+    var battle=G,work=++battleWorkId;
+    GBMotion.play({before:motion.before,after:motion.after,placement:motion.placement,isCurrent:function(){return G===battle&&battleWorkId===work;}}).then(function(){
+      if(G!==battle||battleWorkId!==work)return;
+      NET.motionRunning=false;
+      var pending=NET.pendingView;NET.pendingView=null;
+      if(pending)netApplyView(pending);
+    });
+  }else if(pub.ended&&pub.result)showResult();
+}
+function netApplyPublic(pub){
+  var view={seat:pub.turn,hand:[],deckCount:0,oppCount:pub.counts[1-pub.turn],oppDeck:pub.decks[1-pub.turn],control:false,showHand:false,names:pub.names};
+  netApplyView({seat:-1,view:view,pub:pub});
+}
+function netHostStart(){
+  NET.role="host";
+  if(NET.hostMode==="player"){NET.ready[0]=true;NET.deck[0]=curDeck();NET.names[0]="房主";NET.seat=0;}
+}
+function netOnMessage(m,fromSeat){
+  if(NET.ignoreBattle&&(m.t==="act"||m.t==="view"||m.t==="pub"||m.t==="hello"))return;
+  if(NET.role==="host"){
+    if(m.t==="hello"){
+      var seat=m.wantSeat;
+      if(seat===undefined||seat<0||seat>1||NET.ready[seat])seat=NET.ready[0]?1:0;
+      NET.ready[seat]=true;NET.deck[seat]=m.deck;NET.names[seat]=m.name||("玩家"+(seat+1));
+      if(m.dc)NET.peers["seat"+seat]=m.dc;
+      netSendTo(m.dc||NET.peers["seat"+seat],{t:"welcome",seat:seat});
+      toast(NET.names[seat]+" 已加入（座位"+(seat+1)+"）");
+      if(NET.ready[0]&&NET.ready[1]&&!G){
+        startBattle("net",-1,{p0:NET.deck[0],p1:NET.deck[1],mySeat:0,names:[NET.names[0],NET.names[1]]});
+        netPush();
+      }
+      return;
+    }
+    if(m.t==="act"){
+      if(lockedBattle()||G.turn!==fromSeat)return;
+      if(m.a==="place"){commitPlacement(fromSeat,m.hi,m.ti);return;}
+      else if(m.a==="pass"){G.log.push(G.names[fromSeat]+" 主动放弃出牌。");doPass();}
+      else if(m.a==="swap"){
+        if(G.swapDone[fromSeat])return;
+        var indices=m.idx||[],seen={},hand=G.hands[fromSeat],deck=G.decks[fromSeat];
+        if(indices.length>deck.length||indices.some(function(hi){if(typeof hi!=="number"||hi%1!==0||hi<0||hi>=hand.length||seen[hi])return true;seen[hi]=true;return false;}))return;
+        var returned=indices.map(function(hi){var old=hand[hi];hand[hi]=deck.splice(Math.floor(Math.random()*deck.length),1)[0];return old;});
+        Array.prototype.push.apply(deck,returned);
+      }
+      else if(m.a==="swapok"){G.swapDone[fromSeat]=true;beginTurn();}
+      netPush();
+      return;
+    }
+  }else{
+    if(m.t==="welcome"){NET.seat=m.seat;toast("已连接，座位"+(m.seat+1));return;}
+    if(m.t==="view"){if(NET.role==="tv")return;netApplyView(m);return;}
+    if(m.t==="pub"){if(NET.role==="tv")netApplyPublic(m.pub);return;}
+  }
+}
+/* 传输层：WebRTC 手动口令（STUN 用国内可达节点） */
+function rtcNew(){return new RTCPeerConnection({iceServers:[{urls:"stun:stun.qq.com:3478"},{urls:"stun:stun.miwifi.com:3478"},{urls:"stun:stun.cloudflare.com:3478"}]});}
+function waitIce(pc){return new Promise(function(res){if(pc.iceGatheringState==="complete")return res();var to=setTimeout(res,4000);pc.addEventListener("icegatheringstatechange",function(){if(pc.iceGatheringState==="complete"){clearTimeout(to);res();}});});}
+function encSdp(d){return btoa(unescape(encodeURIComponent(JSON.stringify({t:d.type,s:d.sdp}))));}
+function decSdp(str){var o=JSON.parse(decodeURIComponent(escape(atob(str.trim()))));return {type:o.t,sdp:o.s};}
+function netHostRTC(wantSeat){
+  NET.role="host";NET.kind="rtc";
+  var pc=rtcNew();
+  var dc=pc.createDataChannel("game");
+  var slot=wantSeat;
+  dc.onopen=function(){toast("一条通道已建立");};
+  dc.onmessage=function(e){var m=JSON.parse(e.data);netOnMessage(m,slot);};
+  pc.createOffer().then(function(o){return pc.setLocalDescription(o);}).then(function(){return waitIce(pc);}).then(function(){
+    var code=encSdp(pc.localDescription);
+    NET.hostPc[code]=pc;NET.pending[code]=dc;
+    netLobbyShow("host",code);
+  });
+}
+function netJoinRTC(code){
+  NET.role="controller";NET.kind="rtc";
+  var pc=rtcNew();NET.pc=pc;
+  pc.ondatachannel=function(e){NET.dc=e.channel;e.channel.onopen=function(){NET.send({t:"hello",deck:curDeck(),name:"玩家",wantSeat:1});};e.channel.onmessage=function(ev){netOnMessage(JSON.parse(ev.data),-1);};};
+  pc.setRemoteDescription(decSdp(code)).then(function(){return pc.createAnswer();}).then(function(a){return pc.setLocalDescription(a);}).then(function(){return waitIce(pc);}).then(function(){
+    netLobbyShow("join",encSdp(pc.localDescription));
+  });
+}
+function netHostAccept(code,answer){
+  var pc=NET.hostPc[code];var dc=NET.pending[code];
+  if(!pc){toast("找不到对应邀请，请重新生成");return;}
+  pc.setRemoteDescription(decSdp(answer)).then(function(){
+    var seat=NET.ready[0]?1:0;
+    NET.peers["seat"+seat]=dc;
+    toast("连接建立，等待加入");
+  });
+}
+/* 传输层：同局域网 BroadcastChannel 自动发现 */
+function netBC(role,room,seat){
+  NET.role=role;NET.kind="bc";NET.room=room;NET.seat=(role==="host")?0:(seat===undefined?-1:seat);
+  NET.bc=new BroadcastChannel("starlane-"+room);
+  NET.bc.onmessage=function(e){
+    var m=e.data;
+    if(role==="host"){
+      if(m.t==="hello"){var seat=(m.wantSeat===0||m.wantSeat===1)&&!NET.ready[m.wantSeat]?m.wantSeat:(NET.ready[0]?1:0);var dc={send:function(x){var o=JSON.parse(x);o.seat=seat;NET.bc.postMessage({t:"__to",seat:seat,payload:o});}};netOnMessage({t:"hello",deck:m.deck,name:m.name,wantSeat:seat,dc:dc,fromSeat:seat},seat);}
+      else if(m.t==="act"){netOnMessage(m,m.fromSeat);}
+    }else{
+      if(m.t==="__to"&&m.seat===NET.seat){netOnMessage(m.payload,-1);}
+      else if(m.t==="view"&&role==="controller"&&m.seat===NET.seat){netApplyView(m);}
+      else if(m.t==="pub"&&role==="tv"){netOnMessage(m,-1);}
+      else if(m.t==="welcome"&&role==="controller"&&NET.seat<0){NET.seat=m.seat;toast("已连接，座位"+(m.seat+1));}
+    }
+  };
+  if(role!=="host"){NET.send({t:"hello",deck:curDeck(),name:(role==="tv"?"电视":"玩家"),wantSeat:(role==="tv"?undefined:seat),fromSeat:seat});}
+}
+/* 大厅界面 */
+function renderLobby(){
+  NET.ignoreBattle=false;
+  var wrap=E("div");
+  wrap.appendChild(topbar("联机 · 客厅模式"));
+  wrap.appendChild(E("div","swap-tip","房主=权威主机(可投屏电视)；两台手机=私密手牌控制器；电视浏览器=纯观战。同局域网用房间号自动发现，跨网用口令配对。"));
+  var row=E("div","btn-row");
+  var b1=E("button","gold","我是房主(主机)");b1.onclick=function(){netLobbyShow("pick","host");};
+  var b2=E("button",null,"我是手机(加入)");b2.onclick=function(){netLobbyShow("pick","controller");};
+  var b3=E("button",null,"我是电视(观战)");b3.onclick=function(){netLobbyShow("pick","tv");};
+  row.appendChild(b1);row.appendChild(b2);row.appendChild(b3);
+  wrap.appendChild(row);
+  show(wrap);
+}
+function netLobbyShow(mode,code){
+  var wrap=E("div");
+  wrap.appendChild(topbar("联机 · 客厅模式"));
+  function ta(val,ph){var t=E("textarea");t.style.cssText="width:100%;min-height:70px;background:#10162c;color:#c8d0ea;border:1px solid #3a4a80;border-radius:8px;padding:8px;font-size:11px";t.value=val||"";t.placeholder=ph||"";return t;}
+  if(mode==="pick"){
+    if(code==="host"){
+      wrap.appendChild(E("div","swap-tip","房主身份："));
+      var hr=E("div","btn-row");
+      var hp=E("button","gold","我也是一名玩家(手机)");
+      hp.onclick=function(){NET.hostMode="player";netLobbyShow("pick2","host");};
+      var ht=E("button",null,"电视/观战主机(我不玩)");
+      ht.onclick=function(){NET.hostMode="tv";netLobbyShow("pick2","host");};
+      hr.appendChild(hp);hr.appendChild(ht);wrap.appendChild(hr);
+    }else{netLobbyShowPick2(wrap,code,ta);}
+  }else if(mode==="pick2"){
+    netLobbyShowPick2(wrap,code,ta);
+  }else if(mode==="host"){
+    wrap.appendChild(E("div","swap-tip","把下面邀请口令发给要加入的设备（手机或电视）："));
+    wrap.appendChild(ta(code));
+    wrap.appendChild(E("div","swap-tip","粘贴该设备回传的回应口令："));
+    var inp=ta("","粘贴回应口令");wrap.appendChild(inp);
+    var ok=E("button","gold","建立连接");ok.onclick=function(){netHostAccept(code,inp.value);};
+    wrap.appendChild(ok);
+    var more=E("button",null,"再邀请一台(手机/电视)");
+    more.onclick=function(){netHostRTC(NET.ready[0]?1:0);};
+    wrap.appendChild(more);
+  }else if(mode==="join"){
+    wrap.appendChild(E("div","swap-tip","把下面回应口令发回房主："));
+    wrap.appendChild(ta(code));
+  }
+  var back=E("button",null,"返回");back.onclick=renderLobby;
+  wrap.appendChild(back);
+  show(wrap);
+}
+function netLobbyShowPick2(wrap,code,ta){
+  wrap.appendChild(E("div","swap-tip","选择连接方式："));
+  var r=E("div","btn-row");
+  var lan=E("button",null,"同局域网·房间号");
+  lan.onclick=function(){
+    var room=prompt("房间号（双方填同一个，如 1234）：","1234");
+    if(!room)return;
+    if(code==="host"){netHostStart();netBC("host",room);wrap.appendChild(E("p",null,"主机已开房间 "+room+"，等待加入…"));}
+    else if(code==="tv"){netBC("tv",room);wrap.appendChild(E("p",null,"电视观战已连接房间 "+room));}
+    else{var seat=parseInt(prompt("你的座位（1 或 2）：","1"),10)-1;netBC("controller",room,seat);wrap.appendChild(E("p",null,"手机已加入房间 "+room+"，座位"+(seat+1)));}
+  };
+  var wan=E("button",null,"跨网·口令配对");
+  wan.onclick=function(){
+    if(code==="host"){netHostStart();netHostRTC(NET.hostMode==="player"?1:0);}
+    else{
+      var inp=ta("","粘贴房主口令");wrap.appendChild(inp);
+      var go=E("button",null,"生成我的回应口令");
+      go.onclick=function(){netJoinRTC(inp.value);};
+      wrap.appendChild(go);
+    }
+  };
+  r.appendChild(lan);r.appendChild(wan);wrap.appendChild(r);
+}
+/* SECTION: public placement motion */
+var GBMotion=(function(){
+  var active=null;
+  function cancel(){if(active)active.finish();}
+  function play(input){
+    cancel();
+    return new Promise(function(resolve){
+      var board=document.querySelector('.battle-wrap .board');
+      if(!board||!input.before||!input.after){resolve();return;}
+      var tiles=Array.prototype.slice.call(board.querySelectorAll('[data-ti]'));
+      var saved=tiles.map(function(t){return {html:t.innerHTML,cls:t.className,label:t.getAttribute('aria-label')};});
+      var placement=input.placement,card=CMAP[placement.cid],timers=[],done=false;
+      var status=E('div','gb-motion-status side'+placement.p);
+      status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+      board.parentNode.parentNode.insertBefore(status,board.parentNode);
+      board.classList.add('gb-motion-board');
+      var laneNodes=Array.prototype.slice.call(board.parentNode.querySelectorAll('.lane-box'));
+      var laneSaved=laneNodes.map(function(n){return n.innerHTML;});
+      function current(){return !done&&board.isConnected&&(!input.isCurrent||input.isCurrent());}
+      function finish(){
+        if(done)return;done=true;timers.forEach(clearTimeout);
+        tiles.forEach(function(t,i){t.innerHTML=saved[i].html;t.className=saved[i].cls;if(saved[i].label!==null)t.setAttribute('aria-label',saved[i].label);});
+        laneNodes.forEach(function(n,i){n.innerHTML=laneSaved[i];});
+        board.classList.remove('gb-motion-board');status.remove();
+        if(active&&active.finish===finish)active=null;resolve();
+      }
+      active={finish:finish};
+      function later(fn,ms){timers.push(setTimeout(function(){if(!current()){finish();return;}fn();},ms));}
+      function phase(text){status.textContent=(placement.p===0?'蓝方':'红方')+' · '+card.name+' · '+text;}
+      function draw(i,t,label,kind,oldPower){
+        var tile=tiles[i];if(!tile)return;
+        tile.className='tile'+(t.owner<0?'':' o'+t.owner)+(kind?' '+kind:'');tile.textContent='';
+        if(t.card){
+          var tc=E('div','tcard '+(t.card.owner===0?'blue-card':'red-card')),cd=CMAP[t.card.cid];
+          tc.appendChild(E('span','rk',rankDots(cd.rank)));
+          var power=E('span','p');if(oldPower!==undefined)power.appendChild(E('span','gb-motion-old',String(oldPower)));
+          power.appendChild(document.createTextNode(String(t.card.power)));tc.appendChild(power);tc.appendChild(E('span','n',cd.name));tile.appendChild(tc);
+        }else{var pawns=E('div','pawns');for(var j=0;j<t.pawns;j++)pawns.appendChild(E('i'));tile.appendChild(pawns);}
+        if(label){tile.classList.add('gb-motion-tagged');tile.appendChild(E('span','gb-motion-label',label));}
+        tile.setAttribute('aria-label',battleSquare(i)+(label?'，'+label:''));
+      }
+      function scores(lanes){laneNodes.forEach(function(n,r){if(lanes&&lanes[r]){n.children[0].textContent=lanes[r].s[0];n.children[2].textContent=lanes[r].s[1];}});}
+      var before=input.before.board,after=input.after.board;
+      before.forEach(function(t,i){draw(i,t,'','');});scores(input.before.lanes);
+      phase('落点 · '+battleSquare(placement.ti));
+      var landing=Object.assign({},before[placement.ti]);
+      if(card.type!=='spell')landing.card={cid:placement.cid,owner:placement.p,power:card.power};
+      draw(placement.ti,landing,card.type==='spell'?'施法落点':(card.type==='replace'?'献祭落点':'部署落点'),'gb-motion-anchor');
+      later(function(){
+        phase('阵地结算 · 抢格 / 升阶');
+        after.forEach(function(t,i){
+          var old=before[i],territory=Object.assign({},old,{owner:t.owner,pawns:t.pawns});
+          if(i===placement.ti)territory.card=landing.card;
+          var label=old.owner!==t.owner?(t.owner<0?'阵地归零':(old.owner<0?'开拓':'抢格')+' '+t.pawns+'阶'):(old.pawns!==t.pawns?old.pawns+'阶 → '+t.pawns+'阶':'');
+          draw(i,territory,label,label?'gb-motion-territory':(i===placement.ti?'gb-motion-anchor':''));
+        });
+      },460);
+      later(function(){
+        phase('技能结算 · 威力与消除');
+        after.forEach(function(t,i){
+          var old=before[i].card,now=t.card,label='',kind='',oldPower;
+          var shield=old&&CMAP[old.cid].eff&&CMAP[old.cid].eff.type==='shield';
+          var skill=card.eff&&card.eff.type;
+          var inRange=(card.R||[]).some(function(off){return Math.floor(placement.ti/5)+off[0]===Math.floor(i/5)&&placement.ti%5+off[1]*(placement.p===1?-1:1)===i%5;});
+          var immune=shield&&now&&now.cid===old.cid&&inRange&&(skill==='nova'||((skill==='debuff'||skill==='destroy')&&old.owner!==placement.p));
+          if(old&&!now){var ghost=Object.assign({},t,{card:old});draw(i,ghost,'消除','gb-motion-effect gb-motion-loss gb-motion-vanish');return;}
+          if(now){var baseline=i===placement.ti?card.power:(old&&old.cid===now.cid?old.power:now.power);var delta=now.power-baseline;
+            if(delta){label='威力 '+(delta>0?'+':'')+delta;kind='gb-motion-effect'+(delta<0?' gb-motion-loss':'');oldPower=baseline;}
+            else if(i===placement.ti){label=card.type==='replace'?'献祭完成':'落位完成';kind='gb-motion-anchor';}
+          }
+          if(immune){label='免疫';kind='gb-motion-effect';}
+          draw(i,t,label,kind,oldPower);
+        });scores(input.after.lanes);
+      },980);
+      later(finish,1760);
+    });
+  }
+  return {play:play,cancel:cancel};
+})();
+/* SECTION: boot */
+renderHome();
+</script>
+</body>
+</html>

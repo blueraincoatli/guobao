@@ -1,0 +1,560 @@
+{
+  "date": "2026-12-05",
+  "viewport": [
+    320,
+    780
+  ],
+  "passed": true,
+  "results": [
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"territory\"]"
+    },
+    {
+      "name": "预组每种牌直接呈现 territory",
+      "ok": true
+    },
+    {
+      "name": "预组总量15张",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c01",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c01",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c01",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c01",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c02",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c02",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c02",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c02",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c03",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c03",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c03",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c03",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c14",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c14",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c14",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c14",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c04",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c04",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c04",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c04",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c15",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c15",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c15",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c15",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c24",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c24",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c24",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c24",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 s03",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 s03",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 s03",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 s03",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c18",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c18",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c18",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c18",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"enhance\"]"
+    },
+    {
+      "name": "预组每种牌直接呈现 enhance",
+      "ok": true
+    },
+    {
+      "name": "预组总量15张",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c01",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c01",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c01",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c01",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c04",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c04",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c04",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c04",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c03",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c03",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c03",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c03",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c25",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c25",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c25",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c25",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c05",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c05",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c05",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c05",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c11",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c11",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c11",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c11",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c12",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c12",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c12",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c12",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 s01",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 s01",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 s01",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 s01",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"rebuild\"]"
+    },
+    {
+      "name": "预组每种牌直接呈现 rebuild",
+      "ok": true
+    },
+    {
+      "name": "预组总量15张",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c01",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c01",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c01",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c01",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c02",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c02",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c02",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c02",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c03",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c03",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c03",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c03",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c14",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c14",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c14",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c14",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c04",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c04",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c04",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c04",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 r01",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 r01",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 r01",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 r01",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 r02",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 r02",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 r02",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 r02",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 r03",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 r03",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 r03",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 r03",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 s02",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 s02",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 s02",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 s02",
+      "ok": true
+    },
+    {
+      "name": "缩略卡25格 c07",
+      "ok": true
+    },
+    {
+      "name": "缩略范围与真实数据一致 c07",
+      "ok": true
+    },
+    {
+      "name": "唯一完整原点 c07",
+      "ok": true
+    },
+    {
+      "name": "同名合并数量正确 c07",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"remove\"][data-id=\"c01\"]"
+    },
+    {
+      "name": "移除后禁止不完整牌组开赛",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"add\"][data-id=\"c01\"]"
+    },
+    {
+      "name": "补齐后恢复开赛",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"view\"][data-view=\"pool\"]"
+    },
+    {
+      "name": "卡池41张均显示牌面",
+      "ok": true
+    },
+    {
+      "name": "按ID搜索卡牌",
+      "ok": true
+    },
+    {
+      "name": "类型筛选协议",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"view\"][data-view=\"deck\"]"
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"inspect\"][data-id=\"c03\"]"
+    },
+    {
+      "name": "窄屏触发放大检视",
+      "ok": true
+    },
+    {
+      "name": "弹窗完整25格",
+      "ok": true
+    },
+    {
+      "name": "弹窗可移除",
+      "ok": true
+    },
+    {
+      "name": "弹窗可加入",
+      "ok": true
+    },
+    {
+      "name": "缩略图保留可判断的范围尺寸",
+      "ok": true,
+      "detail": 116
+    },
+    {
+      "name": "缩略牌体5:7",
+      "ok": true
+    },
+    {
+      "name": "页面无横向溢出",
+      "ok": true
+    },
+    {
+      "name": "控件存在",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"territory\"]"
+    }
+  ]
+}

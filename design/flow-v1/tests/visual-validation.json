@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-05",
+  "passed": true,
+  "font": {
+    "family": "Doto",
+    "loaded": true,
+    "local": true,
+    "license": "SIL OFL 1.1",
+    "sha256": "6F4FE7D37853B91DF3698DAA84CDE2DBE1C9695D88C986E6510134910337D426"
+  },
+  "components": {
+    "count": 4,
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaRange": [
+      0,
+      255
+    ]
+  },
+  "hardware": {
+    "tiles": 15,
+    "rank1Ports": 1,
+    "rank2Ports": 2,
+    "rank3Ports": 3,
+    "neutral": "one unpowered socket"
+  },
+  "cards": {
+    "hand": 5,
+    "cells": 125,
+    "ratio": "5:7",
+    "artRatio": "1:1",
+    "oldThemeVisible": false
+  },
+  "input": {
+    "desktopMouse": {
+      "selected": 0,
+      "picked": 2,
+      "expanded": [
+        3,
+        8
+      ]
+    },
+    "narrowTouch": {
+      "picked": 2,
+      "overflow": false
+    },
+    "keyboard": {
+      "escape": true,
+      "number2": true,
+      "modalEscape": true,
+      "enterSetup": true
+    }
+  },
+  "wide": {
+    "viewport": [
+      1920,
+      1080
+    ],
+    "overflow": false,
+    "missingImages": 0,
+    "frontFootGroundErrorMaxPx": 0.011
+  },
+  "consoleErrors": 0,
+  "formalSourceSha256": "016C8FBFC46C10F639318301D8C49F57AF6E7970D2861CFF508B128B6F86A228",
+  "localReferences": {
+    "count": 50,
+    "missing": []
+  }
+}

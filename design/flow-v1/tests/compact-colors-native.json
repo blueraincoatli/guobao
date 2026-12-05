@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-05",
+  "passed": true,
+  "results": [
+    {
+      "ok": true,
+      "name": "鼠标拖到6释放仅预览，capture已释放",
+      "detail": {
+        "selected": 0,
+        "tile": 6,
+        "hand": 5,
+        "dragging": false,
+        "captures": []
+      }
+    },
+    {
+      "ok": true,
+      "name": "再点小牌才确认并消耗1手牌"
+    },
+    {
+      "ok": true,
+      "name": "拖动中Esc清除选择和capture",
+      "detail": {
+        "selected": null,
+        "tile": null,
+        "hand": 5,
+        "dragging": false,
+        "captures": []
+      }
+    },
+    {
+      "ok": true,
+      "name": "取消拖动后立即Enter仅预览，格子焦点保留",
+      "detail": {
+        "selected": 0,
+        "tile": 6,
+        "hand": 5,
+        "dragging": false,
+        "captures": []
+      }
+    },
+    {
+      "ok": true,
+      "name": "第二次Enter提交，随后Esc不撤回"
+    },
+    {
+      "ok": true,
+      "name": "切边后稳定手牌与悬浮牌保留硬件外框 1"
+    },
+    {
+      "ok": true,
+      "name": "切边后稳定手牌与悬浮牌保留硬件外框 0"
+    },
+    {
+      "ok": true,
+      "name": "切边后稳定手牌与悬浮牌保留硬件外框 1"
+    },
+    {
+      "ok": true,
+      "name": "切边后稳定手牌与悬浮牌保留硬件外框 0"
+    },
+    {
+      "ok": true,
+      "name": "真实触控可切换手牌 0"
+    },
+    {
+      "ok": true,
+      "name": "真实触控可切换手牌 1"
+    },
+    {
+      "ok": true,
+      "name": "真实触控可切换手牌 2"
+    },
+    {
+      "ok": true,
+      "name": "真实触控可切换手牌 3"
+    },
+    {
+      "ok": true,
+      "name": "真实触控可切换手牌 4"
+    },
+    {
+      "ok": true,
+      "name": "真实触控可切换手牌 0"
+    },
+    {
+      "ok": true,
+      "name": "真实触控移动时仅预览且capture仍在",
+      "detail": {
+        "selected": 0,
+        "tile": 6,
+        "hand": 5,
+        "dragging": true,
+        "captures": [
+          8
+        ]
+      }
+    },
+    {
+      "ok": true,
+      "name": "触控取消恢复起始预览并释放capture",
+      "detail": {
+        "selected": 0,
+        "tile": 0,
+        "hand": 5,
+        "dragging": false,
+        "captures": []
+      }
+    },
+    {
+      "ok": true,
+      "name": "浏览器无脚本错误",
+      "detail": []
+    }
+  ],
+  "errors": []
+}

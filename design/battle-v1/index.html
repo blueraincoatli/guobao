@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>过保 · 地下拳赛</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <main class="game" id="game" data-background="alley">
+    <div class="scene-background" aria-hidden="true"></div>
+    <div class="scene-shade" aria-hidden="true"></div>
+    <header class="topbar">
+      <h1 class="wordmark">过保<span class="wordmark-cut" aria-hidden="true"></span></h1>
+      <div class="match-title"><i aria-hidden="true"></i><span>地下拳赛</span><i aria-hidden="true"></i></div>
+      <nav class="top-actions" aria-label="样稿操作">
+        <button class="quiet-button" id="background-toggle" type="button" data-background="alley" aria-pressed="false" aria-label="背景：后巷。切换至工业光场" title="当前：后巷；切换为工业光场">背景</button>
+        <button class="quiet-button" id="samples-open" type="button">卡面</button>
+        <button class="quiet-button" id="reset" type="button">重置</button>
+      </nav>
+    </header>
+
+    <section class="arena" aria-label="林烬与白瓷的三路棋盘">
+      <div class="arena-architecture" aria-hidden="true"><span></span><span></span><span></span></div>
+      <svg class="ground-projections" id="ground-projections" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <div class="contact-shadows" id="contact-shadows" aria-hidden="true"></div>
+      <figure class="fighter fighter-left" id="fighter-left">
+        <div class="fighter-light" aria-hidden="true"></div>
+        <div class="fighter-visual">
+          <img class="fighter-art" src="assets/fighter-player.png" alt="林烬，黑色短发、旧橙外套与机械义臂，面向棋盘" draggable="false">
+          <span class="foot-anchor" data-foot="0" aria-hidden="true"></span><span class="foot-anchor" data-foot="1" aria-hidden="true"></span>
+        </div>
+        <button class="portrait-hit" data-change-fighter="0" type="button" aria-label="切换林烬"></button>
+        <figcaption><button class="fighter-name fighter-switch" data-change-fighter="0" type="button"><span data-fighter-name="0">林烬</span><b aria-hidden="true">01</b><i class="switch-caret" aria-hidden="true"></i></button></figcaption>
+      </figure>
+
+      <div class="battle-center">
+        <div class="opponent-hand" aria-label="白瓷的五张隐藏手牌">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="board-frame">
+          <div class="board-plane" id="board-plane">
+            <div class="board-edge edge-top" aria-hidden="true"></div>
+            <div class="board" id="board" aria-label="三行五列共享棋盘"></div>
+            <div class="board-edge edge-bottom" aria-hidden="true"></div>
+          </div>
+          <div class="score-overlay" id="score-overlay" aria-label="逐路得分"></div>
+          <svg class="windup-line" id="windup-line" aria-hidden="true" preserveAspectRatio="none">
+            <defs><marker id="windup-arrow" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto"><path d="M1 1 L6 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.2"/></marker></defs>
+            <path id="windup-path" marker-end="url(#windup-arrow)"/>
+            <circle id="windup-source" r="4"/>
+          </svg>
+        </div>
+        <div class="board-underbar">
+          <span class="turn-indicator" aria-label="林烬行动"><i></i><i></i><i></i></span>
+          <button class="windup-button" id="windup-toggle" type="button" aria-pressed="true"><span class="windup-mark" aria-hidden="true"></span>起势</button>
+        </div>
+      </div>
+
+      <figure class="fighter fighter-right is-wound" id="fighter-right">
+        <div class="fighter-light" aria-hidden="true"></div>
+        <div class="fighter-visual">
+          <img class="fighter-art" src="assets/fighter-baici.png" alt="白瓷，银白短发与瓷白机械义腿，面向棋盘" draggable="false">
+          <span class="foot-anchor" data-foot="0" aria-hidden="true"></span><span class="foot-anchor" data-foot="1" aria-hidden="true"></span>
+        </div>
+        <button class="portrait-hit" data-change-fighter="1" type="button" aria-label="切换白瓷"></button>
+        <figcaption><button class="fighter-name fighter-switch" data-change-fighter="1" type="button"><i class="switch-caret" aria-hidden="true"></i><b aria-hidden="true">02</b><span data-fighter-name="1">白瓷</span></button></figcaption>
+      </figure>
+      <div class="arena-ground" aria-hidden="true"></div>
+    </section>
+
+    <section class="hand-dock" aria-label="林烬的五张手牌">
+      <div class="selection-bar" id="selection-bar" aria-live="polite">
+        <span class="idle-prompt" aria-hidden="true"></span>
+      </div>
+      <div class="hand" id="hand"></div>
+    </section>
+
+    <footer class="page-footer"><span class="footer-line" aria-hidden="true"></span><small>视觉样稿</small></footer>
+  </main>
+
+  <dialog class="samples-dialog" id="samples-dialog" aria-labelledby="samples-title">
+    <div class="samples-heading"><h2 id="samples-title">卡面</h2><div><button type="button" class="quiet-button" id="sample-mirror" aria-pressed="false">镜像</button><button type="button" class="quiet-button" id="samples-close">关闭</button></div></div>
+    <div class="sample-grid" id="sample-grid"></div>
+  </dialog>
+  <dialog class="fighters-dialog" id="fighters-dialog" aria-labelledby="fighters-title">
+    <div class="samples-heading"><h2 id="fighters-title">换人</h2><button type="button" class="quiet-button" id="fighters-close">关闭</button></div>
+    <div class="fighter-picker" id="fighter-picker"></div>
+  </dialog>
+</body>
+</html>

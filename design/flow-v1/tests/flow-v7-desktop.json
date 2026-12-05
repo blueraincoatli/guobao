@@ -1,0 +1,336 @@
+{
+  "date": "2026-12-05",
+  "viewport": [
+    1440,
+    900
+  ],
+  "passed": true,
+  "results": [
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-eh-route=\"home\"]"
+    },
+    {
+      "name": "进入到首页",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-eh-rules]"
+    },
+    {
+      "name": "规则弹窗打开",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-eh-settings]"
+    },
+    {
+      "name": "场景设置生效",
+      "ok": true
+    },
+    {
+      "name": "减少动态生效",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-eh-route=\"setup\"]"
+    },
+    {
+      "name": "首页到配置",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"fighter\"][data-id=\"linjin\"]"
+    },
+    {
+      "name": "人物选择 林烬",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"fighter\"][data-id=\"baici\"]"
+    },
+    {
+      "name": "人物选择 白瓷",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"fighter\"][data-id=\"youzhun\"]"
+    },
+    {
+      "name": "人物选择 游隼",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"fighter\"][data-id=\"lishan\"]"
+    },
+    {
+      "name": "人物选择 砾山",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"territory\"]"
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"reset\"]"
+    },
+    {
+      "name": "真实15张预组 territory",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"enhance\"]"
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"reset\"]"
+    },
+    {
+      "name": "真实15张预组 enhance",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"deck\"][data-id=\"rebuild\"]"
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"reset\"]"
+    },
+    {
+      "name": "真实15张预组 rebuild",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"remove\"][data-id=\"c01\"]"
+    },
+    {
+      "name": "14张时禁止开赛",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"add\"][data-id=\"c01\"]"
+    },
+    {
+      "name": "补齐15张可开赛",
+      "ok": true
+    },
+    {
+      "name": "满组禁继续添加",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"view\"][data-view=\"pool\"]"
+    },
+    {
+      "name": "按真实ID搜索卡池",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-action=\"reset\"]"
+    },
+    {
+      "name": "牌局接收人物 林烬",
+      "ok": true
+    },
+    {
+      "name": "结算人物 林烬",
+      "ok": true
+    },
+    {
+      "name": "按胜路计分15比6",
+      "ok": true
+    },
+    {
+      "name": "牌局接收人物 白瓷",
+      "ok": true
+    },
+    {
+      "name": "结算人物 白瓷",
+      "ok": true
+    },
+    {
+      "name": "按胜路计分15比6",
+      "ok": true
+    },
+    {
+      "name": "牌局接收人物 游隼",
+      "ok": true
+    },
+    {
+      "name": "结算人物 游隼",
+      "ok": true
+    },
+    {
+      "name": "按胜路计分15比6",
+      "ok": true
+    },
+    {
+      "name": "牌局接收人物 砾山",
+      "ok": true
+    },
+    {
+      "name": "结算人物 砾山",
+      "ok": true
+    },
+    {
+      "name": "按胜路计分15比6",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-result-route=\"battle\"]"
+    },
+    {
+      "name": "再来一局",
+      "ok": true
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "#battle-result"
+    },
+    {
+      "name": "找到交互控件",
+      "ok": true,
+      "detail": "[data-result-route=\"home\"]"
+    },
+    {
+      "name": "结算返回首页",
+      "ok": true
+    },
+    {
+      "name": "enter人物素材加载",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "enter无横向溢出",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "name": "home人物素材加载",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "home无横向溢出",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "name": "setup人物素材加载",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "setup无横向溢出",
+      "ok": true,
+      "detail": {
+        "scroll": 1425,
+        "width": 1440
+      }
+    },
+    {
+      "name": "battle人物素材加载",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "battle无横向溢出",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "name": "result人物素材加载",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "result无横向溢出",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "name": "正式存档未改变",
+      "ok": true
+    }
+  ],
+  "layouts": [
+    {
+      "page": "enter",
+      "width": 1440,
+      "height": 900,
+      "documentHeight": 900
+    },
+    {
+      "page": "home",
+      "width": 1440,
+      "height": 900,
+      "documentHeight": 900
+    },
+    {
+      "page": "setup",
+      "width": 1440,
+      "height": 900,
+      "documentHeight": 910
+    },
+    {
+      "page": "battle",
+      "width": 1440,
+      "height": 900,
+      "documentHeight": 900
+    },
+    {
+      "page": "result",
+      "width": 1440,
+      "height": 900,
+      "documentHeight": 900
+    }
+  ]
+}

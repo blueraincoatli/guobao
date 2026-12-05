@@ -1,0 +1,315 @@
+/* 从旧正式程序抽取规则；此文件生成浏览器与Node共用引擎。 */
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const sourcePath = path.resolve(root, '../../星冠对决-v4.html');
+const source = fs.readFileSync(sourcePath, 'utf8');
+const dataText = source.slice(source.indexOf('var CARDS='), source.indexOf('/* SECTION: save */'));
+const context = { window: {} };
+vm.runInNewContext(dataText, context);
+vm.runInNewContext(fs.readFileSync(path.join(root, 'data.js'), 'utf8'), context);
+const patch = require('../game/rules-v14.cjs');
+const destructionRules=require('./destruction-rules.cjs');
+for(const card of patch.addedCards||[]){
+  const existing=context.window.FlowData.cards.find(c=>c.id===card.id);
+  if(existing)Object.assign(existing,card);else context.window.FlowData.cards.push(JSON.parse(JSON.stringify(card)));
+}
+context.window.FlowData.cards.forEach(c => Object.assign(c,patch.cards[c.id]||{}));
+context.window.FlowData.decks.forEach(d => Object.assign(d,patch.decks[d.id]||{}));
+context.window.FlowData.fighters.forEach(f=>{f.ability=patch.abilities[f.id];});
+const theme = Object.fromEntries(context.window.FlowData.cards.map(c => [c.id, c]));
+const cards = context.CARDS.map(c => ({ ...c, ...patch.cards[c.id], original: c.name, name: theme[c.id].name, sym: '' }));
+cards.push(...(patch.addedCards||[]).map(c=>({...c,sym:''})));
+const decks = context.STYLE_DECKS.map(d => ({ ...d, ...patch.decks[d.id], name: context.window.FlowData.decks.find(t => t.id === d.id)?.name || d.name }));
+const names = ['isDeployCard','canPlaceAt','makeBoard','liveWindup','consumeWindup','resolvePlacement','resolveSkill','clonePublicState','simulatePublicMove','laneScores','aiSafetyValue','aiLaneValue','aiBoardValue','aiThreatValue','movesForState','aiStateValue','aiPublicReplies','aiChooseMove'];
+function extract(name) {
+  const start = source.indexOf('function ' + name + '(');
+  if (start < 0) throw Error('缺少规则函数 ' + name);
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', comment = '';
+  for (let i = open; i < source.length; i++) {
+    const c = source[i], n = source[i + 1];
+    if (comment === '//') { if (c === '\n') comment = ''; continue; }
+    if (comment === '/*') { if (c === '*' && n === '/') { comment = ''; i++; } continue; }
+    if (quote) { if (c === '\\') i++; else if (c === quote) quote = ''; continue; }
+    if (c === '/' && n === '/') { comment = '//'; i++; continue; }
+    if (c === '/' && n === '*') { comment = '/*'; i++; continue; }
+    if (c === '"' || c === "'" || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw Error('规则函数未闭合 ' + name);
+}
+function factory() {
+  'use strict';
+  /* INJECT_RULES */
+  var serial = 0;
+  function copy(value) { return JSON.parse(JSON.stringify(value)); }
+  function isSeat(value) { return value === 0 || value === 1; }
+  function integer(value) { return typeof value === 'number' && Number.isInteger(value); }
+  function scores(board) { return laneScores(board).map(function(lane) { return lane.s.slice(); }); }
+  function validateDeck(ids) {
+    var errors = [], counts = Object.create(null), summons = 0;
+    if (!Array.isArray(ids) || ids.length !== 15) errors.push('牌组需要15张');
+    (Array.isArray(ids) ? ids : []).forEach(function(id) {
+      var card = CMAP[id];
+      if (!card) { errors.push('未知卡牌'); return; }
+      counts[id] = (counts[id] || 0) + 1;
+      if (card.type === 'summon') summons++;
+    });
+    Object.keys(counts).forEach(function(id) {
+      var c = CMAP[id], max = c.rar === 'epic' || c.type === 'summon' ? 1 : 2;
+      if (counts[id] > max) errors.push(c.name + '超过同名上限');
+    });
+    if (summons > 1) errors.push('禁装合计最多1张');
+    return { valid: errors.length === 0, errors: errors };
+  }
+  function hydrate(view) {
+    var board = copy(view.board), marks = (view.windup || [null,null]).map(function(mark) {
+      if (!mark || !integer(mark.ti) || !integer(mark.target) || !board[mark.target] || mark.active === false) return null;
+      var original = view.board[mark.target].card;
+      if (!original) return null;
+      if (mark.active !== true && mark.lockedCard !== original) return null;
+      return { ti: mark.ti, target: mark.target, lockedCard: board[mark.target].card };
+    });
+    return { board: board, windup: marks, names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(), log: [] };
+  }
+  function marksFor(state) {
+    return (state.windup || [null,null]).map(function(mark,p) {
+      return mark ? { ti: mark.ti, target: mark.target, active: liveWindup(state,p) } : null;
+    });
+  }
+  function legal(view, seat, cid, ti) {
+    if (!view || !Array.isArray(view.board) || !isSeat(seat) || !integer(ti) || ti < 0 || ti > 14 || !view.board[ti] || !CMAP[cid]) return false;
+    return !!canPlaceAt(seat, CMAP[cid], view.board[ti]);
+  }
+  function range(ti, offsets, seat) {
+    var r = Math.floor(ti / 5), c = ti % 5;
+    return offsets.map(function(o) { return [r + o[0], c + o[1] * (seat === 0 ? 1 : -1)]; })
+      .filter(function(p) { return p[0] >= 0 && p[0] < 3 && p[1] >= 0 && p[1] < 5; })
+      .map(function(p) { return p[0] * 5 + p[1]; });
+  }
+  function diff(before, after, cid, ti, seat) {
+    var card = CMAP[cid], changed = {}, removed = [];
+    before.board.forEach(function(tile,i) {
+      var old = tile.card, next = after.board[i].card;
+      if (old && !next) { removed.push(i); changed[i] = -old.power; }
+      else if (old && next && i !== ti && (old.instance ? old.instance === next.instance : old.cid === next.cid && old.owner === next.owner)) {
+        if (next.power !== old.power) changed[i] = next.power - old.power;
+      }
+    });
+    if (card.type !== 'spell' && after.board[ti].card && after.board[ti].card.power !== card.power) changed[ti] = after.board[ti].card.power - card.power;
+    return { board: copy(after.board), lanes: scores(after.board), expanded: card.type === 'spell' ? [] : range(ti,card.Y,seat),
+      affected: range(ti,card.R,seat), changed: changed, removed: removed, placement: card.type === 'spell' ? null : ti,
+      windup: marksFor(after) };
+  }
+  function previewView(view, seat, cid, ti) {
+    if (!legal(view,seat,cid,ti)) return null;
+    var state = hydrate(view);
+    var wire=arguments[4],card=flylineCard(CMAP[cid],wire);
+    if(!card)return null;
+    resolvePlacement(state,seat,card,ti);
+    if(wire&&state.board[ti].card)state.board[ti].card.wire=wire;
+    state.board.forEach(function(t,i) { if (t.card && !t.card.instance) t.card.instance = 'preview-' + cid + '-' + ti + '-' + i; });
+    var result=diff(view,state,cid,ti,seat);result.expanded=card.type==='spell'?[]:range(ti,card.Y,seat);return result;
+  }
+  function flylineCard(card,wire){
+    if(!wire)return card;
+    if(!card||['c04','c08'].indexOf(card.id)<0||['up','down'].indexOf(wire)<0)return null;
+    return Object.assign({},card,{power:card.power-1,Y:[[wire==='up'?-1:1,1]]});
+  }
+  function optionsFor(state,seat,hand,spent) {
+    if (!isSeat(seat) || spent && spent[seat]) return [];
+    var units = hand.map(function(id) { return CMAP[id]; }).filter(isDeployCard), step = seat === 0 ? 1 : -1;
+    var options = [];
+    state.board.forEach(function(entry,ti) {
+      if (entry.c + step < 0 || entry.c + step >= 5 || !units.some(function(c) { return canPlaceAt(seat,c,entry); })) return;
+      var target = state.board[ti + step].card;
+      if (!target || target.owner === seat) return;
+      var eff = CMAP[target.cid].eff;
+      if (!eff || eff.type !== 'shield') options.push({ ti: ti, target: ti + step });
+    });
+    return options;
+  }
+  function windupOptions(view,seat) {
+    if (!view || view.phase === 'ended' || view.phase === 'animating' || view.phase === 'swap') return [];
+    var hand = view.seat === seat ? view.hand || [] : view.hands ? view.hands[seat] : [];
+    return optionsFor(view,seat,hand,view.windupSpent);
+  }
+  function abilityOptions(view,seat){
+    if(!view||!isSeat(seat)||view.phase!=='playing'||view.abilitySpent&&view.abilitySpent[seat])return [];
+    var fighter=(view.fighters||['linjin','baici'])[seat];
+    return view.board.map(function(t,i){
+      var c=t.card,valid=false;
+      if(fighter==='linjin')valid=!!c&&c.owner!==seat&&!(CMAP[c.cid].eff&&CMAP[c.cid].eff.type==='shield');
+      if(fighter==='baici')valid=!!c&&c.owner===seat;
+      if(fighter==='lishan')valid=!c&&t.owner===1-seat&&t.pawns>0;
+      if(fighter==='youzhun')valid=!c&&!(t.owner===seat&&t.pawns>=2)&&view.board.some(function(source){var distance=Math.abs(source.r-t.r)+Math.abs(source.c-t.c);return source.owner===seat&&source.pawns>0&&distance>0&&distance<=2;});
+      return valid?i:-1;
+    }).filter(function(i){return i>=0;});
+  }
+  function applyAbility(state,seat,ti){
+    consumeWindup(state,seat,null,-1);
+    var fighter=state.fighters[seat],target=state.board[ti];
+    if(fighter==='linjin'){target.card.power-=3;if(target.card.power<=0)destroyCard(state,ti);}
+    if(fighter==='baici')target.card.power+=3;
+    if(fighter==='youzhun'){target.owner=seat;target.pawns=Math.max(2,target.pawns);}
+    if(fighter==='lishan'){target.owner=-1;target.pawns=0;}
+    flushDestructionGrowth(state);
+  }
+  function previewAbility(view,seat,ti){
+    if(!integer(ti)||abilityOptions(view,seat).indexOf(ti)<0)return null;
+    var state=hydrate(view);applyAbility(state,seat,ti);
+    var changed={},removed=[];
+    view.board.forEach(function(tile,index){var old=tile.card,next=state.board[index].card;
+      if(old&&!next){changed[index]=-old.power;removed.push(index);}else if(old&&next&&old.power!==next.power)changed[index]=next.power-old.power;
+    });
+    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:state.fighters[seat]==='lishan'?[ti]:[],changed:changed,removed:removed,placement:null,windup:marksFor(state)};
+  }
+  function seeded(seed) {
+    var x = typeof seed === 'number' ? seed >>> 0 : String(seed).split('').reduce(function(a,c) { return (Math.imul(a,31) + c.charCodeAt(0)) >>> 0; },2166136261);
+    return function() { x += 0x6D2B79F5; var t = x; t = Math.imul(t ^ t >>> 15,t | 1); t ^= t + Math.imul(t ^ t >>> 7,t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function create(config) {
+    config = config || {};
+    var chosen = config.decks || [DECKS[0].cards,DECKS[1].cards];
+    if (!Array.isArray(chosen) || chosen.length !== 2 || !chosen.every(function(ids) { return validateDeck(ids).valid; })) throw Error('两副牌组都必须是合法的15张');
+    var id = 'gb-' + Date.now().toString(36) + '-' + (++serial), random = seeded(config.seed == null ? Date.now() + serial : config.seed), instance = 0;
+    function shuffle(ids) { var a = ids.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    var piles = chosen.map(shuffle);
+    var labels = Array.isArray(config.names) && config.names.length === 2 ? config.names.map(function(n) { return String(n).slice(0,32); }) : ['玩家一','玩家二'];
+    var fighters = Array.isArray(config.fighters) && config.fighters.length === 2 ? config.fighters.map(function(id,i) { return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i]; }) : ['linjin','baici'];
+    var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
+      fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
+      swapDone: [false,false], windup: [null,null], windupSpent: [false,false],abilitySpent:[false,false], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
+    function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
+    function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
+    function finishResult() {
+      var lanes = laneScores(state.board), total = [0,0];
+      lanes.forEach(function(l) { if (l.win >= 0) total[l.win] += l.s[l.win]; });
+      state.result = { lanes: lanes.map(function(l) { return l.s.slice(); }), total: total, winner: total[0] === total[1] ? -1 : total[0] > total[1] ? 0 : 1 };
+      state.phase = 'ended'; state.notice = '对局结束';
+    }
+    function ensureTurn() {
+      if (state.phase !== 'playing') return;
+      var skipped = [];
+      while (!movesForState(state,state.turn,state.hands[state.turn]).length&&!abilityOptions(state,state.turn).length) {
+        skipped.push(state.names[state.turn] + '没有可用出牌，轮空');
+        consumeWindup(state,state.turn,null,-1); state.passes++;
+        if (state.passes >= 2) { finishResult(); return; }
+        state.turn = 1 - state.turn;
+      }
+      if (skipped.length) state.notice = skipped.join('；');
+    }
+    function view(seat) {
+      var output = { rulesVersion:'feedback-v14.2',id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+        swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
+        deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
+        windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
+      if (isSeat(seat)) output.hand = state.hands[seat].slice();
+      return output;
+    }
+    function fail(message) { return { ok: false, error: message, revision: state.revision }; }
+    function act(seat, action, revision) {
+      if (!isSeat(seat) || !action || typeof action !== 'object') return fail('无效玩家或行动');
+      if (revision !== undefined && (!integer(revision) || revision !== state.revision)) return fail('局面已更新，请重试');
+      if (state.phase === 'ended') return fail('对局已经结束');
+      if (state.phase === 'animating') return fail('出牌结算中');
+      var type = action.type;
+      if (state.phase === 'swap') {
+        if (state.swapDone[seat]) return fail('已经确认出阵');
+        if (type === 'swap') {
+          var indices = action.indices;
+          if (!Array.isArray(indices) || !indices.length || indices.length > state.decks[seat].length || new Set(indices).size !== indices.length || !indices.every(function(i) { return integer(i) && i >= 0 && i < state.hands[seat].length; })) return fail('无效的置换选择');
+          var returned = indices.map(function(i) { var cid = state.hands[seat][i], pile = state.decks[seat]; state.hands[seat][i] = pile.splice(Math.floor(random() * pile.length),1)[0]; return cid; });
+          Array.prototype.push.apply(state.decks[seat],returned);
+        } else if (type === 'ready') {
+          state.swapDone[seat] = true;
+          if (state.swapDone.every(Boolean)) { state.phase = 'playing'; ensureTurn(); }
+        } else return fail('请先确认出阵');
+        state.revision++; return { ok: true, revision: state.revision };
+      }
+      if (state.turn !== seat) return fail('还没有轮到你');
+      if(type==='ability'){
+        var abilityBefore=view(-1),abilityPreview=previewAbility(abilityBefore,seat,action.ti);
+        if(!abilityPreview)return fail('此格不能发动绝技，或本局绝技已使用');
+        state.notice='';applyAbility(state,seat,action.ti);state.abilitySpent[seat]=true;state.passes=0;state.phase='animating';state.revision++;
+        return {ok:true,revision:state.revision,motion:{before:abilityBefore,after:view(-1),placement:{p:seat,ti:action.ti,ability:state.fighters[seat]},preview:abilityPreview}};
+      }
+      if (type === 'place') {
+        var hi = action.hi, ti = action.ti;
+        if (!integer(hi) || hi < 0 || hi >= state.hands[seat].length || !integer(ti) || !legal(state,seat,state.hands[seat][hi],ti)) return fail('这张牌不能放在该格');
+        var cid = state.hands[seat][hi], card = flylineCard(CMAP[cid],action.wire), before = view(-1);
+        if(!card)return fail('这张牌不能使用该飞线方向');
+        state.notice = '';
+        state.hands[seat].splice(hi,1); state.played[seat].push(cid);
+        resolvePlacement(state,seat,card,ti); addInstances();
+        if(action.wire&&state.board[ti].card)state.board[ti].card.wire=action.wire;
+        if (card.type === 'spell' && card.eff && card.eff.type === 'draw') for (var extra = 0; extra < card.eff.amt; extra++) draw(seat);
+        draw(seat);
+        if (card.type !== 'spell' && card.eff && card.eff.type === 'draw') draw(seat);
+        state.passes = 0; state.phase = 'animating'; state.revision++;
+        var after = view(-1), preview = diff(before,state,cid,ti,seat);
+        preview.expanded=card.type==='spell'?[]:range(ti,card.Y,seat);
+        return { ok: true, revision: state.revision, motion: { before: before, after: after, placement: { p: seat, hi: hi, ti: ti, cid: cid }, preview: preview } };
+      }
+      if (type === 'windup') {
+        var option = optionsFor(state,seat,state.hands[seat],state.windupSpent).find(function(o) { return o.ti === action.ti; });
+        if (!option) return fail('此格不能起势');
+        state.notice = '';
+        state.windup[seat] = { ti: option.ti, target: option.target, lockedCard: state.board[option.target].card }; state.windupSpent[seat] = true; state.passes = 0;
+      } else if (type === 'pass') {
+        state.notice = '';
+        consumeWindup(state,seat,null,-1); state.passes++;
+        if (state.passes >= 2) { finishResult(); state.revision++; return { ok: true, revision: state.revision }; }
+      } else return fail('未知行动');
+      state.turn = 1 - seat; ensureTurn(); state.revision++; return { ok: true, revision: state.revision };
+    }
+    function finish() {
+      if (state.phase !== 'animating') return fail('没有待完成的动画');
+      state.phase = 'playing'; state.turn = 1 - state.turn; state.notice = ''; ensureTurn(); state.revision++;
+      return { ok: true, revision: state.revision };
+    }
+    function choose(seat, options) {
+      if (!isSeat(seat) || state.phase !== 'playing' || seat !== state.turn) return null;
+      var picked = aiChooseMove(seat,state,state.hands[seat],options);
+      return picked.move ? { hi: picked.move.hi, ti: picked.move.ti } : null;
+    }
+    function chooseAction(seat, options) {
+      var picked = choose(seat,options);
+      var targets=abilityOptions(state,seat),bestAbility=null,bestValue=-Infinity;
+      targets.forEach(function(ti){var next=previewAbility(view(-1),seat,ti),value=0;next.lanes.forEach(function(l,i){var old=scores(state.board)[i];value+=(l[seat]-l[1-seat])-(old[seat]-old[1-seat]);});var old=state.board[ti],now=next.board[ti];value+=(now.owner===seat?now.pawns:0)-(old.owner===seat?old.pawns:0)+(old.owner===1-seat?old.pawns:0)-(now.owner===1-seat?now.pawns:0);if(value>bestValue){bestValue=value;bestAbility={type:'ability',ti:ti};}});
+      if(bestAbility&&(!picked||bestValue>=3&&state.hands[seat].length<=3))return bestAbility;
+      if (!picked) return { type: 'pass' };
+      var card = CMAP[state.hands[seat][picked.hi]], option = optionsFor(state,seat,state.hands[seat],state.windupSpent).find(function(o) { return o.ti === picked.ti; });
+      if (!liveWindup(state,1-seat) && isDeployCard(card) && option) {
+        var after = simulatePublicMove(state,seat,card.id,picked.ti);
+        if (aiThreatValue(after,option.target) * .65 > 4.5) return { type: 'windup', ti: option.ti };
+      }
+      return { type: 'place', hi: picked.hi, ti: picked.ti };
+    }
+    function debugState() {
+      var publicCopy = clonePublicState(state);
+      return Object.assign(publicCopy,{ id: id, revision: state.revision, phase: state.phase, turn: state.turn, hands: copy(state.hands), decks: copy(state.decks),
+        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
+    }
+    return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
+  }
+  return { version:'feedback-v14.2',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility };
+}
+function currentRule(name){
+  let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');
+  if(name==='resolvePlacement')rule=rule.replace('function resolvePlacement(','function resolvePlacementBase(').replace('t.card=null;','destroyCard(state,ti);');
+  if(name==='consumeWindup')rule=rule.replace('state.board[mark.target].card=null;','destroyCard(state,mark.target);');
+  if(name==='resolveSkill')rule=rule.replaceAll('q.card=null;','destroyCard(state,rr*5+cc);').replace('alliedBest.card=null;','destroyCard(state,alliedBest.r*5+alliedBest.c);');
+  if(name==='aiBoardValue')rule=rule.replace('eff.type==="grow"','(eff.type==="grow"||eff.type==="deathGrow")');
+  return rule;
+}
+const inject = 'var ABILITIES='+JSON.stringify(patch.abilities)+';\nvar CARDS=' + JSON.stringify(cards,null,2) + ';\nvar DECKS=' + JSON.stringify(decks,null,2) + ';\nvar CMAP=Object.create(null);CARDS.forEach(function(c){CMAP[c.id]=c;});var G=null;\n' + names.map(currentRule).concat(destructionRules.map(fn=>fn.toString())).join('\n\n');
+const output = '/* 自动生成：node tools/build-engine.cjs；规则来源为旧正式程序。 */\n(function(root,factory){if(typeof module===\'object\'&&module.exports)module.exports=factory();else root.GuobaoEngine=factory();})(typeof globalThis!==\'undefined\'?globalThis:this,' + factory.toString().replace('/* INJECT_RULES */',inject) + ');\n';
+if (/[\uD800-\uDBFF][\uDC00-\uDFFF]/.test(output)) throw Error('生成代码中包含未清理的表情符号');
+fs.mkdirSync(path.join(root,'game'),{recursive:true});
+fs.writeFileSync(path.join(root,'game/engine.js'),output);
+fs.writeFileSync(path.join(root,'data.js'),'/* 显示资料；规则补丁由 tools/build-engine.cjs 同步。 */\nwindow.FlowData = '+JSON.stringify(context.window.FlowData,null,2)+';\n');
+console.log('已生成'+cards.length+'卡规则引擎：game/engine.js');

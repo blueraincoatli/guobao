@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="义体过保：赛博朋克地下拳赛，支持组牌、角色绝技与双人对战。">
+  <title>义体过保 · 地下拳赛</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="pages/entry-home.css">
+  <link rel="stylesheet" href="pages/setup.css">
+  <link rel="stylesheet" href="pages/result.css">
+  <link rel="stylesheet" href="hud.css">
+  <link rel="stylesheet" href="card-ui.css">
+  <link rel="stylesheet" href="device-card.css">
+  <link rel="stylesheet" href="pages/setup-grid.css">
+  <script src="data.js" defer></script>
+  <script src="card-ui.js" defer></script>
+  <script src="card-copy.js" defer></script>
+  <script src="game/room-client.js" defer></script>
+  <script src="game/profile.js" defer></script>
+  <script src="flow.js" defer></script>
+  <script src="pages/entry-home.js" defer></script>
+  <script src="pages/setup.js" defer></script>
+  <script src="pages/result.js" defer></script>
+</head>
+<body>
+  <header class="flow-header">
+    <a class="wordmark" href="#enter" aria-label="义体过保，返回进入画面">义体过保</a>
+    <span class="header-caption">地下拳赛 <i></i> WARRANTY VOID</span>
+    <nav class="flow-progress" aria-label="流程导航">
+      <a href="#home" data-step="home">01 <span>首页</span></a>
+      <a href="#setup" data-step="setup">02 <span>配置</span></a>
+      <a href="#battle" data-step="battle">03 <span>牌局</span></a>
+      <a href="#result" data-step="result">04 <span>结算</span></a>
+    </nav>
+  </header>
+  <main id="screen" tabindex="-1"></main>
+  <footer class="flow-footer"><span>GUOBAO <i></i> UNDERGROUND CIRCUIT</span><a href="help.html">帮助</a><small>真实对局试玩</small></footer>
+  <dialog id="flow-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title"></h2><button class="btn text" type="button" id="dialog-close">关闭 ×</button></div><div id="dialog-body"></div></dialog>
+  <noscript>请启用 JavaScript 以浏览完整流程。</noscript>
+</body>
+</html>

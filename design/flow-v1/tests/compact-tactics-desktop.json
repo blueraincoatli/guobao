@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-05",
+  "viewport": [
+    1440,
+    1100
+  ],
+  "passed": true,
+  "assertions": 4477,
+  "groups": [
+    "41卡×15锚点×2朝向真实DOM几何与镜像",
+    "6个候选的同样几何覆盖，未连涂跳过格"
+  ],
+  "flowDataUnchanged": true,
+  "saveUnchanged": true
+}

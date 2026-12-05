@@ -1,0 +1,1234 @@
+{
+  "builder": {
+    "date": "2026-12-05",
+    "viewport": [
+      1440,
+      900
+    ],
+    "passed": true,
+    "results": [
+      {
+        "name": "进入配置立即呈现完整41卡牌库",
+        "ok": true
+      },
+      {
+        "name": "没有隐藏牌库的旧视图切换",
+        "ok": true
+      },
+      {
+        "name": "预组收为次级起点",
+        "ok": true
+      },
+      {
+        "name": "3套预组有明确载入入口",
+        "ok": true
+      },
+      {
+        "name": "桌面牌库和当前牌组同时可见",
+        "ok": true
+      },
+      {
+        "name": "桌面两区互不重叠",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c01",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c01",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c01",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c02",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c02",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c02",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c03",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c03",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c03",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c04",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c04",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c04",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c05",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c05",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c05",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c06",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c06",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c06",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c13",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c13",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c13",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c14",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c14",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c14",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c07",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c07",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c07",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c08",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c08",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c08",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c09",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c09",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c09",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c10",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c10",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c10",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c11",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c11",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c11",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c15",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c15",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c15",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c19",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c19",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c19",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c21",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c21",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c21",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c12",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c12",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c12",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c16",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c16",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c16",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c17",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c17",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c17",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c18",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c18",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c18",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c20",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c20",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c20",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c22",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c22",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c22",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c23",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c23",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c23",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c24",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c24",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c24",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c25",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c25",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c25",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c26",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c26",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c26",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c27",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c27",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c27",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c28",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c28",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c28",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c29",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c29",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c29",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c30",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c30",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c30",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c31",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c31",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c31",
+        "ok": true
+      },
+      {
+        "name": "完整25格 c32",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 c32",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 c32",
+        "ok": true
+      },
+      {
+        "name": "完整25格 s01",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 s01",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 s01",
+        "ok": true
+      },
+      {
+        "name": "完整25格 s02",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 s02",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 s02",
+        "ok": true
+      },
+      {
+        "name": "完整25格 s03",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 s03",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 s03",
+        "ok": true
+      },
+      {
+        "name": "完整25格 s04",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 s04",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 s04",
+        "ok": true
+      },
+      {
+        "name": "完整25格 r01",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 r01",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 r01",
+        "ok": true
+      },
+      {
+        "name": "完整25格 r02",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 r02",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 r02",
+        "ok": true
+      },
+      {
+        "name": "完整25格 r03",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 r03",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 r03",
+        "ok": true
+      },
+      {
+        "name": "完整25格 u01",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 u01",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 u01",
+        "ok": true
+      },
+      {
+        "name": "完整25格 u02",
+        "ok": true
+      },
+      {
+        "name": "牌库显示真实范围 u02",
+        "ok": true
+      },
+      {
+        "name": "唯一定位原点 u02",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=new]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=new]"
+      },
+      {
+        "name": "从空牌组开始",
+        "ok": true
+      },
+      {
+        "name": "空组禁止开赛",
+        "ok": true
+      },
+      {
+        "name": "流程识别自选方案",
+        "ok": true
+      },
+      {
+        "name": "空自选牌组在首页准确显示0张",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c01]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=inspect][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=inspect][data-id=c01]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#flow-dialog [data-action=remove][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#flow-dialog [data-action=remove][data-id=c01]"
+      },
+      {
+        "name": "详情移除最后一张后关闭回到可见控件",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c01]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c01]"
+      },
+      {
+        "name": "自主选牌加入两张",
+        "ok": true
+      },
+      {
+        "name": "同名普通上限2",
+        "ok": true
+      },
+      {
+        "name": "已选同名合并且显示完整卡面",
+        "ok": true
+      },
+      {
+        "name": "当前牌组同样显示完整范围",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=u01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=u01]"
+      },
+      {
+        "name": "禁装合计上限1",
+        "ok": true
+      },
+      {
+        "name": "史诗同名上限1",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=enhance]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=enhance]"
+      },
+      {
+        "name": "载入完整15张预组",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-equipped [data-action=remove][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-equipped [data-action=remove][data-id=c01]"
+      },
+      {
+        "name": "删除一张后禁止开赛",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=rebuild]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=rebuild]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=enhance]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=enhance]"
+      },
+      {
+        "name": "切换预组后保留各自修改",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=new]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=new]"
+      },
+      {
+        "name": "返回自选草稿保留原选牌",
+        "ok": true
+      },
+      {
+        "name": "按ID搜索牌库",
+        "ok": true
+      },
+      {
+        "name": "搜索不隐藏已选牌组",
+        "ok": true
+      },
+      {
+        "name": "空搜索反馈",
+        "ok": true
+      },
+      {
+        "name": "协议类型筛选",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=inspect][data-id=c03]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=inspect][data-id=c03]"
+      },
+      {
+        "name": "点牌打开完整详情",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#flow-dialog [data-action=add][data-id=c03]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#flow-dialog [data-action=add][data-id=c03]"
+      },
+      {
+        "name": "放大详情可加入牌组",
+        "ok": true
+      },
+      {
+        "name": "关闭详情回到原牌焦点",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=territory]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=territory]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=remove][data-id=c01]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=remove][data-id=c01]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c05]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "#setup-pool [data-action=add][data-id=c05]"
+      },
+      {
+        "name": "自主替换后15张通过开赛检查",
+        "ok": true
+      },
+      {
+        "name": "满15张不能超装",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=territory]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=territory]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "恢复真实预组 territory",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=enhance]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=enhance]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "恢复真实预组 enhance",
+        "ok": true
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=rebuild]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=deck][data-id=rebuild]"
+      },
+      {
+        "name": "找到控件",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "控件可用",
+        "ok": true,
+        "detail": "[data-action=reset]"
+      },
+      {
+        "name": "恢复真实预组 rebuild",
+        "ok": true
+      },
+      {
+        "name": "无横向溢出",
+        "ok": true
+      },
+      {
+        "name": "牌库保留可判读尺寸",
+        "ok": true,
+        "detail": 130
+      },
+      {
+        "name": "牌面5:7比例",
+        "ok": true
+      },
+      {
+        "name": "离开返回配置保留装配",
+        "ok": true
+      },
+      {
+        "name": "正式存档不变",
+        "ok": true
+      }
+    ]
+  },
+  "flow": {
+    "date": "2026-12-05",
+    "viewport": [
+      1440,
+      900
+    ],
+    "passed": true,
+    "results": [
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-eh-route=\"home\"]"
+      },
+      {
+        "name": "进入到首页",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-eh-rules]"
+      },
+      {
+        "name": "规则弹窗打开",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-eh-settings]"
+      },
+      {
+        "name": "场景设置生效",
+        "ok": true
+      },
+      {
+        "name": "减少动态生效",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-eh-route=\"setup\"]"
+      },
+      {
+        "name": "首页到配置",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"fighter\"][data-id=\"linjin\"]"
+      },
+      {
+        "name": "人物选择 林烬",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"fighter\"][data-id=\"baici\"]"
+      },
+      {
+        "name": "人物选择 白瓷",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"fighter\"][data-id=\"youzhun\"]"
+      },
+      {
+        "name": "人物选择 游隼",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"fighter\"][data-id=\"lishan\"]"
+      },
+      {
+        "name": "人物选择 砾山",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"deck\"][data-id=\"territory\"]"
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"reset\"]"
+      },
+      {
+        "name": "真实15张预组 territory",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"deck\"][data-id=\"enhance\"]"
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"reset\"]"
+      },
+      {
+        "name": "真实15张预组 enhance",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"deck\"][data-id=\"rebuild\"]"
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"reset\"]"
+      },
+      {
+        "name": "真实15张预组 rebuild",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"remove\"][data-id=\"c01\"]"
+      },
+      {
+        "name": "14张时禁止开赛",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"add\"][data-id=\"c01\"]"
+      },
+      {
+        "name": "补齐15张可开赛",
+        "ok": true
+      },
+      {
+        "name": "满组禁继续添加",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"view\"][data-view=\"pool\"]"
+      },
+      {
+        "name": "按真实ID搜索卡池",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-action=\"reset\"]"
+      },
+      {
+        "name": "牌局接收人物 林烬",
+        "ok": true
+      },
+      {
+        "name": "结算人物 林烬",
+        "ok": true
+      },
+      {
+        "name": "按胜路计分15比6",
+        "ok": true
+      },
+      {
+        "name": "牌局接收人物 白瓷",
+        "ok": true
+      },
+      {
+        "name": "结算人物 白瓷",
+        "ok": true
+      },
+      {
+        "name": "按胜路计分15比6",
+        "ok": true
+      },
+      {
+        "name": "牌局接收人物 游隼",
+        "ok": true
+      },
+      {
+        "name": "结算人物 游隼",
+        "ok": true
+      },
+      {
+        "name": "按胜路计分15比6",
+        "ok": true
+      },
+      {
+        "name": "牌局接收人物 砾山",
+        "ok": true
+      },
+      {
+        "name": "结算人物 砾山",
+        "ok": true
+      },
+      {
+        "name": "按胜路计分15比6",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-result-route=\"battle\"]"
+      },
+      {
+        "name": "再来一局",
+        "ok": true
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "#battle-result"
+      },
+      {
+        "name": "找到交互控件",
+        "ok": true,
+        "detail": "[data-result-route=\"home\"]"
+      },
+      {
+        "name": "结算返回首页",
+        "ok": true
+      },
+      {
+        "name": "enter人物素材加载",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "enter无横向溢出",
+        "ok": true,
+        "detail": {
+          "scroll": 1440,
+          "width": 1440
+        }
+      },
+      {
+        "name": "home人物素材加载",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "home无横向溢出",
+        "ok": true,
+        "detail": {
+          "scroll": 1440,
+          "width": 1440
+        }
+      },
+      {
+        "name": "setup人物素材加载",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "setup无横向溢出",
+        "ok": true,
+        "detail": {
+          "scroll": 1440,
+          "width": 1440
+        }
+      },
+      {
+        "name": "battle人物素材加载",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "battle无横向溢出",
+        "ok": true,
+        "detail": {
+          "scroll": 1440,
+          "width": 1440
+        }
+      },
+      {
+        "name": "result人物素材加载",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "result无横向溢出",
+        "ok": true,
+        "detail": {
+          "scroll": 1440,
+          "width": 1440
+        }
+      },
+      {
+        "name": "正式存档未改变",
+        "ok": true
+      }
+    ],
+    "layouts": [
+      {
+        "page": "enter",
+        "width": 1440,
+        "height": 900,
+        "documentHeight": 900
+      },
+      {
+        "page": "home",
+        "width": 1440,
+        "height": 900,
+        "documentHeight": 900
+      },
+      {
+        "page": "setup",
+        "width": 1440,
+        "height": 900,
+        "documentHeight": 906
+      },
+      {
+        "page": "battle",
+        "width": 1440,
+        "height": 900,
+        "documentHeight": 900
+      },
+      {
+        "page": "result",
+        "width": 1440,
+        "height": 900,
+        "documentHeight": 900
+      }
+    ]
+  },
+  "errors": []
+}

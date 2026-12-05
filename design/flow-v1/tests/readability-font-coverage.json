@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-05",
+  "passed": true,
+  "cards": 41,
+  "missing": [],
+  "font": "assets/fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2",
+  "source": "https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10",
+  "license": "SIL Open Font License 1.1",
+  "bytes": 694824,
+  "sha256": "4f0ccc75b874c97b79d0cbfa5babcd51d1fdc7da5be4ddc7f2895ccae3bc301d"
+}

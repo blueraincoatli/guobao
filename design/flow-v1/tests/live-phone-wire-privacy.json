@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "privacy": [
+    {
+      "seat": 0,
+      "messages": 58,
+      "foreignHands": 0,
+      "privateCollections": []
+    },
+    {
+      "seat": 1,
+      "messages": 52,
+      "foreignHands": 0,
+      "privateCollections": []
+    }
+  ]
+}

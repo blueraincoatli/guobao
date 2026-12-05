@@ -1,0 +1,41 @@
+# Dependencies and generated runtime output
+node_modules/
+.cache/
+coverage/
+playwright-report/
+test-results/
+dist/
+build/
+exports/
+renders/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Machine-specific agent state
+.codex/
+.agents/
+
+# Logs, temporary files, and operating system metadata
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Player save exports should remain private
+过保-本机备份-*.json
+义体过保-本机备份-*.json
+
+# Keep existing source assets, design screenshots, and validation evidence tracked.

@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "cases": 64,
+      "failures": [],
+      "maxContactErrorPx": 0.02209708691207961,
+      "maxGroundErrorPx": 0.0132904052734375,
+      "maxScoreErrorPx": 0.010894775390625,
+      "tileCenterHits": 15,
+      "viewport": [
+        320,
+        780
+      ]
+    },
+    {
+      "cases": 64,
+      "failures": [],
+      "maxContactErrorPx": 0.02209708691207961,
+      "maxGroundErrorPx": 0.012628417968699068,
+      "maxScoreErrorPx": 0.0123748779296875,
+      "tileCenterHits": 15,
+      "viewport": [
+        1440,
+        900
+      ]
+    },
+    {
+      "cases": 64,
+      "failures": [],
+      "maxContactErrorPx": 0.02209708691207961,
+      "maxGroundErrorPx": 0.012375000000020007,
+      "maxScoreErrorPx": 0.0126953125,
+      "tileCenterHits": 15,
+      "viewport": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "date": "2026-12-05"
+}

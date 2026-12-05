@@ -1,0 +1,2292 @@
+{
+  "checks": [
+    "三预组与四 NPC 均合法15张，奖励索引不变",
+    "纯搜索不读 G/手牌/牌库，不改变棋盘、原手牌、起势实例及随机流；模拟与起势共用真实结算",
+    "r03 继承7+基础3=10，只向前拓地，上下邻格不变",
+    "左右手镜像跳板：深搜为现持c07清二级接口，单手贪心/换掉c07改走别处；对手正常行动后接牌；公开反抢风险已收录且入口失守重新规划",
+    "实际 applyPlace/随机补抽/额外抽牌/献祭/起势/合法轮空/结算全流程与逐手多重集守恒；试打零存档写入"
+  ],
+  "games": [
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 7936,
+      "turns": 24,
+      "total": [
+        0,
+        28
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 6,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 6,
+          "windups": 0
+        },
+        {
+          "plays": 11,
+          "steals": 6,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 7953,
+      "turns": 26,
+      "total": [
+        18,
+        11
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 3,
+          "windups": 1
+        },
+        {
+          "plays": 12,
+          "steals": 7,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 7970,
+      "turns": 25,
+      "total": [
+        18,
+        6
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 7,
+          "steals": 2,
+          "replacements": 1,
+          "buffs": 1,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 8020,
+      "turns": 26,
+      "total": [
+        0,
+        13
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 6,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 2,
+          "passes": 7,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 6,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 8054,
+      "turns": 26,
+      "total": [
+        17,
+        21
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 11,
+          "passes": 2,
+          "windups": 1
+        },
+        {
+          "plays": 12,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 8071,
+      "turns": 23,
+      "total": [
+        28,
+        11
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 15,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 3,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 8121,
+      "turns": 26,
+      "total": [
+        10,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 1,
+          "replacements": 3,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 8138,
+      "turns": 29,
+      "total": [
+        23,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 6,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 8172,
+      "turns": 27,
+      "total": [
+        21,
+        8
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 13,
+          "steals": 4,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 9,
+          "steals": 2,
+          "replacements": 1,
+          "buffs": 1,
+          "passes": 4,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 15855,
+      "turns": 21,
+      "total": [
+        17,
+        8
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 3,
+          "passes": 3,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 15872,
+      "turns": 34,
+      "total": [
+        0,
+        28
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 9,
+          "windups": 0
+        },
+        {
+          "plays": 15,
+          "steals": 9,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 15889,
+      "turns": 21,
+      "total": [
+        15,
+        8
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 2,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 15939,
+      "turns": 21,
+      "total": [
+        17,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 6,
+          "replacements": 0,
+          "buffs": 4,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 2,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 15973,
+      "turns": 26,
+      "total": [
+        21,
+        24
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 8,
+          "passes": 2,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 5,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 15990,
+      "turns": 23,
+      "total": [
+        37,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 13,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 0,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 16040,
+      "turns": 29,
+      "total": [
+        23,
+        6
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 0,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 7,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 16057,
+      "turns": 29,
+      "total": [
+        23,
+        6
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 7,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 5,
+          "passes": 7,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 16091,
+      "turns": 31,
+      "total": [
+        21,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 5,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 1,
+          "buffs": 7,
+          "passes": 6,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 23774,
+      "turns": 22,
+      "total": [
+        0,
+        28
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 7,
+          "steals": 0,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        },
+        {
+          "plays": 10,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 13,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 23791,
+      "turns": 26,
+      "total": [
+        7,
+        21
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 3,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 23808,
+      "turns": 25,
+      "total": [
+        15,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 23858,
+      "turns": 28,
+      "total": [
+        17,
+        19
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 7,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 10,
+          "passes": 7,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 23892,
+      "turns": 32,
+      "total": [
+        10,
+        16
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 5,
+          "passes": 6,
+          "windups": 1
+        },
+        {
+          "plays": 15,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 23909,
+      "turns": 27,
+      "total": [
+        34,
+        6
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 12,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 14,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 8,
+          "steals": 0,
+          "replacements": 1,
+          "buffs": 4,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 23959,
+      "turns": 33,
+      "total": [
+        25,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 9,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 8,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 7,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 23976,
+      "turns": 33,
+      "total": [
+        29,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 7,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 5,
+          "passes": 9,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 24010,
+      "turns": 29,
+      "total": [
+        23,
+        12
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 5,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 0,
+          "replacements": 1,
+          "buffs": 6,
+          "passes": 6,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 31693,
+      "turns": 20,
+      "total": [
+        11,
+        32
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 2,
+          "windups": 0
+        },
+        {
+          "plays": 9,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 13,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 31710,
+      "turns": 25,
+      "total": [
+        16,
+        16
+      ],
+      "winner": -1,
+      "stats": [
+        {
+          "plays": 12,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 2,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 31727,
+      "turns": 21,
+      "total": [
+        17,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 2,
+          "replacements": 1,
+          "buffs": 5,
+          "passes": 2,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 31777,
+      "turns": 21,
+      "total": [
+        24,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 12,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 2,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 31811,
+      "turns": 32,
+      "total": [
+        12,
+        17
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 10,
+          "passes": 7,
+          "windups": 0
+        },
+        {
+          "plays": 14,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 31828,
+      "turns": 21,
+      "total": [
+        18,
+        21
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 10,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 9,
+          "steals": 1,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 31878,
+      "turns": 27,
+      "total": [
+        21,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 13,
+          "steals": 5,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 31895,
+      "turns": 31,
+      "total": [
+        25,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 8,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 31929,
+      "turns": 29,
+      "total": [
+        27,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 0,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 6,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 39612,
+      "turns": 23,
+      "total": [
+        8,
+        9
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 6,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 8,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 7,
+          "passes": 3,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 39629,
+      "turns": 26,
+      "total": [
+        11,
+        25
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 3,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 39646,
+      "turns": 19,
+      "total": [
+        15,
+        8
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 2,
+          "replacements": 1,
+          "buffs": 2,
+          "passes": 2,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 39696,
+      "turns": 24,
+      "total": [
+        22,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 13,
+          "passes": 3,
+          "windups": 0
+        },
+        {
+          "plays": 10,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 39730,
+      "turns": 34,
+      "total": [
+        14,
+        23
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 9,
+          "windups": 0
+        },
+        {
+          "plays": 15,
+          "steals": 9,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 39747,
+      "turns": 21,
+      "total": [
+        21,
+        10
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 9,
+          "steals": 2,
+          "replacements": 1,
+          "buffs": 6,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 39797,
+      "turns": 29,
+      "total": [
+        28,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 7,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 7,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 39814,
+      "turns": 27,
+      "total": [
+        27,
+        22
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 13,
+          "steals": 7,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 14,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 39848,
+      "turns": 31,
+      "total": [
+        28,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 2,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 4,
+          "steals": 0,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 11,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 47531,
+      "turns": 23,
+      "total": [
+        13,
+        18
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 7,
+          "passes": 4,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 47548,
+      "turns": 28,
+      "total": [
+        9,
+        25
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 47565,
+      "turns": 25,
+      "total": [
+        21,
+        10
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 12,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 5,
+          "steals": 0,
+          "replacements": 1,
+          "buffs": 0,
+          "passes": 7,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 47615,
+      "turns": 22,
+      "total": [
+        22,
+        7
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 11,
+          "passes": 2,
+          "windups": 0
+        },
+        {
+          "plays": 9,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 47649,
+      "turns": 32,
+      "total": [
+        12,
+        25
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 6,
+          "windups": 0
+        },
+        {
+          "plays": 14,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 47666,
+      "turns": 18,
+      "total": [
+        13,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 4,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 47716,
+      "turns": 33,
+      "total": [
+        23,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 10,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 6,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 47733,
+      "turns": 29,
+      "total": [
+        23,
+        14
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 9,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 11,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 47767,
+      "turns": 27,
+      "total": [
+        26,
+        20
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 13,
+          "steals": 4,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 10,
+          "steals": 3,
+          "replacements": 1,
+          "buffs": 5,
+          "passes": 3,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 55450,
+      "turns": 25,
+      "total": [
+        17,
+        14
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        },
+        {
+          "plays": 7,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 7,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 55467,
+      "turns": 30,
+      "total": [
+        11,
+        26
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        },
+        {
+          "plays": 13,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 55484,
+      "turns": 20,
+      "total": [
+        4,
+        11
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 3,
+          "replacements": 1,
+          "buffs": 5,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 55534,
+      "turns": 23,
+      "total": [
+        25,
+        7
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 17,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 2,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 55568,
+      "turns": 30,
+      "total": [
+        13,
+        24
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 6,
+          "passes": 7,
+          "windups": 0
+        },
+        {
+          "plays": 14,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 55585,
+      "turns": 24,
+      "total": [
+        20,
+        16
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 15,
+          "passes": 4,
+          "windups": 0
+        },
+        {
+          "plays": 10,
+          "steals": 3,
+          "replacements": 1,
+          "buffs": 2,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 55635,
+      "turns": 23,
+      "total": [
+        20,
+        6
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 10,
+          "steals": 4,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 55652,
+      "turns": 27,
+      "total": [
+        22,
+        10
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 13,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 9,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 55686,
+      "turns": 31,
+      "total": [
+        28,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 4,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 6,
+          "steals": 0,
+          "replacements": 0,
+          "buffs": 4,
+          "passes": 9,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 1,
+      "seed": 63369,
+      "turns": 21,
+      "total": [
+        8,
+        9
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 10,
+          "steals": 6,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 6,
+          "passes": 3,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "seed": 63386,
+      "turns": 26,
+      "total": [
+        5,
+        13
+      ],
+      "winner": 1,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 4,
+          "windups": 0
+        },
+        {
+          "plays": 12,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "seed": 63403,
+      "turns": 23,
+      "total": [
+        16,
+        8
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 6,
+          "steals": 0,
+          "replacements": 1,
+          "buffs": 3,
+          "passes": 5,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 0,
+      "seed": 63453,
+      "turns": 26,
+      "total": [
+        19,
+        9
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 8,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 8,
+          "passes": 5,
+          "windups": 0
+        },
+        {
+          "plays": 11,
+          "steals": 5,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 1
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "seed": 63487,
+      "turns": 28,
+      "total": [
+        29,
+        14
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 9,
+          "steals": 2,
+          "replacements": 0,
+          "buffs": 16,
+          "passes": 5,
+          "windups": 0
+        },
+        {
+          "plays": 13,
+          "steals": 8,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "seed": 63504,
+      "turns": 27,
+      "total": [
+        40,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 13,
+          "steals": 6,
+          "replacements": 0,
+          "buffs": 16,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 4,
+          "steals": 1,
+          "replacements": 0,
+          "buffs": 1,
+          "passes": 9,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 0,
+      "seed": 63554,
+      "turns": 29,
+      "total": [
+        27,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 0,
+          "replacements": 0,
+          "buffs": 0,
+          "passes": 7,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 1,
+      "seed": 63571,
+      "turns": 29,
+      "total": [
+        28,
+        0
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 14,
+          "steals": 7,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 8,
+          "steals": 3,
+          "replacements": 0,
+          "buffs": 5,
+          "passes": 6,
+          "windups": 0
+        }
+      ]
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "seed": 63605,
+      "turns": 31,
+      "total": [
+        17,
+        8
+      ],
+      "winner": 0,
+      "stats": [
+        {
+          "plays": 15,
+          "steals": 6,
+          "replacements": 4,
+          "buffs": 0,
+          "passes": 1,
+          "windups": 0
+        },
+        {
+          "plays": 7,
+          "steals": 1,
+          "replacements": 1,
+          "buffs": 5,
+          "passes": 8,
+          "windups": 0
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "calls": 1496,
+    "ms": 36276.771599999964,
+    "maxMs": 76.30059999999867,
+    "maxSimulations": 1426,
+    "averageMs": 24.249178877005324
+  },
+  "combo": [
+    {
+      "side": 1,
+      "held": {
+        "move": {
+          "hi": 0,
+          "ti": 8,
+          "cid": "s02"
+        },
+        "score": 14.762500000000003,
+        "immediate": 17.950000000000003,
+        "plan": {
+          "reply": {
+            "hi": 13,
+            "ti": 9,
+            "cid": "c15"
+          },
+          "follow": {
+            "hi": 0,
+            "ti": 7,
+            "cid": "c07"
+          },
+          "value": 10.450000000000003
+        },
+        "stats": {
+          "roots": 10,
+          "replies": 31,
+          "simulations": 885,
+          "depth": 3
+        }
+      },
+      "shallow": {
+        "move": {
+          "hi": 0,
+          "ti": 6,
+          "cid": "s02"
+        },
+        "score": 22.450000000000003,
+        "immediate": 22.450000000000003,
+        "plan": null,
+        "stats": {
+          "roots": 10,
+          "replies": 0,
+          "simulations": 10,
+          "depth": 1
+        }
+      },
+      "missing": {
+        "move": {
+          "hi": 0,
+          "ti": 6,
+          "cid": "s02"
+        },
+        "score": 9.384375,
+        "immediate": 22.450000000000003,
+        "plan": {
+          "reply": {
+            "hi": 12,
+            "ti": 11,
+            "cid": "c11"
+          },
+          "follow": {
+            "hi": 1,
+            "ti": 8,
+            "cid": "c04"
+          },
+          "value": -4.6
+        },
+        "stats": {
+          "roots": 10,
+          "replies": 31,
+          "simulations": 885,
+          "depth": 3
+        }
+      },
+      "afterNormalReply": {
+        "hi": 0,
+        "ti": 7,
+        "cid": "c07"
+      }
+    },
+    {
+      "side": 0,
+      "held": {
+        "move": {
+          "hi": 0,
+          "ti": 6,
+          "cid": "s02"
+        },
+        "score": 14.762500000000001,
+        "immediate": 17.95,
+        "plan": {
+          "reply": {
+            "hi": 13,
+            "ti": 5,
+            "cid": "c15"
+          },
+          "follow": {
+            "hi": 0,
+            "ti": 7,
+            "cid": "c07"
+          },
+          "value": 10.450000000000001
+        },
+        "stats": {
+          "roots": 10,
+          "replies": 31,
+          "simulations": 886,
+          "depth": 3
+        }
+      },
+      "shallow": {
+        "move": {
+          "hi": 0,
+          "ti": 8,
+          "cid": "s02"
+        },
+        "score": 22.45,
+        "immediate": 22.45,
+        "plan": null,
+        "stats": {
+          "roots": 10,
+          "replies": 0,
+          "simulations": 10,
+          "depth": 1
+        }
+      },
+      "missing": {
+        "move": {
+          "hi": 0,
+          "ti": 8,
+          "cid": "s02"
+        },
+        "score": 9.384374999999999,
+        "immediate": 22.45,
+        "plan": {
+          "reply": {
+            "hi": 12,
+            "ti": 13,
+            "cid": "c11"
+          },
+          "follow": {
+            "hi": 1,
+            "ti": 6,
+            "cid": "c04"
+          },
+          "value": -4.600000000000002
+        },
+        "stats": {
+          "roots": 10,
+          "replies": 31,
+          "simulations": 886,
+          "depth": 3
+        }
+      },
+      "afterNormalReply": {
+        "hi": 0,
+        "ti": 7,
+        "cid": "c07"
+      }
+    }
+  ],
+  "replan": {
+    "before": {
+      "hi": 0,
+      "ti": 7,
+      "cid": "c07"
+    },
+    "after": {
+      "hi": 1,
+      "ti": 8,
+      "cid": "c04"
+    },
+    "publicRiskReplies": [
+      {
+        "hi": 3,
+        "ti": 6,
+        "cid": "c04"
+      },
+      {
+        "hi": 2,
+        "ti": 6,
+        "cid": "c03"
+      }
+    ]
+  }
+}

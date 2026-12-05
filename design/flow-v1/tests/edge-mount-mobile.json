@@ -1,0 +1,526 @@
+{
+  "date": "2026-12-05",
+  "viewport": [
+    320,
+    780
+  ],
+  "passed": true,
+  "checks": [
+    {
+      "ok": true,
+      "name": "手牌与场上共用信息栏"
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 35,
+        "stripTop": 38
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 35,
+        "stripTop": 38
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 2"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 35,
+        "stripTop": 38
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 2"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 35,
+        "stripTop": 38
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 35,
+        "stripTop": 38
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 35,
+        "stripTop": 38
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 45,
+        "stripTop": 49
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 0"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 45,
+        "stripTop": 49
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 0"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 45,
+        "stripTop": 49
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 3"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 45,
+        "stripTop": 49
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口使用与底仓相同的根坐标"
+    },
+    {
+      "ok": true,
+      "name": "安装座跨接底仓左边缘"
+    },
+    {
+      "ok": true,
+      "name": "走线贴壳且保持在底仓高度"
+    },
+    {
+      "ok": true,
+      "name": "线缆加粗"
+    },
+    {
+      "ok": true,
+      "name": "每个接头法兰嵌入壳体"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 45,
+        "stripTop": 49
+      }
+    },
+    {
+      "ok": true,
+      "name": "移除上方等级与出力"
+    },
+    {
+      "ok": true,
+      "name": "原点使用科技定位线"
+    },
+    {
+      "ok": true,
+      "name": "复合格统一绿色"
+    },
+    {
+      "ok": true,
+      "name": "复合格无对角分区"
+    },
+    {
+      "ok": true,
+      "name": "无横向溢出"
+    }
+  ]
+}

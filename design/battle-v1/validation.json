@@ -1,0 +1,84 @@
+{
+  "checks": [
+    "侧步夺格、保留主力",
+    "预览不改变初始棋盘",
+    "共振十字增益",
+    "换件原格4威力",
+    "过载友伤及摧毁",
+    "换人不改变棋盘",
+    "起势标线可收起",
+    "15格棋盘",
+    "5张手牌",
+    "两侧6个逐路分数",
+    "320px无横向溢出",
+    "显示资源全部加载"
+  ],
+  "fighters": [
+    "youzhun",
+    "lishan"
+  ],
+  "viewport": {
+    "height": 740,
+    "scrollWidth": 320,
+    "width": 320
+  },
+  "portraitRatio": {
+    "browserErrors": 0,
+    "placementPreviewPassed": true,
+    "expected": "5:7",
+    "viewports": [
+      {
+        "height": 900,
+        "width": 1440,
+        "noOverflow": true,
+        "hand": {
+          "width": 139.672,
+          "height": 195.531
+        },
+        "field": {
+          "width": 77.7188,
+          "height": 108.797
+        },
+        "slot": {
+          "width": 95.7031,
+          "height": 133.984
+        }
+      },
+      {
+        "height": 1080,
+        "width": 1920,
+        "noOverflow": true,
+        "hand": {
+          "width": 178,
+          "height": 249.188
+        },
+        "field": {
+          "width": 102.234,
+          "height": 143.125
+        },
+        "slot": {
+          "width": 124.234,
+          "height": 173.922
+        }
+      },
+      {
+        "height": 740,
+        "width": 320,
+        "hand": {
+          "width": 54.7969,
+          "height": 76.7031
+        },
+        "noHorizontalOverflow": true,
+        "field": {
+          "width": 33.5938,
+          "height": 47.0312
+        },
+        "slot": {
+          "width": 45.5938,
+          "height": 63.8281
+        }
+      }
+    ],
+    "date": "2026-12-05"
+  }
+}

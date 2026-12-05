@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "embedded": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "before": "height: 1021px;",
+      "after": "height: 1021px;",
+      "unchanged": true
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 780
+      },
+      "before": "height: 826px;",
+      "after": "height: 826px;",
+      "unchanged": true
+    }
+  ],
+  "errors": []
+}

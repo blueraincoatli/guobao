@@ -1,0 +1,48 @@
+[
+  {
+    "allCastsConverge": true,
+    "allFeetBelowHorizon": true,
+    "background": "alley",
+    "castCount": 4,
+    "ground": {
+      "constrained": false,
+      "mappedY": 634.5,
+      "maxY": 642.40625,
+      "minY": 594.40625,
+      "mode": "background",
+      "usedY": 634.5
+    },
+    "horizon": {
+      "x": 735.9914984059511,
+      "y": 540
+    },
+    "panel": {
+      "groundGap": 20.09374237060547,
+      "lowerEdgeY": 614.4062576293945,
+      "shadowCenterY": 634.5
+    }
+  },
+  {
+    "allCastsConverge": true,
+    "allFeetBelowHorizon": true,
+    "background": "abstract",
+    "castCount": 4,
+    "ground": {
+      "constrained": true,
+      "mappedY": 679.5,
+      "maxY": 642.40625,
+      "minY": 594.40625,
+      "mode": "background",
+      "usedY": 642.40625
+    },
+    "horizon": {
+      "x": 751.9829968119022,
+      "y": 598.5
+    },
+    "panel": {
+      "groundGap": 27.98436737060547,
+      "lowerEdgeY": 614.4218826293945,
+      "shadowCenterY": 642.40625
+    }
+  }
+]

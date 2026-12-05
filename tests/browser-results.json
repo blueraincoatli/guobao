@@ -1,0 +1,372 @@
+{
+  "reducedMotion": true,
+  "results": [
+    {
+      "aiMoves": 8,
+      "correctedTest": "结果层位于 overlayRoot",
+      "handoffs": 0,
+      "label": "抢地对强化",
+      "playerMoves": 10,
+      "samples": [
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 0
+        },
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 6
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 2
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 0,
+          "ti": 7
+        },
+        {
+          "busy": true,
+          "cid": "c14",
+          "side": 0,
+          "ti": 10
+        },
+        {
+          "busy": true,
+          "cid": "c02",
+          "side": 0,
+          "ti": 11
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 0,
+          "ti": 5
+        },
+        {
+          "busy": true,
+          "cid": "c14",
+          "side": 0,
+          "ti": 12
+        },
+        {
+          "busy": true,
+          "cid": "s03",
+          "side": 0,
+          "ti": 0
+        }
+      ],
+      "score": [
+        0,
+        19
+      ],
+      "status": "passed"
+    },
+    {
+      "aiMoves": 15,
+      "elapsedMs": 65188,
+      "finalLog": [
+        "你 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。",
+        "　献祭：摧毁己方 彗星雏鸟（威力1）腾出格位。",
+        "　裂变：继承被献祭卡威力+1（现2）",
+        "薇 · 星读学者 在中路第3格部署了 ⚛星核裂变（威力2）。",
+        "你 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。",
+        "薇 · 星读学者 没有手牌，本回合轮空。"
+      ],
+      "handoffs": 0,
+      "label": "强化对献祭",
+      "playerMoves": 7,
+      "samples": [
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 0
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 6
+        },
+        {
+          "busy": true,
+          "cid": "s01",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "c05",
+          "side": 0,
+          "ti": 10
+        },
+        {
+          "busy": true,
+          "cid": "s01",
+          "side": 0,
+          "ti": 5
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 5
+        }
+      ],
+      "score": [
+        8,
+        23
+      ],
+      "status": "passed"
+    },
+    {
+      "aiMoves": 8,
+      "elapsedMs": 51043,
+      "finalLog": [
+        "凛 · 见习占卜师 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。",
+        "你 在下路第2格部署了 ◐蚀之守望者（威力4）。",
+        "凛 · 见习占卜师 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。",
+        "你 在上路第4格部署了 ⚹双星之影（威力2）。",
+        "凛 · 见习占卜师 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。",
+        "你 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。"
+      ],
+      "handoffs": 0,
+      "label": "献祭对抢地-320px",
+      "playerMoves": 13,
+      "samples": [
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 0
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "c14",
+          "side": 0,
+          "ti": 6
+        },
+        {
+          "busy": true,
+          "cid": "r01",
+          "side": 0,
+          "ti": 6
+        },
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 5
+        },
+        {
+          "busy": true,
+          "cid": "r03",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "r02",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "s02",
+          "side": 0,
+          "ti": 2
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 0,
+          "ti": 2
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 0,
+          "ti": 10
+        },
+        {
+          "busy": true,
+          "cid": "r01",
+          "side": 0,
+          "ti": 5
+        },
+        {
+          "busy": true,
+          "cid": "c07",
+          "side": 0,
+          "ti": 11
+        },
+        {
+          "busy": true,
+          "cid": "c14",
+          "side": 0,
+          "ti": 3
+        }
+      ],
+      "score": [
+        26,
+        0
+      ],
+      "status": "passed"
+    },
+    {
+      "checks": [
+        "星云蟹救下5分主力，电脑正常应手",
+        "另走一手后白瓷起势命中主力",
+        "动画中退出重开，旧回调未污染新局",
+        "电脑思考期间退出重开，旧AI定时器已取消",
+        "末手先播完动画，再经双方合法轮空结算"
+      ],
+      "label": "练习、取消与末手回归",
+      "status": "passed"
+    },
+    {
+      "aiMoves": 7,
+      "elapsedMs": 29124,
+      "finalLog": [
+        "玩家二 在下路第4格部署了 ✵星尘散布者（威力1）。",
+        "　玩家二 随机补抽1张（牌组剩3张）。",
+        "玩家一 在中路第3格部署了 ✦星光步兵（威力2）。",
+        "　玩家一 随机补抽1张（牌组剩2张）。",
+        "玩家二 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。",
+        "玩家一 己方没有可部署的空格，手牌也没有可用法术或献祭，本回合轮空。"
+      ],
+      "handoffs": 15,
+      "label": "同屏完整对局-交接隐藏手牌",
+      "playerMoves": 15,
+      "samples": [
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 0
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 1,
+          "ti": 4
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 10
+        },
+        {
+          "busy": true,
+          "cid": "c14",
+          "side": 1,
+          "ti": 9
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 0,
+          "ti": 1
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 1,
+          "ti": 3
+        },
+        {
+          "busy": true,
+          "cid": "c03",
+          "side": 0,
+          "ti": 6
+        },
+        {
+          "busy": true,
+          "cid": "c04",
+          "side": 1,
+          "ti": 8
+        },
+        {
+          "busy": true,
+          "cid": "c02",
+          "side": 0,
+          "ti": 12
+        },
+        {
+          "busy": true,
+          "cid": "c02",
+          "side": 1,
+          "ti": 14
+        },
+        {
+          "busy": true,
+          "cid": "c14",
+          "side": 0,
+          "ti": 11
+        },
+        {
+          "busy": true,
+          "cid": "c02",
+          "side": 1,
+          "ti": 2
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 0,
+          "ti": 5
+        },
+        {
+          "busy": true,
+          "cid": "c13",
+          "side": 1,
+          "ti": 13
+        },
+        {
+          "busy": true,
+          "cid": "c01",
+          "side": 0,
+          "ti": 7
+        }
+      ],
+      "score": [
+        6,
+        6
+      ],
+      "status": "passed"
+    }
+  ],
+  "saveUnchanged": true,
+  "viewport": {
+    "height": 740,
+    "scrollWidth": 320,
+    "width": 320
+  }
+}

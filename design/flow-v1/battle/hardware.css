@@ -1,0 +1,112 @@
+/* Mechanical interface skin. All new visuals are non-interactive and seek-free. */
+.slot {
+  --hw-live: #697a7b;
+  --hw-dim: #354447;
+  --hw-copper: #60665d;
+  border-radius: 0;
+  border-color: #6c777640;
+  background: linear-gradient(135deg, #142124d6, #101716ed 64%);
+  isolation: isolate;
+}
+.slot.ground-0 { --hw-live: #e8a570; --hw-dim: #72503b; --hw-copper: #ac7850; background: linear-gradient(135deg, #30241fe8, #151a18eb 76%); border-color: #c28d5b66; }
+.slot.ground-1 { --hw-live: #8bd4d7; --hw-dim: #41676a; --hw-copper: #609b9c; background: linear-gradient(135deg, #1c3033e8, #111b1be8 76%); border-color: #79bcc069; }
+.slot-hardware, .card-hardware { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; overflow: hidden; }
+.slot-hardware { z-index: 0; color: var(--hw-live); }
+.slot-hardware *, .card-hardware * { pointer-events: none; }
+.slot-hardware path, .slot-hardware circle { vector-effect: non-scaling-stroke; }
+.hw-chassis { fill: #182022; stroke: #75807c; stroke-width: .8; }
+.hw-bevel { fill: #101719; stroke: #606964; stroke-width: .55; }
+.hw-upper-plate, .hw-lower-plate { fill: #293235; stroke: #737b7278; stroke-width: .55; }
+.hw-lower-plate { fill: #222b2d; }
+.hw-inset { fill: #0b1215; stroke: #4b5c5980; stroke-width: .7; }
+.hw-trace { stroke: var(--hw-copper); stroke-width: .65; fill: none; opacity: .76; }
+.hw-bus { fill: none; stroke: #b5ae8a; stroke-width: 1.1; opacity: .58; }
+.hw-chip { stroke: #92968380; stroke-width: .55; fill: #101719; }
+.hw-chip-pins { stroke: #c2b78f; }
+.hw-screw circle { fill: #151c1d; stroke: #969d8d; stroke-width: .55; }
+.hw-screw path { stroke: #adb0a0; stroke-width: .65; }
+.hw-meter { fill: none; stroke: var(--hw-live); stroke-width: 1.2; opacity: .58; }
+.hw-feed { fill: none; stroke: var(--hw-copper); stroke-width: 1; }
+.hw-port-seat { fill: #2d3739; stroke: #84908a; stroke-width: .65; }
+.hw-port-lock { fill: none; stroke: #a2aa9a; stroke-width: 1.2; }
+.hw-port-ring { fill: #121c20; stroke: var(--hw-live); stroke-width: 1.3; }
+.hw-port-bezel { fill: #374246; stroke: #a1aaa1; stroke-width: .55; }
+.hw-port-well { fill: #030b10; stroke: var(--hw-dim); stroke-width: .75; }
+.hw-contact { fill: #e6cca0; stroke: #51492d; stroke-width: .3; }
+.hw-port-key { fill: var(--hw-live); stroke: var(--hw-live); stroke-width: .4; }
+.hw-port-indicator, .hw-status { fill: none; stroke: var(--hw-live); stroke-width: 1.7; }
+.hw-status-ticks { stroke: #0c1517; stroke-width: 1; }
+.hw-port-idle { opacity: .58; }
+.hw-port-idle .hw-contact { fill: #74817d; }
+.slot.ground--1 .hw-status { opacity: .3; }
+.slot.ground--1 .hw-meter { opacity: .28; }
+.slot:not(.occupied) .ground-pips, .slot:not(.occupied) .neutral-pin { opacity: 0; pointer-events: none; }
+.slot.occupied .ground-pips { pointer-events: none; }
+.slot.occupied .ground-pips i { transform: skewX(-20deg); height: 3px; width: 7px; box-shadow: none; border: 1px solid currentColor; }
+.slot .field-card { z-index: 2; }
+.slot.is-legal::before, .slot.is-legal::after, .slot.is-picked::before, .slot.is-picked::after { z-index: 6; }
+.slot.is-legal:not(.occupied) .hw-bevel { stroke: #e5c36e; stroke-width: 1; }
+.slot.is-legal:not(.occupied) .hw-chassis { stroke: #d4b86d; }
+.slot.is-picked .hw-inset { fill: #2a281a; stroke: var(--gold); }
+.slot.is-expanded .hw-status { stroke: var(--gold); stroke-width: 2.6; }
+.slot.is-affected .hw-bevel { stroke: var(--effect); }
+.slot.is-legal:not(.occupied) .socket-ring{stroke:#b5ffe9;filter:drop-shadow(0 0 2px #68f7d2)}
+.slot.is-legal:not(.occupied) .socket-shell{stroke:#d1fff0}
+.slot.windup-entry .socket-ring { stroke: var(--cool); }
+.slot.was-removed::after { z-index: 7; }
+
+/* Edge decoration leaves square artwork, range cells, power and names intact. */
+.card-face, .field-card {
+  --hw-card-line: #b9a684;
+  --hw-card-accent: #d7ba7b;
+  border-color: #b6a387;
+  background-color: #192020;
+  clip-path: polygon(0 0, 92% 0, 100% 5.7%, 100% 94.3%, 92% 100%, 8% 100%, 0 94.3%);
+}
+.field-card.owner-1 { --hw-card-line: #86a9aa; --hw-card-accent: #9bd7d8; border-color: #83b7b9; }
+.hand-dock[data-side="1"] .card-face, .sample-wrap[data-side="1"] .card-face { --hw-card-line: #86a9aa; --hw-card-accent: #9bd7d8; }
+.card-hardware { z-index: 4; fill: none; }
+.card-hardware path, .card-hardware circle { vector-effect: non-scaling-stroke; }
+.hw-card-outer { stroke: var(--hw-card-line); stroke-width: 1.1; }
+.hw-card-inner { stroke: var(--hw-card-line); stroke-width: .5; opacity: .67; }
+.hw-card-fold { fill: #0b1317d9; stroke: var(--hw-card-accent); stroke-width: .65; }
+.hw-card-circuit { stroke: var(--hw-card-accent); stroke-width: .55; opacity: .7; }
+.hw-card-ticks { stroke: #d5d4bc; stroke-width: .65; opacity: .66; }
+.hw-card-led { fill: var(--hw-card-accent); stroke: #142021; stroke-width: .6; }
+.card-face::before { border-color: #b4b09735; clip-path: polygon(0 0, 91% 0, 100% 6%, 100% 94%, 92% 100%, 8% 100%, 0 94%); }
+.card-face::after { height: 5px; background: linear-gradient(135deg, transparent 0 8px, #9c977460 8px 9px, transparent 9px 15px, #aa9f6e80 15px 16px, transparent 16px), linear-gradient(90deg, #bfa169b0, #9a9c6a30 70%, transparent); border-bottom: 1px solid #0c1417; }
+.is-selected .card-face { --hw-card-accent: #f0ce7a; }
+.is-selected .hw-card-outer { stroke: var(--gold); stroke-width: 1.65; }
+.field-card.preview-card .hw-card-outer { stroke-dasharray: 3 2; }
+.field-card .field-power, .field-card .field-name { z-index: 5; }
+
+/* Fine instrumentation follows the existing perspective plane. */
+.hardware-plane::before { border-color: #8a9a9070; background: linear-gradient(180deg, #28353498, #121a1bd9); clip-path: polygon(0 0, 96% 0, 100% 6%, 100% 97%, 97% 100%, 3% 100%, 0 96%); }
+.hardware-plane .board-edge { height: 4px; background: repeating-linear-gradient(90deg, #a7b3a761 0 1px, transparent 1px 9px), linear-gradient(90deg, #d9a16a8c, #6b807038 35% 65%, #79ccd27d); pointer-events: none; }
+.hardware-plane .edge-top { top: -5px; }
+.hardware-plane .edge-bottom { bottom: -5px; }
+.hardware-plane .lane::before { height: 3px; background: repeating-linear-gradient(90deg, #a5b2a654 0 3px, transparent 3px 10px), linear-gradient(90deg, #b9844c35, transparent 35% 65%, #65b6bb35); }
+.opponent-hand i { border-color: #8295886b; background: repeating-linear-gradient(90deg, transparent 0 5px, #90a79a19 5px 6px), linear-gradient(145deg, #25312a, #111c19); clip-path: polygon(0 0, 78% 0, 100% 20%, 100% 100%, 15% 100%, 0 83%); }
+
+@media (max-width: 760px) {
+  .hw-trace { opacity: .57; }
+  .hw-bus, .hw-chip-pins { opacity: .5; }
+  .hw-port-ring { stroke-width: 1; }
+  .hw-card-inner, .hw-card-circuit { opacity: .48; }
+}
+@media (max-width: 480px) {
+  .hw-screw path, .hw-chip-pins, .hw-meter { display: none; }
+  .hw-trace { stroke-width: .45; opacity: .55; }
+  .hw-port-ring { stroke-width: .85; }
+  .hw-port-lock { stroke-width: .65; }
+  .hw-contact { stroke: none; }
+  .hw-port-key { stroke-width: 0; }
+  .hw-card-inner, .hw-card-circuit, .hw-card-ticks { stroke-width: .4; opacity: .52; }
+  .hw-card-outer { stroke-width: .65; }
+  .hw-card-fold { stroke-width: .45; }
+  .slot.occupied .ground-pips i { width: 5px; height: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot { transition: none; }
+}
+.battle-help-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:36px}

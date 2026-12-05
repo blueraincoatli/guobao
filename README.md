@@ -1,0 +1,32 @@
+# 义体过保
+
+赛博朋克地下拳赛题材的回合制卡牌游戏，支持单人对战、电脑同屏双人，以及电脑公共棋盘与两部手机私牌的客厅模式。
+
+## 开始试玩
+
+- 离线：打开根目录的 `义体过保.html`。
+- 客厅对战：安装 Node.js 后双击 `启动义体过保客厅.cmd`，保持窗口开启，电脑打开启动窗口给出的地址，两部同一网络的手机扫码加入。
+- 公网部署：见 [当前试玩与部署说明](design/flow-v1/README.md)。
+
+## 开发入口
+
+- [当前进度与交接](HANDOFF.md)
+- [规则、玩法与设计](设计文档-赛博朋克义体改造.md)
+- [当前程序与验证说明](design/flow-v1/README.md)
+- [浏览器与 Node 共用引擎](design/flow-v1/game/engine.js)
+
+调整规则后，依次运行：
+
+```powershell
+node design/flow-v1/tools/build-engine.cjs
+node design/flow-v1/tools/sync-help.cjs
+node design/flow-v1/tests/death-grow-validation.cjs
+node design/flow-v1/tests/feedback-v14-validation.cjs
+node design/flow-v1/tests/live-engine-validation.cjs
+```
+
+引擎与显示数据由生成器同步维护。旧入口继续兼容；`星冠对决-v4.html` 保留为历史规则来源。
+
+## 版本管理
+
+当前源码、美术素材、设计截图和已有验证记录均纳入 Git。依赖、缓存、私钥、本机配置和玩家导出的存档备份由 `.gitignore` 排除。玩家数据保存在浏览器中，不随仓库同步。

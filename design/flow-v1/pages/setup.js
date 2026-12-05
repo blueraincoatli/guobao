@@ -1,0 +1,262 @@
+(function () {
+  'use strict';
+
+  var TYPE_NAMES = { unit: '配件', spell: '协议', replace: '换装', summon: '禁装' };
+  var RARITY_NAMES = { common: '普通', rare: '稀有', epic: '史诗' };
+  var FALLBACK_ART = { unit: 'assets/parts-step.png', spell: 'assets/parts-boost.png', replace: 'assets/parts-replace.png', summon: 'assets/parts-overdrive.png' };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (s) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+    });
+  }
+  function type(card) { return card.type || 'unit'; }
+  function maxCopies(card) { return card.rar === 'epic' || type(card) === 'summon' ? 1 : 2; }
+  function countCards(ids) {
+    var counts = Object.create(null);
+    ids.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+    return counts;
+  }
+  function inspect(ids, map) {
+    var counts = countCards(ids), errors = [], low = 0, summons = 0;
+    if (ids.length !== 15) errors.push('需要15张，当前' + ids.length + '张');
+    Object.keys(counts).forEach(function (id) {
+      var card = map[id];
+      if (!card) { errors.push('有无法识别的卡牌'); return; }
+      if (counts[id] > maxCopies(card)) errors.push(card.name + '超过同名上限' + maxCopies(card) + '张');
+      if (type(card) === 'summon') summons += counts[id];
+      if (type(card) === 'unit' && Number(card.rank) === 1) low += counts[id];
+    });
+    if (summons > 1) errors.push('禁装合计最多1张');
+    return { counts: counts, errors: errors, low: low, summons: summons, valid: errors.length === 0 };
+  }
+  function range(card) {
+    var yellow = (card.Y || []).map(function (p) { return p.join(','); });
+    var cyan = (card.R || []).map(function (p) { return p.join(','); });
+    var html = '';
+    for (var row = 0; row < 5; row += 1) {
+      for (var col = 0; col < 5; col += 1) {
+        var key = [row - 2, col - 2].join(',');
+        var y = yellow.indexOf(key) >= 0, r = cyan.indexOf(key) >= 0;
+        var cls = row === 2 && col === 2 ? ' origin' : y && r ? ' compound' : y ? ' extend' : r ? ' effect' : '';
+        html += '<i class="setup-range-cell' + cls + '"></i>';
+      }
+    }
+    return '<span class="setup-range" aria-hidden="true">' + html + '</span>';
+  }
+  function rangeText(card) {
+    function describe(points) {
+      return points.length ? points.map(function (p) {
+        return (p[0] < 0 ? '上' + Math.abs(p[0]) : p[0] > 0 ? '下' + p[0] : '') + (p[1] < 0 ? '左' + Math.abs(p[1]) : p[1] > 0 ? '右' + p[1] : '') || '原点';
+      }).join('、') : '无';
+    }
+    return '标准朝右。布线：' + describe(card.Y || []) + '；作用区：' + describe(card.R || []) + '。';
+  }
+  function preview(card, thumbnail) {
+    return '<div class="setup-card-preview type-' + type(card) + (card.rar === 'epic' ? ' is-epic' : '') + (thumbnail ? ' setup-thumb' : '') + '" data-cid="' + esc(card.id) + '">' +
+      '<div class="setup-card-art"><img src="' + esc(card.art || FALLBACK_ART[type(card)] || FALLBACK_ART.unit) + '" alt="' + (thumbnail ? '' : esc(card.name) + '部件示意') + '">' + range(card) + '</div>' + window.CardUI.footer(card) + '</div>';
+  }
+
+  window.FlowPages.setup = function (root) {
+    var flow = window.Flow, data = flow.data;
+    var cards = data.cards || [], fighters = data.fighters || [], decks = data.decks || [];
+    var map = Object.create(null);
+    cards.forEach(function (card) { map[card.id] = card; });
+    if (!fighters.length || !decks.length || !cards.length) {
+      root.innerHTML = '<div class="screen-inner setup-page"><h1 class="page-title">装配资料未就绪</h1><button class="btn" data-action="home">返回首页</button></div>';
+      root.querySelector('button').onclick = function () { flow.go('home'); };
+      return;
+    }
+    function currentDeck() { return decks.filter(function (d) { return d.id === flow.state.deck; })[0] || decks[0]; }
+    function currentFighter() { return fighters.filter(function (f) { return f.id === flow.state.fighter; })[0] || fighters[0]; }
+    if (!Array.isArray(flow.state.cards) || (!flow.state.cards.length && !flow.state.setupInitialized)) {
+      flow.update({ cards: currentDeck().cards.slice(), setupInitialized: true });
+    }
+    var selected = flow.state.cards[0] || cards[0].id;
+    var filter = 'all', query = '', notice = '', showDeck = false;
+    var selectedScope = 'pool';
+    if (!flow.state.setupDrafts) flow.update({ setupDrafts: {} });
+    function draftKey() { return flow.state.setupCustom ? 'custom' : flow.state.deck; }
+    function assemblyName() { return flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
+    function rememberDraft() {
+      var drafts = Object.assign({}, flow.state.setupDrafts);
+      drafts[draftKey()] = flow.state.cards.slice();
+      flow.update({ setupDrafts: drafts });
+    }
+    rememberDraft();
+    function addReason(card, report) {
+      if (flow.state.cards.length >= 15) return '已满15张，先移除一张';
+      if ((report.counts[card.id] || 0) >= maxCopies(card)) return '同名已达' + maxCopies(card) + '张上限';
+      if (type(card) === 'summon' && report.summons >= 1) return '禁装合计最多1张';
+      return '';
+    }
+    function detail(card, report) {
+      var label = TYPE_NAMES[type(card)] || type(card);
+      var model = '<div class="setup-model"><span>MODULE / </span>' + esc(card.model || card.id.toUpperCase()) + '</div>';
+      return '<aside class="setup-detail" aria-label="卡牌详情">' +
+        '<div class="setup-section-label"><span>03 / 模块检视</span><span>' + esc(card.id.toUpperCase()) + '</span></div>' +
+        preview(card, false) +
+        model +
+        '<p class="setup-detail-type">' + esc(label) + ' / ' + esc(RARITY_NAMES[card.rar] || card.rar) + ' · 同名上限 ' + maxCopies(card) + '</p>' +
+        (CardCopy.text(card) ? '<p class="setup-card-effect">' + esc(CardCopy.text(card)) + '</p>' : '') +
+        '<div class="setup-range-legend"><span><i class="origin"></i>原点</span><span><i class="extend"></i>布线</span><span><i class="effect"></i>作用区</span><span><i class="compound"></i>复合</span></div>' +
+        '<span class="setup-sr-only">' + esc(rangeText(card)) + '</span>' +
+        '<div class="setup-detail-actions"><button class="btn" data-action="remove" data-id="' + esc(card.id) + '" data-focus="detail-remove" ' + (!(report.counts[card.id] > 0) ? 'disabled' : '') + ' aria-label="移除一张' + esc(card.name) + '">移除</button>' +
+        '<span>' + (report.counts[card.id] || 0) + ' / ' + maxCopies(card) + '</span><button class="btn" data-action="add" data-id="' + esc(card.id) + '" data-focus="detail-add" ' + (addReason(card, report) ? 'disabled' : '') + ' title="' + esc(addReason(card, report) || '加入一张') + '">加入</button></div>' +
+        '<p class="setup-limit-note">' + esc(addReason(card, report)) + '</p><a class="setup-help-link" href="help.html#card-' + esc(card.id) + '" target="_blank">详细规则</a></aside>';
+    }
+
+    function cardList(rows, report, scope) {
+      return rows.map(function (c) {
+        var number = report.counts[c.id] || 0, reason = addReason(c, report);
+        var prefix = scope + '-';
+        return '<article class="setup-card-row' + (selected === c.id && selectedScope === scope ? ' is-selected' : '') + (number ? ' is-equipped' : '') + '" role="listitem" data-card-id="' + esc(c.id) + '">' +
+          '<button type="button" class="setup-card-select" data-action="inspect" data-scope="' + scope + '" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'inspect-' + esc(c.id) + '" aria-label="' + esc(c.name + '，已装入' + number + '张。' + rangeText(c) + ' 查看详情') + '">' + preview(c, true) + '<span class="setup-card-meta">' + esc(TYPE_NAMES[type(c)]) + '<small>' + esc(RARITY_NAMES[c.rar]) + '</small></span></button>' +
+          '<div class="setup-quantity"><button type="button" data-action="remove" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'remove-' + esc(c.id) + '" aria-label="移除一张' + esc(c.name) + '" ' + (!number ? 'disabled' : '') + '>−</button><span aria-label="已装入' + number + '张">' + number + '<small>张</small></span><button type="button" data-action="add" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'add-' + esc(c.id) + '" aria-label="加入一张' + esc(c.name) + '" title="' + esc(reason || '加入一张') + '" ' + (reason ? 'disabled' : '') + '>+</button></div></article>';
+      }).join('');
+    }
+    function refreshInspector(open, focusKey) {
+      var dialog = document.getElementById('flow-dialog'), card = map[selected] || cards[0];
+      if (open) {
+        dialog = flow.showDialog(card.name + ' · 详情', detail(card, inspect(flow.state.cards, map)));
+        dialog.classList.add('setup-inspector-dialog');
+        dialog.onclose = function () {
+          if (!root.querySelector('.deck-builder')) return;
+          var opener = root.querySelector('[data-focus="' + selectedScope + '-inspect-' + selected + '"]');
+          if (!opener || !opener.getClientRects().length) {
+            opener = root.querySelector(window.matchMedia('(max-width:760px)').matches && showDeck ? '#setup-equipped [data-action=inspect], #setup-equipped [data-action=new]' : '#setup-pool [data-focus="pool-inspect-' + selected + '"]');
+          }
+          if (!opener) opener = root.querySelector('[data-focus="home"]');
+          if (opener) opener.focus({ preventScroll: true });
+        };
+      } else if (dialog.open && dialog.classList.contains('setup-inspector-dialog')) {
+        document.getElementById('dialog-body').innerHTML = detail(card, inspect(flow.state.cards, map));
+      } else return;
+      document.getElementById('dialog-body').onclick = root.onclick;
+      if (focusKey) {
+        var target = dialog.querySelector('[data-focus="' + focusKey + '"]');
+        if (!target || target.disabled) target = dialog.querySelector('.setup-detail-actions button:not(:disabled)');
+        if (target) target.focus({ preventScroll: true });
+      }
+    }
+    function render(focusKey, selection) {
+      var fighter = currentFighter(), ids = flow.state.cards, report = inspect(ids, map);
+      var rows = cards.filter(function (c) {
+        return (filter === 'all' || type(c) === filter) && (!query || (c.name + ' ' + (c.model || '') + ' ' + c.id).toLowerCase().indexOf(query.toLowerCase()) >= 0);
+      });
+      var equipped = Object.keys(report.counts).map(function (id) { return map[id]; }).filter(Boolean);
+      var oldList = root.querySelector('#setup-equipped .setup-card-list');
+      var deckScroll = oldList ? oldList.scrollTop : 0;
+      var oldPool = root.querySelector('#setup-pool .setup-card-list');
+      var poolScroll = oldPool ? oldPool.scrollTop : 0;
+      var seatTitle=flow.state.mode==='pvp'?'玩家'+(flow.state.setupSeat+1)+' · 赛前装配':flow.state.mode==='room'?'你的赛前装配':'赛前装配';
+      var startLabel=flow.state.mode==='room'?'装配就绪':flow.state.mode==='pvp'&&flow.state.setupSeat===0?'下一位配置':'确认开赛';
+      root.innerHTML = '<div class="setup-page screen-inner card-grid-setup deck-builder">' +
+        '<header class="setup-header"><div><p class="eyebrow">PRE-FIGHT / 装配区</p><h1 class="page-title">'+seatTitle+'</h1>' + (flow.state.mode==='pvp'?'<nav class="setup-seat-picker" aria-label="双方配置"><button data-action="seat" data-seat="0" aria-pressed="'+(flow.state.setupSeat===0)+'">玩家一</button><button data-action="seat" data-seat="1" aria-pressed="'+(flow.state.setupSeat===1)+'">玩家二</button></nav>':'') + '</div><div class="setup-header-actions"><a class="btn text" href="help.html#decks" target="_blank">帮助</a><button class="btn text" data-action="home" data-focus="home">返回首页</button></div></header>' +
+        '<div class="setup-layout"><section class="setup-fighter" aria-label="选择拳手"><div class="setup-section-label"><span>01 / 拳手</span><span>NO. ' + esc(fighter.number || '01') + '</span></div>' +
+        '<div class="setup-fighter-stage"><div class="setup-fighter-type" aria-hidden="true">' + esc(fighter.name) + '</div><span class="setup-ground"></span><img class="setup-fighter-art" src="' + esc(fighter.art) + '" alt="' + esc(fighter.name) + '全身立绘"><div class="setup-fighter-info"><span>' + esc(fighter.tag) + '</span><h2>' + esc(fighter.name) + '</h2><p>' + esc(fighter.line) + '</p></div></div>' +
+        (fighter.ability?'<p class="setup-ability"><strong>绝技 · '+esc(fighter.ability.name)+'</strong> '+esc(fighter.ability.text)+' <small>每局一次，占一回合，不抽牌。</small></p>':'')+
+        '<div class="setup-fighter-picker" aria-label="四位拳手">' + fighters.map(function (f) {
+          return '<button class="setup-fighter-option' + (fighter.id === f.id ? ' is-selected' : '') + '" data-action="fighter" data-id="' + esc(f.id) + '" data-focus="fighter-' + esc(f.id) + '" aria-pressed="' + (fighter.id === f.id) + '"><img src="' + esc(f.art) + '" alt=""><span>' + esc(f.name) + '</span></button>';
+        }).join('') + '</div><details class="setup-presets"><summary>载入预组</summary><div class="setup-deck-picker" aria-label="载入预组">' + decks.map(function (d) {
+          return '<button data-action="deck" data-id="' + esc(d.id) + '" data-focus="deck-' + esc(d.id) + '" class="' + (!flow.state.setupCustom && d.id === flow.state.deck ? 'is-selected' : '') + '"><span>' + esc(d.title) + '</span><small>15张</small></button>';
+        }).join('') + '</div></details></section>' +
+        '<nav class="setup-mobile-bar" aria-label="组牌区域"><button data-action="view" data-view="pool" data-focus="view-pool" aria-pressed="' + !showDeck + '">完整牌库</button><button data-action="view" data-view="deck" data-focus="view-deck" aria-pressed="' + showDeck + '">当前牌组 <b>' + ids.length + '/15</b></button><button data-action="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' →</button></nav>' +
+        '<section class="setup-assembly" id="setup-pool" aria-label="完整牌库"><div class="setup-section-label"><span>02 / 完整牌库</span><span>' + cards.length + ' MODULES</span></div><div class="setup-library-title"><h2>牌库</h2></div>' +
+        '<button class="btn setup-mobile-new" data-action="new" data-focus="new-pool">' + (flow.state.setupCustom ? '清空重选' : flow.state.setupDrafts.custom ? '返回自选草稿' : '从空牌组开始') + '</button><div class="setup-pool-tools"><label class="setup-sr-only" for="setup-search">按卡名或模块ID搜索</label><input id="setup-search" data-focus="search" type="search" value="' + esc(query) + '" placeholder="搜索卡牌"><label class="setup-sr-only" for="setup-filter">卡牌类型</label><select id="setup-filter" data-focus="filter">' + ['all','unit','spell','replace','summon'].map(function (value) { return '<option value="' + value + '"' + (filter === value ? ' selected' : '') + '>' + (TYPE_NAMES[value] || '全部类型') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="setup-gallery-heading"><span>' + rows.length + ' / ' + cards.length + ' 种</span></div><div class="setup-range-legend setup-grid-legend"><span><i class="origin"></i>原点</span><span><i class="extend"></i>布线</span><span><i class="effect"></i>作用</span><span><i class="compound"></i>复合</span></div>' +
+        '<div class="setup-card-list" role="list" tabindex="0" aria-label="可用牌库卡牌网格">' + (cardList(rows, report, 'pool') || '<p class="setup-empty">没有匹配卡牌</p>') + '</div></section>' +
+        '<aside class="setup-equipped' + (showDeck ? ' is-open' : '') + '" id="setup-equipped" aria-label="当前牌组"><div class="setup-section-label"><span>03 / 当前牌组</span><span>LOADOUT</span></div><div class="setup-equipped-heading"><div><h2>' + esc(assemblyName()) + '</h2></div><strong>' + ids.length + '<small>/15</small></strong></div>' +
+        '<div class="setup-equipped-tools"><button class="setup-reset" data-action="new" data-focus="new">' + (flow.state.setupCustom ? '清空重选' : flow.state.setupDrafts.custom ? '返回自选草稿' : '从空牌组开始') + '</button><button class="setup-reset" data-action="reset" data-focus="reset"' + (flow.state.setupCustom ? ' hidden' : '') + '>恢复此预组</button></div>' +
+        '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
+        '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
+      root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
+      var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
+      root.querySelector('#setup-pool .setup-card-list').scrollTop = poolScroll;
+      if (focusKey) {
+        var target = root.querySelector('[data-focus="' + focusKey + '"]');
+        if (target && !target.disabled) {
+          target.focus({ preventScroll: true });
+          if (selection && typeof target.setSelectionRange === 'function') target.setSelectionRange(selection[0], selection[1]);
+        }
+      }
+    }
+    root.onclick = function (event) {
+      if (!root.querySelector('.setup-page')) return;
+      var button = event.target.closest('button[data-action]');
+      if (!button || (!root.contains(button) && !button.closest('.setup-inspector-dialog')) || button.disabled) return;
+      var fromDialog = !!button.closest('.setup-inspector-dialog');
+      var action = button.dataset.action, id = button.dataset.id, focusKey = button.dataset.focus;
+      var ids = flow.state.cards.slice(), report = inspect(ids, map);
+      var presetsOpen = root.querySelector('.setup-presets').open;
+      notice = '';
+      if (action === 'home') { flow.go('home'); return; }
+      if (action === 'seat') { rememberDraft();flow.selectSetupSeat(Number(button.dataset.seat));return; }
+      if (action === 'start') {
+        if(report.valid){
+          root.querySelectorAll('[data-action="start"]').forEach(function(b){b.disabled=true;});
+          flow.confirmSetup().catch(function(error){if(!root.querySelector('.setup-page'))return;notice=error.message||'尚未连接，请重试';render(focusKey);});
+        }
+        return;
+      }
+      if (action === 'fighter') flow.update({ fighter: id });
+      if (action === 'deck') {
+        var deck = decks.filter(function (d) { return d.id === id; })[0];
+        if (!deck) return;
+        rememberDraft();
+        flow.update({ deck: id, setupCustom: false, cards: (flow.state.setupDrafts[id] || deck.cards).slice(), setupInitialized: true });
+        selected = flow.state.cards[0] || cards[0].id;
+        notice = '已载入' + deck.title + '，可从牌库自由调整。';
+      }
+      if (action === 'new') {
+        rememberDraft();
+        var draft = flow.state.setupCustom ? [] : flow.state.setupDrafts.custom || [];
+        flow.update({ setupCustom: true, cards: draft.slice(), setupInitialized: true });
+        showDeck = false;
+        notice = draft.length ? '已恢复自选草稿。' : '从完整牌库选入15张。';
+      }
+      if (action === 'reset') {
+        flow.update({ cards: currentDeck().cards.slice(), setupInitialized: true });
+        notice = '已恢复原始15张预组。';
+      }
+      if (action === 'view') showDeck = button.dataset.view === 'deck';
+      if (action === 'inspect') { selected = id; selectedScope = button.dataset.scope || 'pool'; }
+      if (action === 'add' && map[id] && !addReason(map[id], report)) {
+        ids.push(id); selected = id;
+        flow.update({ cards: ids, setupInitialized: true });
+        notice = '已加入' + map[id].name + '。';
+      }
+      if (action === 'remove' && ids.indexOf(id) >= 0) {
+        ids.splice(ids.indexOf(id), 1);
+        flow.update({ cards: ids, setupInitialized: true });
+        notice = '已移除一张' + (map[id] ? map[id].name : id) + '。';
+        if (!ids.includes(id) && focusKey && focusKey.indexOf('deck-') === 0) focusKey = ids.length ? 'deck-inspect-' + ids[0] : 'new';
+      }
+      if (['deck','new','reset','add','remove'].indexOf(action) >= 0) rememberDraft();
+      render(focusKey);
+      root.querySelector('.setup-presets').open = presetsOpen;
+      if (action === 'view' || action === 'new') {
+        var region = root.querySelector(action === 'view' && showDeck ? '#setup-equipped' : '#setup-pool');
+        region.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      if (action === 'inspect') refreshInspector(true);
+      else if (fromDialog) refreshInspector(false, focusKey);
+      if (!fromDialog && (action === 'add' || action === 'remove') && document.activeElement === document.body) {
+        var fallback = root.querySelector('[data-focus="pool-inspect-' + id + '"]');
+        if (!fallback || !fallback.getClientRects().length) fallback = root.querySelector('#setup-equipped [data-action=inspect], #setup-equipped [data-action=new]');
+        if (fallback) fallback.focus({ preventScroll: true });
+      }
+    };
+    root.oninput = function (event) {
+      if (event.target.id !== 'setup-search') return;
+      query = event.target.value;
+      render('search', [event.target.selectionStart, event.target.selectionEnd]);
+    };
+    root.onchange = function (event) {
+      if (event.target.id !== 'setup-filter') return;
+      filter = event.target.value;
+      render('filter');
+    };
+    render();
+  };
+}());

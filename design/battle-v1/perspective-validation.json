@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-05",
+  "mirrorPassed": true,
+  "nativePointerPreviewPassed": true,
+  "page": [
+    1440,
+    900
+  ],
+  "perspective": "matrix3d(1, 0, 0, 0, 0, 0.898794, 0.438371, -0.000182655, 0, -0.438371, 0.898794, -0.000374498, 0, 0, 0, 1)",
+  "phoneWidth320NoOverflow": true,
+  "scoreMaxRowErrorPx": 0.01190185546875,
+  "scoresUpright": true,
+  "tileCenterHits": true,
+  "viewport": [
+    1440,
+    900
+  ]
+}

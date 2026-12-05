@@ -1,0 +1,566 @@
+{
+  "date": "2026-12-05",
+  "viewport": [
+    1600,
+    1111
+  ],
+  "passed": true,
+  "checks": [
+    {
+      "ok": true,
+      "name": "手牌与场上共用信息栏"
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 117,
+        "stripTop": 127
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 117,
+        "stripTop": 127
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 2"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 117,
+        "stripTop": 127
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 2"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 117,
+        "stripTop": 127
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 117,
+        "stripTop": 127
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 117,
+        "stripTop": 127
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 122,
+        "stripTop": 133
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 0"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 122,
+        "stripTop": 133
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 0"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 122,
+        "stripTop": 133
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 3"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 122,
+        "stripTop": 133
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 122,
+        "stripTop": 133
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 1"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 2"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 2"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 0"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 0"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 3"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "实体接口数量等于等级 3"
+    },
+    {
+      "ok": true,
+      "name": "接口安装在装置侧边"
+    },
+    {
+      "ok": true,
+      "name": "装置轮廓允许侧边接口和线缆伸出"
+    },
+    {
+      "ok": true,
+      "name": "有独立金属底仓"
+    },
+    {
+      "ok": true,
+      "name": "牌名与分值同栏"
+    },
+    {
+      "ok": true,
+      "name": "下栏不进入5×5区域",
+      "detail": {
+        "artBottom": 184,
+        "stripTop": 200
+      }
+    },
+    {
+      "ok": true,
+      "name": "移除上方等级与出力"
+    },
+    {
+      "ok": true,
+      "name": "原点使用科技定位线"
+    },
+    {
+      "ok": true,
+      "name": "复合格统一绿色"
+    },
+    {
+      "ok": true,
+      "name": "复合格无对角分区"
+    },
+    {
+      "ok": true,
+      "name": "无横向溢出"
+    }
+  ]
+}

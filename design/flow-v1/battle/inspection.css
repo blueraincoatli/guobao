@@ -1,0 +1,27 @@
+/* 保持紧凑手牌与上侧单行说明，增强文字和底板对比。 */
+.hand-inspection-info{min-height:38px;padding:7px 40px 7px 12px;border:1px solid #ffe1a8;border-left:4px solid #ffd078;background:#111b21f7;box-shadow:0 4px 18px #000b,0 0 14px #efb74b35;backdrop-filter:blur(6px)}
+.inspector-effect,.inspector-status{font-size:14px;font-weight:650;color:#fff7e5;text-shadow:0 1px 2px #000}
+.inspector-close{top:6px;color:#ffe8bb;background:#70512655}
+.field-inspection{width:min(560px,calc(100vw - 24px));box-sizing:border-box;color:#f7eedc;background:#10191ff7;border:1px solid #e5bd75;padding:20px;box-shadow:0 18px 80px #000c}
+.field-inspection::backdrop{background:#02080cb3}
+.field-inspection-body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center}
+.field-inspection-card>.card-face{width:100%;aspect-ratio:5/7}
+.field-inspection-power{color:#ffdc94;font-weight:700;line-height:1.7}
+.field-inspection-effect{font-size:17px;line-height:1.8}
+.field-inspection-owner,.field-inspection-note{font-size:12px;color:#b6c5ce;line-height:1.8}
+#board .slot.occupied{cursor:help}
+#board .slot.occupied.is-legal{cursor:pointer}
+.flyline-options[hidden]{display:none}
+.flyline-options{display:flex;gap:6px;align-items:center;font-size:11px;padding-top:5px;color:#f1d293}
+.flyline-options button{border:1px solid #c49d6666;background:#172532;color:#eee1cb;font:inherit;padding:3px 7px;cursor:pointer}
+.flyline-options button[aria-pressed="true"]{border-color:#ffdb84;background:#735929;color:#fff}
+.ability-button{margin-left:10px;color:#ffdba7;border-color:#ddb87966}
+.ability-button[aria-pressed="true"]{background:#7c4829;box-shadow:0 0 12px #ffa74d88}
+.ability-button:disabled{opacity:.45}
+.live-turn{max-width:65%;line-height:1.5}
+.fighter.live-ability-active .fighter-art{animation:fighter-ability .8s ease-out both}
+@keyframes fighter-ability{0%,100%{filter:none}28%{filter:brightness(1.7) drop-shadow(0 0 24px #ffce83)}60%{filter:brightness(1.2) drop-shadow(0 0 12px #ffce83)}}
+@media(prefers-reduced-motion:reduce){.fighter.live-ability-active .fighter-art{animation:none;filter:drop-shadow(0 0 10px #ffce83)}}
+.live-reduced .fighter.live-ability-active .fighter-art{animation:none}
+@media(max-width:520px){.ability-button{font-size:11px;margin-left:5px;padding:5px}.bus-hud{display:none}.page-footer:has(.live-turn){height:auto;min-height:36px}.live-turn{font-size:11px}}
+@media(max-width:520px){.inspector-effect,.inspector-status{font-size:13px}.field-inspection{padding:14px}.field-inspection-body{grid-template-columns:100px minmax(0,1fr);gap:12px}.field-inspection-effect{font-size:14px}.field-inspection-power{font-size:12px}}

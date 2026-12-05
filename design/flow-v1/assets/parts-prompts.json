@@ -1,0 +1,33 @@
+{
+  "mode": "built-in image_gen",
+  "intent": "edit",
+  "transparent_background": true,
+  "created": "2026-12-05",
+  "notes": "Each asset generated in one edit call, original references preserved. Outputs are RGBA PNG with alpha range 0..255.",
+  "assets": [
+    {
+      "id": "step",
+      "reference": "card-step.png",
+      "output": "parts-step.png",
+      "prompt": "Use case: precise-object-edit / background-extraction. Asset type: square cyberpunk game card component asset. Edit target: referenced card-step.png. Replace the scene and worn footwear subject with one complete independent uninstalled sidestep ankle actuator / movement drive assembly, awaiting installation. Preserve the original 3D-to-2D cel-shaded industrial cyberpunk art direction, hard faceted charcoal metal, worn warm ivory armor plates, sharp orange accent panels, brass circular actuator, subtle cold cyan electrical details. The component is a mechanical open joint assembly with connection flanges and visible plug sockets and short cables, NOT a boot and NOT any person's foot. Full outline visible, centered isolated object filling about 80% of a square frame, three-quarter product view. True alpha transparent background, no ground plane, no cast ground shadow, no tabletop, no floor, no street, no environment. No person, body, leg, foot, footwear, hands. No text, logo, border, grid or UI. Keep small orange or cyan electrical effects tightly attached to the object only. Create actual transparent pixels."
+    },
+    {
+      "id": "boost",
+      "reference": "card-boost.png",
+      "output": "parts-boost.png",
+      "prompt": "Use case: precise-object-edit / background-extraction. Asset type: square cyberpunk game card component asset. Edit target: referenced card-boost.png. Extract and redesign its glowing supply injection module into one complete independent uninstalled power injection capacitor module, awaiting assembly. Retain its original 3D-to-2D cel-shaded industrial cyberpunk rendering, faceted charcoal black metallic housing, scratched warm ivory panels, brass rings, small orange panels and cold cyan light slots. Make a compact cylindrical orange energized core in a mechanical mounting cage, with circular connector cap, two short flexible braided leads terminating in visible plug connectors, and mounting flanges. Full silhouette and every cable end visible, no cropping. Center one object in a square frame, filling about 80%, three-quarter product view. True alpha transparent background, no ground, no tabletop, no floor, no cast ground shadow, no environment. Remove all person, hand, glove, body, clothing, harness and fabric. No text, symbols, logos, borders, grids or UI. Small orange and cyan electricity confined to the module; no extensive surrounding effects. Create actual transparent pixels."
+    },
+    {
+      "id": "replace",
+      "reference": "card-replace.png",
+      "output": "parts-replace.png",
+      "prompt": "Use case: precise-object-edit / background-extraction. Asset type: square cyberpunk game card component asset. Edit target: referenced card-replace.png. Convert this into a complete isolated uninstalled hot-swappable cybernetic connector / replacement module, awaiting installation. Preserve original 3D-to-2D cel-shaded industrial cyberpunk art, chipped warm ivory armor shell, dark graphite inset panels, brass latches and connector pins, thin cold cyan light strips and cable loop, small restrained orange details. Show one removable rectangular cartridge hovering immediately above its compact matching mechanical connector base with the gold pins clearly aligned to sockets, as one coherent component product assembly. Do not include the extra replacement cartridge on the lower left or toolbox or screwdriver or cloth. Both the complete cartridge and complete docking base fit fully inside frame; full silhouette visible, centered square composition filling about 80%, three-quarter view. True alpha transparent background; no table, workshop, floor, ground plane, cast ground shadow, environment, human, hand or body. No text, logos, borders, symbols, grid or UI. Create actual transparent pixels."
+    },
+    {
+      "id": "overdrive",
+      "reference": "card-overdrive.png",
+      "output": "parts-overdrive.png",
+      "prompt": "Use case: precise-object-edit / background-extraction. Asset type: square cyberpunk game card component asset. Edit target: referenced card-overdrive.png. Convert its central energized device into one complete independent uninstalled large military overdrive core, awaiting assembly. Retain the original 3D-to-2D cel-shaded industrial cyberpunk rendering, strong circular central reactor, four armored radial capacitor chambers, chipped warm ivory armor edges, graphite black inner structure, brass couplings, concentrated orange core light and restrained cold cyan cable loops. Remove all shoulder harnesses, fabric, straps and buckles; replace their function with solid mechanical mounting flanges, bolt holes and exposed connection ports around the core. It must read as a heavy standalone equipment component, not worn clothing or a person. Complete object and all tips inside frame, centered square composition with 10% clear margin around every side, about 80% overall coverage. Slight three-quarter technical product view with full silhouette. True alpha transparent background, no environment, fog, smoke, floor, ground plane or cast ground shadow. No hands, bodies, text, symbols, logos, border, grid or UI. Small electrical arcs close to its core only. Create actual transparent pixels."
+    }
+  ]
+}
