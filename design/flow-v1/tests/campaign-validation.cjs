@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('../game/campaign.js'),factory=require('../game/profile.js'),E=require('../game/engine.js');
+const cards=Object.values(E.cards),map=new Map(),storage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const legacy={owned:['c01','c09'],dust:500,wins:{npc0:3},firstWin:{npc0:true},deck:C.starter,deckSlot:0};
+map.set('starlane_save_v1',JSON.stringify(legacy));const P=factory(storage);
+P.save({version:1,lineups:[]});let c=P.campaign();assert.equal(c.baseDust,500);assert.equal(c.slots.length,6);assert(C.first(c,0));assert.equal(C.wins(c,0),3);assert.equal(map.get('starlane_save_v1'),JSON.stringify(legacy));assert(map.has('guobao_before_campaign_v1'));
+const old=P.backup();P.updateCampaign(c=>C.purchase(c,cards,'c02'));assert.equal(C.balance(P.campaign()),420);P.restore(old);assert.equal(C.balance(P.campaign()),420);assert(C.owned(P.campaign()).includes('c02'));
+const r=P.updateCampaign(c=>C.claim(c,'fixed-match',1,0));assert.equal(r.dust,100);assert.deepEqual(r.cards,['c10']);P.updateCampaign(c=>C.claim(c,'fixed-match',1,0));assert.equal(C.balance(P.campaign()),520);
+P.restore(old);assert.equal(C.balance(P.campaign()),520);assert(C.first(P.campaign(),1));
+P.updateCampaign(c=>{c.slots[5]={name:'回收队',cards:C.starter};c.slot=5;});const backup=P.backup();P.updateCampaign(c=>C.purchase(c,cards,null,()=>0.1));let spent=C.balance(P.campaign());P.restore(backup);assert.equal(C.balance(P.campaign()),spent);assert.equal(P.campaign().slots[5].name,'回收队');
+const legacyBackup=JSON.parse(old);delete legacyBackup.campaign;legacyBackup.legacyRaw=JSON.stringify({...legacy,owned:['c01','c33'],dust:500});P.restore(JSON.stringify(legacyBackup));assert(C.owned(P.campaign()).includes('c33'));assert.equal(C.balance(P.campaign()),spent);
+for(const n of require('../game/challenges.js'))assert(E.validateDeck(n.deck).valid);
+const fresh=C.migrate();assert(E.validateDeck(fresh.slots[0].cards).valid);assert(fresh.slots[0].cards.every(id=>C.owned(fresh).includes(id)));
+const full=C.migrate({owned:cards.map(c=>c.id),dust:999});assert.throws(()=>C.purchase(full,cards));assert.equal(C.balance(full),999);
+const bad=JSON.parse(backup);bad.campaign.transactions=[{id:'x',dust:NaN,cards:[]}];assert.throws(()=>P.restore(JSON.stringify(bad)));
+const denied=factory({getItem:()=>null,setItem:()=>{throw Error('full');}});assert.throws(()=>denied.updateCampaign(c=>C.claim(c,'x',0,0)));
+console.log(JSON.stringify({passed:true,checks:['旧档案原文与迁移快照','六槽初始牌组','消费不可被旧备份回滚','奖励按match id幂等','新旧格式备份合并收藏和首胜','开包不重复与全收藏不扣款','四副挑战牌组合法','损坏备份与存储失败拒绝']}));

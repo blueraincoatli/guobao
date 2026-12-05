@@ -85,6 +85,7 @@
     }
     rememberDraft();
     function addReason(card, report) {
+      if(flow.state.campaign&&GuobaoCampaign.owned(GuobaoProfile.campaign()).indexOf(card.id)<0)return '尚未解锁，请前往收藏兑换';
       if (flow.state.cards.length >= 15) return '已满15张，先移除一张';
       if ((report.counts[card.id] || 0) >= maxCopies(card)) return '同名已达' + maxCopies(card) + '张上限';
       if (type(card) === 'summon' && report.summons >= 1) return '禁装合计最多1张';
@@ -171,6 +172,8 @@
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
         '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
+      if(flow.state.campaign)root.querySelector('.setup-presets').hidden=true;
+      if(window.CampaignSlots)window.CampaignSlots(root);
       var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
       root.querySelector('#setup-pool .setup-card-list').scrollTop = poolScroll;
       if (focusKey) {
@@ -201,6 +204,7 @@
       }
       if (action === 'fighter') flow.update({ fighter: id });
       if (action === 'deck') {
+        if(flow.state.campaign){notice='收藏模式请使用六个牌组槽；全卡预组在自由试打中使用。';render();return;}
         var deck = decks.filter(function (d) { return d.id === id; })[0];
         if (!deck) return;
         rememberDraft();
@@ -216,6 +220,7 @@
         notice = draft.length ? '已恢复自选草稿。' : '从完整牌库选入15张。';
       }
       if (action === 'reset') {
+        if(flow.state.campaign)return;
         flow.update({ cards: currentDeck().cards.slice(), setupInitialized: true });
         notice = '已恢复原始15张预组。';
       }

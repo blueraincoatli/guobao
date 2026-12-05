@@ -99,7 +99,7 @@
   function start(options){
     clearWork();finishedId='';motionKey='';config=options||{};
     try{
-      match=engine.create(config);localSeat=0;concealed=config.mode!=='ai';
+      match=engine.create(config);if(embedded)window.parent.postMessage({type:'guobao-live-start',matchId:match.view(-1).id},'*');localSeat=0;concealed=config.mode!=='ai';
       if(isLocalAI())match.act(1,{type:'ready'});
       api.setBackground(config.background||'alley');
       document.body.classList.toggle('live-reduced',!!config.reducedMotion);
@@ -114,7 +114,7 @@
   function showResult(view){
     if(!view.result)return;
     var score=view.result,names=view.names||['玩家一','玩家二'];
-    if(!isRoom&&embedded&&finishedId!==view.id){finishedId=view.id;window.parent.postMessage({type:'guobao-live-result',result:score,fighters:view.fighters,names:names},'*');return;}
+    if(!isRoom&&embedded&&finishedId!==view.id){finishedId=view.id;window.parent.postMessage({type:'guobao-live-result',result:score,matchId:view.id,fighters:view.fighters,names:names},'*');return;}
     var title=score.winner<0?'平局':names[score.winner]+'获胜';
     result.innerHTML='<div class="live-result-box"><h2>'+esc(title)+'</h2><strong>'+score.total[0]+' : '+score.total[1]+'</strong><div class="live-result-lanes">'+score.lanes.map(function(l,i){return '<p>第'+(i+1)+'路　'+l[0]+' : '+l[1]+'</p>';}).join('')+'</div>'+(!isRoom||role==='host'?'<button type="button" class="live-again">再来一局</button>':'<p>等待房主开始下一局</p>')+'<a href="../index.html">返回首页</a></div>';
     result.hidden=false;

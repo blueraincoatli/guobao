@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "真实征战完整结算与发奖",
+    "兑换与开包",
+    "刷新保留收藏与命名槽",
+    "全卡自由试玩保留"
+  ],
+  "errors": [],
+  "reward": {
+    "id": "reward:gb-mxapciy6-1",
+    "reward": true,
+    "npc": 2,
+    "winner": 1,
+    "dust": 15,
+    "cards": []
+  }
+}

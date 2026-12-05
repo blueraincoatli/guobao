@@ -1,0 +1,45 @@
+/* 本机成长账本。余额由迁移余额和不可重复的交易计算，导入旧备份不会撤销消费。 */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.GuobaoCampaign=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  var STARTER=['c01','c01','c02','c02','c03','c03','c04','c04','c05','c13','c14','c06','c07','c08','c11'];
+  var rewards=['c09','c10','c12','c22'],difficulty=[1,2,2,3];
+  var drop=['c11','c13','c14','c15','c16','c17','c18','c19','c20','c21','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','s01','s02','s03','s04','r01','r02','r03','u01','u02','c33'];
+  function copy(v){return JSON.parse(JSON.stringify(v));}
+  function unique(a){return Array.from(new Set(a));}
+  function id(x){return typeof x==='string'&&/^(c\d\d|s\d\d|r\d\d|u\d\d)$/.test(x);}
+  function valid(c){return !!c&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(!t.reward||Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&[-1,0,1].indexOf(t.winner)>=0);});}
+  function migrate(old){
+    old=old||{};var slots=[];
+    for(var i=0;i<6;i++){var s=(old.decks||[])[i];slots.push({name:String(s&&s.name||'牌组'+(i+1)).slice(0,24),cards:((s&&s.cards)||(i===0?(old.deck||STARTER):[])).filter(id).slice(0,15)});}
+    return {version:1,baseDust:Math.max(0,Math.floor(Number(old.dust)||0)),owned:unique((Array.isArray(old.owned)?old.owned:STARTER).filter(id)),baseWins:copy(old.wins||{}),baseFirst:copy(old.firstWin||{}),slot:Math.max(0,Math.min(5,Number(old.deckSlot)||0)),slots:slots,transactions:[]};
+  }
+  function merge(local,incoming){
+    if(!valid(incoming))throw Error('成长备份无效');if(!local)return copy(incoming);
+    var result=copy(incoming),seen=new Set(local.transactions.map(function(t){return t.id;}));
+    result.transactions=copy(local.transactions).concat(incoming.transactions.filter(function(t){return !seen.has(t.id);}));
+    result.baseDust=Math.max(local.baseDust,incoming.baseDust);result.owned=unique(local.owned.concat(incoming.owned));
+    ['baseWins','baseFirst'].forEach(function(key){Object.keys(local[key]).forEach(function(k){result[key][k]=Math.max(Number(local[key][k])||0,Number(result[key][k])||0);});});
+    return result;
+  }
+  function balance(c){return c.baseDust+c.transactions.reduce(function(sum,t){return sum+t.dust;},0);}
+  function owned(c){return unique(c.owned.concat.apply(c.owned,c.transactions.map(function(t){return t.cards;})));}
+  function first(c,npc){return !!c.baseFirst['npc'+npc]||c.transactions.some(function(t){return t.reward&&t.npc===npc&&t.winner===0;});}
+  function wins(c,npc){return (Number(c.baseWins['npc'+npc])||0)+c.transactions.filter(function(t){return t.reward&&t.npc===npc&&t.winner===0;}).length;}
+  function claim(c,matchId,npc,winner,random){
+    if(typeof matchId!=='string'||!matchId||!Number.isInteger(npc)||npc<0||npc>3||[-1,0,1].indexOf(winner)<0)throw Error('征战结果无效');
+    var key='reward:'+matchId,existing=c.transactions.find(function(t){return t.id===key;});if(existing)return existing;
+    var cards=[],have=owned(c);random=random||Math.random;
+    if(winner===0){if(!first(c,npc)){if(have.indexOf(rewards[npc])<0)cards.push(rewards[npc]);}else if(random()<0.5){var pool=drop.filter(function(cid){return have.indexOf(cid)<0;});if(pool.length)cards.push(pool[Math.floor(random()*pool.length)]);}}
+    var tx={id:key,reward:true,npc:npc,winner:winner,dust:winner===0?60+difficulty[npc]*20:winner===1?15:30,cards:cards};c.transactions.push(tx);return tx;
+  }
+  function price(card){return card.type==='summon'?500:({common:80,rare:180,epic:350})[card.rar];}
+  function purchase(c,cards,cid,random){
+    random=random||Math.random;var have=owned(c),pool=cards.filter(function(card){return have.indexOf(card.id)<0;}),cost=cid?price(cards.find(function(card){return card.id===cid;})||{}):160;
+    if(!Number.isFinite(cost))throw Error('无法识别卡牌');if(balance(c)<cost)throw Error('星尘不足，还需 '+(cost-balance(c)));if(!pool.length)throw Error('已集齐全部卡牌');
+    var got=pool.find(function(card){return card.id===cid;});
+    if(cid&&!got)throw Error('这张卡已经解锁');
+    if(!cid){var roll=random()*100,tier=roll<10&&pool.some(function(x){return x.rar==='epic';})?'epic':roll<45&&pool.some(function(x){return x.rar==='rare';})?'rare':'common';var picks=pool.filter(function(x){return x.rar===tier;});if(!picks.length)picks=pool;got=picks[Math.floor(random()*picks.length)];}
+    var tx={id:'buy:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2),dust:-cost,cards:[got.id],pack:!cid};c.transactions.push(tx);return tx;
+  }
+  return {starter:STARTER.slice(),rewards:rewards,difficulty:difficulty,migrate:migrate,valid:valid,merge:merge,balance:balance,owned:owned,first:first,wins:wins,claim:claim,price:price,purchase:purchase};
+});
