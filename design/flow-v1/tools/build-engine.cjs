@@ -277,18 +277,10 @@ function factory() {
       return picked.move ? { hi: picked.move.hi, ti: picked.move.ti } : null;
     }
     function chooseAction(seat, options) {
-      var picked = choose(seat,options);
-      var targets=abilityOptions(state,seat),bestAbility=null,bestValue=-Infinity;
-      targets.forEach(function(ti){var next=previewAbility(view(-1),seat,ti),value=0;next.lanes.forEach(function(l,i){var old=scores(state.board)[i];value+=(l[seat]-l[1-seat])-(old[seat]-old[1-seat]);});var old=state.board[ti],now=next.board[ti];value+=(now.owner===seat?now.pawns:0)-(old.owner===seat?old.pawns:0)+(old.owner===1-seat?old.pawns:0)-(now.owner===1-seat?now.pawns:0);if(value>bestValue){bestValue=value;bestAbility={type:'ability',ti:ti};}});
-      if(bestAbility&&(!picked||bestValue>=3&&state.hands[seat].length<=3))return bestAbility;
-      if (!picked) return { type: 'pass' };
-      var card = CMAP[state.hands[seat][picked.hi]], option = optionsFor(state,seat,state.hands[seat],state.windupSpent).find(function(o) { return o.ti === picked.ti; });
-      if (!liveWindup(state,1-seat) && isDeployCard(card) && option) {
-        var after = simulatePublicMove(state,seat,card.id,picked.ti);
-        if (aiThreatValue(after,option.target) * .65 > 4.5) return { type: 'windup', ti: option.ti };
-      }
-      return { type: 'place', hi: picked.hi, ti: picked.ti };
+      if (!isSeat(seat) || state.phase !== 'playing' || seat !== state.turn) return null;
+      return analyzeAction(state,seat,state.hands[seat],options).action;
     }
+
     function debugState() {
       var publicCopy = clonePublicState(state);
       return Object.assign(publicCopy,{ id: id, revision: state.revision, phase: state.phase, turn: state.turn, hands: copy(state.hands), decks: copy(state.decks),
@@ -296,17 +288,18 @@ function factory() {
     }
     return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'feedback-v14.2',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility };
+  return { version:'feedback-v14.2',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 }
 function currentRule(name){
   let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');
   if(name==='resolvePlacement')rule=rule.replace('function resolvePlacement(','function resolvePlacementBase(').replace('t.card=null;','destroyCard(state,ti);');
   if(name==='consumeWindup')rule=rule.replace('state.board[mark.target].card=null;','destroyCard(state,mark.target);');
   if(name==='resolveSkill')rule=rule.replaceAll('q.card=null;','destroyCard(state,rr*5+cc);').replace('alliedBest.card=null;','destroyCard(state,alliedBest.r*5+alliedBest.c);');
+  if(name==='clonePublicState')rule=rule.replace('mark.lockedCard!==source.board[mark.target].card', "(mark.active!==true&&mark.lockedCard!==source.board[mark.target].card)").replace('return {board:board,windup:marks,', "return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),windupSpent:(source.windupSpent||[false,false]).slice(),board:board,windup:marks,");
   if(name==='aiBoardValue')rule=rule.replace('eff.type==="grow"','(eff.type==="grow"||eff.type==="deathGrow")');
   return rule;
 }
-const inject = 'var ABILITIES='+JSON.stringify(patch.abilities)+';\nvar CARDS=' + JSON.stringify(cards,null,2) + ';\nvar DECKS=' + JSON.stringify(decks,null,2) + ';\nvar CMAP=Object.create(null);CARDS.forEach(function(c){CMAP[c.id]=c;});var G=null;\n' + names.map(currentRule).concat(destructionRules.map(fn=>fn.toString())).join('\n\n');
+const inject = 'var ABILITIES='+JSON.stringify(patch.abilities)+';\nvar CARDS=' + JSON.stringify(cards,null,2) + ';\nvar DECKS=' + JSON.stringify(decks,null,2) + ';\nvar CMAP=Object.create(null);CARDS.forEach(function(c){CMAP[c.id]=c;});var G=null;\n' + names.map(currentRule).concat(destructionRules.map(fn=>fn.toString()),require('./action-search.cjs').map(fn=>fn.toString())).join('\n\n');
 const output = '/* 自动生成：node tools/build-engine.cjs；规则来源为旧正式程序。 */\n(function(root,factory){if(typeof module===\'object\'&&module.exports)module.exports=factory();else root.GuobaoEngine=factory();})(typeof globalThis!==\'undefined\'?globalThis:this,' + factory.toString().replace('/* INJECT_RULES */',inject) + ');\n';
 if (/[\uD800-\uDBFF][\uDC00-\uDFFF]/.test(output)) throw Error('生成代码中包含未清理的表情符号');
 fs.mkdirSync(path.join(root,'game'),{recursive:true});
