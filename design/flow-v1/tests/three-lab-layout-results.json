@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "ok": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "ok": true
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "ok": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "ok": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "height": 780,
+      "ok": true
+    }
+  ],
+  "checks": [
+    "六尺寸15格可见与分数逐路对齐",
+    "取景/画质切换不改规则状态",
+    "粒子可独立关闭"
+  ],
+  "errors": []
+}

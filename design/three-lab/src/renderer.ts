@@ -292,7 +292,14 @@ export class BoardRenderer {
     this.renderer.shadowMap.enabled = !this.isLow();
     this.camera.aspect = aspect;
     if (this.inspection !== null) { const p = position(this.inspection); this.camera.position.copy(p).add(new THREE.Vector3(1.3, 2.8, 3.1)); this.camera.lookAt(p); }
-    else { const distance = Math.max(14.2, 10.7 / (.65 * aspect)); this.camera.position.set(0, distance * .77, distance * .66); this.camera.lookAt(0, 0, 0); }
+    else {
+      const narrow=w<850||h>w*.9;let distance=Math.max(13.5,10.7/(.65*aspect));
+      for(let step=0;step<40;step++){
+        this.camera.position.set(0,distance*(narrow?.97:.85),distance*(narrow?.25:.53));this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
+        let fits=true;for(const x of [-5.35,5.35])for(const y of [-.82,1.05])for(const z of [-3.82,3.82]){const p=new THREE.Vector3(x,y,z).project(this.camera);if(Math.abs(p.x)>.94||p.y>(narrow?.74:.81)||p.y<-.91)fits=false;}
+        if(fits)break;distance*=1.025;
+      }
+    }
     this.camera.updateProjectionMatrix();
     this.onLayout();
   }

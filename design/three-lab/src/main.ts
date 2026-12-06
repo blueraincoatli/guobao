@@ -54,7 +54,13 @@ function paint() {
   el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : '';
   if (!replay && v.phase === 'ended' && v.result && endingKey !== v.id) showEnding(v);
 }
-function layoutScores() { const rect = el('lab').getBoundingClientRect(); el('scores').querySelectorAll<HTMLElement>('[data-row]').forEach(node => { const p = renderer.laneScreen(Number(node.dataset.row), Number(node.dataset.side)); node.style.left = p.x - rect.left + 'px'; node.style.top = p.y - rect.top + 'px'; }); }
+function layoutScores() { const rect = el('lab').getBoundingClientRect(); el('scores').querySelectorAll<HTMLElement>('[data-row]').forEach(node => { const p = renderer.laneScreen(Number(node.dataset.row), Number(node.dataset.side)); node.style.left = p.x - rect.left + 'px'; node.style.top = p.y - rect.top + 'px'; });layoutFeet(); }
+function layoutFeet(){
+  const feet:Record<string,number[][]>={linjin:[[14.16,96.16],[84.86,99.67]],baici:[[26.66,97.92],[76.76,92.77]],youzhun:[[19.43,98.24],[81.84,99.15]],lishan:[[21.78,98.70],[75.34,98.37]]};
+  document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(figure=>{const image=figure.querySelector('img')!,points=feet[figure.dataset.fighter||'linjin'];if(!image.naturalWidth||!figure.clientWidth)return;const scale=Math.min(figure.clientWidth/image.naturalWidth,figure.clientHeight/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale,mirror=image.style.getPropertyValue('--facing')==='-1';
+    points.forEach((point,i)=>{let shadow=figure.querySelector<HTMLElement>('[data-foot="'+i+'"]');if(!shadow){shadow=document.createElement('i');shadow.className='lab-foot';shadow.dataset.foot=String(i);figure.appendChild(shadow);}shadow.style.left=(figure.clientWidth-w)/2+(mirror?100-point[0]:point[0])/100*w+'px';shadow.style.top=(figure.clientHeight-h)/2+point[1]/100*h+'px';shadow.style.width=w*.17+'px';shadow.style.height=Math.max(6,w*.035)+'px';});
+  });
+}
 function schedule() {
   clearTimeout(timer); const token = generation, v = own();
   if (v.phase === 'animating') timer = window.setTimeout(() => { if (token !== generation) return; match.finish(); paint(); schedule(); }, isReduced() ? 150 : 950);
@@ -86,11 +92,12 @@ function paintFighters(view: View) {
   const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1};
   const installed = window.GuobaoPresentation.installed(view,E.cards);
   ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=window.FlowData.fighters.find(f=>f.id===view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
-    if(image.getAttribute('src')!==fighter.art)image.src=fighter.art;
+    if(image.getAttribute('src')!==fighter.art){image.onload=layoutFeet;image.src=fighter.art;}
     image.style.setProperty('--facing',String((side===0?1:-1)===facings[fighter.id]?1:-1));
-    figure.dataset.fighter=fighter.id;let rig=figure.querySelector<HTMLElement>('.avatar-rig');if(!rig){rig=document.createElement('span');rig.className='avatar-rig';figure.appendChild(rig);}
+    figure.dataset.fighter=fighter.id;figure.style.setProperty('--recoil',(side===0?-5:5)+'px');figure.style.setProperty('--strike',(side===0?4:-4)+'px');let rig=figure.querySelector<HTMLElement>('.avatar-rig');if(!rig){rig=document.createElement('span');rig.className='avatar-rig';figure.appendChild(rig);}
     rig.innerHTML=installed[side].lanes.map(n=>'<i class="'+(n?'lit':'')+'" style="--installed:'+n+'"></i>').join('')+'<b class="'+(installed[side].cores?'lit':'')+'"></b>';
   });
+  layoutFeet();
 }
 function characterMotion(motion: Motion) {
   const token=generation;window.GuobaoPresentation.reactions(motion,E.cards).forEach((reaction,side)=>{const figure=document.querySelector<HTMLElement>(side===0?'.lab-left':'.lab-right')!;figure.dataset.action=reaction;reactionTimers.push(window.setTimeout(()=>{if(token===generation)delete figure.dataset.action;},900));});
