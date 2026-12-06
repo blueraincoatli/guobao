@@ -13,6 +13,10 @@ let inspecting = false;
 const isReduced = () => el<HTMLInputElement>('motion').checked || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const own = () => match.view(0);
 const canAct = () => { const v = own(); return v.phase === 'playing' && v.turn === 0; };
+function rangeMarkup(cid: string, activeWire = '') {
+  const card = E.cards[cid], y = activeWire ? [[activeWire === 'up' ? -1 : 1, 1]] : card.Y, r = card.R;
+  return '<span class="hand-range" aria-hidden="true">' + Array.from({ length: 25 }, (_, i) => { const dr = Math.floor(i / 5) - 2, dc = i % 5 - 2, isY = y.some(p => p[0] === dr && p[1] === dc), isR = r.some(p => p[0] === dr && p[1] === dc);return '<i class="' + (i === 12 ? 'origin' : isY && isR ? 'both' : isY ? 'extend' : isR ? 'effect' : '') + '"></i>'; }).join('') + '</span>';
+}
 function legalTiles() {
   if (!canAct()) return [];
   const v = own();
@@ -26,7 +30,7 @@ function paint() {
   el('scores').innerHTML = lanes.map((lane, i) => '<b class="lane-value warm" data-row="' + i + '" data-side="0" aria-label="左方第' + (i + 1) + '路威力' + lane[0] + '">' + lane[0] + '</b><b class="lane-value cool" data-row="' + i + '" data-side="1" aria-label="右方第' + (i + 1) + '路威力' + lane[1] + '">' + lane[1] + '</b>').join('');
   layoutScores();
   renderer.sync(match.view(-1), preview, legalTiles());
-  hand.innerHTML = (v.hand || []).map((cid, hi) => { const c = E.cards[cid]; return '<button class="lab-hand-card' + (hi === selected ? ' is-selected' : '') + '" data-hi="' + hi + '" aria-pressed="' + (hi === selected) + '" ' + (playable ? '' : 'disabled') + '><img src="' + esc(cardArt[cid] || paths[c.type]) + '" alt=""><strong>' + esc(c.name) + '</strong><small>接口 ' + c.rank + ' · 威力 ' + c.power + '</small></button>'; }).join('');
+  hand.innerHTML = (v.hand || []).map((cid, hi) => { const c = E.cards[cid]; return '<button class="lab-hand-card' + (hi === selected ? ' is-selected' : '') + '" data-hi="' + hi + '" aria-pressed="' + (hi === selected) + '" ' + (playable ? '' : 'disabled') + ' title="' + esc(window.CardCopy.text(c)) + '"><span class="lab-hand-art"><img src="' + esc(cardArt[cid] || paths[c.type]) + '" alt="">' + rangeMarkup(cid, hi === selected ? wire : '') + '</span><strong>' + esc(c.name) + '</strong><small>接口 ' + c.rank + ' · 威力 ' + (hi === selected && wire ? c.power - 1 : c.power) + '</small></button>'; }).join('');
   const cid = v.hand?.[selected]; wireInput.hidden = mode !== 'card' || !cid || !['c04', 'c08'].includes(cid);
   confirmButton.disabled = !playable || tile < 0; cancelButton.disabled = mode === 'card' && selected < 0;
   el<HTMLButtonElement>('ability').hidden = !!v.lesson; el<HTMLButtonElement>('windup').hidden = !!v.lesson; el<HTMLButtonElement>('pass').hidden = !!v.lesson;
@@ -40,6 +44,7 @@ function paint() {
   else if (mode === 'ability') status.textContent = '选择绝技目标 · 占整回合，不抽牌';
   else if (mode === 'windup') status.textContent = '选择起势入口';
   else status.textContent = v.lesson?.prompt || '选牌，再点棋盘预演 · 再点当前格确认';
+  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : '';
 }
 function layoutScores() { const rect = el('lab').getBoundingClientRect(); el('scores').querySelectorAll<HTMLElement>('[data-row]').forEach(node => { const p = renderer.laneScreen(Number(node.dataset.row), Number(node.dataset.side)); node.style.left = p.x - rect.left + 'px'; node.style.top = p.y - rect.top + 'px'; }); }
 function schedule() {
@@ -78,6 +83,7 @@ function start(scenario = scenarioInput.value) {
 function options() {
   document.body.classList.toggle('reduce-motion', isReduced());
   renderer.options(el<HTMLSelectElement>('quality').value, isReduced(), el<HTMLInputElement>('glow').checked);
+  renderer.lighting(Number(el<HTMLInputElement>('exposure').value) / 100, Number(el<HTMLInputElement>('fx-strength').value) / 100, el<HTMLInputElement>('particles').checked);
   el('performance').hidden = !el<HTMLInputElement>('diagnostics').checked;
 }
 function fallback(message: string) { el('fallback-message').textContent = message; el('fallback').hidden = false; }
@@ -91,7 +97,8 @@ async function init() {
   wireInput.onchange = () => { wire = wireInput.value; const old = tile; tile = -1; if (old >= 0) pick(old); else paint(); };
   scenarioInput.onchange = () => start(); el('restart').onclick = () => start();
   el('inspect').onclick = () => { inspecting = !inspecting; renderer.inspect(inspecting ? (tile >= 0 ? tile : 12) : null); document.body.classList.toggle('inspecting', inspecting); el('inspect').textContent = inspecting ? '返回全盘' : '近看接口'; };
-  ['quality', 'motion', 'glow', 'diagnostics'].forEach(id => el(id).onchange = options);
+  ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles'].forEach(id => el(id).onchange = options);
+  ['exposure', 'fx-strength'].forEach(id => el(id).oninput = options);
   el('ability').onclick = () => { resetSelection(); mode = 'ability'; paint(); }; el('windup').onclick = () => { resetSelection(); mode = 'windup'; paint(); };
   el('pass').onclick = () => { if (confirm('轮空本回合？双方连续轮空将结算。')) perform({ type: 'pass' }); };
   el('restore-graphics').onclick = () => renderer.context()?.restoreContext();

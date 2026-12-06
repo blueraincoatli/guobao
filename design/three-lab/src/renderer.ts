@@ -39,6 +39,12 @@ export class BoardRenderer {
   private latest: { view: View; preview: Preview | null; legal: number[] } | null = null;
   private contextExtension: WEBGL_lose_context | null;
   private inspection: number | null = null;
+  private locks!: THREE.InstancedMesh;
+  private lockProgress = new Float32Array(15);
+  private lockTargets = new Uint8Array(15);
+  private fxStrength = .7;
+  private particlesEnabled = true;
+  private pulsing = new Map<number, number>();
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
   onLayout: () => void = () => {};
@@ -107,6 +113,8 @@ export class BoardRenderer {
       tube.rotation.z = Math.PI / 2; tube.position.set(0, .03, (r - 1) * 2.28 + 1.14); this.scene.add(tube); this.roots.push(tube);
     }
     this.makeMechanics();
+    const lockGeometry = this.geometry(new THREE.BoxGeometry(.18, .08, .28)), lockMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#91a2a7', metalness: .9, roughness: .26 }));
+    this.locks = new THREE.InstancedMesh(lockGeometry, lockMaterial, 60); this.locks.castShadow = true; this.scene.add(this.locks); this.updateLocks(0);
   }
   private makeMechanics() {
     /* 同一套实体机械嵌入每块底座；按零件实例化，不按格子增加绘制批次。 */
@@ -195,8 +203,9 @@ export class BoardRenderer {
     this.latest = { view, preview, legal }; const board = preview?.board || view.board;
     board.forEach((tile, ti) => {
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
+      this.lockTargets[ti] = view.board[ti].card ? 1 : 0;
       (node.rim.material as THREE.LineBasicMaterial).color.copy(isLegal ? warm : color); (node.rim.material as THREE.LineBasicMaterial).opacity = target ? 1 : isLegal ? .95 : tile.owner >= 0 ? .7 : .3;
-      const ring = node.ring.material as THREE.MeshStandardMaterial; ring.color.copy(color); ring.emissive.copy(color); ring.emissiveIntensity = tile.pawns > 0 ? 1.1 : .05;
+      const ring = node.ring.material as THREE.MeshStandardMaterial; ring.color.copy(color); ring.emissive.copy(color); ring.emissiveIntensity = tile.pawns > 0 ? 1.1 : .05; node.ring.userData.baseEmission = ring.emissiveIntensity;
       node.glow.visible = this.glow && tile.pawns > 0; (node.glow.material as THREE.SpriteMaterial).color.copy(color); (node.glow.material as THREE.SpriteMaterial).opacity = isLegal || target ? .7 : .32;
       node.pips.forEach((pip, index) => (pip.material as THREE.MeshBasicMaterial).color.copy(index < tile.pawns ? color : neutral.clone().multiplyScalar(.35)));
       node.card.visible = !!tile.card;
@@ -224,12 +233,13 @@ export class BoardRenderer {
   }
   motion(motion: Motion) {
     const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
-    const low = this.isLow(), base = this.reduced ? 0 : low ? 10 : 28;
+    const low = this.isLow(), base = this.reduced || !this.particlesEnabled ? 0 : Math.round((low ? 10 : 28) * this.fxStrength);
     motion.before.board.forEach((tile, ti) => {
       const before = tile.card, after = motion.after.board[ti].card;
       const same = before && after && before.instance === after.instance;
       if (before && !same) this.particles.emit(position(ti), new THREE.Color(this.cards[before.cid].eff?.type === 'deathGrow' ? '#ff965b' : '#fc6c4a'), base * 2, seed + ti);
       if (same && after.power !== before.power) this.particles.emit(position(ti), new THREE.Color(after.power > before.power ? '#9ff0b3' : '#c790f4'), base, seed + ti * 31, after.power > before.power);
+      if (tile.owner !== motion.after.board[ti].owner || tile.pawns !== motion.after.board[ti].pawns) this.pulsing.set(ti, performance.now());
     });
     if (motion.preview.placement !== null) {
       this.spawn.set(motion.placement.ti, performance.now()); this.particles.emit(position(motion.placement.ti), warm, base, seed + 333);
@@ -237,10 +247,11 @@ export class BoardRenderer {
     if (!this.reduced) { this.flash.position.copy(position(motion.placement.ti)); this.flash.position.y = 1.4; this.flashUntil = performance.now() + 360; }
   }
   options(quality: string, reduced: boolean, glow: boolean) {
-    this.quality = quality; this.reduced = reduced; this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); }
+    this.quality = quality; this.reduced = reduced; this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); this.tiles.forEach(t => t.card.position.y = .09); }
     this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
   }
-  reset() { this.particles.clear(); this.spawn.clear(); this.flashUntil = 0; this.frames = []; }
+  lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; if (!particles) this.particles.clear(); }
+  reset() { this.particles.clear(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
   inspect(ti: number | null) { this.inspection = ti; this.resize(); }
   private isLow() { return this.quality === 'low' || this.quality === 'auto' && this.host.clientWidth < 760; }
   private resize() {
@@ -259,9 +270,22 @@ export class BoardRenderer {
     if (elapsed > 0) this.frames.push(elapsed); if (this.frames.length > 90) this.frames.shift();
     this.energy.forEach((item, i) => { item.dot.visible = !this.reduced && this.glow; item.dot.position.copy(item.curve.getPoint((now / 1500 + i * .13) % 1)); });
     this.spawn.forEach((start, ti) => { const p = Math.min(1, (now - start) / 480); this.tiles[ti].card.position.y = this.reduced ? .09 : .09 + (1 - p) ** 3 * .75; if (p === 1) this.spawn.delete(ti); });
-    this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 : 0;
+    this.pulsing.forEach((start, ti) => { const p = Math.min(1, (now - start) / 800), material = this.tiles[ti].ring.material as THREE.MeshStandardMaterial; material.emissiveIntensity = this.tiles[ti].ring.userData.baseEmission + (this.reduced ? 0 : Math.sin(p * Math.PI) * 2 * this.fxStrength); if (p === 1) this.pulsing.delete(ti); });
+    this.updateLocks(dt);
+    this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 * this.fxStrength : 0;
     this.active = this.particles.update(this.reduced ? 10 : dt); this.renderer.render(this.scene, this.camera); this.frame++;
   };
+  private updateLocks(dt: number) {
+    const matrix = new THREE.Matrix4();
+    for (let ti = 0; ti < 15; ti++) {
+      const waiting = this.spawn.has(ti) && performance.now() - this.spawn.get(ti)! < 340;
+      const target = waiting ? 0 : this.lockTargets[ti];
+      this.lockProgress[ti] = this.reduced ? target : THREE.MathUtils.damp(this.lockProgress[ti], target, 14, dt);
+      const p = position(ti);
+      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66; matrix.makeTranslation(p.x + side * (.76 - this.lockProgress[ti] * .1), .085, p.z + z); this.locks.setMatrixAt(ti * 4 + n, matrix); }
+    }
+    this.locks.instanceMatrix.needsUpdate = true;
+  }
   private pointer = (event: PointerEvent) => {
     if (event.button !== 0 || this.paused) return; const rect = this.renderer.domElement.getBoundingClientRect();
     this.raycaster.setFromCamera(new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1), this.camera);
