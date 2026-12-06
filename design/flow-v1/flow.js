@@ -33,7 +33,7 @@
   }
   function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;update(clone(state.lineups[0]));go('setup');}
   function startChallenge(index,borrowed){rememberSeat();state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign){var c=window.GuobaoProfile.campaign();state.cards=c.slots[c.slot].cards.slice();state.setupCustom=true;state.setupDrafts={};}go('setup');}
-  function startPractice(id){rememberSeat();Object.assign(state,clone(state.lineups[0]));state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
+  function startPractice(id){rememberSeat();Object.assign(state,clone(state.lineups[0]));state.setupSeat=0;state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
   function loadRoomClient(){return new Promise(function(resolve,reject){if(window.GuobaoRoom){resolve();return;}var script=document.createElement('script');script.src='game/room-client.js';script.onload=resolve;script.onerror=function(){reject(Error('连接组件未能载入，请刷新重试'));};document.head.appendChild(script);});}
   function configureRoom(){
     if(pendingRoom)return pendingRoom;
