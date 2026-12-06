@@ -15,7 +15,7 @@
   function profileSnapshot(){if(state.campaign)return {version:1,lineups:clone(state.lineups),background:state.background,reducedMotion:!!state.reducedMotion};var lineups=clone(state.lineups),active={};editKeys.forEach(function(key){if(state[key]!==undefined)active[key]=clone(state[key]);});lineups[state.mode==='room'?0:state.setupSeat]=active;return {version:1,lineups:lineups,background:state.background,reducedMotion:!!state.reducedMotion};}
   function persist(){if(window.GuobaoProfile)window.GuobaoProfile.save(profileSnapshot());}
   function restoreProfile(p){if(!validProfile(p))return false;state.lineups=clone(p.lineups);state.background=p.background==='abstract'?'abstract':'alley';state.reducedMotion=!!p.reducedMotion;Object.assign(state,clone(state.lineups[0]));return true;}
-  if(window.GuobaoProfile){restoreProfile(window.GuobaoProfile.load());window.GuobaoProfile.campaign();}
+  if(window.GuobaoProfile){restoreProfile(window.GuobaoProfile.load());try{window.GuobaoProfile.campaign();}catch(e){state.campaignError=e.message;}}
   function update(patch){Object.keys(patch).forEach(function(key){state[key]=Array.isArray(patch[key])?patch[key].slice():patch[key];});document.body.classList.toggle('reduce-motion',!!state.reducedMotion);document.body.dataset.background=state.background;persist();}
   function rememberSeat(){if(state.campaign)return;var value={};editKeys.forEach(function(key){if(state[key]!==undefined)value[key]=clone(state[key]);});state.lineups[state.setupSeat]=value;persist();}
   function selectSeat(index){if(state.mode==='room')return;rememberSeat();state.setupSeat=index===1?1:0;update(clone(state.lineups[state.setupSeat]));go('setup');}
@@ -95,7 +95,14 @@
     document.querySelectorAll('[data-step]').forEach(function(a){if(a.dataset.step===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(document.getElementById('flow-dialog').open)document.getElementById('flow-dialog').close();
     screen.onclick=null;screen.oninput=null;screen.onchange=null;
-    if(route==='battle'){
+    var campaignFailure='';if(route==='challenge'||route==='collection'||route==='setup'&&state.campaign){try{window.GuobaoProfile.campaign();}catch(e){campaignFailure=e.message;}}
+    if(campaignFailure){
+      screen.innerHTML='<section class="campaign-page"><h1 class="page-title">成长档案需要恢复</h1><p data-recovery-message role="alert"></p><div class="campaign-tools"><button class="btn primary" data-recovery-export>导出原始备份</button><label class="btn">导入有效备份<input type="file" accept=".json,application/json" data-recovery-import hidden></label><button class="btn" data-recovery-free>全卡自由试玩</button></div></section>';
+      var message=screen.querySelector('[data-recovery-message]');message.textContent=campaignFailure;
+      screen.querySelector('[data-recovery-export]').onclick=window.Flow.exportSave;
+      screen.querySelector('[data-recovery-free]').onclick=function(){startMode('ai');};
+      screen.querySelector('[data-recovery-import]').onchange=function(e){var file=e.target.files[0];if(file)window.Flow.importSave(file).catch(function(error){message.textContent=error.message;});};
+    }else if(route==='battle'){
       var src='battle/index.html?embedded=1&background='+encodeURIComponent(state.background)+'&motion='+(state.reducedMotion?'reduce':'auto');
       if(room)src+='&room='+encodeURIComponent(room.roomId)+'&role=player&code='+encodeURIComponent(room.joinCode);
       else{
@@ -108,7 +115,7 @@
       document.getElementById('battle-fullscreen').onclick=function(){var frame=screen.querySelector('iframe');if(frame.requestFullscreen)frame.requestFullscreen();};
       updateRoomControls();
     }else if(window.FlowPages[route])window.FlowPages[route](screen);else screen.innerHTML='<div class="screen-inner"><h1 class="page-title">义体过保</h1><p>页面正在载入。</p></div>';
-    document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算'}[route]);
+    document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算',challenge:'街区征战',collection:'收藏与兑换',practice:'先打一手'}[route]);
     window.scrollTo(0,0);screen.focus({preventScroll:true});
   }
   window.addEventListener('hashchange',render);

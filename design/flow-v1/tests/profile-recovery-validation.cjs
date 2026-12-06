@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),factory=require('../game/profile.js'),C=require('../game/campaign.js');
+const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},P=factory(storage);
+P.save({version:1,lineups:[]});P.campaign();P.updateCampaign(c=>C.claim(c,'recovery-win',0,0));const good=P.backup(),expected=JSON.stringify(P.campaign());
+for(const raw of ['{broken','null','false','0','','{"version":99}']){
+ values.set('guobao_campaign_v1',raw);assert.throws(()=>P.campaign(),/原文已保留/);assert.equal(values.get('guobao_campaign_v1'),raw);
+ P.save({version:1,lineups:[]});assert(P.error().includes('成长档案'));const exported=JSON.parse(P.backup());assert.equal(exported.campaignRaw,raw);assert.equal(exported.campaign,null);assert.throws(()=>P.restore(JSON.stringify(exported)),/损坏原文/);assert.equal(values.get('guobao_campaign_v1'),raw);
+ P.restore(good);assert.equal(JSON.stringify(P.campaign()),expected);const history=JSON.parse(values.get('guobao_campaign_recovery_v1'));assert.equal(history.at(-1).raw,raw);assert.equal(P.error(),'');
+}
+const old=values.get('guobao_profile_v1');values.set('guobao_campaign_v1','{quota-case');const locked=factory({...storage,setItem(k,v){if(k==='guobao_campaign_recovery_v1')throw Error('quota');storage.setItem(k,v);}});assert.throws(()=>locked.restore(good));assert.equal(values.get('guobao_campaign_v1'),'{quota-case');assert.equal(values.get('guobao_profile_v1'),old);
+console.log(JSON.stringify({passed:true,checks:['六类损坏原文不覆盖','成长错误不被配置保存清除','导出保留损坏原文','拒绝将损坏导出当有效档案','有效备份恢复并归档原文','归档失败拒绝覆盖']}));
