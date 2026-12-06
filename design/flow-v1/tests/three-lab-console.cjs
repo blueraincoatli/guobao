@@ -40,6 +40,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   for(let n=0;n<10;n++){await page.evaluate(()=>ThreeLab.start('recycle'));await page.waitForFunction(()=>ThreeLab.consoleAudit().cards===2);await page.evaluate(()=>ThreeLab.start('ai'));await page.waitForFunction(()=>ThreeLab.consoleAudit().cards===5);}
   const after=await page.evaluate(()=>ThreeLab.consoleAudit());assert(after.geometries<=baseline.console.geometries+3);assert(after.textures<=baseline.console.textures+1);checks.push('20次跨局面重建后控制台纹理与几何不累积');
   const beforeLoss=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));await page.evaluate(()=>ThreeLab.loseConsoleContext());await page.locator('#fallback').waitFor();await page.waitForTimeout(350);await page.locator('#restore-graphics').click();await page.waitForFunction(()=>document.getElementById('fallback').hidden&&!ThreeLab.consoleAudit().contextLost);await settled();assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),beforeLoss);checks.push('独立控制台WebGL中断恢复，真实对局与手牌保持');
+  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=hand-ports');
+  await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.consoleAudit().cards===5);
+  const selected=page.locator('.lab-hand-card[aria-pressed="true"]');
+  assert.equal(await selected.locator('strong').textContent(),'三叉接口');
+  const ranks=await page.evaluate(()=>ThreeLab.getView().hand.map(id=>GuobaoEngine.cards[id].rank));
+  assert.equal(ranks[Number(await selected.getAttribute('data-hi'))],3);
+  assert.equal(await page.evaluate(()=>ThreeLab.consoleAudit().ordinaryPorts),ranks.reduce((sum,rank)=>sum+rank,0));
+  await page.setViewportSize({width:320,height:780});await page.reload();await page.waitForFunction(()=>window.ThreeLab?.ready);
+  const bounds=await selected.boundingBox(),tray=await page.locator('#hand').boundingBox();
+  assert(bounds.x>=tray.x-1&&bounds.x+bounds.width<=tray.x+tray.width+1);
+  checks.push('三级手牌入口选中真实三叉接口，三个插座计入模型，窄屏可见整牌');
   assert.deepEqual(errors,[]);const report={passed:true,checks,baseline:baseline.console,after,errors};fs.writeFileSync(path.join(__dirname,'three-lab-console-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  }finally{await browser.close();await app.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

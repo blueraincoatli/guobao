@@ -160,9 +160,13 @@ function start(scenario = scenarioInput.value) {
     if (replay) { const item = replay, token = generation; scenarioInput.value = scenario; replayView = JSON.parse(JSON.stringify(item.motion.before)); paint();
       timer = window.setTimeout(() => { if (token !== generation) return; replayView = JSON.parse(JSON.stringify(item.motion.after)); renderer.motion(item.motion); characterMotion(item.motion); paint(); }, 350); return; }
   }
-  scenarioInput.value = scenario; match = E.create(scenario === 'ai' ? { seed: 731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : { practice: scenario, seed: 731 });
-  if (scenario === 'ai') { match.act(0, { type: 'ready' }); match.act(1, { type: 'ready' }); }
-  paint(); schedule();
+  scenarioInput.value = scenario;
+  const showHandPorts=scenario==='hand-ports',ai=scenario==='ai'||showHandPorts;
+  // 740 的正常起手包含三级牌「三叉接口」。
+  match = E.create(ai ? { seed: showHandPorts?740:731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : { practice: scenario, seed: 731 });
+  if (ai) { match.act(0, { type: 'ready' }); match.act(1, { type: 'ready' }); }
+  if(!showHandPorts||!select(own().hand?.findIndex(id=>E.cards[id].rank===3)??-1))paint();
+  schedule();
 }
 function options() {
   document.body.classList.toggle('reduce-motion', isReduced());
