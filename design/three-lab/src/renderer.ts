@@ -4,6 +4,7 @@ import { PublicEffects } from './effects';
 import { GunmetalMaterials } from './materials';
 import { ServiceModules } from './service-modules';
 import { SurfaceDetails } from './surface-details';
+import { CARD_FACE, CARD_BODY } from './board-layout';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -124,14 +125,14 @@ export class BoardRenderer {
     platform.position.y = -BAY_DEPTH; platform.castShadow = platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
     const shape = new THREE.Shape(), w = .83, h = 1.04, bevel = .12;
     shape.moveTo(-w + bevel, -h); shape.lineTo(w - bevel, -h); shape.lineTo(w, -h + bevel); shape.lineTo(w, h - bevel); shape.lineTo(w - bevel, h); shape.lineTo(-w + bevel, h); shape.lineTo(-w, h - bevel); shape.lineTo(-w, -h + bevel); shape.closePath();
-    const bay = new THREE.Path(); bay.moveTo(-.64, -.87); bay.lineTo(-.69, -.78); bay.lineTo(-.69, .78); bay.lineTo(-.64, .87); bay.lineTo(.64, .87); bay.lineTo(.69, .78); bay.lineTo(.69, -.78); bay.lineTo(.64, -.87); bay.closePath(); shape.holes.push(bay);
+    const bay = new THREE.Path(); bay.moveTo(-.71, -.96); bay.lineTo(-.755, -.90); bay.lineTo(-.755, .90); bay.lineTo(-.71, .96); bay.lineTo(.71, .96); bay.lineTo(.755, .90); bay.lineTo(.755, -.90); bay.lineTo(.71, -.96); bay.closePath(); shape.holes.push(bay);
     this.surfaceDetails=new SurfaceDetails(this.gunmetal,shape);this.scene.add(this.surfaceDetails.group);
     const tileGeometry = this.geometry(new THREE.ExtrudeGeometry(shape, { depth: BAY_DEPTH, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .025, bevelThickness: .025 })); tileGeometry.rotateX(-Math.PI / 2);
     const rimGeometry = this.geometry(new THREE.EdgesGeometry(tileGeometry));
     const ringGeometry = this.geometry(new THREE.TorusGeometry(.18, .026, 7, 24)); ringGeometry.rotateX(-Math.PI / 2);
     const pipGeometry = this.geometry(new THREE.CylinderGeometry(.035, .04, .035, 7));
-    const faceGeometry = this.geometry(new THREE.PlaneGeometry(1.22, 1.71)); faceGeometry.rotateX(-Math.PI / 2);
-    const backGeometry = this.geometry(new THREE.BoxGeometry(1.27, .055, 1.77));
+    const faceGeometry = this.geometry(new THREE.PlaneGeometry(CARD_FACE.width, CARD_FACE.height)); faceGeometry.rotateX(-Math.PI / 2);
+    const backGeometry = this.geometry(new THREE.BoxGeometry(CARD_BODY.width, .055, CARD_BODY.height));
     const rearMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#162a32', metalness: .8, roughness: .35 }));
     const pickGeometry = this.geometry(new THREE.PlaneGeometry(1.68, 2.1)); pickGeometry.rotateX(-Math.PI / 2);
     const pickMaterial = this.material(new THREE.MeshBasicMaterial({ visible: false }));
@@ -155,10 +156,10 @@ export class BoardRenderer {
     }
     this.makeMechanics();
     const lockShape=new THREE.Shape();lockShape.moveTo(-.065,-.14);lockShape.lineTo(.065,-.14);lockShape.lineTo(.09,-.115);lockShape.lineTo(.09,.115);lockShape.lineTo(.065,.14);lockShape.lineTo(-.065,.14);lockShape.lineTo(-.09,.115);lockShape.lineTo(-.09,-.115);lockShape.closePath();
-    const lockGeometry=this.geometry(new THREE.ExtrudeGeometry(lockShape,{depth:.045,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.008,bevelThickness:.005}));lockGeometry.rotateX(-Math.PI/2);
+    const lockGeometry=this.geometry(new THREE.ExtrudeGeometry(lockShape,{depth:.045,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.008,bevelThickness:.005}));lockGeometry.rotateX(-Math.PI/2);lockGeometry.scale(.78,1,.86);
     const lockMaterial = this.material(this.gunmetal.make('#424446', .76));
     this.locks = new THREE.InstancedMesh(lockGeometry, lockMaterial, 60); this.locks.castShadow = true;
-    this.lockEtch=new THREE.InstancedMesh(this.geometry(new THREE.BoxGeometry(.11,.003,.014)),this.material(new THREE.MeshBasicMaterial({color:'#090909'})),60);
+    this.lockEtch=new THREE.InstancedMesh(this.geometry(new THREE.BoxGeometry(.086,.003,.014)),this.material(new THREE.MeshBasicMaterial({color:'#090909'})),60);
     this.lockBolts=new THREE.InstancedMesh(this.geometry(new THREE.CylinderGeometry(.017,.018,.008,6)),this.material(this.gunmetal.make('#555759', .69)),120);
     this.scene.add(this.locks,this.lockEtch,this.lockBolts); this.updateLocks(0);
   }
@@ -186,7 +187,7 @@ export class BoardRenderer {
         for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; add('socketTooth', portX + Math.cos(a) * .215, y + .03, portZ + Math.sin(a) * .215, -a); }
         for (const side of [-1, 1]) { add('underRail', x + side * .57, y -.1, z); add('crossMember', x, y -.11, z + (layer % 2 ? -.65 : .68)); }
       }
-      for (const [dx, dz] of [[-.74, -.86], [.74, -.86], [-.74, .86], [.74, .86]]) { add('bolt', x + dx, .09, z + dz); add('screwSlot', x + dx, .121, z + dz, Math.PI / 4); }
+      for (const [dx, dz] of [[-.792, -.86], [.792, -.86], [-.792, .86], [.792, .86]]) { add('bolt', x + dx, .065, z + dz); add('screwSlot', x + dx, .087, z + dz, Math.PI / 4); }
       for (let i = 0; i < 3; i++) { const dx = (i - 1) * .09; add('contact', portX + dx, -.83, portZ); add('connectorPin', x + dx, -.17, z + .55); }
       for (const side of [-1, 1]) {
         add('rail', x + side * .67, .095, z, 0, 1, 1, 1); add('rail', x + side * .56, .073, z - .13, 0, .55, .65, .82);
@@ -242,8 +243,8 @@ export class BoardRenderer {
     const specs: Array<[string, THREE.BufferGeometry, THREE.Material]> = [
       ['well', new THREE.CylinderGeometry(.235, .235, 1.1, 32, 1, true), this.material(new THREE.MeshStandardMaterial({ color: '#121314', metalness: .8, side: THREE.DoubleSide, roughness: .8 }))], ['flange', ring(.39, .24, .035), steel],
       ['gasket', ring(.31, .225, .018), black], ['socketLip', ring(.28, .2, .025), machined],
-      ['latch', new THREE.BoxGeometry(.10, .04, .045), steel], ['bolt', new THREE.CylinderGeometry(.047, .052, .055, 6), steel],
-      ['screwSlot', new THREE.BoxGeometry(.06, .004, .009), black], ['contact', new THREE.CylinderGeometry(.018, .023, .035, 8), contact],
+      ['latch', new THREE.BoxGeometry(.10, .04, .045), steel], ['bolt', new THREE.CylinderGeometry(.03, .032, .04, 6), steel],
+      ['screwSlot', new THREE.BoxGeometry(.04, .004, .008), black], ['contact', new THREE.CylinderGeometry(.018, .023, .035, 8), contact],
       ['connectorPin', new THREE.BoxGeometry(.035, .03, .06), contact], ['rail', new THREE.BoxGeometry(.034, .025, 1.58), machined],
       ['clamp', new THREE.BoxGeometry(.105, .05, .08), darkSteel], ['trace', new THREE.BoxGeometry(.014, .009, 1), machined],
       ['actuator', new THREE.CylinderGeometry(.095, .11, .105, 10), darkSteel], ['actuatorCap', new THREE.CylinderGeometry(.058, .065, .032, 8), steel],
@@ -394,7 +395,7 @@ export class BoardRenderer {
       const target = waiting ? 0 : this.lockTargets[ti];
       this.lockProgress[ti] = this.reduced ? target : THREE.MathUtils.damp(this.lockProgress[ti], target, 14, dt);
       const p = position(ti);
-      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66,x=p.x+side*(.76-this.lockProgress[ti]*.1);matrix.makeTranslation(x,.085,p.z+z);this.locks.setMatrixAt(ti*4+n,matrix);matrix.makeTranslation(x,.138,p.z+z);this.lockEtch.setMatrixAt(ti*4+n,matrix);for(let b=0;b<2;b++){matrix.makeTranslation(x,.139,p.z+z+(b===0?-.09:.09));this.lockBolts.setMatrixAt((ti*4+n)*2+b,matrix);} }
+      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66,x=p.x+side*(.81-this.lockProgress[ti]*.07);matrix.makeTranslation(x,.085,p.z+z);this.locks.setMatrixAt(ti*4+n,matrix);matrix.makeTranslation(x,.138,p.z+z);this.lockEtch.setMatrixAt(ti*4+n,matrix);for(let b=0;b<2;b++){matrix.makeTranslation(x,.139,p.z+z+(b===0?-.075:.075));this.lockBolts.setMatrixAt((ti*4+n)*2+b,matrix);} }
     }
     this.locks.instanceMatrix.needsUpdate = true;this.lockEtch.instanceMatrix.needsUpdate=true;this.lockBolts.instanceMatrix.needsUpdate=true;
   }
@@ -409,7 +410,8 @@ export class BoardRenderer {
   tileScreen(ti: number) { const p = position(ti); p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }; }
   laneScreen(row: number, side: number) { const p = position(row * 5 + 2); p.x = side === 0 ? -5.22 : 5.22; p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: Math.max(22, Math.min(innerWidth - 22, rect.left + (p.x + 1) * rect.width / 2)), y: rect.top + (1 - p.y) * rect.height / 2 }; }
   geometryAudit() {
-    return { tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
+    const face=(this.tiles[0].face.geometry as THREE.PlaneGeometry).parameters;
+    return { cardFace:{width:face.width,height:face.height,cellWidthRatio:face.width/1.82}, tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
   }
   surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit() }; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }

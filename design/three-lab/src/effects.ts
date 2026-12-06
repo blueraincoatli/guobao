@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Card, Motion, Tile } from './types';
+import { CARD_FACE } from './board-layout';
 type Ring = { mesh: THREE.Mesh<THREE.RingGeometry,THREE.MeshBasicMaterial>; start:number;large:boolean };
 type Plate = { mesh:THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;canvas:HTMLCanvasElement;texture:THREE.CanvasTexture;start:number;side:number;origin:THREE.Vector3 };
 type Beam = { line:THREE.Line<THREE.BufferGeometry,THREE.LineBasicMaterial>;positions:Float32Array;start:number };
@@ -12,7 +13,7 @@ export class PublicEffects {
   private plates:Plate[]=[];
   private beams:Beam[]=[];
   private ringGeometry=new THREE.RingGeometry(.22,.247,40).rotateX(-Math.PI/2);
-  private plateGeometry=new THREE.PlaneGeometry(1.22,1.71).rotateX(-Math.PI/2);
+  private plateGeometry=new THREE.PlaneGeometry(CARD_FACE.width,CARD_FACE.height).rotateX(-Math.PI/2);
   private ringCursor=0;private plateCursor=0;private beamCursor=0;
   constructor(private cards:Record<string,Card>,private paint:(canvas:HTMLCanvasElement,texture:THREE.CanvasTexture,tile:Tile)=>void){
     for(let i=0;i<12;i++){
