@@ -8,6 +8,7 @@ import { CARD_FACE, CARD_BODY } from './board-layout';
 import { ChassisDetails, chassisShape } from './chassis';
 import { CircuitAccents } from './circuit-accents';
 import { InterfaceLevels } from './interface-levels';
+import { LocalFeedback } from './local-feedback';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -27,9 +28,7 @@ export class BoardRenderer {
   private roots: THREE.Object3D[] = [];
   private raycaster = new THREE.Raycaster();
   private pickables: THREE.Object3D[] = [];
-  private flow = new THREE.Group();
   private particles = new ParticlePool(640);
-  private energy: Array<{ curve: THREE.QuadraticBezierCurve3; dot: THREE.Mesh }> = [];
   private directional: THREE.DirectionalLight;
   private glowTexture: THREE.CanvasTexture;
   private geometries: THREE.BufferGeometry[] = [];
@@ -48,7 +47,6 @@ export class BoardRenderer {
   private flashUntil = 0;
   private frames: number[] = [];
   private active = 0;
-  private boardFingerprint = '';
   private latest: { view: View; preview: Preview | null; legal: number[] } | null = null;
   private contextExtension: WEBGL_lose_context | null;
   private inspection: number | null = null;
@@ -60,8 +58,6 @@ export class BoardRenderer {
   private fxStrength = .7;
   private particlesEnabled = true;
   private pulsing = new Map<number, number>();
-  private windup = new THREE.Group();
-  private windupKey = '';
   private impacts:PublicEffects;
   private activeEffects=0;
   private hemisphere:THREE.HemisphereLight;
@@ -76,6 +72,7 @@ export class BoardRenderer {
   private chassis: ChassisDetails;
   private circuitAccents: CircuitAccents;
   private interfaceLevels: InterfaceLevels;
+  private localFeedback=new LocalFeedback();
   private taskLight:THREE.SpotLight;
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
@@ -93,7 +90,7 @@ export class BoardRenderer {
     this.directional = new THREE.DirectionalLight('#fff5e8', 2.6); this.directional.position.set(-6, 7, -3.5);
     this.directional.castShadow = true; this.directional.shadow.mapSize.set(2048, 2048); this.directional.shadow.camera.left = -6; this.directional.shadow.camera.right = 6;
     this.directional.shadow.camera.top = 6; this.directional.shadow.camera.bottom = -6; this.directional.shadow.bias = -.00015; this.directional.shadow.normalBias = .018;
-    this.scene.add(this.directional, this.flash, this.flow, this.particles.points,this.windup);
+    this.scene.add(this.directional, this.flash, this.particles.points,this.localFeedback.group);
     const rimLight = new THREE.DirectionalLight('#e5ebf2', .7); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
     const taskLight=this.taskLight=new THREE.SpotLight('#fff0dd',75,20,.58,.85,2);taskLight.position.set(-4,6,1);taskLight.target.position.set(-2,-.3,-.4);taskLight.castShadow=true;taskLight.shadow.mapSize.set(1024,1024);taskLight.shadow.camera.near=.5;taskLight.shadow.camera.far=20;taskLight.shadow.bias=-.0003;taskLight.shadow.normalBias=.015;this.scene.add(taskLight,taskLight.target);
     this.glowTexture = this.makeGlow(); this.makeBoard();
@@ -309,36 +306,10 @@ export class BoardRenderer {
       node.card.visible = !!tile.card;
       if (tile.card) { const key = tile.card.cid + ':' + tile.card.owner + ':' + tile.card.power; if (node.key !== key) { this.drawCard(node, tile); node.key = key; } (node.face.material as THREE.MeshBasicMaterial).opacity = target ? .74 : 1; }
     });
-    const fingerprint = JSON.stringify(board.map(t => [t.card?.cid, t.card?.owner, t.card?.wire, t.owner]));
-    if (fingerprint !== this.boardFingerprint) { this.boardFingerprint = fingerprint; this.rebuildFlow(board); }
-    const marks=preview?.windup||view.windup||[],key=JSON.stringify(marks);
-    if(key!==this.windupKey){this.windupKey=key;this.rebuildWindup(marks);}
-  }
-  private rebuildWindup(marks: View['windup']) {
-    while(this.windup.children.length){const object=this.windup.children[0] as THREE.Mesh;this.windup.remove(object);object.geometry.dispose();(object.material as THREE.Material).dispose();}
-    marks?.forEach((mark,side)=>{if(!mark?.active)return;const start=position(mark.ti),end=position(mark.target),color=side===0?warm:cool;start.y=.23;end.y=.25;const middle=start.clone().lerp(end,.5);middle.y=.75;
-      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(start,middle,end).getPoints(24)),new THREE.LineDashedMaterial({color,dashSize:.1,gapSize:.07,transparent:true,opacity:.85,depthWrite:false}));line.computeLineDistances();this.windup.add(line);
-      for(const [point,radius]of [[start,.32],[end,.52]] as const){const geometry=new THREE.TorusGeometry(radius,.023,5,4);geometry.rotateX(-Math.PI/2);geometry.rotateY(Math.PI/4);const ring=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false}));ring.position.copy(point);this.windup.add(ring);}
-    });
-  }
-  private rebuildFlow(board: Tile[]) {
-    while (this.flow.children.length) { const child = this.flow.children[0] as THREE.Mesh; this.flow.remove(child); child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
-    this.energy = [];
-    board.forEach((tile, ti) => {
-      if (!tile.card) return;
-      const card = tile.card, color = card.owner === 0 ? warm : cool;
-      const offsets = card.wire && ['c04', 'c08'].includes(card.cid) ? [[card.wire === 'up' ? -1 : 1, 1]] : this.cards[card.cid].Y;
-      offsets.forEach(([dr, dc]) => {
-        const row = tile.r + dr, col = tile.c + dc * (card.owner === 0 ? 1 : -1), target = row * 5 + col;
-        if (row < 0 || row > 2 || col < 0 || col > 4 || board[target].owner !== card.owner) return;
-        const a = position(ti), b = position(target); a.y = b.y = .3; const middle = a.clone().lerp(b, .5); middle.y = .44;
-        const curve = new THREE.QuadraticBezierCurve3(a, middle, b), geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(12));
-        this.flow.add(new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, transparent: true, opacity: .45 })));
-        const dot = new THREE.Mesh(new THREE.SphereGeometry(.045, 5, 4), new THREE.MeshBasicMaterial({ color })); this.flow.add(dot); this.energy.push({ curve, dot });
-      });
-    });
+    this.localFeedback.sync(view,preview);
   }
   motion(motion: Motion) {
+    this.localFeedback.motion(motion);
     if(!this.reduced)this.impacts.emit(motion,this.isLow());
     const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
     const low = this.isLow(), base = this.reduced || !this.particlesEnabled ? 0 : Math.round((low ? 10 : 28) * this.fxStrength);
@@ -361,7 +332,7 @@ export class BoardRenderer {
   }
   lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; this.circuitAccents.lighting(this.glow,strength); if (!particles) this.particles.clear(); }
   lightPreset(preset:string){const cool=preset==='industrial';this.directional.color.set(cool?'#edf1f6':'#fff5e8');this.hemisphere.color.set('#e3e5e7');this.hemisphere.groundColor.set('#101112');this.scene.environmentIntensity=cool?1.3:1.45;}
-  reset() { this.interfaceLevels.reset(); this.particles.clear();this.impacts.reset(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
+  reset() { this.localFeedback.reset(); this.interfaceLevels.reset(); this.particles.clear();this.impacts.reset(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
   inspect(ti: number | null) { this.inspection = ti; this.resize(); }
   private isLow() { return this.quality === 'low' || this.quality === 'auto' && this.host.clientWidth < 760; }
   private resize() {
@@ -388,11 +359,11 @@ export class BoardRenderer {
     if (this.paused || this.disposed) return;
     const elapsed = this.previousTime ? now - this.previousTime : 0, dt = Math.min(.04, elapsed / 1000); this.previousTime = now;
     if (elapsed > 0) this.frames.push(elapsed); if (this.frames.length > 90) this.frames.shift();
-    this.energy.forEach((item, i) => { item.dot.visible = !this.reduced && this.glow; item.dot.position.copy(item.curve.getPoint((now / 1500 + i * .13) % 1)); });
     this.spawn.forEach((start, ti) => { const p = Math.min(1, (now - start) / 480); this.tiles[ti].card.position.y = this.reduced ? .09 : .09 + (1 - p) ** 3 * .75; if (p === 1) this.spawn.delete(ti); });
     this.pulsing.forEach((start, ti) => { const p = Math.min(1, (now - start) / 800), material = this.tiles[ti].ring.material as THREE.MeshStandardMaterial; material.emissiveIntensity = this.tiles[ti].ring.userData.baseEmission + (this.reduced ? 0 : Math.sin(p * Math.PI) * 2 * this.fxStrength); if (p === 1) this.pulsing.delete(ti); });
     this.updateLocks(dt);
     this.interfaceLevels.update(dt,this.reduced);
+    this.localFeedback.update(now,this.reduced,this.glow,this.fxStrength);
     this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 * this.fxStrength : 0;
     this.active = this.particles.update(this.reduced ? 10 : dt);this.activeEffects=this.impacts.update(now,this.reduced,this.glow,this.fxStrength);
     this.renderer.info.reset();
@@ -428,11 +399,12 @@ export class BoardRenderer {
   }
   surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit(), circuitAccents:this.circuitAccents.audit() }; }
   interfaceAudit() { return this.interfaceLevels.audit(); }
-  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
+  feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),renderedCurves}; }
+  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.localFeedback.audit().markedTiles.length, crossTileLinks:0,travelingDots:0, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

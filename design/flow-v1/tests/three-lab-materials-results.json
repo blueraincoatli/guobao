@@ -76,11 +76,11 @@
     }
   },
   "diagnostics": {
-    "frame": 90,
-    "averageMs": 54.924863636363646,
-    "calls": 694,
-    "triangles": 1199137,
-    "geometries": 95,
+    "frame": 93,
+    "averageMs": 38.70111111111111,
+    "calls": 714,
+    "triangles": 1330837,
+    "geometries": 99,
     "textures": 28,
     "activeParticles": 0,
     "activeEffects": 0,
@@ -88,6 +88,8 @@
     "mechanicalInstances": 15,
     "mechanicalDraws": 44,
     "windupObjects": 0,
+    "crossTileLinks": 0,
+    "travelingDots": 0,
     "lowQuality": false,
     "ambientOcclusion": true,
     "pixelRatio": 1
