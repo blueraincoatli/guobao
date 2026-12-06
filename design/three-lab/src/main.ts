@@ -16,9 +16,9 @@ const isReduced = () => el<HTMLInputElement>('motion').checked || matchMedia('(p
 const own = () => replayView || match.view(0);
 const publicView = () => replayView || match.view(-1);
 const canAct = () => { const v = own(); return !replay && v.phase === 'playing' && v.turn === 0; };
-function rangeMarkup(cid: string, activeWire = '') {
+function rangeMarkup(cid: string, activeWire = '',facing=1) {
   const card = E.cards[cid], y = activeWire ? [[activeWire === 'up' ? -1 : 1, 1]] : card.Y, r = card.R;
-  return '<span class="hand-range" aria-hidden="true">' + Array.from({ length: 25 }, (_, i) => { const dr = Math.floor(i / 5) - 2, dc = i % 5 - 2, isY = y.some(p => p[0] === dr && p[1] === dc), isR = r.some(p => p[0] === dr && p[1] === dc);return '<i class="' + (i === 12 ? 'origin' : isY && isR ? 'both' : isY ? 'extend' : isR ? 'effect' : '') + '"></i>'; }).join('') + '</span>';
+  return '<span class="hand-range" aria-hidden="true">' + Array.from({ length: 25 }, (_, i) => { const dr = Math.floor(i / 5) - 2, dc = i % 5 - 2, isY = y.some(p => p[0] === dr && p[1]*facing === dc), isR = r.some(p => p[0] === dr && p[1]*facing === dc);return '<i class="' + (i === 12 ? 'origin' : isY && isR ? 'both' : isY ? 'extend' : isR ? 'effect' : '') + '"></i>'; }).join('') + '</span>';
 }
 function legalTiles() {
   if (!canAct()) return [];
@@ -30,6 +30,7 @@ function legalTiles() {
 function resetSelection() { selected = tile = -1; preview = null; mode = 'card'; wire = ''; wireInput.value = ''; }
 function paint() {
   const v = own(), lanes = preview?.lanes || v.lanes, playable = canAct();
+  const inspector=el<HTMLDialogElement>('card-inspector');if(inspector.open&&inspector.dataset.snapshot!==v.id+':'+v.revision)inspector.close();
   el('scores').innerHTML = lanes.map((lane, i) => '<b class="lane-value warm" data-row="' + i + '" data-side="0" aria-label="左方第' + (i + 1) + '路威力' + lane[0] + '">' + lane[0] + '</b><b class="lane-value cool" data-row="' + i + '" data-side="1" aria-label="右方第' + (i + 1) + '路威力' + lane[1] + '">' + lane[1] + '</b>').join('');
   layoutScores();
   renderer.sync(publicView(), preview, legalTiles());
@@ -72,7 +73,7 @@ function perform(action: Action) {
   resetSelection(); if (response.motion) {renderer.motion(response.motion);characterMotion(response.motion);} paint(); schedule(); return true;
 }
 function pick(ti: number) {
-  if (!legalTiles().includes(ti)) return false;
+  if (!legalTiles().includes(ti)) {const view=publicView(),entry=view.board[ti];if(entry?.card){const c=E.cards[entry.card.cid];el('inspector-title').textContent=c.name;el('inspector-body').innerHTML='<div class="lab-hand-art inspector-art"><img src="'+esc(cardArt[c.id]||paths[c.type])+'" alt="">'+rangeMarkup(c.id,entry.card.wire||'',entry.card.owner===0?1:-1)+'</div><p>牌主：'+(entry.card.owner===0?'左方':'右方')+' · 威力 '+entry.card.power+'</p><p>接口：'+(entry.owner<0?'中立':entry.owner===0?'左方':'右方')+' '+entry.pawns+'级</p><p>'+esc(window.CardCopy.text(c))+'</p><a href="help.html#card-'+c.id+'" target="_blank">完整规则</a>';const dialog=el<HTMLDialogElement>('card-inspector');dialog.dataset.snapshot=view.id+':'+view.revision;dialog.showModal();}return false;}
   if (tile === ti) return commit();
   tile = ti;
   if (mode === 'ability') preview = E.previewAbility(own(), 0, ti);
@@ -143,9 +144,10 @@ async function init() {
   ['exposure', 'fx-strength'].forEach(id => el(id).oninput = options);
   el('ability').onclick = () => { resetSelection(); mode = 'ability'; paint(); }; el('windup').onclick = () => { resetSelection(); mode = 'windup'; paint(); };
   el('pass').onclick = () => { if (confirm('轮空本回合？双方连续轮空将结算。')) perform({ type: 'pass' }); };
+  el('inspector-close').onclick=()=>el<HTMLDialogElement>('card-inspector').close();
   el('restore-graphics').onclick = () => renderer.context()?.restoreContext();
   document.addEventListener('keydown', event => {
-    if ((event.target as HTMLElement).matches('input,select') || !el('fallback').hidden) return;
+    if ((event.target as HTMLElement).matches('input,select') || !el('fallback').hidden || el<HTMLDialogElement>('card-inspector').open) return;
     if (event.key === 'Escape') { resetSelection(); paint(); }
     if (event.key === 'Enter' && document.activeElement === el('viewport')) { event.preventDefault(); commit(); }
     if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key) && document.activeElement === el('viewport')) { const legal = legalTiles(); if (!legal.length) return; event.preventDefault(); const direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1, index = legal.indexOf(tile), next = legal[(index + direction + legal.length) % legal.length]; tile = -1; pick(next); }

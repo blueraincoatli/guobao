@@ -2,6 +2,7 @@
   "passed": true,
   "checks": [
     "15格真实深舱挖孔、无整块底板、密集机械与无档案写入",
+    "场上查牌只读且Esc关闭",
     "Three射线点选与真实只读预演",
     "真实献祭/成长/有界粒子",
     "30次重开资源不累积",
@@ -12,7 +13,7 @@
   "errors": [],
   "diagnostics": {
     "frame": 121,
-    "averageMs": 16.600000000000364,
+    "averageMs": 16.59999999999991,
     "calls": 164,
     "triangles": 160768,
     "geometries": 49,

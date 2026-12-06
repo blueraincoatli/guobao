@@ -17,3 +17,5 @@ body[data-background=industrial] .lab-world{background-image:linear-gradient(0de
 .lab-fighter:after{content:none}.lab-foot{position:absolute;z-index:-1;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#02090ce0,transparent 72%);filter:blur(1.5px)}@keyframes avatar-install{30%{translate:var(--strike,4px) 0;filter:drop-shadow(0 0 9px #e5b46588)}}@keyframes avatar-hit{25%{translate:var(--recoil,-5px) 0;filter:sepia(.5)}}
 
 @media(max-width:1000px) and (orientation:portrait){.lab-fighter{display:none}}
+
+.lab-inspector{color:#eee5d4;background:#11222bf5;border:1px solid #91b5b08a;width:min(420px,94vw);max-height:86svh;overflow:auto;padding:20px}.lab-inspector::backdrop{background:#020b13b3}.lab-inspector header{display:flex;justify-content:space-between;align-items:center}.lab-inspector h2{font:24px Guobao,serif;margin:0}.inspector-art{width:200px;margin:16px auto}.inspector-art img{width:100%;height:100%;object-fit:contain}.lab-inspector p{line-height:1.7}
