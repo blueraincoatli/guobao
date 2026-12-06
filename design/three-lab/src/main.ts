@@ -1,4 +1,5 @@
 import { BoardRenderer } from './renderer';
+import { ConsoleRenderer } from './console-renderer';
 import type { Action, Match, Preview, View, Motion } from './types';
 
 const E = window.GuobaoEngine;
@@ -8,7 +9,8 @@ const paths: Record<string, string> = { unit: 'assets/parts-step.png', spell: 'a
 const cardArt = Object.fromEntries(window.FlowData.cards.map(card => [card.id, card.art || paths[card.type]]));
 const hand = el('hand'), status = el('status'), wireInput = el<HTMLSelectElement>('wire'), scenarioInput = el<HTMLSelectElement>('scenario');
 const confirmButton = el<HTMLButtonElement>('confirm'), cancelButton = el<HTMLButtonElement>('cancel');
-let renderer: BoardRenderer, match: Match, selected = -1, tile = -1, preview: Preview | null = null, wire = '', timer = 0, generation = 0, mode = 'card', diagnosticsTimer = 0;
+let renderer: BoardRenderer, consoleRenderer:ConsoleRenderer, match: Match, selected = -1, tile = -1, preview: Preview | null = null, wire = '', timer = 0, generation = 0, mode = 'card', diagnosticsTimer = 0;
+let consoleArt:Record<string,HTMLImageElement>={};
 let inspecting = false;
 let replay: { id: string; title: string; motion: Motion } | null = null, replayView: View | null = null;
 let endingKey = '', reactionTimers: number[] = [];
@@ -61,7 +63,13 @@ function paint() {
   el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?'角色绝技':mode==='windup'?'起势':replay?'公开动作回放':v.phase==='ended'?'对局结束':'待选部件';
   el('selected-stats').textContent=cid?'接口 '+E.cards[cid].rank+' / 威力 '+(wire?E.cards[cid].power-1:E.cards[cid].power):'';
   el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?'选择可用目标，预演绝技结果后确认。':mode==='windup'?'选择起势入口，预演后确认。':replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
+  syncConsole();
   if (!replay && v.phase === 'ended' && v.result && endingKey !== v.id) showEnding(v);
+}
+function syncConsole(){
+  if(!consoleRenderer||!match&&!replayView)return;
+  const tone=el<HTMLSelectElement>('screen-tone').value;document.body.dataset.screenTone=tone;
+  consoleRenderer.sync((own().hand||[]).map((cid,hi)=>({card:E.cards[cid],image:consoleArt[cid]||consoleArt[E.cards[cid].type],selected:hi===selected,wire:hi===selected?wire:''})),{tone,opacity:Number(el<HTMLInputElement>('screen-opacity').value)/100,quality:el<HTMLSelectElement>('quality').value,reduced:isReduced()});
 }
 function layoutScores() {
   const rect=el('lab').getBoundingClientRect(),anchors:[number,number][][]=[[],[]];
@@ -148,6 +156,7 @@ function options() {
   renderer.options(el<HTMLSelectElement>('quality').value, isReduced(), el<HTMLInputElement>('glow').checked);
   renderer.lighting(Number(el<HTMLInputElement>('exposure').value) / 100, Number(el<HTMLInputElement>('fx-strength').value) / 100, el<HTMLInputElement>('particles').checked);
   const background=el<HTMLSelectElement>('background').value;document.body.dataset.background=background;renderer.lightPreset(background);
+  syncConsole();
   el('performance').hidden = !el<HTMLInputElement>('diagnostics').checked;
 }
 function fallback(message: string) { el('fallback-message').textContent = message; el('fallback').hidden = false;el('restore-graphics').hidden=!renderer; }
@@ -155,6 +164,10 @@ async function init() {
   const urls = { ...paths, ...cardArt }, loaded = new Map(await Promise.all([...new Set(Object.values(urls))].map(path => new Promise<[string, HTMLImageElement]>((resolve, reject) => { const img = new Image(); img.onload = () => resolve([path, img]); img.onerror = () => reject(Error('部件素材未能载入，请从客厅服务的HTTP地址打开此页。')); img.src = path; }))));
   await Promise.all([document.fonts.load('18px Guobao'), document.fonts.load('20px Doto')]);
   renderer = new BoardRenderer(el('viewport'), E.cards, Object.fromEntries(Object.entries(urls).map(([key, url]) => [key, loaded.get(url)!]))); renderer.onPick = pick; renderer.onFailure = fallback; renderer.onLayout = layoutScores;
+  consoleArt=Object.fromEntries(Object.entries(urls).map(([key,url])=>[key,loaded.get(url)!]));
+  consoleRenderer=new ConsoleRenderer(document.querySelector<HTMLElement>('.lab-dock')!);
+  consoleRenderer.onFailure=()=>fallback('控制台图形中断，可恢复图形继续当前对局。');
+  consoleRenderer.onRestored=()=>{el('fallback').hidden=true;syncConsole();};
   el('viewport').addEventListener('lab-restored', () => { el('fallback').hidden = true; paint(); });
   hand.addEventListener('click', event => { const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-hi]'); if (button) select(Number(button.dataset.hi)); });
   confirmButton.onclick = commit; cancelButton.onclick = () => { resetSelection(); paint(); };
@@ -166,12 +179,12 @@ async function init() {
   ['fighter-left','fighter-right'].forEach(id=>el(id).onchange=()=>start('ai'));
   el('ending-again').onclick=()=>start('ai');el('ending-skip').onclick=()=>{document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>delete f.dataset.finale);};
   el('inspect').onclick = () => { inspecting = !inspecting; renderer.inspect(inspecting ? (tile >= 0 ? tile : 12) : null); document.body.classList.toggle('inspecting', inspecting); el('inspect').textContent = inspecting ? '返回全盘' : '近看接口'; };
-  ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles','background'].forEach(id => el(id).onchange = options);
-  ['exposure', 'fx-strength'].forEach(id => el(id).oninput = options);
+  ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles','background','screen-tone','screen-opacity'].forEach(id => el(id).onchange = options);
+  ['exposure', 'fx-strength','screen-opacity'].forEach(id => el(id).oninput = options);
   el('ability').onclick = () => { resetSelection(); mode = 'ability'; paint(); }; el('windup').onclick = () => { resetSelection(); mode = 'windup'; paint(); };
   el('pass').onclick = () => { if (confirm('轮空本回合？双方连续轮空将结算。')) perform({ type: 'pass' }); };
   el('inspector-close').onclick=()=>el<HTMLDialogElement>('card-inspector').close();
-  el('restore-graphics').onclick = () => renderer.context()?.restoreContext();
+  el('restore-graphics').onclick = () => {if(renderer.isContextLost())renderer.context()?.restoreContext();if(consoleRenderer.audit().contextLost)consoleRenderer.context()?.restoreContext();};
   document.addEventListener('keydown', event => {
     if ((event.target as HTMLElement).matches('input,select') || !el('fallback').hidden || el<HTMLDialogElement>('card-inspector').open) return;
     if (event.key === 'Escape') { resetSelection(); paint(); }
@@ -180,9 +193,9 @@ async function init() {
   });
   matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', options);
   diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 500);
-  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5; } };
+  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), consoleAudit: () => consoleRenderer.audit(), loseConsoleContext: () => consoleRenderer.context()?.loseContext(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5; } };
   const query = new URLSearchParams(location.search).get('scenario'); if (query && ['wiring', 'counter', 'recycle', 'ai'].includes(query)) scenarioInput.value = query;
   options(); start();
 }
-window.addEventListener('pagehide', () => { generation++; clearTimeout(timer); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); renderer?.dispose(); });
+window.addEventListener('pagehide', () => { generation++; clearTimeout(timer); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); renderer?.dispose();consoleRenderer?.dispose(); });
 init().catch(error => fallback(error.message || '此设备暂不能创建WebGL2画面，请使用正式入口。'));
