@@ -45,6 +45,8 @@ export class BoardRenderer {
   private fxStrength = .7;
   private particlesEnabled = true;
   private pulsing = new Map<number, number>();
+  private windup = new THREE.Group();
+  private windupKey = '';
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
   onLayout: () => void = () => {};
@@ -59,7 +61,7 @@ export class BoardRenderer {
     this.directional = new THREE.DirectionalLight('#ffdfb7', 4.2); this.directional.position.set(-4, 9, 4);
     this.directional.castShadow = true; this.directional.shadow.mapSize.set(1024, 1024); this.directional.shadow.camera.left = -7; this.directional.shadow.camera.right = 7;
     this.directional.shadow.camera.top = 7; this.directional.shadow.camera.bottom = -7; this.directional.shadow.bias = -.001;
-    this.scene.add(this.directional, this.flash, this.flow, this.particles.points);
+    this.scene.add(this.directional, this.flash, this.flow, this.particles.points,this.windup);
     const rimLight = new THREE.DirectionalLight('#61c7ff', 2.3); rimLight.position.set(5, 4, -4); this.scene.add(rimLight);
     this.glowTexture = this.makeGlow(); this.makeBoard();
     this.renderer.domElement.addEventListener('pointerup', this.pointer);
@@ -213,6 +215,15 @@ export class BoardRenderer {
     });
     const fingerprint = JSON.stringify(board.map(t => [t.card?.cid, t.card?.owner, t.card?.wire, t.owner]));
     if (fingerprint !== this.boardFingerprint) { this.boardFingerprint = fingerprint; this.rebuildFlow(board); }
+    const marks=preview?.windup||view.windup||[],key=JSON.stringify(marks);
+    if(key!==this.windupKey){this.windupKey=key;this.rebuildWindup(marks);}
+  }
+  private rebuildWindup(marks: View['windup']) {
+    while(this.windup.children.length){const object=this.windup.children[0] as THREE.Mesh;this.windup.remove(object);object.geometry.dispose();(object.material as THREE.Material).dispose();}
+    marks?.forEach((mark,side)=>{if(!mark?.active)return;const start=position(mark.ti),end=position(mark.target),color=side===0?warm:cool;start.y=.23;end.y=.25;const middle=start.clone().lerp(end,.5);middle.y=.75;
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(start,middle,end).getPoints(24)),new THREE.LineDashedMaterial({color,dashSize:.1,gapSize:.07,transparent:true,opacity:.85,depthWrite:false}));line.computeLineDistances();this.windup.add(line);
+      for(const [point,radius]of [[start,.32],[end,.52]] as const){const geometry=new THREE.TorusGeometry(radius,.023,5,4);geometry.rotateX(-Math.PI/2);geometry.rotateY(Math.PI/4);const ring=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false}));ring.position.copy(point);this.windup.add(ring);}
+    });
   }
   private rebuildFlow(board: Tile[]) {
     while (this.flow.children.length) { const child = this.flow.children[0] as THREE.Mesh; this.flow.remove(child); child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
@@ -282,7 +293,7 @@ export class BoardRenderer {
       const target = waiting ? 0 : this.lockTargets[ti];
       this.lockProgress[ti] = this.reduced ? target : THREE.MathUtils.damp(this.lockProgress[ti], target, 14, dt);
       const p = position(ti);
-      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66; matrix.makeTranslation(p.x + side * (.76 - this.lockProgress[ti] * .1), .085, p.z + z); this.locks.setMatrixAt(ti * 4 + n, matrix); }
+      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66; matrix.makeTranslation(p.x + side * (.76 - this.lockProgress[ti] * .1), .095, p.z + z); this.locks.setMatrixAt(ti * 4 + n, matrix); }
     }
     this.locks.instanceMatrix.needsUpdate = true;
   }
@@ -299,11 +310,11 @@ export class BoardRenderer {
   geometryAudit() {
     return { tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
   }
-  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws, lowQuality: this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
+  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.rebuildFlow([]); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.rebuildFlow([]);this.rebuildWindup([]); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

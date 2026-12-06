@@ -1,5 +1,5 @@
 import { BoardRenderer } from './renderer';
-import type { Action, Match, Preview, View } from './types';
+import type { Action, Match, Preview, View, Motion } from './types';
 
 const E = window.GuobaoEngine;
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -10,9 +10,12 @@ const hand = el('hand'), status = el('status'), wireInput = el<HTMLSelectElement
 const confirmButton = el<HTMLButtonElement>('confirm'), cancelButton = el<HTMLButtonElement>('cancel');
 let renderer: BoardRenderer, match: Match, selected = -1, tile = -1, preview: Preview | null = null, wire = '', timer = 0, generation = 0, mode = 'card', diagnosticsTimer = 0;
 let inspecting = false;
+let replay: { id: string; title: string; motion: Motion } | null = null, replayView: View | null = null;
+let endingKey = '', reactionTimers: number[] = [];
 const isReduced = () => el<HTMLInputElement>('motion').checked || matchMedia('(prefers-reduced-motion:reduce)').matches;
-const own = () => match.view(0);
-const canAct = () => { const v = own(); return v.phase === 'playing' && v.turn === 0; };
+const own = () => replayView || match.view(0);
+const publicView = () => replayView || match.view(-1);
+const canAct = () => { const v = own(); return !replay && v.phase === 'playing' && v.turn === 0; };
 function rangeMarkup(cid: string, activeWire = '') {
   const card = E.cards[cid], y = activeWire ? [[activeWire === 'up' ? -1 : 1, 1]] : card.Y, r = card.R;
   return '<span class="hand-range" aria-hidden="true">' + Array.from({ length: 25 }, (_, i) => { const dr = Math.floor(i / 5) - 2, dc = i % 5 - 2, isY = y.some(p => p[0] === dr && p[1] === dc), isR = r.some(p => p[0] === dr && p[1] === dc);return '<i class="' + (i === 12 ? 'origin' : isY && isR ? 'both' : isY ? 'extend' : isR ? 'effect' : '') + '"></i>'; }).join('') + '</span>';
@@ -29,14 +32,18 @@ function paint() {
   const v = own(), lanes = preview?.lanes || v.lanes, playable = canAct();
   el('scores').innerHTML = lanes.map((lane, i) => '<b class="lane-value warm" data-row="' + i + '" data-side="0" aria-label="左方第' + (i + 1) + '路威力' + lane[0] + '">' + lane[0] + '</b><b class="lane-value cool" data-row="' + i + '" data-side="1" aria-label="右方第' + (i + 1) + '路威力' + lane[1] + '">' + lane[1] + '</b>').join('');
   layoutScores();
-  renderer.sync(match.view(-1), preview, legalTiles());
+  renderer.sync(publicView(), preview, legalTiles());
+  paintFighters(publicView());
   hand.innerHTML = (v.hand || []).map((cid, hi) => { const c = E.cards[cid]; return '<button class="lab-hand-card' + (hi === selected ? ' is-selected' : '') + '" data-hi="' + hi + '" aria-pressed="' + (hi === selected) + '" ' + (playable ? '' : 'disabled') + ' title="' + esc(window.CardCopy.text(c)) + '"><span class="lab-hand-art"><img src="' + esc(cardArt[cid] || paths[c.type]) + '" alt="">' + rangeMarkup(cid, hi === selected ? wire : '') + '</span><strong>' + esc(c.name) + '</strong><small>接口 ' + c.rank + ' · 威力 ' + (hi === selected && wire ? c.power - 1 : c.power) + '</small></button>'; }).join('');
   const cid = v.hand?.[selected]; wireInput.hidden = mode !== 'card' || !cid || !['c04', 'c08'].includes(cid);
   confirmButton.disabled = !playable || tile < 0; cancelButton.disabled = mode === 'card' && selected < 0;
+  confirmButton.textContent=mode==='ability'?'确认绝技':mode==='windup'?'确认起势':'确认部署';
   el<HTMLButtonElement>('ability').hidden = !!v.lesson; el<HTMLButtonElement>('windup').hidden = !!v.lesson; el<HTMLButtonElement>('pass').hidden = !!v.lesson;
   el<HTMLButtonElement>('ability').disabled = !playable || !E.abilityOptions(v, 0).length; el<HTMLButtonElement>('windup').disabled = !playable || !E.windupOptions(v, 0).length;
   el<HTMLButtonElement>('pass').disabled = !playable;
-  if (v.lesson?.completed) status.textContent = v.lesson.success ? '这一手，接通了。可重开或切换局面。' : '再试一次，留意布线方向。';
+  el('ability').textContent=v.abilitySpent?.[0]?'绝技已用':'绝技';el('windup').textContent=v.windupSpent?.[0]?'起势已用':'起势';el('ability').setAttribute('aria-pressed',String(mode==='ability'));el('windup').setAttribute('aria-pressed',String(mode==='windup'));
+  if (replay) status.textContent = '公开动作回放 · ' + replay.title + ' · 可从场景设置重播';
+  else if (v.lesson?.completed) status.textContent = v.lesson.success ? '这一手，接通了。可重开或切换局面。' : '再试一次，留意布线方向。';
   else if (v.phase === 'ended') status.textContent = '终局 ' + v.result?.total.join(' : ') + ' · 仅自由试打，不发成长奖励';
   else if (v.phase === 'animating') status.textContent = '结算中';
   else if (v.turn === 1) status.textContent = '电脑行动';
@@ -45,17 +52,18 @@ function paint() {
   else if (mode === 'windup') status.textContent = '选择起势入口';
   else status.textContent = v.lesson?.prompt || '选牌，再点棋盘预演 · 再点当前格确认';
   el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : '';
+  if (!replay && v.phase === 'ended' && v.result && endingKey !== v.id) showEnding(v);
 }
 function layoutScores() { const rect = el('lab').getBoundingClientRect(); el('scores').querySelectorAll<HTMLElement>('[data-row]').forEach(node => { const p = renderer.laneScreen(Number(node.dataset.row), Number(node.dataset.side)); node.style.left = p.x - rect.left + 'px'; node.style.top = p.y - rect.top + 'px'; }); }
 function schedule() {
   clearTimeout(timer); const token = generation, v = own();
   if (v.phase === 'animating') timer = window.setTimeout(() => { if (token !== generation) return; match.finish(); paint(); schedule(); }, isReduced() ? 150 : 950);
-  else if (v.phase === 'playing' && v.turn === 1) timer = window.setTimeout(() => { if (token !== generation) return; const action = match.chooseAction(1), response = match.act(1, action, own().revision); if (response.ok) { if (response.motion) renderer.motion(response.motion); paint(); schedule(); } else status.textContent = response.error || '行动未完成'; }, 450);
+  else if (v.phase === 'playing' && v.turn === 1) timer = window.setTimeout(() => { if (token !== generation) return; const action = match.chooseAction(1), response = match.act(1, action, own().revision); if (response.ok) { if (response.motion) {renderer.motion(response.motion);characterMotion(response.motion);} paint(); schedule(); } else status.textContent = response.error || '行动未完成'; }, 450);
 }
 function perform(action: Action) {
   if (!canAct()) return false;
   const response = match.act(0, action, own().revision); if (!response.ok) { status.textContent = response.error || '此操作不可用'; return false; }
-  resetSelection(); if (response.motion) renderer.motion(response.motion); paint(); schedule(); return true;
+  resetSelection(); if (response.motion) {renderer.motion(response.motion);characterMotion(response.motion);} paint(); schedule(); return true;
 }
 function pick(ti: number) {
   if (!legalTiles().includes(ti)) return false;
@@ -72,11 +80,35 @@ function commit() {
 }
 function select(hi: number) {
   if (!canAct() || !Number.isInteger(hi) || hi < 0 || hi >= own().hand!.length) return false;
-  resetSelection(); selected = hi; paint(); return true;
+  resetSelection(); selected = hi; paint(); el('viewport').focus({preventScroll:true}); return true;
+}
+function paintFighters(view: View) {
+  const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1};
+  const installed = window.GuobaoPresentation.installed(view,E.cards);
+  ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=window.FlowData.fighters.find(f=>f.id===view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
+    if(image.getAttribute('src')!==fighter.art)image.src=fighter.art;
+    image.style.setProperty('--facing',String((side===0?1:-1)===facings[fighter.id]?1:-1));
+    figure.dataset.fighter=fighter.id;let rig=figure.querySelector<HTMLElement>('.avatar-rig');if(!rig){rig=document.createElement('span');rig.className='avatar-rig';figure.appendChild(rig);}
+    rig.innerHTML=installed[side].lanes.map(n=>'<i class="'+(n?'lit':'')+'" style="--installed:'+n+'"></i>').join('')+'<b class="'+(installed[side].cores?'lit':'')+'"></b>';
+  });
+}
+function characterMotion(motion: Motion) {
+  const token=generation;window.GuobaoPresentation.reactions(motion,E.cards).forEach((reaction,side)=>{const figure=document.querySelector<HTMLElement>(side===0?'.lab-left':'.lab-right')!;figure.dataset.action=reaction;reactionTimers.push(window.setTimeout(()=>{if(token===generation)delete figure.dataset.action;},900));});
+}
+function showEnding(view: View) {
+  endingKey=view.id;const finale=window.GuobaoPresentation.finale(view),panel=el('ending');panel.hidden=false;panel.dataset.variant=String(finale.variant);el('ending-score').textContent=view.result!.total.join(' : ');el('ending-title').textContent=view.result!.winner<0?'不分胜负':view.result!.winner===0?'左方胜出':'右方胜出';
+  document.querySelectorAll<HTMLElement>('.lab-fighter').forEach((f,i)=>f.dataset.finale=finale.poses[i]);
 }
 function start(scenario = scenarioInput.value) {
   generation++; clearTimeout(timer); renderer.reset(); resetSelection();
-  scenarioInput.value = scenario; match = E.create(scenario === 'ai' ? { seed: 731, fighters: ['linjin', 'baici'] } : { practice: scenario, seed: 731 });
+  reactionTimers.forEach(clearTimeout);reactionTimers=[];endingKey='';el('ending').hidden=true;document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>{delete f.dataset.action;delete f.dataset.finale;});
+  replay = null; replayView = null;
+  if (scenario.startsWith('replay:')) {
+    replay = window.ThreeLabReplays.find(x => x.id === scenario.slice(7)) || null;
+    if (replay) { const item = replay, token = generation; scenarioInput.value = scenario; replayView = JSON.parse(JSON.stringify(item.motion.before)); paint();
+      timer = window.setTimeout(() => { if (token !== generation) return; replayView = JSON.parse(JSON.stringify(item.motion.after)); renderer.motion(item.motion); characterMotion(item.motion); paint(); }, 350); return; }
+  }
+  scenarioInput.value = scenario; match = E.create(scenario === 'ai' ? { seed: 731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : { practice: scenario, seed: 731 });
   if (scenario === 'ai') { match.act(0, { type: 'ready' }); match.act(1, { type: 'ready' }); }
   paint(); schedule();
 }
@@ -86,7 +118,7 @@ function options() {
   renderer.lighting(Number(el<HTMLInputElement>('exposure').value) / 100, Number(el<HTMLInputElement>('fx-strength').value) / 100, el<HTMLInputElement>('particles').checked);
   el('performance').hidden = !el<HTMLInputElement>('diagnostics').checked;
 }
-function fallback(message: string) { el('fallback-message').textContent = message; el('fallback').hidden = false; }
+function fallback(message: string) { el('fallback-message').textContent = message; el('fallback').hidden = false;el('restore-graphics').hidden=!renderer; }
 async function init() {
   const urls = { ...paths, ...cardArt }, loaded = new Map(await Promise.all([...new Set(Object.values(urls))].map(path => new Promise<[string, HTMLImageElement]>((resolve, reject) => { const img = new Image(); img.onload = () => resolve([path, img]); img.onerror = () => reject(Error('部件素材未能载入，请从客厅服务的HTTP地址打开此页。')); img.src = path; }))));
   await Promise.all([document.fonts.load('18px Guobao'), document.fonts.load('20px Doto')]);
@@ -96,6 +128,8 @@ async function init() {
   confirmButton.onclick = commit; cancelButton.onclick = () => { resetSelection(); paint(); };
   wireInput.onchange = () => { wire = wireInput.value; const old = tile; tile = -1; if (old >= 0) pick(old); else paint(); };
   scenarioInput.onchange = () => start(); el('restart').onclick = () => start();
+  ['fighter-left','fighter-right'].forEach(id=>el(id).onchange=()=>start('ai'));
+  el('ending-again').onclick=()=>start('ai');el('ending-skip').onclick=()=>{document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>delete f.dataset.finale);};
   el('inspect').onclick = () => { inspecting = !inspecting; renderer.inspect(inspecting ? (tile >= 0 ? tile : 12) : null); document.body.classList.toggle('inspecting', inspecting); el('inspect').textContent = inspecting ? '返回全盘' : '近看接口'; };
   ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles'].forEach(id => el(id).onchange = options);
   ['exposure', 'fx-strength'].forEach(id => el(id).oninput = options);
@@ -110,9 +144,9 @@ async function init() {
   });
   matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', options);
   diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 500);
-  window.ThreeLab = { getView: () => own(), getPublicView: () => match.view(-1), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), ready: true };
+  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), ready: true };
   const query = new URLSearchParams(location.search).get('scenario'); if (query && ['wiring', 'counter', 'recycle', 'ai'].includes(query)) scenarioInput.value = query;
   options(); start();
 }
-window.addEventListener('pagehide', () => { generation++; clearTimeout(timer); clearInterval(diagnosticsTimer); renderer?.dispose(); });
+window.addEventListener('pagehide', () => { generation++; clearTimeout(timer); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); renderer?.dispose(); });
 init().catch(error => fallback(error.message || '此设备暂不能创建WebGL2画面，请使用正式入口。'));
