@@ -58,9 +58,9 @@ function paint() {
   else if (mode === 'windup') status.textContent = '选择起势入口';
   else status.textContent = v.lesson?.prompt || '选牌，再点棋盘预演 · 再点当前格确认';
   el('hand-count').textContent=String(v.hand?.length||0).padStart(2,'0')+' / 05';
-  el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?'角色绝技':mode==='windup'?'起势':replay?'公开动作回放':'待选部件';
+  el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?'角色绝技':mode==='windup'?'起势':replay?'公开动作回放':v.phase==='ended'?'对局结束':'待选部件';
   el('selected-stats').textContent=cid?'接口 '+E.cards[cid].rank+' / 威力 '+(wire?E.cards[cid].power-1:E.cards[cid].power):'';
-  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?'选择可用目标，预演绝技结果后确认。':mode==='windup'?'选择起势入口，预演后确认。':replay?replay.title:'选中左侧手牌，查看部件功能与作用范围。';
+  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?'选择可用目标，预演绝技结果后确认。':mode==='windup'?'选择起势入口，预演后确认。':replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
   if (!replay && v.phase === 'ended' && v.result && endingKey !== v.id) showEnding(v);
 }
 function layoutScores() {
