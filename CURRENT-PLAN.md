@@ -1,3 +1,5 @@
+> 2026-12-06最新待办：下一会话继续独立`codex/three-visual-lab`实验，按[HANDOFF-3D-NEXT.md](./HANDOFF-3D-NEXT.md)放大棋盘、删除标注的BUS/03厚前立面、重做匹配的背景/外围UI/左右计分。反馈图与新目标已写入交接；尚未实施这些最新修改。下方单人候选版计划已完成，不要重复启动，也不要把3D实验合入正式程序。
+
 # 执行状态更新（2026-12-06，V15.1）
 
 本计划已在feature/overnight-playable执行，原基线804960e。以下原计划保留作需求来源；其中“尚未接入/全部待办”是执行前状态。最终交付见[DELIVERY.md](./DELIVERY.md)，过程与验证见[PROGRESS.md](./PROGRESS.md)。
