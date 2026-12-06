@@ -20,6 +20,8 @@ export class ConsoleRenderer {
   private temporaryMaterials:THREE.Material[]=[];
   private materials:THREE.Material[]=[];
   private environment:THREE.WebGLRenderTarget;
+  private brushedFinish=this.brushedMetal();
+  private handStudio:THREE.WebGLRenderTarget;
   private faceMap:THREE.Texture;
   private faceMaterial:THREE.MeshStandardMaterial;
   private shadowLight:THREE.DirectionalLight;
@@ -30,9 +32,13 @@ export class ConsoleRenderer {
   private options:ConsoleOptions={tone:'green',opacity:.86,quality:'auto',reduced:false};
   private signature='';
   private frame=0;
+  private lightFrame=0;
+  private pointer:{x:number;y:number}|null=null;
+  private joints:{glass:THREE.Mesh;housing:THREE.Group;front:THREE.Mesh;back:THREE.Mesh}[]=[];
+  private inspectionLight=new THREE.PointLight('#ffe5bc',0,126,2);
   private disposed=false;
   private selectedLight=new THREE.PointLight('#91dcac',0,170,1.8);
-  private state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0};
+  private state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0,inspectionWindows:0,housingLayers:0};
   private cardRects:Box[]=[];
   private displayRect:Box={x:0,y:0,width:0,height:0};
   onFailure:()=>void=()=>{};
@@ -46,22 +52,82 @@ export class ConsoleRenderer {
     this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     this.renderer.localClippingEnabled=true;
     const canvas=this.renderer.domElement;canvas.className='console-canvas';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
-    this.scene.add(this.group,this.selectedLight,new THREE.HemisphereLight('#e5eee9','#16191c',.7));
-    const light=this.shadowLight=new THREE.DirectionalLight('#ffefdc',2.5);light.position.set(-240,310,650);light.castShadow=true;
+    this.scene.add(this.group,this.selectedLight,this.inspectionLight,new THREE.HemisphereLight('#dce9f1','#19161a',.46));
+    const light=this.shadowLight=new THREE.DirectionalLight('#ffefdc',2.5);light.position.set(-460,540,640);light.castShadow=true;
     light.shadow.mapSize.set(1024,512);light.shadow.camera.left=-900;light.shadow.camera.right=900;light.shadow.camera.top=350;light.shadow.camera.bottom=-350;light.shadow.camera.far=1600;light.shadow.normalBias=.25;
     this.scene.add(light);
     const fill=new THREE.DirectionalLight('#c9e0e5',.6);fill.position.set(400,-80,450);this.scene.add(fill);
     this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.7;
+    this.graphite.map=this.steel.map=this.machined.map=this.brushedFinish;
+    this.handStudio=this.lightHandMetals();
     this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.png',()=>{this.signature='';this.invalidate();});
     this.faceMap.colorSpace=THREE.SRGBColorSpace;this.faceMap.anisotropy=4;
     this.faceMaterial=this.material(new THREE.MeshStandardMaterial({map:this.faceMap,color:'#bfc3c1',metalness:.18,roughness:.83,emissiveMap:this.faceMap,emissive:'#ffffff',emissiveIntensity:.12}));
     this.observer=new ResizeObserver(this.invalidate);this.observer.observe(host);
-    host.querySelector('#hand')!.addEventListener('scroll',this.invalidate,{passive:true});
+    const hand=host.querySelector<HTMLElement>('#hand')!;
+    hand.addEventListener('scroll',this.invalidate,{passive:true});
+    hand.addEventListener('pointermove',this.point,{passive:true});hand.addEventListener('pointerleave',this.unpoint);
     canvas.addEventListener('webglcontextlost',this.lost);canvas.addEventListener('webglcontextrestored',this.restored);
   }
   sync(cards:ConsoleCard[],options:ConsoleOptions){this.cards=cards;this.options=options;this.invalidate();}
   private makeEnvironment(){const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer),environment=pmrem.fromScene(room,.06);room.dispose();pmrem.dispose();return environment;}
+  private brushedMetal(){
+    const canvas=document.createElement('canvas');canvas.width=384;canvas.height=192;
+    const ctx=canvas.getContext('2d')!;
+    ctx.fillStyle='#dbdcda';ctx.fillRect(0,0,384,192);
+    let seed=2978;
+    const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
+    for(let i=0;i<1800;i++){
+      const x=random()*384,y=random()*192;
+      ctx.strokeStyle=i%4?'rgba(24,31,38,.12)':'rgba(255,255,249,.5)';
+      ctx.lineWidth=i%17?.8:1.8;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+random()*45,y+random()*.8);ctx.stroke();
+    }
+    const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+    return map;
+  }
+  private lightHandMetals(){
+    // 枪灰表面映出摄影棚的长条柔光箱。深色环境在车削圆角上保留反光与暗带。
+    const studio=new THREE.Scene();studio.background=new THREE.Color(.055,.062,.07);
+    const panel=new THREE.PlaneGeometry(1,1);
+    const softbox=(x:number,y:number,z:number,w:number,h:number,r:number,g:number,b:number)=>{
+      const emitter=new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b),side:THREE.DoubleSide});
+      const mesh=new THREE.Mesh(panel,emitter);mesh.position.set(x,y,z);mesh.scale.set(w,h,1);mesh.lookAt(0,0,0);studio.add(mesh);
+    };
+    softbox(-4,5,4,8,2.4,10,10.8,11.8);
+    softbox(5,1,3,1.6,8,5.5,6.3,7);
+    softbox(-3,-3,2,5,.85,4,2.5,1.45);
+    softbox(-.5,1,6,1.6,5,1.1,1.15,1.18);
+    const generator=new THREE.PMREMGenerator(this.renderer),target=generator.fromScene(studio,.035);
+    generator.dispose();panel.dispose();for(const child of studio.children)(child as THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>).material.dispose();
+    for(const material of [this.graphite,this.machined,this.bronze,this.contact,this.enamel,this.steel]){
+      material.envMap=target.texture;material.envMapIntensity=1;material.needsUpdate=true;
+    }
+    return target;
+  }
   private invalidate=()=>{if(!this.disposed&&!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=0;this.draw();});};
+  private point=(event:PointerEvent)=>{
+    if(event.pointerType!=='mouse'||this.options.reduced||!this.renderer.shadowMap.enabled)return;
+    this.pointer={x:event.clientX,y:event.clientY};this.requestLight();
+  };
+  private unpoint=()=>{this.pointer=null;this.requestLight();};
+  private requestLight(){
+    if(this.disposed||this.lightFrame||this.frame||this.renderer.getContext().isContextLost())return;
+    this.lightFrame=requestAnimationFrame(()=>{
+      this.lightFrame=0;
+      if(this.updateLight())this.renderer.render(this.scene,this.camera);
+    });
+  }
+  private updateLight(){
+    const light=this.inspectionLight;let intensity=0,x=0,y=0;
+    if(this.pointer&&!this.options.reduced&&this.renderer.shadowMap.enabled){
+      const host=this.host.getBoundingClientRect();
+      x=this.pointer.x-host.left;y=host.top-this.pointer.y;
+      if(this.cardRects.some(r=>x>=r.x&&x<=r.x+r.width&&-y>=r.y&&-y<=r.y+r.height))intensity=2400;
+    }
+    if(light.intensity===intensity&&(!intensity||(light.position.x===x-12&&light.position.y===y+10)))return false;
+    light.intensity=intensity;light.position.set(x-12,y+10,53);return true;
+  }
   private shape(w:number,h:number,c=7){
     const s=new THREE.Shape();s.moveTo(-w/2+c,-h/2);s.lineTo(w/2-c,-h/2);s.lineTo(w/2,-h/2+c);s.lineTo(w/2,h/2-c);s.lineTo(w/2-c,h/2);s.lineTo(-w/2+c,h/2);s.lineTo(-w/2,h/2-c);s.lineTo(-w/2,-h/2+c);s.closePath();return s;
   }
@@ -70,10 +136,14 @@ export class ConsoleRenderer {
   private metal=this.material(this.gunmetal.make('#343b3e',.74));
   private edge=this.material(this.gunmetal.make('#596368',.67));
   private black=this.material(new THREE.MeshStandardMaterial({color:'#0d1316',roughness:.9,metalness:.25}));
-  private red=this.material(this.gunmetal.make('#522c2a',.84));
-  private contact=this.material(new THREE.MeshStandardMaterial({color:'#baa47c',metalness:.75,roughness:.48}));
-  private wire=this.material(new THREE.MeshStandardMaterial({color:'#414b4c',roughness:.75,metalness:.12}));
-  private led=this.material(new THREE.MeshBasicMaterial({color:'#8fe0be',toneMapped:false}));
+  private wire=this.material(new THREE.MeshStandardMaterial({color:'#24292d',roughness:.67,metalness:.1}));
+  private graphite=this.material(this.gunmetal.make('#252c32',.66,.72));
+  private machined=this.material(this.gunmetal.make('#909ba4',.35,.91));
+  private steel=this.material(this.gunmetal.make('#53606a',.56,.83));
+  private bronze=this.material(new THREE.MeshStandardMaterial({color:'#b57039',metalness:.78,roughness:.32}));
+  private contact=this.material(new THREE.MeshStandardMaterial({color:'#ffd18a',metalness:.62,roughness:.28,emissive:'#b97025',emissiveIntensity:.28}));
+  private enamel=this.material(new THREE.MeshStandardMaterial({color:'#10181d',metalness:.15,roughness:.38}));
+  private pcb=this.material(new THREE.MeshStandardMaterial({color:'#16382c',roughness:.78,metalness:.18}));
   private box(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material,parent:THREE.Group=this.group){
     const node=new THREE.Mesh(this.geometry(new THREE.BoxGeometry(w,h,d)),m);node.position.set(x,y,z);node.castShadow=true;node.receiveShadow=true;parent.add(node);return node;
   }
@@ -99,6 +169,124 @@ export class ConsoleRenderer {
     const glass=new THREE.MeshPhysicalMaterial({color:'#bed8cf',transparent:true,opacity:.12,roughness:.14,metalness:.03,clearcoat:1,clearcoatRoughness:.1,depthWrite:false});
     this.temporaryMaterials.push(glass);const cover=new THREE.Mesh(this.geometry(new THREE.BoxGeometry(w,h,.8)),glass);cover.position.set(x,y,z+.5);parent.add(cover);this.state.glassPanes++;
   }
+  private displayGlass(size:number,y:number,parent:THREE.Group){
+    const low=this.options.quality==='low'||this.options.quality==='auto'&&this.host.clientWidth<760;
+    const material=new THREE.MeshPhysicalMaterial({color:'#dfece7',metalness:0,roughness:.035,transmission:low?0:.98,thickness:1.25,ior:1.46,transparent:true,opacity:low?.035:.1,clearcoat:.8,clearcoatRoughness:.045,envMapIntensity:.55,depthWrite:false});
+    this.temporaryMaterials.push(material);
+    const geometry=this.geometry(new THREE.ExtrudeGeometry(this.shape(size,size,1.2),{depth:1.2,bevelEnabled:true,bevelSize:.7,bevelThickness:.4,bevelSegments:3,steps:1}));
+    const glass=new THREE.Mesh(geometry,material);glass.position.set(0,y,2);parent.add(glass);
+    // 没有金属包边。边缘光来自玻璃厚度/IOR与倒角，辅以克制的局部色散高光。
+    const edgeMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec2 vUv;void main(){float d=min(min(vUv.x,1.0-vUv.x),min(vUv.y,1.0-vUv.y));float edge=pow(1.0-smoothstep(0.0,0.025,d),1.7);float glare=0.12+0.7*exp(-pow(vUv.y-0.8,2.0)/0.04)*(1.0-vUv.x)+0.6*exp(-pow(vUv.y-0.14,2.0)/0.025)*vUv.x;vec3 dispersion=mix(vec3(0.68,0.91,0.90),vec3(0.97,0.90,0.70),vUv.x);gl_FragColor=vec4(dispersion,edge*glare*0.58);}'});
+    this.temporaryMaterials.push(edgeMaterial);const edge=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(size+1.2,size+1.2)),edgeMaterial);edge.position.set(0,y,4.2);parent.add(edge);this.state.glassPanes++;
+    return glass;
+  }
+  // 径向截面从外壁折回内壁。孔底、斜壁和车削唇口各自受光。
+  private turned(profile:number[][],x:number,y:number,z:number,material:THREE.Material,parent:THREE.Group,segments=32){
+    const lathe=new THREE.LatheGeometry(profile.map(([radius,depth])=>new THREE.Vector2(radius,depth)),segments);
+    const mesh=new THREE.Mesh(this.geometry(lathe.rotateX(Math.PI/2)),material);
+    mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
+  }
+  private stamping(points:number[][],z:number,depth:number,material:THREE.Material,parent:THREE.Group,bevel=.7){
+    const outline=new THREE.Shape(points.map(([x,y])=>new THREE.Vector2(x,y)));
+    const geometry=new THREE.ExtrudeGeometry(outline,{depth,steps:1,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3});
+    const uv=geometry.getAttribute('uv'),position=geometry.getAttribute('position');
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(position.getX(i)+55)/108,(position.getY(i)+25)/50);
+    const mesh=new THREE.Mesh(this.geometry(geometry),material);
+    mesh.position.z=z;mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
+  }
+  private rolledLip(length:number,radius:number,x:number,y:number,z:number,material:THREE.Material,parent:THREE.Group){
+    const end=length/2;
+    const profile=[[0,-end],[radius*.62,-end],[radius,-end+1.6],[radius,end-1.6],[radius*.62,end],[0,end]];
+    const geometry=new THREE.LatheGeometry(profile.map(([r,d])=>new THREE.Vector2(r,d)),20);
+    const mesh=new THREE.Mesh(this.geometry(geometry.rotateZ(Math.PI/2)),material);
+    mesh.position.set(x,y,z);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
+  }
+  private connectorBank(rank:number,parent:THREE.Group){
+    const x=-44;
+    this.stamping([[-52,-16],[-49,-21],[-37,-21],[-33,-17],[-33,16],[-38,21],[-50,21],[-53,17]],3.5,3,this.steel,parent,1.6);
+    // 暗色法兰背板露出两侧斜肩，单孔座的两端留给固定螺钉。
+    this.stamping([[-51,-15],[-46,-19],[-39,-19],[-35,-14],[-35,14],[-40,19],[-47,19],[-51,15]],6,1.5,this.graphite,parent);
+    if(rank<2){
+      this.bolt(x,15,8.8,parent,1.6);
+      this.bolt(x,-15,8.8,parent,1.6);
+    }
+    if(!rank){
+      this.plate(16,12,2,x,0,8,this.machined,undefined,parent);
+      this.box(12,7,1,x,0,10.8,this.black,parent);
+      for(const offset of [-3.5,0,3.5])this.box(1.4,3,1,x+offset,-1,11.5,this.contact,parent);
+      this.state.servicePorts++;return;
+    }
+    const radius=rank===3?6.7:rank===2?8.6:10.7;
+    for(let i=0;i<rank;i++){
+      const y=((rank-1)/2-i)*(rank===3?14:18);
+      this.turned([[radius+.45,-.4],[radius+.8,2],[radius,4],[radius-1.2,4.8],[radius-2.1,4.4],[radius-2.4,1.2]],x,y,8,this.machined,parent,8);
+      this.turned([[radius-1.8,1.3],[radius-1.7,4.1],[radius-2.3,4.5],[radius-3.3,3.4],[radius-3.6,.4]],x,y,8,this.bronze,parent);
+      this.turned([[radius-3,.2],[0,.2]],x,y,8,this.black,parent);
+      const spread=(radius-3)*.48;
+      for(const [dx,dy] of [[0,spread],[-spread,-spread*.7],[spread,-spread*.7]]){
+        this.turned([[1.05,0],[1.05,1.7],[.8,2.1],[0,2.1]],x+dx,y+dy,8.4,this.contact,parent,10);
+      }
+      this.box(1.5,1.7,1.2,x,y+radius-1.2,12.6,this.black,parent);
+      this.state.ordinaryPorts++;
+    }
+  }
+  private cartridge(item:ConsoleCard,w:number,h:number,root:THREE.Group,glass:THREE.Mesh,glassBottom:number){
+    // 以100单位宽制作整个总成，窄屏同步缩放孔距、倒角和文字。
+    const unit=w/100,height=46;
+    const body=new THREE.Group();body.position.set(0,-h/2+unit*(height/2+3),4);
+    body.scale.setScalar(unit);root.add(body);
+    // 两片夹爪贴着玻璃的前后表面，底部横梁封住槽底。仓体和玻璃共用同一朝向。
+    for(const side of [-1,1]){
+      const x=side*29*unit,y=glassBottom+3.5*unit;
+      const back=this.box(12*unit,9*unit,1.6,x,y,.8,this.graphite,root);
+      const front=this.box(12*unit,9*unit,2.8,x,y,5,this.steel,root);
+      this.box(12*unit,2*unit,6.4,x,glassBottom-.7-unit,3.2,this.graphite,root);
+      this.joints.push({glass,housing:body,front,back});
+    }
+    this.stamping([[-48,18],[-42,22],[-24,22],[-20,19],[24,19],[29,22],[42,22],[50,13],[50,-13],[39,-22],[-24,-22],[-31,-18],[-45,-18]],0,5,this.graphite,body,1.25);
+    this.stamping([[-36,17],[-31,20],[33,20],[48,12],[48,-12],[40,-19],[-23,-19],[-32,-13]],5,2.3,this.steel,body);
+    // 一体压铸眉梁在牌名上方留下阴影，底部短夹爪托住裸玻璃。
+    this.stamping([[-34,20],[-28,23],[-17,23],[-14,20],[23,20],[27,23],[40,23],[47,16],[43,15],[-32,16]],7,2.5,this.machined,body);
+    this.stamping([[-32,13],[-29,16],[41,16],[46,12],[46,-.5],[41,-4],[-32,-4]],8,1.2,this.enamel,body,.4);
+    this.box(65,.8,1,5,-4.4,8.5,this.machined,body);
+    this.rolledLip(46,1.55,4,17.3,9.6,this.machined,body);
+    this.rolledLip(13,2.2,-24,20,10.2,this.steel,body);
+    this.rolledLip(11,2.2,34,20,10.2,this.steel,body);
+    this.connectorBank(item.card.rank,body);
+    this.stamping([[43,14],[48,10],[48,-9],[44,-13],[43,-10]],7.6,2,this.steel,body,.65);
+    // 排线从左侧穿至背部，再在下梁检修口内接入板端夹具。
+    for(let i=0;i<3;i++){
+      this.cable([[-45,-10+i*2,3],[-51,-17+i,3],[-38,-20+i*1.8,4],[-31,-17+i,6],[-23,-10+i*1.6,8],[-16,-10+i*1.6,8]],.82,i===2?this.bronze:this.wire,body);
+      this.state.ribbonRuns++;
+    }
+    this.box(4,8,3,-18,-9,8,this.graphite,body);
+    this.stamping([[-15,-7],[-10,-6],[18,-6],[14,-17],[-17,-17]],7.6,.8,this.black,body,.25);
+    this.box(28,6,.6,0,-11,8.8,this.pcb,body);
+    this.rolledLip(36,1.7,-.5,-17,8.9,this.steel,body);
+    for(let i=0;i<5;i++){
+      const rib=this.box(2.4,8,2.6,-10+i*4.6,-11.5,9.8,this.steel,body);rib.rotation.z=-.34;
+    }
+    this.state.inspectionWindows++;
+    const scoreX=34,scoreY=-11;
+    this.turned([[11,0],[11.5,2],[10.7,3.5],[9.3,4],[8.7,3.4],[8.7,1.6]],scoreX,scoreY,7.6,this.machined,body);
+    this.turned([[9.3,2],[9.2,3.5],[8.6,3.7],[8,3.1],[8,1.8]],scoreX,scoreY,7.6,this.bronze,body);
+    this.turned([[8.5,2.4],[6,2.95],[0,3.1]],scoreX,scoreY,7.6,this.enamel,body);
+    this.bolt(-28,-13,9.4,body,1.75);
+    this.bolt(43,18,10,body,1.25);
+    this.state.housingLayers+=4;
+    this.readout(item.card.name,73,17,6.5,6.2,10.3,body,false);
+    const score=item.card.type==='spell'?'I/O':String(item.card.power-(item.wire?1:0));
+    this.readout(score,16,16,scoreX,scoreY,11.7,body,true);
+  }
+  private readout(value:string,w:number,h:number,x:number,y:number,z:number,parent:THREE.Group,gauge:boolean){
+    const canvas=document.createElement('canvas'),scale=5;
+    canvas.width=w*scale;canvas.height=h*scale;
+    const ctx=canvas.getContext('2d')!;
+    ctx.scale(scale,scale);ctx.textAlign=gauge?'center':'left';ctx.textBaseline='middle';
+    ctx.font=gauge?(value.length>1?'bold 10px Arial':'bold 16px Arial'):'14px Guobao';
+    ctx.fillStyle=gauge?'#ffdc98':'#f3eee2';ctx.fillText(value,gauge?w/2:0,h/2+.4);
+    this.imagePlane(canvas,w,h,x,y,z,parent);
+  }
   private texture(canvas:HTMLCanvasElement){const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;this.textures.push(t);return t;}
   private imagePlane(canvas:HTMLCanvasElement,w:number,h:number,x:number,y:number,z:number,parent:THREE.Group){
     const m=new THREE.MeshBasicMaterial({map:this.texture(canvas),transparent:true,depthWrite:false,toneMapped:false});this.temporaryMaterials.push(m);
@@ -119,34 +307,11 @@ export class ConsoleRenderer {
     }return canvas;
   }
   private handCard(item:ConsoleCard,rect:Box){
-    const {width:w,height:h}=rect,root=new THREE.Group();root.position.set(rect.x+w/2,-rect.y-h/2+(item.selected?4:0),24+(item.selected?5:0));this.group.add(root);
+    const {width:w,height:h}=rect,root=new THREE.Group();root.position.set(rect.x+w/2,-rect.y-h/2+(item.selected?4:0),12+(item.selected?5:0));this.group.add(root);
     const glass=w-4,glassY=h/2-glass/2;
-    this.plate(w+1,glass+3,1.8,0,glassY,0,this.edge,{w:w-4,h:glass-2},root);
-    this.screen(glass-2,glass-2,0,glassY,3,root,'amber');
-    this.imagePlane(this.art(item),glass-2,glass-2,0,glassY,5,root);
-    const caseH=h-glass+5,caseY=-h/2+caseH/2;
-    this.plate(w+3,caseH+3,7,0,caseY,-1,this.black,undefined,root);
-    this.plate(w,caseH,4,0,caseY,5,this.metal,undefined,root);
-    this.plate(w*.86,caseH*.58,1.3,0,caseY+1,10,this.edge,{w:w*.79,h:caseH*.46},root);
-    this.screen(w*.79,caseH*.46,0,caseY+1,11.5,root,'amber');
-    const label=document.createElement('canvas');label.width=560;label.height=160;const c=label.getContext('2d')!;c.fillStyle='#eee4c7';c.textBaseline='middle';
-    c.font='88px Guobao';c.textAlign='left';c.fillText(item.card.name,8,80);
-    c.textAlign='right';c.font=item.card.type==='spell'?'bold 72px Doto':'bold 126px Doto';c.fillText(item.card.type==='spell'?'I/O':String(item.card.power-(item.wire?1:0)),552,84);
-    this.imagePlane(label,w*.77,caseH*.40,0,caseY+1,13,root);
-    for(const side of[-1,1]){this.box(1.7,glass+1,2,side*(w/2-1.4),glassY,2,this.metal,root);for(const dy of[-1,1])this.bolt(side*(w/2-5),caseY+dy*(caseH/2-5),11,root,1.1);}
-    for(let i=0;i<7;i++)this.box(2.2,3.2,.9,w*.15+i*3.8,caseY-caseH/2+3.5,10,this.black,root);
-    this.box(w*.26,1.3,1,-w*.22,caseY-caseH/2+4,10,this.contact,root);
-    // 按当前2D的侧边安装轨竖排；0级为独立服务口，不冒充一级接口。
-    this.box(4,caseH-5,4,-w/2-1,caseY,5,this.edge,root);
-    const rank=item.card.rank,count=rank||1;
-    for(let i=0;i<count;i++){
-      const y=caseY+(i-(count-1)/2)*Math.min(9,(caseH-12)/Math.max(1,count-1));
-      this.plate(10,8,3,-w/2-5,y,7,this.edge,undefined,root);
-      if(rank){const ring=new THREE.Mesh(this.geometry(new THREE.TorusGeometry(2.5,.65,5,8)),this.led);ring.position.set(-w/2-5,y,11);root.add(ring);this.box(1.2,1.2,1,-w/2-5,y+3,11,this.edge,root);
-        for(const [dx,dy]of[[0,1],[-1,-1],[1,-1]])this.box(.7,.7,.5,-w/2-5+dx,y+dy,11.3,this.contact,root);this.state.ordinaryPorts++;
-      }else{this.box(5,3,1,-w/2-5,y,11,this.black,root);for(let n=0;n<3;n++)this.box(.7,1.8,.6,-w/2-6.5+n*1.5,y,11.7,this.contact,root);this.state.servicePorts++;}
-    }
-    for(let n=0;n<3;n++){const x=-w/2-2-n*1.6;this.cable([[x,caseY+caseH*.35,3],[x-6,caseY+caseH*.35,0],[x-7,caseY,0],[x-4,caseY-caseH*.35,2],[x,caseY-caseH*.35,4]],.65,n===2?this.contact:this.wire,root);this.state.ribbonRuns++;}
+    this.imagePlane(this.art(item),glass-2,glass-2,0,glassY,1.5,root);
+    const pane=this.displayGlass(glass,glassY,root);
+    this.cartridge(item,w,h,root,pane,glassY-glass/2);
     if(item.selected){this.selectedLight.position.set(root.position.x,root.position.y,65);this.selectedLight.intensity=1800;}
     root.traverse(node=>{if(!(node instanceof THREE.Mesh))return;const original=node.material as THREE.Material;let material=this.clippedMaterials.get(original);if(!material){material=original.clone();material.clippingPlanes=this.clipPlanes;material.clipShadows=false;this.clippedMaterials.set(original,material);this.temporaryMaterials.push(material);}node.material=material;});
     this.state.cards++;
@@ -165,10 +330,11 @@ export class ConsoleRenderer {
   }
   private rect(node:Element,host:DOMRect):Box{const r=node.getBoundingClientRect();return{x:r.x-host.x,y:r.y-host.y,width:r.width,height:r.height};}
   private clear(){
+    this.joints=[];
     this.group.clear();this.geometries.forEach(g=>g.dispose());this.geometries=[];
     this.textures.forEach(t=>t.dispose());this.textures=[];this.temporaryMaterials.forEach(m=>m.dispose());this.temporaryMaterials=[];
     this.clippedMaterials.clear();
-    this.state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0};this.selectedLight.intensity=0;
+    this.state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0,inspectionWindows:0,housingLayers:0};this.selectedLight.intensity=0;
   }
   private draw(){
     if(this.disposed||this.renderer.getContext().isContextLost())return;
@@ -192,11 +358,22 @@ export class ConsoleRenderer {
     // 局部裁切平面与滚动托盘共用边界，窄屏第五张牌由原生横向滚动访问。
     const handBox=hand.getBoundingClientRect();this.clipPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),-(handBox.left-r.left-12)),new THREE.Plane(new THREE.Vector3(-1,0,0),handBox.right-r.left+1)];
     this.cards.forEach((card,i)=>{const rect=rects[i];if(rect&&rect.x+rect.width>hand.getBoundingClientRect().left-r.left&&rect.x<hand.getBoundingClientRect().right-r.left)this.handCard(card,rect);});
-    this.renderer.render(this.scene,this.camera);
+    this.updateLight();this.renderer.render(this.scene,this.camera);
   }
-  audit(){return {backend:'three-mesh',...this.state,totalHandCards:this.cards.length,finalFasciaPreserved:true,faceTextureLoaded:!!(this.faceMap.image as HTMLImageElement)?.width,transparentScreens:true,phosphor:this.options.tone,screenOpacity:this.options.opacity,lowQuality:!this.renderer.shadowMap.enabled,cardRects:this.cardRects,displayRect:this.displayRect,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,drawCalls:this.renderer.info.render.calls,contextLost:this.renderer.getContext().isContextLost()};}
+  private jointAudit(){
+    let maxAngle=0,minEngagement=Infinity,maxClearance=0;
+    const q=new THREE.Quaternion(),g=new THREE.Box3(),front=new THREE.Box3(),back=new THREE.Box3();
+    for(const joint of this.joints){
+      maxAngle=Math.max(maxAngle,joint.glass.getWorldQuaternion(q).angleTo(joint.housing.getWorldQuaternion(new THREE.Quaternion())));
+      g.setFromObject(joint.glass);front.setFromObject(joint.front);back.setFromObject(joint.back);
+      minEngagement=Math.min(minEngagement,front.max.y-g.min.y,back.max.y-g.min.y);
+      maxClearance=Math.max(maxClearance,Math.abs(g.min.z-back.max.z),Math.abs(front.min.z-g.max.z));
+    }
+    return {clamps:this.joints.length,maxAngle,minEngagement:this.joints.length?minEngagement:0,maxClearance};
+  }
+  audit(){return {backend:'three-mesh',joint:this.jointAudit(),inspectionLight:this.inspectionLight.intensity,...this.state,totalHandCards:this.cards.length,finalFasciaPreserved:true,faceTextureLoaded:!!(this.faceMap.image as HTMLImageElement)?.width,transparentScreens:true,handGlassMetalFrames:0,handGlassIOR:1.46,phosphor:this.options.tone,screenOpacity:this.options.opacity,lowQuality:!this.renderer.shadowMap.enabled,cardRects:this.cardRects,displayRect:this.displayRect,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,drawCalls:this.renderer.info.render.calls,contextLost:this.renderer.getContext().isContextLost()};}
   context(){return this.contextExtension;}
   private lost=(event:Event)=>{event.preventDefault();this.onFailure();};
-  private restored=()=>{this.environment.dispose();this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.signature='';this.invalidate();this.onRestored();};
-  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.observer.disconnect();this.host.querySelector('#hand')!.removeEventListener('scroll',this.invalidate);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.shadowLight.shadow.dispose();this.environment.dispose();this.renderer.dispose();canvas.remove();}
+  private restored=()=>{this.environment.dispose();this.handStudio.dispose();this.handStudio=this.lightHandMetals();this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.signature='';this.invalidate();this.onRestored();};
+  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);cancelAnimationFrame(this.lightFrame);this.observer.disconnect();const hand=this.host.querySelector<HTMLElement>('#hand')!;hand.removeEventListener('scroll',this.invalidate);hand.removeEventListener('pointermove',this.point);hand.removeEventListener('pointerleave',this.unpoint);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.shadowLight.shadow.dispose();this.brushedFinish.dispose();this.handStudio.dispose();this.environment.dispose();this.renderer.dispose();canvas.remove();}
 }
