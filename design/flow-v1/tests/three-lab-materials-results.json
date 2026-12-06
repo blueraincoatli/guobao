@@ -76,8 +76,8 @@
     }
   },
   "diagnostics": {
-    "frame": 99,
-    "averageMs": 33.51888888888889,
+    "frame": 93,
+    "averageMs": 43.14777777777778,
     "calls": 669,
     "triangles": 1328109,
     "geometries": 96,

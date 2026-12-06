@@ -13,8 +13,8 @@
   ],
   "errors": [],
   "diagnostics": {
-    "frame": 140,
-    "averageMs": 41.69999999999982,
+    "frame": 143,
+    "averageMs": 58.34999999999991,
     "calls": 841,
     "triangles": 1338809,
     "geometries": 108,

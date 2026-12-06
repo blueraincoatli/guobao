@@ -10,6 +10,7 @@ type ConsoleOptions={tone:string;opacity:number;quality:string;reduced:boolean};
 /** 本席手牌专用视图。不接收对手私牌、牌库、规则对象或档案；像素锚点与DOM输入层共用。 */
 export class ConsoleRenderer {
   private renderer:THREE.WebGLRenderer;
+  private contextExtension:WEBGL_lose_context|null;
   private scene=new THREE.Scene();
   private camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,2000);
   private group=new THREE.Group();
@@ -39,6 +40,7 @@ export class ConsoleRenderer {
 
   constructor(private host:HTMLElement){
     this.renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+    this.contextExtension=this.renderer.getContext().getExtension('WEBGL_lose_context');
     this.renderer.setClearColor(0,0);this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.15;
     this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -49,8 +51,7 @@ export class ConsoleRenderer {
     light.shadow.mapSize.set(1024,512);light.shadow.camera.left=-900;light.shadow.camera.right=900;light.shadow.camera.top=350;light.shadow.camera.bottom=-350;light.shadow.camera.far=1600;light.shadow.normalBias=.25;
     this.scene.add(light);
     const fill=new THREE.DirectionalLight('#c9e0e5',.6);fill.position.set(400,-80,450);this.scene.add(fill);
-    const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);
-    this.environment=pmrem.fromScene(room,.06);this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.7;room.dispose();pmrem.dispose();
+    this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.7;
     this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.png',()=>{this.signature='';this.invalidate();});
     this.faceMap.colorSpace=THREE.SRGBColorSpace;this.faceMap.anisotropy=4;
     this.faceMaterial=this.material(new THREE.MeshStandardMaterial({map:this.faceMap,color:'#bfc3c1',metalness:.18,roughness:.83,emissiveMap:this.faceMap,emissive:'#ffffff',emissiveIntensity:.12}));
@@ -59,6 +60,7 @@ export class ConsoleRenderer {
     canvas.addEventListener('webglcontextlost',this.lost);canvas.addEventListener('webglcontextrestored',this.restored);
   }
   sync(cards:ConsoleCard[],options:ConsoleOptions){this.cards=cards;this.options=options;this.invalidate();}
+  private makeEnvironment(){const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer),environment=pmrem.fromScene(room,.06);room.dispose();pmrem.dispose();return environment;}
   private invalidate=()=>{if(!this.disposed&&!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=0;this.draw();});};
   private shape(w:number,h:number,c=7){
     const s=new THREE.Shape();s.moveTo(-w/2+c,-h/2);s.lineTo(w/2-c,-h/2);s.lineTo(w/2,-h/2+c);s.lineTo(w/2,h/2-c);s.lineTo(w/2-c,h/2);s.lineTo(-w/2+c,h/2);s.lineTo(-w/2,h/2-c);s.lineTo(-w/2,-h/2+c);s.closePath();return s;
@@ -175,7 +177,8 @@ export class ConsoleRenderer {
     const controlsState=[...this.host.querySelectorAll<HTMLButtonElement>('.lab-controls button,.lab-controls select')].map(node=>[node.id,node.hidden,node.disabled,this.rect(node,r)]);
     const signature=JSON.stringify({w,h,rects,left,right,display,controlsState,cards:this.cards.map(c=>[c.card.id,c.selected,c.wire]),options:this.options});
     if(signature===this.signature)return;this.signature=signature;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,this.options.quality==='low'?1:1.5));this.renderer.setSize(w,h,false);this.renderer.shadowMap.enabled=this.options.quality!=='low';
+    const low=this.options.quality==='low'||this.options.quality==='auto'&&w<760;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,low?1:1.5));this.renderer.setSize(w,h,false);this.renderer.shadowMap.enabled=!low;
     this.camera.left=0;this.camera.right=w;this.camera.top=0;this.camera.bottom=-h;this.camera.position.set(0,0,1000);this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();
     this.clear();this.cardRects=rects;this.displayRect=display;
     const stack=right.y>left.y+left.height*.5,controls=this.rect(this.host.querySelector('.lab-controls')!,r);
@@ -186,14 +189,14 @@ export class ConsoleRenderer {
     this.plate(tray.width,tray.height,2,tray.x+tray.width/2,-tray.y-tray.height/2,-5,this.black);
     this.screen(monitor.width,monitor.height,monitor.x+monitor.width/2,-monitor.y-monitor.height/2,4);
     this.host.querySelectorAll<HTMLButtonElement>('.lab-controls button,.lab-controls select').forEach(node=>{if(node.hidden)return;const b=this.rect(node,r);this.plate(b.width-2,b.height-2,3,b.x+b.width/2,-b.y-b.height/2,7,node.disabled?this.black:this.metal);});
-    // scissor与滚动托盘共用边界，窄屏第五张牌由原生横向滚动访问。
+    // 局部裁切平面与滚动托盘共用边界，窄屏第五张牌由原生横向滚动访问。
     const handBox=hand.getBoundingClientRect();this.clipPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),-(handBox.left-r.left-12)),new THREE.Plane(new THREE.Vector3(-1,0,0),handBox.right-r.left+1)];
     this.cards.forEach((card,i)=>{const rect=rects[i];if(rect&&rect.x+rect.width>hand.getBoundingClientRect().left-r.left&&rect.x<hand.getBoundingClientRect().right-r.left)this.handCard(card,rect);});
     this.renderer.render(this.scene,this.camera);
   }
-  audit(){return {backend:'three-mesh',...this.state,totalHandCards:this.cards.length,finalFasciaPreserved:true,faceTextureLoaded:!!(this.faceMap.image as HTMLImageElement)?.width,transparentScreens:true,phosphor:this.options.tone,screenOpacity:this.options.opacity,cardRects:this.cardRects,displayRect:this.displayRect,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,drawCalls:this.renderer.info.render.calls,contextLost:this.renderer.getContext().isContextLost()};}
-  context(){return this.renderer.getContext().getExtension('WEBGL_lose_context');}
+  audit(){return {backend:'three-mesh',...this.state,totalHandCards:this.cards.length,finalFasciaPreserved:true,faceTextureLoaded:!!(this.faceMap.image as HTMLImageElement)?.width,transparentScreens:true,phosphor:this.options.tone,screenOpacity:this.options.opacity,lowQuality:!this.renderer.shadowMap.enabled,cardRects:this.cardRects,displayRect:this.displayRect,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,drawCalls:this.renderer.info.render.calls,contextLost:this.renderer.getContext().isContextLost()};}
+  context(){return this.contextExtension;}
   private lost=(event:Event)=>{event.preventDefault();this.onFailure();};
-  private restored=()=>{this.signature='';this.invalidate();this.onRestored();};
+  private restored=()=>{this.environment.dispose();this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.signature='';this.invalidate();this.onRestored();};
   dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.observer.disconnect();this.host.querySelector('#hand')!.removeEventListener('scroll',this.invalidate);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.shadowLight.shadow.dispose();this.environment.dispose();this.renderer.dispose();canvas.remove();}
 }

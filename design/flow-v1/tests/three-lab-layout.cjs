@@ -21,6 +21,7 @@ function overlaps(a,b){
    if(width===1920)await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-wide.png'),fullPage:true});
   }
   await page.setViewportSize({width:1440,height:960});
+  const currentSpan=await page.evaluate(()=>ThreeLab.tileScreen(14).x-ThreeLab.tileScreen(10).x);assert(Math.abs(currentSpan-738.9315719908739*.9)<.02,'棋盘屏幕跨度应为上一交付的90%');
   const geometry=await page.evaluate(()=>ThreeLab.geometryAudit());assert(geometry.chassis.shellDepth<=.15);assert.equal(await page.evaluate(()=>ThreeLab.surfaceAudit().markings.frontPanels),0);assert.equal(geometry.depth,1.56);
   await page.locator('[data-hi="0"]').click();await page.evaluate(()=>ThreeLab.pick(6));
   const preview=await page.evaluate(()=>({lanes:ThreeLab.getPreview().lanes,base:ThreeLab.getView().lanes,scores:[...document.querySelectorAll('.lane-value')].map(e=>({row:+e.dataset.row,side:+e.dataset.side,value:+e.dataset.value,base:+e.dataset.base,text:e.querySelector('.lane-number').textContent,deltaHidden:e.querySelector('.lane-delta').hidden}))}));

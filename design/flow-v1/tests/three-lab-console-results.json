@@ -1,0 +1,128 @@
+{
+  "passed": true,
+  "checks": [
+    "3D手牌仍用原生按钮选取，预演/取消不改真实盘面",
+    "真实网格玻璃/金属仓/侧接口/绕背排线，接口数量等于真实等级，控制台保留指定外壳",
+    "墨绿/暖棕隔行屏与透明度切换不改规则状态",
+    "窄屏自动低画质、真实模型随原生手牌滚动/裁切且无横向溢出",
+    "20次跨局面重建后控制台纹理与几何不累积",
+    "独立控制台WebGL中断恢复，真实对局与手牌保持"
+  ],
+  "baseline": {
+    "backend": "three-mesh",
+    "cards": 5,
+    "ordinaryPorts": 7,
+    "servicePorts": 0,
+    "ribbonRuns": 15,
+    "bolts": 20,
+    "glassPanes": 11,
+    "totalHandCards": 5,
+    "finalFasciaPreserved": true,
+    "faceTextureLoaded": true,
+    "transparentScreens": true,
+    "phosphor": "green",
+    "screenOpacity": 0.86,
+    "lowQuality": false,
+    "cardRects": [
+      {
+        "x": 24,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 147.671875,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 271.34375,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 395.015625,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 518.6875,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      }
+    ],
+    "displayRect": {
+      "x": 885.03125,
+      "y": 44,
+      "width": 484.953125,
+      "height": 126
+    },
+    "geometries": 213,
+    "textures": 17,
+    "drawCalls": 363,
+    "contextLost": false
+  },
+  "after": {
+    "backend": "three-mesh",
+    "cards": 5,
+    "ordinaryPorts": 7,
+    "servicePorts": 0,
+    "ribbonRuns": 15,
+    "bolts": 20,
+    "glassPanes": 11,
+    "totalHandCards": 5,
+    "finalFasciaPreserved": true,
+    "faceTextureLoaded": true,
+    "transparentScreens": true,
+    "phosphor": "green",
+    "screenOpacity": 0.86,
+    "lowQuality": false,
+    "cardRects": [
+      {
+        "x": 24,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 147.671875,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 271.34375,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 395.015625,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      },
+      {
+        "x": 518.6875,
+        "y": 44,
+        "width": 103.671875,
+        "height": 145.140625
+      }
+    ],
+    "displayRect": {
+      "x": 885.03125,
+      "y": 44,
+      "width": 484.953125,
+      "height": 126
+    },
+    "geometries": 213,
+    "textures": 17,
+    "drawCalls": 363,
+    "contextLost": false
+  },
+  "errors": []
+}
