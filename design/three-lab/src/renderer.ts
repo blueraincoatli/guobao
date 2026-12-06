@@ -127,9 +127,10 @@ export class BoardRenderer {
   }
   private makeBoard() {
     const shell = chassisShape();
-    const body = this.geometry(new THREE.ExtrudeGeometry(shell, { depth: 1.46, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .075, bevelThickness: .06 })); body.rotateX(-Math.PI / 2);
+    // 外围只保留薄装配梁；每格的深舱独立承担纵深，不再包成整面箱体。
+    const body = this.geometry(new THREE.ExtrudeGeometry(shell, { depth: .12, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .075, bevelThickness: .035 })); body.rotateX(-Math.PI / 2);
     const platform = new THREE.Mesh(body, this.material(this.gunmetal.make('#242628', .77)));
-    platform.position.y = -1.50; platform.castShadow = platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
+    platform.position.y = -.16; platform.castShadow = platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
     const shape = new THREE.Shape(), w = .83, h = 1.04, bevel = .12;
     shape.moveTo(-w + bevel, -h); shape.lineTo(w - bevel, -h); shape.lineTo(w, -h + bevel); shape.lineTo(w, h - bevel); shape.lineTo(w - bevel, h); shape.lineTo(-w + bevel, h); shape.lineTo(-w, h - bevel); shape.lineTo(-w, -h + bevel); shape.closePath();
     const bay = new THREE.Path(); bay.moveTo(-.71, -.96); bay.lineTo(-.755, -.90); bay.lineTo(-.755, .90); bay.lineTo(-.71, .96); bay.lineTo(.71, .96); bay.lineTo(.755, .90); bay.lineTo(.755, -.90); bay.lineTo(.71, -.96); bay.closePath(); shape.holes.push(bay);
@@ -345,11 +346,18 @@ export class BoardRenderer {
     this.camera.aspect = aspect;
     if (this.inspection !== null) { const p = position(this.inspection); this.camera.position.copy(p).add(new THREE.Vector3(1.2, 2.15, 3.35)); p.y = -.45; this.camera.lookAt(p); }
     else {
-      const narrow=w<850||h>w*.9;let distance=Math.max(13.5,10.7/(.65*aspect));
-      for(let step=0;step<40;step++){
-        this.camera.position.set(0,distance*(narrow?.94:.76),distance*(narrow?.35:.65));this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
-        let fits=true;for(const x of [-5.48,5.48])for(const y of [-1.70,1.05])for(const z of [-4.0,4.0]){const p=new THREE.Vector3(x,y,z).project(this.camera);if(Math.abs(p.x)>.94||p.y>(narrow?.74:.81)||p.y<-.91)fits=false;}
-        if(fits)break;distance*=1.025;
+      const narrow=w<850||h>w*.9;
+      // 取景使用薄机架、真实舱底和两侧仪表的各自边界，不为已删除的前墙预留空间。
+      const bounds:THREE.Vector3[]=[];
+      for(const x of [-5.2,5.2])for(const z of [-3.83,3.83])bounds.push(new THREE.Vector3(x,-.25,z));
+      for(const x of [-4.48,4.48])for(const z of [-3.32,3.32])for(const y of [-1.56,.22])bounds.push(new THREE.Vector3(x,y,z));
+      for(const x of [-5.5,5.5])for(const z of [-2.28,0,2.28])bounds.push(new THREE.Vector3(x,.07,z));
+      let distance=10;
+      const header=Math.min(84,h*.2),scoreMargin=w<=760?23:48;
+      for(let step=0;step<90;step++){
+        this.camera.position.set(0,distance*(narrow?.94:.76),distance*(narrow?.35:.65));this.camera.lookAt(0,-.10,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
+        const fits=bounds.every(point=>{const p=point.clone().project(this.camera);return Math.abs(p.x)<1-scoreMargin*2/w&&p.y<1-header*2/h&&p.y>-.94;});
+        if(fits)break;distance*=1.015;
       }
     }
     this.camera.updateProjectionMatrix();
@@ -392,7 +400,7 @@ export class BoardRenderer {
   private restored = () => { if (this.disposed) return; this.paused = document.hidden; this.previousTime = 0; this.resize(); this.host.dispatchEvent(new Event('lab-restored')); };
   private visibility = () => { this.paused = document.hidden || this.renderer.getContext().isContextLost(); this.previousTime = 0; };
   tileScreen(ti: number) { const p = position(ti); p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }; }
-  laneScreen(row: number, side: number) { const p = position(row * 5 + 2); p.x = side === 0 ? -5.42 : 5.42; p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: Math.max(22, Math.min(innerWidth - 22, rect.left + (p.x + 1) * rect.width / 2)), y: rect.top + (1 - p.y) * rect.height / 2 }; }
+  laneScreen(row: number, side: number) { const p = position(row * 5 + 2); p.x = side === 0 ? -5.5 : 5.5; p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }; }
   geometryAudit() {
     const face=(this.tiles[0].face.geometry as THREE.PlaneGeometry).parameters;
     return { chassis:{...this.chassis.audit(),outlineSegments:((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).curves.length,bevelSize:(this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.options.bevelSize}, cardFace:{width:face.width,height:face.height,cellWidthRatio:face.width/1.82}, tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };

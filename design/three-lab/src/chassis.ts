@@ -9,7 +9,7 @@ export function chassisShape() {
   points.forEach(([x,y],i)=>i?hole.lineTo(x,y):hole.moveTo(x,y));hole.closePath();shape.holes.push(hole);return shape;
 }
 
-/** 外围有削角、分层下沿、护角和侧挂接线舱，所有环形结构继续保留中央开口。 */
+/** 薄装配梁、紧贴舱口的双层边沿、护角和侧挂接线舱；中央保持开口。 */
 export class ChassisDetails {
   readonly group=new THREE.Group();
   private geometries:THREE.BufferGeometry[]=[];
@@ -19,7 +19,7 @@ export class ChassisDetails {
     const material=<T extends THREE.Material>(m:T)=>{this.materials.push(m);return m;};
     const graphite=material(gunmetal.make('#202224',.82)),edge=material(gunmetal.make('#303234',.72));
     const skirt=new THREE.Mesh(geometry(new THREE.ExtrudeGeometry(chassisShape(),{depth:.08,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.035}).rotateX(-Math.PI/2)),edge);
-    skirt.scale.set(1.014,1,1.014);skirt.position.y=-1.6;skirt.castShadow=skirt.receiveShadow=true;this.group.add(skirt);
+    skirt.scale.set(1.006,1,1.006);skirt.position.y=-.27;skirt.castShadow=skirt.receiveShadow=true;this.group.add(skirt);
     const trim=new THREE.Mesh(geometry(new THREE.ExtrudeGeometry(chassisShape(),{depth:.035,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.023,bevelThickness:.015}).rotateX(-Math.PI/2)),graphite);
     trim.position.y=.015;trim.castShadow=trim.receiveShadow=true;this.group.add(trim);
     const bevelBox=(w:number,h:number,d:number)=>{

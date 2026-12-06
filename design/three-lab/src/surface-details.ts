@@ -19,16 +19,12 @@ export class SurfaceDetails {
     const worn=material(new THREE.MeshStandardMaterial({map:texture('rim-wear.png'),transparent:true,depthWrite:false,roughness:.86,metalness:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     const serials=material(new THREE.MeshStandardMaterial({map:texture('port-serials.png'),transparent:true,depthWrite:false,roughness:.95,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     const wearVariants=[.4,.6,.8].map(opacity=>{const m=material(worn.clone());m.opacity=opacity;return m;});
-    const panelShape=new THREE.Shape();panelShape.moveTo(-1.48,-.53);panelShape.lineTo(1.48,-.53);panelShape.lineTo(1.53,-.48);panelShape.lineTo(1.53,.48);panelShape.lineTo(1.48,.53);panelShape.lineTo(-1.48,.53);panelShape.lineTo(-1.53,.48);panelShape.lineTo(-1.53,-.48);panelShape.closePath();
-    const panelGeometry=geometry(new THREE.ExtrudeGeometry(panelShape,{depth:.022,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.01}));
-    const coating=material(gunmetal.make('#3a3c3e',.82));
-    const boltGeometry=geometry(new THREE.CylinderGeometry(.036,.04,.022,12).rotateX(Math.PI/2)),boltMaterial=material(gunmetal.make('#585a5c',.68));
-    for(const x of [-3.1,0,3.1]){
-      const panel=new THREE.Mesh(panelGeometry,coating);panel.position.set(x,-.78,3.87);panel.castShadow=panel.receiveShadow=true;this.group.add(panel);
-      for(const dx of [-1.38,1.38])for(const dy of [-.4,.4]){const bolt=new THREE.Mesh(boltGeometry,boltMaterial);bolt.position.set(x+dx,-.78+dy,3.914);bolt.castShadow=bolt.receiveShadow=true;this.group.add(bolt);}
-    }
-    const front=new THREE.Mesh(geometry(new THREE.PlaneGeometry(8.94,.98)),print);front.position.set(0,-.78,3.91);front.receiveShadow=true;this.group.add(front);
-    const sideBrush=new THREE.Mesh(geometry(new THREE.PlaneGeometry(.95,.95)),brush);sideBrush.rotation.y=Math.PI/2;sideBrush.position.set(4.96,-.8,2.34);this.group.add(sideBrush);
+    // 删除三块前立板、整幅BUS/03贴花和固定螺钉。只将技术印刷裁样留在后侧薄梁上。
+    const plate=new THREE.Mesh(geometry(new THREE.BoxGeometry(1.02,.018,.17)),material(gunmetal.make('#303234',.82)));plate.position.set(0,.064,-3.64);this.group.add(plate);
+    const printGeometry=geometry(new THREE.PlaneGeometry(.96,.14).rotateX(-Math.PI/2)),printUV=printGeometry.getAttribute('uv');
+    for(let i=0;i<printUV.count;i++)printUV.setXY(i,.35+printUV.getX(i)*.31,.45+printUV.getY(i)*.36);
+    const labelPrint=new THREE.Mesh(printGeometry,print);labelPrint.position.set(0,.075,-3.64);this.group.add(labelPrint);
+    const sideBrush=new THREE.Mesh(geometry(new THREE.PlaneGeometry(.40,.4)),brush);sideBrush.rotation.y=Math.PI/2;sideBrush.position.set(5.16,-.68,1.1);this.group.add(sideBrush);
     const wearGeometry=geometry(new THREE.ShapeGeometry(tileShape));
     const vertices=wearGeometry.getAttribute('position'),uv=wearGeometry.getAttribute('uv');for(let i=0;i<vertices.count;i++)uv.setXY(i,(vertices.getX(i)+.83)/1.66,(vertices.getY(i)+1.04)/2.08);wearGeometry.rotateX(-Math.PI/2);
     const plane=geometry(new THREE.PlaneGeometry(.44,.28).rotateX(-Math.PI/2));
@@ -43,6 +39,6 @@ export class SurfaceDetails {
       }
     }
   }
-  audit(){return {textures:this.textures.length,loaded:this.loaded,styles:['bold-sans','technical-microcopy','chinese-brush'],wear:['edge-chips','directional-scratches','fastener-oxidation'],portSerials:15};}
+  audit(){return {textures:this.textures.length,loaded:this.loaded,frontPanels:0,styles:['technical-microcopy','chinese-brush'],wear:['edge-chips','directional-scratches','fastener-oxidation'],portSerials:15};}
   dispose(){this.geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.textures.forEach(t=>t.dispose());}
 }
