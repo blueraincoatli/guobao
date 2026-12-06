@@ -19,6 +19,24 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('high');await page.locator('.lab-settings summary').click();await page.waitForTimeout(100);
   const warm=await page.evaluate(()=>ThreeLab.diagnostics());await page.evaluate(()=>ThreeLab.loseContext());await page.locator('#fallback').waitFor();await page.waitForTimeout(350);await page.locator('#restore-graphics').click();await page.waitForFunction(()=>document.getElementById('fallback').hidden);await page.waitForTimeout(150);
   assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),board);const recovered=await page.evaluate(()=>ThreeLab.diagnostics());assert(recovered.textures<=warm.textures+1);assert(recovered.geometries<=warm.geometries+1);assert.deepEqual(errors,[]);
-  const report={passed:true,checks:['1.56深舱与中性枪灰材质','6个透光保护罩与9个裸露元件模块','5张本地印刷/磨损贴花与15个端口编号','高/低画质材质与GTAO降级不改变公开盘面','后处理/透光材质上下文恢复与资源稳定','无Three/WebGL着色器错误'],surface,diagnostics:recovered,errors};fs.writeFileSync(path.join(__dirname,'three-lab-materials-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=replay:flyline');
+  await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.getPublicView().revision===ThreeLabReplays.find(r=>r.id==='flyline').motion.after.revision);
+  const clip=await page.evaluate(()=>{
+    const corners=Array.from({length:15},(_,i)=>ThreeLab.tileCorners(i)).flat(),xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
+    const x=Math.floor(Math.min(...xs))-12,y=Math.floor(Math.min(...ys))-12;
+    return {x,y,width:Math.ceil(Math.max(...xs))-x+12,height:Math.ceil(Math.max(...ys))-y+12};
+  });
+  await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-territory-light.png'),clip});
+  const audit=()=>page.evaluate(()=>ThreeLab.feedbackAudit().bayLighting);
+  const initial=await audit();assert(initial.visibleLamps>0&&initial.strength===.7);
+  await page.locator('.lab-settings summary').click();await page.locator('#glow').uncheck();
+  assert.equal((await audit()).visibleLamps,0);assert.equal((await audit()).strength,0);
+  await page.locator('#glow').check();await page.locator('#fx-strength').fill('40');await page.locator('#fx-strength').dispatchEvent('input');
+  assert.equal((await audit()).strength,.4);
+  await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>ThreeLab.diagnostics().lowQuality);
+  assert.deepEqual((await audit()).colors,initial.colors);assert.equal((await audit()).visibleLamps,initial.visibleLamps);
+  assert.deepEqual(errors,[]);
+  const report={passed:true,checks:['阵营光照亮已占领的空仓，强度、开关和窄屏低画质生效','1.56深舱与中性枪灰材质','6个透光保护罩与9个裸露元件模块','5张本地印刷/磨损贴花与15个端口编号','高/低画质材质与GTAO降级不改变公开盘面','后处理/透光材质上下文恢复与资源稳定','无Three/WebGL着色器错误'],surface,diagnostics:recovered,errors};fs.writeFileSync(path.join(__dirname,'three-lab-materials-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  }finally{await browser.close();await app.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

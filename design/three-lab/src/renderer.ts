@@ -8,6 +8,7 @@ import { CARD_FACE, CARD_BODY } from './board-layout';
 import { ChassisDetails, chassisShape } from './chassis';
 import { CircuitAccents } from './circuit-accents';
 import { InterfaceLevels } from './interface-levels';
+import { BayLighting } from './bay-lighting';
 import { LocalFeedback } from './local-feedback';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -72,6 +73,7 @@ export class BoardRenderer {
   private chassis: ChassisDetails;
   private circuitAccents: CircuitAccents;
   private interfaceLevels: InterfaceLevels;
+  private bayLighting=new BayLighting();
   private localFeedback=new LocalFeedback();
   private taskLight:THREE.SpotLight;
   onPick: (ti: number) => void = () => {};
@@ -98,6 +100,8 @@ export class BoardRenderer {
     this.serviceModules = new ServiceModules(this.gunmetal); this.scene.add(this.serviceModules.group);
     this.circuitAccents=new CircuitAccents();this.scene.add(this.circuitAccents.group);
     this.interfaceLevels=new InterfaceLevels(this.gunmetal);this.scene.add(this.interfaceLevels.group);
+    this.bayLighting.attach([...this.tiles.map(tile=>tile.plate),...this.roots,this.serviceModules.group,this.interfaceLevels.group]);
+    this.scene.add(this.bayLighting.lamps);
     this.renderer.transmissionResolutionScale = .5;
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera); this.composer.addPass(this.renderPass);
@@ -279,7 +283,7 @@ export class BoardRenderer {
   }
   sync(view: View, preview: Preview | null = null, legal: number[] = []) {
     this.latest = { view, preview, legal }; const board = preview?.board || view.board;
-    this.interfaceLevels.sync(board,this.reduced);
+    this.interfaceLevels.sync(board,this.reduced);this.bayLighting.sync(board);
     board.forEach((tile, ti) => {
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
       this.lockTargets[ti] = view.board[ti].card ? 1 : 0;
@@ -309,10 +313,10 @@ export class BoardRenderer {
   }
   options(quality: string, reduced: boolean, glow: boolean) {
     this.quality = quality; this.reduced = reduced; this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); this.tiles.forEach(t => t.card.position.y = .09); }
-    this.circuitAccents.lighting(glow,this.fxStrength);
+    this.circuitAccents.lighting(glow,this.fxStrength);this.bayLighting.lighting(glow,this.fxStrength);
     this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
   }
-  lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; this.circuitAccents.lighting(this.glow,strength); if (!particles) this.particles.clear(); }
+  lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; this.circuitAccents.lighting(this.glow,strength);this.bayLighting.lighting(this.glow,strength); if (!particles) this.particles.clear(); }
   lightPreset(preset:string){const cool=preset==='industrial';this.directional.color.set(cool?'#edf1f6':'#fff5e8');this.hemisphere.color.set('#e3e5e7');this.hemisphere.groundColor.set('#101112');this.scene.environmentIntensity=cool?1.3:1.45;}
   reset() { this.localFeedback.reset(); this.interfaceLevels.reset(); this.particles.clear();this.impacts.reset(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
   inspect(ti: number | null) { this.inspection = ti; this.resize(); }
@@ -398,13 +402,13 @@ export class BoardRenderer {
   }
   surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit(), circuitAccents:this.circuitAccents.audit() }; }
   interfaceAudit() { return this.interfaceLevels.audit(); }
-  feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),renderedCurves}; }
+  feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),bayLighting:this.bayLighting.audit(),renderedCurves}; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.localFeedback.audit().markedTiles.length, crossTileLinks:0,travelingDots:0, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   isContextLost(){return this.renderer.getContext().isContextLost();}
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.bayLighting.dispose();this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }
