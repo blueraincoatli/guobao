@@ -77,10 +77,10 @@
     }
   },
   "diagnostics": {
-    "frame": 92,
-    "averageMs": 89.2587111111111,
+    "frame": 91,
+    "averageMs": 93.12451685393259,
     "calls": 443,
-    "triangles": 1016157,
+    "triangles": 1016577,
     "geometries": 84,
     "textures": 26,
     "activeParticles": 0,

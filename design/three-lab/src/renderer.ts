@@ -101,7 +101,7 @@ export class BoardRenderer {
     this.circuitAccents=new CircuitAccents();this.scene.add(this.circuitAccents.group);
     this.interfaceLevels=new InterfaceLevels(this.gunmetal);this.scene.add(this.interfaceLevels.group);
     this.bayLighting.attach([...this.tiles.map(tile=>tile.plate),...this.roots,this.serviceModules.group,this.interfaceLevels.group]);
-    this.scene.add(this.bayLighting.lamps);
+    this.scene.add(this.bayLighting.panels);
     this.renderer.transmissionResolutionScale = .5;
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera); this.composer.addPass(this.renderPass);

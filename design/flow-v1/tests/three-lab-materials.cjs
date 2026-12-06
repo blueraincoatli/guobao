@@ -22,12 +22,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=replay:flyline');
   await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.getPublicView().revision===ThreeLabReplays.find(r=>r.id==='flyline').motion.after.revision);
-  const clip=await page.evaluate(()=>{
-    const corners=Array.from({length:15},(_,i)=>ThreeLab.tileCorners(i)).flat(),xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
+  const clipFor=tiles=>page.evaluate(indices=>{
+    const corners=indices.flatMap(i=>ThreeLab.tileCorners(i)),xs=corners.map(p=>p.x),ys=corners.map(p=>p.y);
     const x=Math.floor(Math.min(...xs))-12,y=Math.floor(Math.min(...ys))-12;
     return {x,y,width:Math.ceil(Math.max(...xs))-x+12,height:Math.ceil(Math.max(...ys))-y+12};
-  });
-  await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-territory-light.png'),clip});
+  },tiles);
+  await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-territory-light.png'),clip:await clipFor(Array.from({length:15},(_,i)=>i))});
+  await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-bay-uplight.png'),clip:await clipFor([7,8])});
   const audit=()=>page.evaluate(()=>ThreeLab.feedbackAudit().bayLighting);
   const initial=await audit();assert(initial.visibleLamps>0&&initial.strength===.7);
   await page.locator('.lab-settings summary').click();await page.locator('#glow').uncheck();
