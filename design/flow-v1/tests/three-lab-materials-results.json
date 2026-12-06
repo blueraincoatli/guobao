@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "checks": [
+    "1.56深舱与中性枪灰材质",
+    "6个透光保护罩与9个裸露元件模块",
+    "高/低画质材质与GTAO降级不改变公开盘面",
+    "后处理/透光材质上下文恢复与资源稳定",
+    "无Three/WebGL着色器错误"
+  ],
+  "surface": {
+    "finish": "neutral-gunmetal",
+    "depth": 1.56,
+    "metalColors": [
+      "323436",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "3c3e40",
+      "404244",
+      "404244",
+      "404244",
+      "505254",
+      "303234",
+      "424446",
+      "555759",
+      "424446",
+      "555759"
+    ],
+    "microTextures": 2,
+    "serviceModules": {
+      "modules": 15,
+      "coveredTiles": [
+        1,
+        4,
+        6,
+        9,
+        11,
+        13
+      ],
+      "bareModules": 9,
+      "transmission": 0.66,
+      "lowOpacity": 0.28
+    }
+  },
+  "diagnostics": {
+    "frame": 83,
+    "averageMs": 46.898765432098756,
+    "calls": 488,
+    "triangles": 1151245,
+    "geometries": 73,
+    "textures": 21,
+    "activeParticles": 0,
+    "activeEffects": 0,
+    "particleCapacity": 640,
+    "mechanicalInstances": 15,
+    "mechanicalDraws": 43,
+    "windupObjects": 0,
+    "lowQuality": false,
+    "ambientOcclusion": true,
+    "pixelRatio": 1
+  },
+  "errors": []
+}

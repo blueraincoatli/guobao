@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ParticlePool } from './particles';
 import { PublicEffects } from './effects';
 import { GunmetalMaterials } from './materials';
+import { ServiceModules } from './service-modules';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -65,6 +66,7 @@ export class BoardRenderer {
   private ao: GTAOPass;
   private renderPass: RenderPass;
   private outputPass: OutputPass;
+  private serviceModules: ServiceModules;
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
   onLayout: () => void = () => {};
@@ -84,6 +86,8 @@ export class BoardRenderer {
     this.scene.add(this.directional, this.flash, this.flow, this.particles.points,this.windup);
     const rimLight = new THREE.DirectionalLight('#e5ebf2', 1.7); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
     this.glowTexture = this.makeGlow(); this.makeBoard();
+    this.serviceModules = new ServiceModules(this.gunmetal); this.scene.add(this.serviceModules.group);
+    this.renderer.transmissionResolutionScale = .5;
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera); this.composer.addPass(this.renderPass);
     this.ao = new GTAOPass(this.scene, this.camera, 512, 512);
@@ -347,6 +351,7 @@ export class BoardRenderer {
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight), aspect = w / h;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isLow() ? 1 : this.quality === 'high' ? 2 : 1.5)); this.renderer.setSize(w, h, false);
     this.renderer.shadowMap.enabled = !this.isLow();
+    this.serviceModules.setLow(this.isLow());
     this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h);
     this.ao.setSize(Math.max(1, Math.round(w * this.renderer.getPixelRatio() * .65)), Math.max(1, Math.round(h * this.renderer.getPixelRatio() * .65)));
     this.camera.aspect = aspect;
@@ -400,11 +405,12 @@ export class BoardRenderer {
   geometryAudit() {
     return { tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
   }
+  surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit() }; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }
