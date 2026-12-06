@@ -42,7 +42,7 @@ export class ServiceModules {
       shape.moveTo(-w/2+c,-d/2); shape.lineTo(w/2-c,-d/2); shape.lineTo(w/2,-d/2+c); shape.lineTo(w/2,d/2-c); shape.lineTo(w/2-c,d/2); shape.lineTo(-w/2+c,d/2); shape.lineTo(-w/2,d/2-c); shape.lineTo(-w/2,-d/2+c); shape.closePath();
       return new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:b,bevelThickness:b}).rotateX(-Math.PI/2).translate(0,-h/2,0);
     };
-    this.glass=keep(new THREE.MeshPhysicalMaterial({ color:'#8b8f92', metalness:0, roughness:.32, transmission:.66, thickness:.025, ior:1.46, transparent:true, opacity:.82, clearcoat:.45, clearcoatRoughness:.32, envMapIntensity:1.4 }));
+    this.glass=keep(new THREE.MeshPhysicalMaterial({ color:'#6b7073', metalness:0, roughness:.24, transmission:.86, thickness:.025, ior:1.46, transparent:true, opacity:.68, clearcoat:.18, clearcoatRoughness:.32, envMapIntensity:.8 }));
     this.lowGlass=keep(new THREE.MeshStandardMaterial({ color:'#777b7e', metalness:.15, roughness:.45, transparent:true, opacity:.28, depthWrite:false }));
     const specs: Array<[string,THREE.BufferGeometry,THREE.Material]> = [
       ['substrate',bevelBox(.5,.018,.32,.004),graphite], ['edge',bevelBox(.56,.024,.38),frame],
@@ -60,6 +60,6 @@ export class ServiceModules {
     this.cover = this.group.children[this.group.children.length-1] as THREE.InstancedMesh;
   }
   setLow(low:boolean) { this.cover.material=low?this.lowGlass:this.glass; }
-  audit() { return { modules:15, coveredTiles:[...this.coveredTiles], bareModules:15-this.coveredTiles.length, transmission:this.glass.transmission, lowOpacity:this.lowGlass.opacity }; }
+  audit() { return { modules:15, parts:this.group.children.reduce((count,mesh)=>count+(mesh as THREE.InstancedMesh).count,0), coveredTiles:[...this.coveredTiles], bareModules:15-this.coveredTiles.length, transmission:this.glass.transmission, lowOpacity:this.lowGlass.opacity }; }
   dispose() { this.geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose()); }
 }
