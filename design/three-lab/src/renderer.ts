@@ -5,6 +5,7 @@ import { GunmetalMaterials } from './materials';
 import { ServiceModules } from './service-modules';
 import { SurfaceDetails } from './surface-details';
 import { CARD_FACE, CARD_BODY } from './board-layout';
+import { ChassisDetails, chassisShape } from './chassis';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -70,6 +71,7 @@ export class BoardRenderer {
   private outputPass: OutputPass;
   private serviceModules: ServiceModules;
   private surfaceDetails!: SurfaceDetails;
+  private chassis: ChassisDetails;
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
   onLayout: () => void = () => {};
@@ -89,6 +91,7 @@ export class BoardRenderer {
     this.scene.add(this.directional, this.flash, this.flow, this.particles.points,this.windup);
     const rimLight = new THREE.DirectionalLight('#e5ebf2', 1.7); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
     this.glowTexture = this.makeGlow(); this.makeBoard();
+    this.chassis=new ChassisDetails(this.gunmetal);this.scene.add(this.chassis.group);
     this.serviceModules = new ServiceModules(this.gunmetal); this.scene.add(this.serviceModules.group);
     this.renderer.transmissionResolutionScale = .5;
     this.composer = new EffectComposer(this.renderer);
@@ -118,11 +121,10 @@ export class BoardRenderer {
     const texture=new THREE.CubeTexture(faces);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;return texture;
   }
   private makeBoard() {
-    const shell = new THREE.Shape(); shell.moveTo(-4.86, -3.75); shell.lineTo(4.86, -3.75); shell.lineTo(4.86, 3.75); shell.lineTo(-4.86, 3.75); shell.closePath();
-    const opening = new THREE.Path(); opening.moveTo(-4.57, -3.46); opening.lineTo(-4.57, 3.46); opening.lineTo(4.57, 3.46); opening.lineTo(4.57, -3.46); opening.closePath(); shell.holes.push(opening);
-    const body = this.geometry(new THREE.ExtrudeGeometry(shell, { depth: BAY_DEPTH, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .035, bevelThickness: .025 })); body.rotateX(-Math.PI / 2);
+    const shell = chassisShape();
+    const body = this.geometry(new THREE.ExtrudeGeometry(shell, { depth: 1.46, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .075, bevelThickness: .06 })); body.rotateX(-Math.PI / 2);
     const platform = new THREE.Mesh(body, this.material(this.gunmetal.make('#323436', .77)));
-    platform.position.y = -BAY_DEPTH; platform.castShadow = platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
+    platform.position.y = -1.50; platform.castShadow = platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
     const shape = new THREE.Shape(), w = .83, h = 1.04, bevel = .12;
     shape.moveTo(-w + bevel, -h); shape.lineTo(w - bevel, -h); shape.lineTo(w, -h + bevel); shape.lineTo(w, h - bevel); shape.lineTo(w - bevel, h); shape.lineTo(-w + bevel, h); shape.lineTo(-w, h - bevel); shape.lineTo(-w, -h + bevel); shape.closePath();
     const bay = new THREE.Path(); bay.moveTo(-.71, -.96); bay.lineTo(-.755, -.90); bay.lineTo(-.755, .90); bay.lineTo(-.71, .96); bay.lineTo(.71, .96); bay.lineTo(.755, .90); bay.lineTo(.755, -.90); bay.lineTo(.71, -.96); bay.closePath(); shape.holes.push(bay);
@@ -365,7 +367,7 @@ export class BoardRenderer {
       const narrow=w<850||h>w*.9;let distance=Math.max(13.5,10.7/(.65*aspect));
       for(let step=0;step<40;step++){
         this.camera.position.set(0,distance*(narrow?.97:.85),distance*(narrow?.25:.53));this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
-        let fits=true;for(const x of [-5.35,5.35])for(const y of [-BAY_DEPTH-.05,1.05])for(const z of [-3.82,3.82]){const p=new THREE.Vector3(x,y,z).project(this.camera);if(Math.abs(p.x)>.94||p.y>(narrow?.74:.81)||p.y<-.91)fits=false;}
+        let fits=true;for(const x of [-5.48,5.48])for(const y of [-1.70,1.05])for(const z of [-4.0,4.0]){const p=new THREE.Vector3(x,y,z).project(this.camera);if(Math.abs(p.x)>.94||p.y>(narrow?.74:.81)||p.y<-.91)fits=false;}
         if(fits)break;distance*=1.025;
       }
     }
@@ -408,10 +410,10 @@ export class BoardRenderer {
   private restored = () => { if (this.disposed) return; this.paused = document.hidden; this.previousTime = 0; this.resize(); this.host.dispatchEvent(new Event('lab-restored')); };
   private visibility = () => { this.paused = document.hidden || this.renderer.getContext().isContextLost(); this.previousTime = 0; };
   tileScreen(ti: number) { const p = position(ti); p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }; }
-  laneScreen(row: number, side: number) { const p = position(row * 5 + 2); p.x = side === 0 ? -5.22 : 5.22; p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: Math.max(22, Math.min(innerWidth - 22, rect.left + (p.x + 1) * rect.width / 2)), y: rect.top + (1 - p.y) * rect.height / 2 }; }
+  laneScreen(row: number, side: number) { const p = position(row * 5 + 2); p.x = side === 0 ? -5.42 : 5.42; p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: Math.max(22, Math.min(innerWidth - 22, rect.left + (p.x + 1) * rect.width / 2)), y: rect.top + (1 - p.y) * rect.height / 2 }; }
   geometryAudit() {
     const face=(this.tiles[0].face.geometry as THREE.PlaneGeometry).parameters;
-    return { cardFace:{width:face.width,height:face.height,cellWidthRatio:face.width/1.82}, tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
+    return { chassis:{...this.chassis.audit(),outlineSegments:((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).curves.length,bevelSize:(this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.options.bevelSize}, cardFace:{width:face.width,height:face.height,cellWidthRatio:face.width/1.82}, tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
   }
   surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit() }; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
@@ -419,6 +421,6 @@ export class BoardRenderer {
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

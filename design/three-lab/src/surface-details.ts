@@ -24,11 +24,11 @@ export class SurfaceDetails {
     const coating=material(gunmetal.make('#3a3c3e',.82));
     const boltGeometry=geometry(new THREE.CylinderGeometry(.036,.04,.022,12).rotateX(Math.PI/2)),boltMaterial=material(gunmetal.make('#585a5c',.68));
     for(const x of [-3.1,0,3.1]){
-      const panel=new THREE.Mesh(panelGeometry,coating);panel.position.set(x,-.78,3.76);panel.castShadow=panel.receiveShadow=true;this.group.add(panel);
-      for(const dx of [-1.38,1.38])for(const dy of [-.4,.4]){const bolt=new THREE.Mesh(boltGeometry,boltMaterial);bolt.position.set(x+dx,-.78+dy,3.804);bolt.castShadow=bolt.receiveShadow=true;this.group.add(bolt);}
+      const panel=new THREE.Mesh(panelGeometry,coating);panel.position.set(x,-.78,3.87);panel.castShadow=panel.receiveShadow=true;this.group.add(panel);
+      for(const dx of [-1.38,1.38])for(const dy of [-.4,.4]){const bolt=new THREE.Mesh(boltGeometry,boltMaterial);bolt.position.set(x+dx,-.78+dy,3.914);bolt.castShadow=bolt.receiveShadow=true;this.group.add(bolt);}
     }
-    const front=new THREE.Mesh(geometry(new THREE.PlaneGeometry(8.94,.98)),print);front.position.set(0,-.78,3.8);front.receiveShadow=true;this.group.add(front);
-    const sideBrush=new THREE.Mesh(geometry(new THREE.PlaneGeometry(.95,.95)),brush);sideBrush.rotation.y=Math.PI/2;sideBrush.position.set(4.896,-.8,2.34);this.group.add(sideBrush);
+    const front=new THREE.Mesh(geometry(new THREE.PlaneGeometry(8.94,.98)),print);front.position.set(0,-.78,3.91);front.receiveShadow=true;this.group.add(front);
+    const sideBrush=new THREE.Mesh(geometry(new THREE.PlaneGeometry(.95,.95)),brush);sideBrush.rotation.y=Math.PI/2;sideBrush.position.set(4.96,-.8,2.34);this.group.add(sideBrush);
     const wearGeometry=geometry(new THREE.ShapeGeometry(tileShape));
     const vertices=wearGeometry.getAttribute('position'),uv=wearGeometry.getAttribute('uv');for(let i=0;i<vertices.count;i++)uv.setXY(i,(vertices.getX(i)+.83)/1.66,(vertices.getY(i)+1.04)/2.08);wearGeometry.rotateX(-Math.PI/2);
     const plane=geometry(new THREE.PlaneGeometry(.44,.28).rotateX(-Math.PI/2));
