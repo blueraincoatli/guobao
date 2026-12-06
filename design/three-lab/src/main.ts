@@ -31,7 +31,12 @@ function resetSelection() { selected = tile = -1; preview = null; mode = 'card';
 function paint() {
   const v = own(), lanes = preview?.lanes || v.lanes, playable = canAct();
   const inspector=el<HTMLDialogElement>('card-inspector');if(inspector.open&&inspector.dataset.snapshot!==v.id+':'+v.revision)inspector.close();
-  el('scores').innerHTML = lanes.map((lane, i) => '<b class="lane-value warm" data-row="' + i + '" data-side="0" aria-label="左方第' + (i + 1) + '路威力' + lane[0] + '">' + lane[0] + '</b><b class="lane-value cool" data-row="' + i + '" data-side="1" aria-label="右方第' + (i + 1) + '路威力' + lane[1] + '">' + lane[1] + '</b>').join('');
+  el('scores').innerHTML = '<svg class="score-spines" aria-hidden="true"><path/><path/></svg>' + lanes.map((lane, row) => lane.map((value, side) => {
+    const base=v.lanes[row][side],delta=value-base,comparison=value===lane[1-side]?'平分':value>lane[1-side]?'领先':'落后';
+    return '<b class="lane-value '+(side===0?'warm':'cool')+(value>lane[1-side]?' winning':'')+'" data-row="'+row+'" data-side="'+side+'" data-value="'+value+'" data-base="'+base+'" aria-label="'+(side===0?'左':'右')+'方第'+(row+1)+'路威力'+value+'，'+comparison+(delta?'，当前'+base+'，预演'+(delta>0?'增加':'减少')+Math.abs(delta):'')+'"><span class="lane-number">'+value+'</span><span class="lane-delta"'+(delta?'':' hidden')+'>'+base+'<span aria-hidden="true"> → </span>'+value+'</span><i class="lane-indicator" aria-hidden="true"></i></b>';
+  }).join('')).join('');
+  const phase=replay?'公开回放':v.phase==='ended'?'终局':preview?'预演':v.phase==='animating'?'结算中':v.lesson?'训练':v.turn===0?'你的回合':'电脑回合';
+  el('lab-phase').textContent=phase;el('lab').dataset.preview=String(!!preview);
   layoutScores();
   renderer.sync(publicView(), preview, legalTiles());
   paintFighters(publicView());
@@ -52,10 +57,27 @@ function paint() {
   else if (mode === 'ability') status.textContent = '选择绝技目标 · 占整回合，不抽牌';
   else if (mode === 'windup') status.textContent = '选择起势入口';
   else status.textContent = v.lesson?.prompt || '选牌，再点棋盘预演 · 再点当前格确认';
-  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : '';
+  el('hand-count').textContent=String(v.hand?.length||0).padStart(2,'0')+' / 05';
+  el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?'角色绝技':mode==='windup'?'起势':replay?'公开动作回放':'待选部件';
+  el('selected-stats').textContent=cid?'接口 '+E.cards[cid].rank+' / 威力 '+(wire?E.cards[cid].power-1:E.cards[cid].power):'';
+  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?'选择可用目标，预演绝技结果后确认。':mode==='windup'?'选择起势入口，预演后确认。':replay?replay.title:'选中左侧手牌，查看部件功能与作用范围。';
   if (!replay && v.phase === 'ended' && v.result && endingKey !== v.id) showEnding(v);
 }
-function layoutScores() { const rect = el('lab').getBoundingClientRect(); el('scores').querySelectorAll<HTMLElement>('[data-row]').forEach(node => { const p = renderer.laneScreen(Number(node.dataset.row), Number(node.dataset.side)); node.style.left = p.x - rect.left + 'px'; node.style.top = p.y - rect.top + 'px'; });layoutFeet(); }
+function layoutScores() {
+  const rect=el('lab').getBoundingClientRect(),anchors:[number,number][][]=[[],[]];
+  el('scores').querySelectorAll<HTMLElement>('[data-row]').forEach(node=>{
+    const row=Number(node.dataset.row),side=Number(node.dataset.side),p=renderer.laneScreen(row,side),x=p.x-rect.left,y=p.y-rect.top;
+    node.style.left=x+'px';node.style.top=y+'px';anchors[side][row]=[x,y];
+  });
+  // 只沿两侧仪表背面连接装配脊梁，不跨越任何棋格。
+  el('scores').querySelectorAll('path').forEach((path,side)=>{
+    const points=anchors[side];if(points.length!==3)return;
+    let d='M '+points.map(([x,y])=>x+' '+y).join(' L ');
+    points.forEach(([x,y],row)=>{const edge=renderer.tileScreen(row*5+(side===0?0:4)),next=renderer.tileScreen(row*5+(side===0?1:3)),rim=edge.x+(edge.x-next.x)*.68;d+=' M '+x+' '+y+' L '+(rim-rect.left)+' '+y;});
+    path.setAttribute('d',d);
+  });
+  layoutFeet();
+}
 function layoutFeet(){
   const feet:Record<string,number[][]>={linjin:[[14.16,96.16],[84.86,99.67]],baici:[[26.66,97.92],[76.76,92.77]],youzhun:[[19.43,98.24],[81.84,99.15]],lishan:[[21.78,98.70],[75.34,98.37]]};
   document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(figure=>{const image=figure.querySelector('img')!,points=feet[figure.dataset.fighter||'linjin'];if(!image.naturalWidth||!figure.clientWidth)return;const scale=Math.min(figure.clientWidth/image.naturalWidth,figure.clientHeight/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale,mirror=image.style.getPropertyValue('--facing')==='-1';
@@ -95,6 +117,7 @@ function paintFighters(view: View) {
   ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=window.FlowData.fighters.find(f=>f.id===view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
     if(image.getAttribute('src')!==fighter.art){image.onload=layoutFeet;image.src=fighter.art;}
     image.style.setProperty('--facing',String((side===0?1:-1)===facings[fighter.id]?1:-1));
+    el(side===0?'fighter-name-left':'fighter-name-right').textContent=fighter.name;
     figure.dataset.fighter=fighter.id;figure.style.setProperty('--recoil',(side===0?-5:5)+'px');figure.style.setProperty('--strike',(side===0?4:-4)+'px');let rig=figure.querySelector<HTMLElement>('.avatar-rig');if(!rig){rig=document.createElement('span');rig.className='avatar-rig';figure.appendChild(rig);}
     rig.innerHTML=installed[side].lanes.map(n=>'<i class="'+(n?'lit':'')+'" style="--installed:'+n+'"></i>').join('')+'<b class="'+(installed[side].cores?'lit':'')+'"></b>';
   });
@@ -137,6 +160,9 @@ async function init() {
   confirmButton.onclick = commit; cancelButton.onclick = () => { resetSelection(); paint(); };
   wireInput.onchange = () => { wire = wireInput.value; const old = tile; tile = -1; if (old >= 0) pick(old); else paint(); };
   scenarioInput.onchange = () => start(); el('restart').onclick = () => start();
+  const settings=el<HTMLDetailsElement>('lab-settings'),quickSettings=el('quick-settings');
+  quickSettings.onclick=()=>{settings.open=!settings.open;if(settings.open)settings.querySelector('summary')!.focus();};
+  settings.ontoggle=()=>quickSettings.setAttribute('aria-expanded',String(settings.open));
   ['fighter-left','fighter-right'].forEach(id=>el(id).onchange=()=>start('ai'));
   el('ending-again').onclick=()=>start('ai');el('ending-skip').onclick=()=>{document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>delete f.dataset.finale);};
   el('inspect').onclick = () => { inspecting = !inspecting; renderer.inspect(inspecting ? (tile >= 0 ? tile : 12) : null); document.body.classList.toggle('inspecting', inspecting); el('inspect').textContent = inspecting ? '返回全盘' : '近看接口'; };
@@ -154,7 +180,7 @@ async function init() {
   });
   matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', options);
   diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 500);
-  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5; } };
+  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5; } };
   const query = new URLSearchParams(location.search).get('scenario'); if (query && ['wiring', 'counter', 'recycle', 'ai'].includes(query)) scenarioInput.value = query;
   options(); start();
 }

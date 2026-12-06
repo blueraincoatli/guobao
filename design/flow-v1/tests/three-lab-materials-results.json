@@ -57,8 +57,8 @@
     "markings": {
       "textures": 5,
       "loaded": 5,
+      "frontPanels": 0,
       "styles": [
-        "bold-sans",
         "technical-microcopy",
         "chinese-brush"
       ],
@@ -76,12 +76,12 @@
     }
   },
   "diagnostics": {
-    "frame": 93,
-    "averageMs": 38.70111111111111,
-    "calls": 714,
-    "triangles": 1330837,
-    "geometries": 99,
-    "textures": 28,
+    "frame": 99,
+    "averageMs": 33.51888888888889,
+    "calls": 669,
+    "triangles": 1328109,
+    "geometries": 96,
+    "textures": 27,
     "activeParticles": 0,
     "activeEffects": 0,
     "particleCapacity": 640,
