@@ -7,7 +7,7 @@
     "空仓按真实等级显示0至3个分离的实体插座，占用格收起插座",
     "重开按新公开状态重建机构"
   ],
-  "previewMaximum": 2,
+  "previewMaximum": 3,
   "threeLevelReplay": "flyline",
   "errors": []
 }
