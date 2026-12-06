@@ -12,15 +12,17 @@
   "errors": [],
   "diagnostics": {
     "frame": 122,
-    "averageMs": 16.549999999999955,
+    "averageMs": 16.649999999999864,
     "calls": 162,
     "triangles": 147568,
-    "geometries": 43,
-    "textures": 7,
+    "geometries": 47,
+    "textures": 11,
     "activeParticles": 0,
+    "activeEffects": 0,
     "particleCapacity": 640,
     "mechanicalInstances": 15,
     "mechanicalDraws": 27,
+    "windupObjects": 0,
     "lowQuality": false,
     "pixelRatio": 1
   }

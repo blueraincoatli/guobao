@@ -116,6 +116,7 @@ function options() {
   document.body.classList.toggle('reduce-motion', isReduced());
   renderer.options(el<HTMLSelectElement>('quality').value, isReduced(), el<HTMLInputElement>('glow').checked);
   renderer.lighting(Number(el<HTMLInputElement>('exposure').value) / 100, Number(el<HTMLInputElement>('fx-strength').value) / 100, el<HTMLInputElement>('particles').checked);
+  const background=el<HTMLSelectElement>('background').value;document.body.dataset.background=background;renderer.lightPreset(background);
   el('performance').hidden = !el<HTMLInputElement>('diagnostics').checked;
 }
 function fallback(message: string) { el('fallback-message').textContent = message; el('fallback').hidden = false;el('restore-graphics').hidden=!renderer; }
@@ -131,7 +132,7 @@ async function init() {
   ['fighter-left','fighter-right'].forEach(id=>el(id).onchange=()=>start('ai'));
   el('ending-again').onclick=()=>start('ai');el('ending-skip').onclick=()=>{document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>delete f.dataset.finale);};
   el('inspect').onclick = () => { inspecting = !inspecting; renderer.inspect(inspecting ? (tile >= 0 ? tile : 12) : null); document.body.classList.toggle('inspecting', inspecting); el('inspect').textContent = inspecting ? '返回全盘' : '近看接口'; };
-  ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles'].forEach(id => el(id).onchange = options);
+  ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles','background'].forEach(id => el(id).onchange = options);
   ['exposure', 'fx-strength'].forEach(id => el(id).oninput = options);
   el('ability').onclick = () => { resetSelection(); mode = 'ability'; paint(); }; el('windup').onclick = () => { resetSelection(); mode = 'windup'; paint(); };
   el('pass').onclick = () => { if (confirm('轮空本回合？双方连续轮空将结算。')) perform({ type: 'pass' }); };

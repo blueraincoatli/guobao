@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ParticlePool } from './particles';
+import { PublicEffects } from './effects';
 import type { Card, Motion, Preview, Tile, View } from './types';
 
 const warm = new THREE.Color('#efad59'), cool = new THREE.Color('#79d9f0'), neutral = new THREE.Color('#3d545b');
@@ -40,6 +41,8 @@ export class BoardRenderer {
   private contextExtension: WEBGL_lose_context | null;
   private inspection: number | null = null;
   private locks!: THREE.InstancedMesh;
+  private lockEtch!:THREE.InstancedMesh;
+  private lockBolts!:THREE.InstancedMesh;
   private lockProgress = new Float32Array(15);
   private lockTargets = new Uint8Array(15);
   private fxStrength = .7;
@@ -47,6 +50,10 @@ export class BoardRenderer {
   private pulsing = new Map<number, number>();
   private windup = new THREE.Group();
   private windupKey = '';
+  private impacts:PublicEffects;
+  private activeEffects=0;
+  private hemisphere:THREE.HemisphereLight;
+  private environment:THREE.CubeTexture;
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
   onLayout: () => void = () => {};
@@ -57,7 +64,9 @@ export class BoardRenderer {
     this.renderer.setClearColor(0x000000, 0); this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.2;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.host.appendChild(this.renderer.domElement);
-    this.scene.add(new THREE.HemisphereLight('#b8ddf5', '#2e2119', 2.8));
+    this.impacts=new PublicEffects(cards,(canvas,texture,tile)=>this.drawCard({canvas,texture},tile));this.scene.add(this.impacts.group);
+    this.hemisphere=new THREE.HemisphereLight('#b8ddf5', '#2e2119', 2.8);this.scene.add(this.hemisphere);
+    this.environment=this.makeEnvironment();this.scene.environment=this.environment;this.scene.environmentIntensity=.55;
     this.directional = new THREE.DirectionalLight('#ffdfb7', 4.2); this.directional.position.set(-4, 9, 4);
     this.directional.castShadow = true; this.directional.shadow.mapSize.set(1024, 1024); this.directional.shadow.camera.left = -7; this.directional.shadow.camera.right = 7;
     this.directional.shadow.camera.top = 7; this.directional.shadow.camera.bottom = -7; this.directional.shadow.bias = -.001;
@@ -77,6 +86,11 @@ export class BoardRenderer {
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64; const ctx = canvas.getContext('2d')!;
     const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff99'); g.addColorStop(.25, '#ffffff44'); g.addColorStop(1, '#ffffff00'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(canvas);
+  }
+  private makeEnvironment(){
+    const faces=Array.from({length:6},(_,i)=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d')!,g=ctx.createLinearGradient(0,0,0,128);g.addColorStop(0,i===3?'#05090d':'#26373e');g.addColorStop(1,'#03070c');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+      if(i!==3){ctx.fillStyle=i===0?'#a98e6b':i===1?'#668f9f':'#a4aeb1';ctx.fillRect(i===0?10:68,10,i===2?48:26,90);ctx.fillStyle='#34444d';ctx.fillRect(12,104,104,10);}return canvas;});
+    const texture=new THREE.CubeTexture(faces);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;return texture;
   }
   private makeBoard() {
     const shell = new THREE.Shape(); shell.moveTo(-4.86, -3.75); shell.lineTo(4.86, -3.75); shell.lineTo(4.86, 3.75); shell.lineTo(-4.86, 3.75); shell.closePath();
@@ -115,8 +129,13 @@ export class BoardRenderer {
       tube.rotation.z = Math.PI / 2; tube.position.set(0, .03, (r - 1) * 2.28 + 1.14); this.scene.add(tube); this.roots.push(tube);
     }
     this.makeMechanics();
-    const lockGeometry = this.geometry(new THREE.BoxGeometry(.18, .08, .28)), lockMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#91a2a7', metalness: .9, roughness: .26 }));
-    this.locks = new THREE.InstancedMesh(lockGeometry, lockMaterial, 60); this.locks.castShadow = true; this.scene.add(this.locks); this.updateLocks(0);
+    const lockShape=new THREE.Shape();lockShape.moveTo(-.065,-.14);lockShape.lineTo(.065,-.14);lockShape.lineTo(.09,-.115);lockShape.lineTo(.09,.115);lockShape.lineTo(.065,.14);lockShape.lineTo(-.065,.14);lockShape.lineTo(-.09,.115);lockShape.lineTo(-.09,-.115);lockShape.closePath();
+    const lockGeometry=this.geometry(new THREE.ExtrudeGeometry(lockShape,{depth:.045,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.008,bevelThickness:.005}));lockGeometry.rotateX(-Math.PI/2);
+    const lockMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#81949b', metalness: .88, roughness: .3 }));
+    this.locks = new THREE.InstancedMesh(lockGeometry, lockMaterial, 60); this.locks.castShadow = true;
+    this.lockEtch=new THREE.InstancedMesh(this.geometry(new THREE.BoxGeometry(.11,.003,.014)),this.material(new THREE.MeshBasicMaterial({color:'#0a1720'})),60);
+    this.lockBolts=new THREE.InstancedMesh(this.geometry(new THREE.CylinderGeometry(.017,.018,.008,6)),this.material(new THREE.MeshStandardMaterial({color:'#c6a46b',metalness:.8,roughness:.32})),120);
+    this.scene.add(this.locks,this.lockEtch,this.lockBolts); this.updateLocks(0);
   }
   private makeMechanics() {
     /* 同一套实体机械嵌入每块底座；按零件实例化，不按格子增加绘制批次。 */
@@ -188,7 +207,7 @@ export class BoardRenderer {
       this.scene.add(mesh); this.roots.push(mesh); this.mechanicalDraws++;
     });
   }
-  private drawCard(node: TileNode, tile: Tile) {
+  private drawCard(node: Pick<TileNode,'canvas'|'texture'>, tile: Tile) {
     const card = tile.card!, data = this.cards[card.cid], ctx = node.canvas.getContext('2d')!;
     const color = card.owner === 0 ? '#eab775' : '#8bd9ed'; ctx.clearRect(0, 0, 384, 538);
     ctx.fillStyle = '#11232d'; ctx.fillRect(0, 0, 384, 538); ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.strokeRect(5, 5, 374, 528);
@@ -243,6 +262,7 @@ export class BoardRenderer {
     });
   }
   motion(motion: Motion) {
+    if(!this.reduced)this.impacts.emit(motion,this.isLow());
     const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
     const low = this.isLow(), base = this.reduced || !this.particlesEnabled ? 0 : Math.round((low ? 10 : 28) * this.fxStrength);
     motion.before.board.forEach((tile, ti) => {
@@ -262,7 +282,8 @@ export class BoardRenderer {
     this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
   }
   lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; if (!particles) this.particles.clear(); }
-  reset() { this.particles.clear(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
+  lightPreset(preset:string){const cool=preset==='industrial';this.directional.color.set(cool?'#d2e6f3':'#ffdfb7');this.hemisphere.color.set(cool?'#9abbd5':'#b8ddf5');this.hemisphere.groundColor.set(cool?'#182f38':'#2e2119');this.scene.environmentIntensity=cool?.42:.55;}
+  reset() { this.particles.clear();this.impacts.reset(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
   inspect(ti: number | null) { this.inspection = ti; this.resize(); }
   private isLow() { return this.quality === 'low' || this.quality === 'auto' && this.host.clientWidth < 760; }
   private resize() {
@@ -284,7 +305,7 @@ export class BoardRenderer {
     this.pulsing.forEach((start, ti) => { const p = Math.min(1, (now - start) / 800), material = this.tiles[ti].ring.material as THREE.MeshStandardMaterial; material.emissiveIntensity = this.tiles[ti].ring.userData.baseEmission + (this.reduced ? 0 : Math.sin(p * Math.PI) * 2 * this.fxStrength); if (p === 1) this.pulsing.delete(ti); });
     this.updateLocks(dt);
     this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 * this.fxStrength : 0;
-    this.active = this.particles.update(this.reduced ? 10 : dt); this.renderer.render(this.scene, this.camera); this.frame++;
+    this.active = this.particles.update(this.reduced ? 10 : dt);this.activeEffects=this.impacts.update(now,this.reduced,this.glow,this.fxStrength); this.renderer.render(this.scene, this.camera); this.frame++;
   };
   private updateLocks(dt: number) {
     const matrix = new THREE.Matrix4();
@@ -293,9 +314,9 @@ export class BoardRenderer {
       const target = waiting ? 0 : this.lockTargets[ti];
       this.lockProgress[ti] = this.reduced ? target : THREE.MathUtils.damp(this.lockProgress[ti], target, 14, dt);
       const p = position(ti);
-      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66; matrix.makeTranslation(p.x + side * (.76 - this.lockProgress[ti] * .1), .095, p.z + z); this.locks.setMatrixAt(ti * 4 + n, matrix); }
+      for (let n = 0; n < 4; n++) { const side = n < 2 ? -1 : 1, z = n % 2 ? .66 : -.66,x=p.x+side*(.76-this.lockProgress[ti]*.1);matrix.makeTranslation(x,.085,p.z+z);this.locks.setMatrixAt(ti*4+n,matrix);matrix.makeTranslation(x,.138,p.z+z);this.lockEtch.setMatrixAt(ti*4+n,matrix);for(let b=0;b<2;b++){matrix.makeTranslation(x,.139,p.z+z+(b===0?-.09:.09));this.lockBolts.setMatrixAt((ti*4+n)*2+b,matrix);} }
     }
-    this.locks.instanceMatrix.needsUpdate = true;
+    this.locks.instanceMatrix.needsUpdate = true;this.lockEtch.instanceMatrix.needsUpdate=true;this.lockBolts.instanceMatrix.needsUpdate=true;
   }
   private pointer = (event: PointerEvent) => {
     if (event.button !== 0 || this.paused) return; const rect = this.renderer.domElement.getBoundingClientRect();
@@ -310,11 +331,11 @@ export class BoardRenderer {
   geometryAudit() {
     return { tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
   }
-  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
+  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.rebuildFlow([]);this.rebuildWindup([]); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }
