@@ -37,6 +37,7 @@ export class ConsoleRenderer {
   private joints:{glass:THREE.Mesh;housing:THREE.Group;front:THREE.Mesh;back:THREE.Mesh}[]=[];
   private inspectionLight=new THREE.PointLight('#ffe5bc',0,126,2);
   private disposed=false;
+  private selectionStrip=this.material(new THREE.MeshBasicMaterial({color:'#ffd28a',toneMapped:false}));
   private selectedLight=new THREE.PointLight('#91dcac',0,170,1.8);
   private state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0,inspectionWindows:0,housingLayers:0};
   private cardRects:Box[]=[];
@@ -307,12 +308,12 @@ export class ConsoleRenderer {
     }return canvas;
   }
   private handCard(item:ConsoleCard,rect:Box){
-    const {width:w,height:h}=rect,root=new THREE.Group();root.position.set(rect.x+w/2,-rect.y-h/2+(item.selected?4:0),12+(item.selected?5:0));this.group.add(root);
+    const {width:w,height:h}=rect,root=new THREE.Group();root.position.set(rect.x+w/2,-rect.y-h/2,12+(item.selected?5:0));this.group.add(root);
     const glass=w-4,glassY=h/2-glass/2;
     this.imagePlane(this.art(item),glass-2,glass-2,0,glassY,1.5,root);
     const pane=this.displayGlass(glass,glassY,root);
     this.cartridge(item,w,h,root,pane,glassY-glass/2);
-    if(item.selected){this.selectedLight.position.set(root.position.x,root.position.y,65);this.selectedLight.intensity=1800;}
+    if(item.selected){this.box(w*.42,2,1,0,-h/2-2,0,this.selectionStrip,root);this.selectedLight.position.set(root.position.x,root.position.y,65);this.selectedLight.intensity=1800;}
     root.traverse(node=>{if(!(node instanceof THREE.Mesh))return;const original=node.material as THREE.Material;let material=this.clippedMaterials.get(original);if(!material){material=original.clone();material.clippingPlanes=this.clipPlanes;material.clipShadows=false;this.clippedMaterials.set(original,material);this.temporaryMaterials.push(material);}node.material=material;});
     this.state.cards++;
   }
@@ -348,7 +349,10 @@ export class ConsoleRenderer {
     this.camera.left=0;this.camera.right=w;this.camera.top=0;this.camera.bottom=-h;this.camera.position.set(0,0,1000);this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();
     this.clear();this.cardRects=rects;this.displayRect=display;
     const stack=right.y>left.y+left.height*.5,controls=this.rect(this.host.querySelector('.lab-controls')!,r);
-    const tray={x:left.x+17,y:left.y+37,width:(stack?left.width-35:Math.min(left.width-35,w*.565-17)),height:left.height-65};
+    const handArea=this.rect(hand,r);
+    const trayTop=Math.min(left.y+37,handArea.y-3);
+    const trayBottom=Math.min(left.y+left.height-8,Math.max(left.y+left.height-28,handArea.y+handArea.height+4));
+    const tray={x:left.x+17,y:trayTop,width:(stack?left.width-35:Math.min(left.width-35,w*.565-17)),height:trayBottom-trayTop};
     const monitor={x:display.x-4,y:display.y-4,width:display.width+8,height:Math.max(display.y+display.height,controls.y+controls.height)-display.y+8};
     if(stack){this.fascia(left,[tray],[0,.58]);this.fascia(right,[monitor],[.62,1]);}
     else this.fascia({x:0,y:0,width:w,height:h},[tray,monitor],[0,1]);

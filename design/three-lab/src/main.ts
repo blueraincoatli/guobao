@@ -117,7 +117,14 @@ function commit() {
 }
 function select(hi: number) {
   if (!canAct() || !Number.isInteger(hi) || hi < 0 || hi >= own().hand!.length) return false;
-  resetSelection(); selected = hi; paint(); el('viewport').focus({preventScroll:true}); return true;
+  resetSelection(); selected = hi; paint();
+  const button=hand.querySelector<HTMLElement>('.is-selected');
+  if(button){
+    const tray=hand.getBoundingClientRect(),card=button.getBoundingClientRect();
+    if(card.left<tray.left)hand.scrollLeft+=card.left-tray.left;
+    else if(card.right>tray.right)hand.scrollLeft+=card.right-tray.right;
+  }
+  el('viewport').focus({preventScroll:true}); return true;
 }
 function paintFighters(view: View) {
   const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1};
