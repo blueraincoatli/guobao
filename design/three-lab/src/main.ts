@@ -145,7 +145,13 @@ function showEnding(view: View) {
   endingKey=view.id;const finale=window.GuobaoPresentation.finale(view),panel=el('ending');panel.hidden=false;panel.dataset.variant=String(finale.variant);el('ending-score').textContent=view.result!.total.join(' : ');el('ending-title').textContent=view.result!.winner<0?'不分胜负':view.result!.winner===0?'左方胜出':'右方胜出';
   document.querySelectorAll<HTMLElement>('.lab-fighter').forEach((f,i)=>f.dataset.finale=finale.poses[i]);
 }
+function inspectBay(ti:number|null){
+  inspecting=ti!==null;renderer.inspect(ti);
+  document.body.classList.toggle('inspecting',inspecting);
+  el('inspect').textContent=inspecting?'返回全盘':'近看接口';
+}
 function start(scenario = scenarioInput.value) {
+  if(inspecting)inspectBay(null);
   generation++; clearTimeout(timer); renderer.reset(); resetSelection();
   reactionTimers.forEach(clearTimeout);reactionTimers=[];endingKey='';el('ending').hidden=true;document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>{delete f.dataset.action;delete f.dataset.finale;});
   replay = null; replayView = null;
@@ -185,7 +191,13 @@ async function init() {
   settings.ontoggle=()=>quickSettings.setAttribute('aria-expanded',String(settings.open));
   ['fighter-left','fighter-right'].forEach(id=>el(id).onchange=()=>start('ai'));
   el('ending-again').onclick=()=>start('ai');el('ending-skip').onclick=()=>{document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>delete f.dataset.finale);};
-  el('inspect').onclick = () => { inspecting = !inspecting; renderer.inspect(inspecting ? (tile >= 0 ? tile : 12) : null); document.body.classList.toggle('inspecting', inspecting); el('inspect').textContent = inspecting ? '返回全盘' : '近看接口'; };
+  el('inspect').onclick = () => {
+    if(inspecting){inspectBay(null);return;}
+    const board=preview?.board??publicView().board;
+    let best=12,level=0;
+    board.forEach((cell,i)=>{if(!cell.card&&cell.pawns>level){best=i;level=cell.pawns;}});
+    inspectBay(tile>=0?tile:best);
+  };
   ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles','background','screen-tone','screen-opacity'].forEach(id => el(id).onchange = options);
   ['exposure', 'fx-strength','screen-opacity'].forEach(id => el(id).oninput = options);
   el('ability').onclick = () => { resetSelection(); mode = 'ability'; paint(); }; el('windup').onclick = () => { resetSelection(); mode = 'windup'; paint(); };
@@ -201,8 +213,11 @@ async function init() {
   matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', options);
   diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 500);
   window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), consoleAudit: () => consoleRenderer.audit(), loseConsoleContext: () => consoleRenderer.context()?.loseContext(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5 && consoleRenderer.audit().faceTextureLoaded && consoleRenderer.audit().glassPanes > 0; } };
-  const query = new URLSearchParams(location.search).get('scenario'); if (query && ['wiring', 'counter', 'recycle', 'ai'].includes(query)) scenarioInput.value = query;
-  options(); start();
+  const params=new URLSearchParams(location.search),scenario=params.get('scenario');
+  if(scenario&&[...scenarioInput.options].some(option=>option.value===scenario))scenarioInput.value=scenario;
+  options();start();
+  const bay=params.get('bay');
+  if(bay!==null&&/^(?:[0-9]|1[0-4])$/.test(bay))inspectBay(Number(bay));
 }
 window.addEventListener('pagehide', () => { generation++; clearTimeout(timer); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); renderer?.dispose();consoleRenderer?.dispose(); });
 init().catch(error => fallback(error.message || '此设备暂不能创建WebGL2画面，请使用正式入口。'));

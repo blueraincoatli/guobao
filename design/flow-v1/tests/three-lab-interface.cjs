@@ -26,6 +26,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const reduced=await page.evaluate(()=>ThreeLab.interfaceAudit());assert(reduced.progress.every((p,i)=>p===(reduced.levels[Math.floor(i/3)]>i%3?1:0)));await page.evaluate(()=>ThreeLab.cancel());assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getView().board)),original);checks.push('减少动态直接呈现各等级最终形态');
   const replay=await page.evaluate(()=>ThreeLabReplays.find(r=>r.motion.after.board.some(t=>t.pawns===3))?.id);assert(replay,'真实公开回放应覆盖3级接口');await page.evaluate(id=>ThreeLab.start('replay:'+id),replay);await page.waitForTimeout(450);await settled();assert((await page.evaluate(()=>ThreeLab.interfaceAudit().levels)).includes(3));await checkSockets();await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-multi-sockets.png')});assert.deepEqual([...seen].sort(),[0,1,2,3]);checks.push('空仓按真实等级显示0至3个分离的实体插座，占用格收起插座');
   await page.evaluate(()=>ThreeLab.start('wiring'));const reset=await page.evaluate(()=>ThreeLab.interfaceAudit());assert.deepEqual(reset.levels,await page.evaluate(()=>ThreeLab.getView().board.map(t=>t.pawns)));assert(reset.progress.every((p,i)=>p===(reset.levels[Math.floor(i/3)]>i%3?1:0)));checks.push('重开按新公开状态重建机构');
+  await page.goto('http://127.0.0.1:'+a.port+'/three-lab/index.html?scenario=replay:flyline&bay=1');
+  await page.waitForFunction(()=>window.ThreeLab?.ready&&document.body.classList.contains('inspecting')&&ThreeLab.interfaceAudit().sockets[1].length===3);
+  await page.locator('.lab-settings summary').click();await page.locator('#inspect').click();
+  assert.equal(await page.evaluate(()=>document.body.classList.contains('inspecting')),false);
+  checks.push('直达斜向飞线回放第一排第二格的三接口近景，可返回全盘');
   assert.deepEqual(errors,[]);const report={passed:true,checks,previewMaximum:candidate.max,threeLevelReplay:replay,errors};fs.writeFileSync(path.join(__dirname,'three-lab-interface-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  }finally{await browser.close();await app.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
