@@ -1,0 +1,255 @@
+import * as THREE from 'three';
+import { ParticlePool } from './particles';
+import type { Card, Motion, Preview, Tile, View } from './types';
+
+const warm = new THREE.Color('#efad59'), cool = new THREE.Color('#79d9f0'), neutral = new THREE.Color('#3d545b');
+const position = (ti: number) => new THREE.Vector3((ti % 5 - 2) * 1.82, .12, (Math.floor(ti / 5) - 1) * 2.28);
+type TileNode = { plate: THREE.Mesh; rim: THREE.LineSegments; ring: THREE.Mesh; glow: THREE.Sprite; pips: THREE.Mesh[]; card: THREE.Group; face: THREE.Mesh; canvas: HTMLCanvasElement; texture: THREE.CanvasTexture; key: string };
+
+export class BoardRenderer {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(36, 1, .1, 80);
+  private tiles: TileNode[] = [];
+  private roots: THREE.Object3D[] = [];
+  private raycaster = new THREE.Raycaster();
+  private pickables: THREE.Object3D[] = [];
+  private flow = new THREE.Group();
+  private particles = new ParticlePool(640);
+  private energy: Array<{ curve: THREE.QuadraticBezierCurve3; dot: THREE.Mesh }> = [];
+  private directional: THREE.DirectionalLight;
+  private glowTexture: THREE.CanvasTexture;
+  private geometries: THREE.BufferGeometry[] = [];
+  private materials: THREE.Material[] = [];
+  private mechanicalDraws = 0;
+  private observer: ResizeObserver;
+  private previousTime = 0;
+  private frame = 0;
+  private reduced = false;
+  private glow = true;
+  private quality = 'auto';
+  private paused = false;
+  private disposed = false;
+  private spawn = new Map<number, number>();
+  private flash = new THREE.PointLight('#ffd8a1', 0, 5, 2);
+  private flashUntil = 0;
+  private frames: number[] = [];
+  private active = 0;
+  private boardFingerprint = '';
+  private latest: { view: View; preview: Preview | null; legal: number[] } | null = null;
+  private contextExtension: WEBGL_lose_context | null;
+  private inspection: number | null = null;
+  onPick: (ti: number) => void = () => {};
+  onFailure: (message: string) => void = () => {};
+
+  constructor(private host: HTMLElement, private cards: Record<string, Card>, private art: Record<string, HTMLImageElement>) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.contextExtension = this.renderer.getContext().getExtension('WEBGL_lose_context');
+    this.renderer.setClearColor(0x000000, 0); this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.2;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.host.appendChild(this.renderer.domElement);
+    this.scene.add(new THREE.HemisphereLight('#b8ddf5', '#2e2119', 2.8));
+    this.directional = new THREE.DirectionalLight('#ffdfb7', 4.2); this.directional.position.set(-4, 9, 4);
+    this.directional.castShadow = true; this.directional.shadow.mapSize.set(1024, 1024); this.directional.shadow.camera.left = -7; this.directional.shadow.camera.right = 7;
+    this.directional.shadow.camera.top = 7; this.directional.shadow.camera.bottom = -7; this.directional.shadow.bias = -.001;
+    this.scene.add(this.directional, this.flash, this.flow, this.particles.points);
+    const rimLight = new THREE.DirectionalLight('#61c7ff', 2.3); rimLight.position.set(5, 4, -4); this.scene.add(rimLight);
+    this.glowTexture = this.makeGlow(); this.makeBoard();
+    this.renderer.domElement.addEventListener('pointerup', this.pointer);
+    this.renderer.domElement.addEventListener('webglcontextlost', this.lost);
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.restored);
+    document.addEventListener('visibilitychange', this.visibility);
+    this.observer = new ResizeObserver(() => this.resize()); this.observer.observe(host); this.resize();
+    this.renderer.setAnimationLoop(this.tick);
+  }
+  private material<T extends THREE.Material>(m: T): T { this.materials.push(m); return m; }
+  private geometry<T extends THREE.BufferGeometry>(g: T): T { this.geometries.push(g); return g; }
+  private makeGlow() {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64; const ctx = canvas.getContext('2d')!;
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff99'); g.addColorStop(.25, '#ffffff44'); g.addColorStop(1, '#ffffff00'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(canvas);
+  }
+  private makeBoard() {
+    const body = this.geometry(new THREE.BoxGeometry(9.72, .28, 7.5));
+    const platform = new THREE.Mesh(body, this.material(new THREE.MeshStandardMaterial({ color: '#10232c', metalness: .7, roughness: .42 })));
+    platform.position.y = -.2; platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
+    const shape = new THREE.Shape(), w = .83, h = 1.04, bevel = .12;
+    shape.moveTo(-w + bevel, -h); shape.lineTo(w - bevel, -h); shape.lineTo(w, -h + bevel); shape.lineTo(w, h - bevel); shape.lineTo(w - bevel, h); shape.lineTo(-w + bevel, h); shape.lineTo(-w, h - bevel); shape.lineTo(-w, -h + bevel); shape.closePath();
+    const tileGeometry = this.geometry(new THREE.ExtrudeGeometry(shape, { depth: .09, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .025, bevelThickness: .025 })); tileGeometry.rotateX(-Math.PI / 2);
+    const rimGeometry = this.geometry(new THREE.EdgesGeometry(tileGeometry));
+    const ringGeometry = this.geometry(new THREE.TorusGeometry(.18, .026, 7, 24)); ringGeometry.rotateX(-Math.PI / 2);
+    const pipGeometry = this.geometry(new THREE.CylinderGeometry(.035, .04, .035, 7));
+    const faceGeometry = this.geometry(new THREE.PlaneGeometry(1.22, 1.71)); faceGeometry.rotateX(-Math.PI / 2);
+    const backGeometry = this.geometry(new THREE.BoxGeometry(1.27, .055, 1.77));
+    const rearMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#162a32', metalness: .8, roughness: .35 }));
+    for (let ti = 0; ti < 15; ti++) {
+      const p = position(ti), plate = new THREE.Mesh(tileGeometry, this.material(new THREE.MeshStandardMaterial({ color: '#1d3039', metalness: .75, roughness: .37 })));
+      plate.position.copy(p); plate.position.y = -.05; plate.receiveShadow = true; plate.userData.ti = ti; this.scene.add(plate); this.pickables.push(plate);
+      const rim = new THREE.LineSegments(rimGeometry, this.material(new THREE.LineBasicMaterial({ color: neutral, transparent: true, opacity: .55 }))); rim.position.copy(plate.position); this.scene.add(rim);
+      const ring = new THREE.Mesh(ringGeometry, this.material(new THREE.MeshStandardMaterial({ color: '#538080', emissive: '#284340', emissiveIntensity: 1.7, metalness: .6, roughness: .25 }))); ring.position.copy(p); ring.position.z += .67; this.scene.add(ring);
+      const glow = new THREE.Sprite(this.material(new THREE.SpriteMaterial({ map: this.glowTexture, color: warm, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }))); glow.position.copy(ring.position); glow.position.y += .025; glow.scale.set(.9, .9, 1); this.scene.add(glow);
+      const pips = Array.from({ length: 3 }, (_, i) => { const mesh = new THREE.Mesh(pipGeometry, this.material(new THREE.MeshBasicMaterial({ color: neutral }))); mesh.position.copy(ring.position); mesh.position.x += (i - 1) * .075; mesh.position.z -= .04; this.scene.add(mesh); return mesh; });
+      const canvas = document.createElement('canvas'); canvas.width = 384; canvas.height = 538;
+      const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+      const card = new THREE.Group(), back = new THREE.Mesh(backGeometry, rearMaterial); back.castShadow = true; back.receiveShadow = true;
+      const face = new THREE.Mesh(faceGeometry, this.material(new THREE.MeshBasicMaterial({ map: texture, transparent: true }))); face.position.y = .035; card.add(back, face); card.position.copy(p); card.position.y = .24; card.visible = false; this.scene.add(card);
+      this.tiles.push({ plate, rim, ring, glow, pips, card, face, canvas, texture, key: '' });
+    }
+    for (let r = 0; r < 3; r++) {
+      const tube = new THREE.Mesh(this.geometry(new THREE.CylinderGeometry(.025, .025, 9.3, 7)), this.material(new THREE.MeshStandardMaterial({ color: '#665541', metalness: .8, roughness: .3, emissive: '#292010' })));
+      tube.rotation.z = Math.PI / 2; tube.position.set(0, .03, (r - 1) * 2.28 + 1.14); this.scene.add(tube); this.roots.push(tube);
+    }
+    this.makeMechanics();
+  }
+  private makeMechanics() {
+    /* 同一套实体机械嵌入每块底座；按零件实例化，不按格子增加绘制批次。 */
+    const steel = this.material(new THREE.MeshStandardMaterial({ color: '#6d8189', metalness: .88, roughness: .28 }));
+    const darkSteel = this.material(new THREE.MeshStandardMaterial({ color: '#13262d', metalness: .78, roughness: .46 }));
+    const copper = this.material(new THREE.MeshStandardMaterial({ color: '#8d6748', metalness: .82, roughness: .3 }));
+    const gold = this.material(new THREE.MeshStandardMaterial({ color: '#d9b76b', metalness: .8, roughness: .24 }));
+    const black = this.material(new THREE.MeshStandardMaterial({ color: '#030c12', metalness: .2, roughness: .8 }));
+    const transforms: Record<string, THREE.Matrix4[]> = {};
+    const add = (name: string, x: number, y: number, z: number, angle = 0, sx = 1, sy = 1, sz = 1) => {
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), angle), new THREE.Vector3(sx, sy, sz));
+      (transforms[name] ||= []).push(m);
+    };
+    for (let ti = 0; ti < 15; ti++) {
+      const p = position(ti), x = p.x, z = p.z, portX = x - .1, portZ = z - .18;
+      add('well', portX, .054, portZ); add('flange', portX, .09, portZ); add('gasket', portX, .14, portZ); add('socketLip', portX, .19, portZ);
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; add('latch', portX + Math.cos(a) * .27, .185, portZ + Math.sin(a) * .27, -a); }
+      for (const [dx, dz] of [[-.61, -.83], [.61, -.83], [-.61, .83], [.61, .83]]) { add('bolt', x + dx, .09, z + dz); add('screwSlot', x + dx, .121, z + dz, Math.PI / 4); }
+      for (let i = 0; i < 3; i++) { const dx = (i - 1) * .09; add('contact', portX + dx, .105, portZ); add('connectorPin', x + dx, .105, z + .67); }
+      for (const side of [-1, 1]) {
+        add('rail', x + side * .67, .095, z, 0, 1, 1, 1); add('rail', x + side * .56, .073, z - .13, 0, .55, .65, .82);
+        for (let i = 0; i < 3; i++) add('clamp', x + side * .67, .105, z - .6 + i * .6);
+        add('trace', x + side * .44, .066, z + .47, side * .44, 1, 1, .6);
+        add('trace', x + side * .3, .066, z + .08, side * -.55, 1, 1, .5);
+      }
+      add('actuator', x + .42, .105, z - .5); add('actuatorCap', x + .42, .15, z - .5);
+      for (let i = 0; i < 4; i++) add('fin', x + .42, .13 + i * .025, z - .5);
+      add('connector', x, .055, z + .67); add('label', x -.34, .06, z + .74);
+      for (let i = 0; i < 4; i++) add('labelTick', x -.43 + i * .055, .066, z + .74);
+    }
+    const ring = (outer: number, inner: number, depth: number) => {
+      const shape = new THREE.Shape(), hole = new THREE.Path();
+      for (let i = 0; i <= 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8, x = Math.cos(a) * outer, y = Math.sin(a) * outer; if (!i) shape.moveTo(x, y); else shape.lineTo(x, y); }
+      hole.absarc(0, 0, inner, 0, Math.PI * 2, true); shape.holes.push(hole);
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: .008, bevelThickness: .007 }); geometry.rotateX(-Math.PI / 2); return geometry;
+    };
+    const specs: Array<[string, THREE.BufferGeometry, THREE.Material]> = [
+      ['well', new THREE.CylinderGeometry(.315, .315, .018, 24), black], ['flange', ring(.39, .24, .035), steel],
+      ['gasket', ring(.31, .225, .018), black], ['socketLip', ring(.28, .2, .025), copper],
+      ['latch', new THREE.BoxGeometry(.10, .04, .045), steel], ['bolt', new THREE.CylinderGeometry(.047, .052, .055, 6), steel],
+      ['screwSlot', new THREE.BoxGeometry(.06, .004, .009), black], ['contact', new THREE.CylinderGeometry(.018, .023, .035, 8), gold],
+      ['connectorPin', new THREE.BoxGeometry(.035, .03, .06), gold], ['rail', new THREE.BoxGeometry(.034, .025, 1.58), copper],
+      ['clamp', new THREE.BoxGeometry(.105, .05, .08), darkSteel], ['trace', new THREE.BoxGeometry(.014, .009, 1), copper],
+      ['actuator', new THREE.CylinderGeometry(.095, .11, .105, 10), darkSteel], ['actuatorCap', new THREE.CylinderGeometry(.058, .065, .032, 8), steel],
+      ['fin', new THREE.BoxGeometry(.24, .012, .19), steel], ['connector', new THREE.BoxGeometry(.36, .025, .22), darkSteel],
+      ['label', new THREE.BoxGeometry(.26, .008, .1), black], ['labelTick', new THREE.BoxGeometry(.012, .003, .048), gold]
+    ];
+    specs.forEach(([name, geometry, material]) => {
+      this.geometry(geometry); const matrices = transforms[name], mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
+      matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix)); mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; mesh.castShadow = false;
+      this.scene.add(mesh); this.roots.push(mesh); this.mechanicalDraws++;
+    });
+  }
+  private drawCard(node: TileNode, tile: Tile) {
+    const card = tile.card!, data = this.cards[card.cid], ctx = node.canvas.getContext('2d')!;
+    const color = card.owner === 0 ? '#eab775' : '#8bd9ed'; ctx.clearRect(0, 0, 384, 538);
+    ctx.fillStyle = '#11232d'; ctx.fillRect(0, 0, 384, 538); ctx.strokeStyle = color; ctx.lineWidth = 8; ctx.strokeRect(5, 5, 374, 528);
+    ctx.fillStyle = '#2c3f45'; ctx.fillRect(18, 18, 348, 348); const art = this.art[data.id] || this.art[data.type] || this.art.unit;
+    if (art) ctx.drawImage(art, 18, 18, 348, 348);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(18, 18, 348, 348);
+    ctx.fillStyle = '#efe5ce'; ctx.font = '30px Guobao, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(data.name, 192, 410, 344);
+    ctx.font = 'bold 68px Doto, monospace'; ctx.fillStyle = color; ctx.fillText(String(card.power), 192, 490);
+    ctx.fillStyle = '#a9c8c8'; ctx.font = '18px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('I/O ' + data.rank, 24, 510);
+    if (data.eff?.type === 'deathGrow' || data.eff?.type === 'grow') { ctx.textAlign = 'right'; ctx.fillStyle = '#ffd389'; ctx.fillText('CORE', 360, 510); }
+    node.texture.needsUpdate = true;
+  }
+  sync(view: View, preview: Preview | null = null, legal: number[] = []) {
+    this.latest = { view, preview, legal }; const board = preview?.board || view.board;
+    board.forEach((tile, ti) => {
+      const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
+      (node.rim.material as THREE.LineBasicMaterial).color.copy(isLegal ? warm : color); (node.rim.material as THREE.LineBasicMaterial).opacity = target ? 1 : isLegal ? .95 : tile.owner >= 0 ? .7 : .3;
+      const ring = node.ring.material as THREE.MeshStandardMaterial; ring.color.copy(color); ring.emissive.copy(color); ring.emissiveIntensity = tile.pawns > 0 ? 1.1 : .05;
+      node.glow.visible = this.glow && tile.pawns > 0; (node.glow.material as THREE.SpriteMaterial).color.copy(color); (node.glow.material as THREE.SpriteMaterial).opacity = isLegal || target ? .7 : .32;
+      node.pips.forEach((pip, index) => (pip.material as THREE.MeshBasicMaterial).color.copy(index < tile.pawns ? color : neutral.clone().multiplyScalar(.35)));
+      node.card.visible = !!tile.card;
+      if (tile.card) { const key = tile.card.cid + ':' + tile.card.owner + ':' + tile.card.power; if (node.key !== key) { this.drawCard(node, tile); node.key = key; } (node.face.material as THREE.MeshBasicMaterial).opacity = target ? .74 : 1; }
+    });
+    const fingerprint = JSON.stringify(board.map(t => [t.card?.cid, t.card?.owner, t.card?.wire, t.owner]));
+    if (fingerprint !== this.boardFingerprint) { this.boardFingerprint = fingerprint; this.rebuildFlow(board); }
+  }
+  private rebuildFlow(board: Tile[]) {
+    while (this.flow.children.length) { const child = this.flow.children[0] as THREE.Mesh; this.flow.remove(child); child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
+    this.energy = [];
+    board.forEach((tile, ti) => {
+      if (!tile.card) return;
+      const card = tile.card, color = card.owner === 0 ? warm : cool;
+      const offsets = card.wire && ['c04', 'c08'].includes(card.cid) ? [[card.wire === 'up' ? -1 : 1, 1]] : this.cards[card.cid].Y;
+      offsets.forEach(([dr, dc]) => {
+        const row = tile.r + dr, col = tile.c + dc * (card.owner === 0 ? 1 : -1), target = row * 5 + col;
+        if (row < 0 || row > 2 || col < 0 || col > 4 || board[target].owner !== card.owner) return;
+        const a = position(ti), b = position(target); a.y = b.y = .3; const middle = a.clone().lerp(b, .5); middle.y = .44;
+        const curve = new THREE.QuadraticBezierCurve3(a, middle, b), geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(12));
+        this.flow.add(new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, transparent: true, opacity: .45 })));
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(.045, 5, 4), new THREE.MeshBasicMaterial({ color })); this.flow.add(dot); this.energy.push({ curve, dot });
+      });
+    });
+  }
+  motion(motion: Motion) {
+    const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
+    const low = this.isLow(), base = this.reduced ? 0 : low ? 10 : 28;
+    motion.before.board.forEach((tile, ti) => {
+      const before = tile.card, after = motion.after.board[ti].card;
+      const same = before && after && before.instance === after.instance;
+      if (before && !same) this.particles.emit(position(ti), new THREE.Color(this.cards[before.cid].eff?.type === 'deathGrow' ? '#ff965b' : '#fc6c4a'), base * 2, seed + ti);
+      if (same && after.power !== before.power) this.particles.emit(position(ti), new THREE.Color(after.power > before.power ? '#9ff0b3' : '#c790f4'), base, seed + ti * 31, after.power > before.power);
+    });
+    if (motion.preview.placement !== null) {
+      this.spawn.set(motion.placement.ti, performance.now()); this.particles.emit(position(motion.placement.ti), warm, base, seed + 333);
+    }
+    if (!this.reduced) { this.flash.position.copy(position(motion.placement.ti)); this.flash.position.y = 1.4; this.flashUntil = performance.now() + 360; }
+  }
+  options(quality: string, reduced: boolean, glow: boolean) {
+    this.quality = quality; this.reduced = reduced; this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); }
+    this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
+  }
+  reset() { this.particles.clear(); this.spawn.clear(); this.flashUntil = 0; this.frames = []; }
+  inspect(ti: number | null) { this.inspection = ti; this.resize(); }
+  private isLow() { return this.quality === 'low' || this.quality === 'auto' && this.host.clientWidth < 760; }
+  private resize() {
+    const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight), aspect = w / h;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isLow() ? 1 : this.quality === 'high' ? 2 : 1.5)); this.renderer.setSize(w, h, false);
+    this.renderer.shadowMap.enabled = !this.isLow();
+    this.camera.aspect = aspect;
+    if (this.inspection !== null) { const p = position(this.inspection); this.camera.position.copy(p).add(new THREE.Vector3(1.3, 2.8, 3.1)); this.camera.lookAt(p); }
+    else { const distance = Math.max(13.2, 10.7 / (.65 * aspect)); this.camera.position.set(0, distance * .77, distance * .66); this.camera.lookAt(0, 0, 0); }
+    this.camera.updateProjectionMatrix();
+  }
+  private tick = (now: number) => {
+    if (this.paused || this.disposed) return;
+    const elapsed = this.previousTime ? now - this.previousTime : 0, dt = Math.min(.04, elapsed / 1000); this.previousTime = now;
+    if (elapsed > 0) this.frames.push(elapsed); if (this.frames.length > 90) this.frames.shift();
+    this.energy.forEach((item, i) => { item.dot.visible = !this.reduced && this.glow; item.dot.position.copy(item.curve.getPoint((now / 1500 + i * .13) % 1)); });
+    this.spawn.forEach((start, ti) => { const p = Math.min(1, (now - start) / 480); this.tiles[ti].card.position.y = this.reduced ? .24 : .24 + (1 - p) ** 3 * .75; if (p === 1) this.spawn.delete(ti); });
+    this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 : 0;
+    this.active = this.particles.update(this.reduced ? 10 : dt); this.renderer.render(this.scene, this.camera); this.frame++;
+  };
+  private pointer = (event: PointerEvent) => {
+    if (event.button !== 0 || this.paused) return; const rect = this.renderer.domElement.getBoundingClientRect();
+    this.raycaster.setFromCamera(new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1), this.camera);
+    const hit = this.raycaster.intersectObjects(this.pickables, false)[0]; if (hit) this.onPick(hit.object.userData.ti);
+  };
+  private lost = (event: Event) => { event.preventDefault(); this.paused = true; this.onFailure('图形上下文已中断，规则状态保留。可恢复图形或返回正式试玩。'); };
+  private restored = () => { if (this.disposed) return; this.paused = document.hidden; this.previousTime = 0; this.resize(); this.host.dispatchEvent(new Event('lab-restored')); };
+  private visibility = () => { this.paused = document.hidden || this.renderer.getContext().isContextLost(); this.previousTime = 0; };
+  tileScreen(ti: number) { const p = position(ti); p.y = .2; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }; }
+  diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws, lowQuality: this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
+  context() { return this.contextExtension; }
+  dispose() {
+    this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
+    this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
+    this.rebuildFlow([]); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+  }
+}

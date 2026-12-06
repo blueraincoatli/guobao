@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "checks": [
+    "15格实体机械装置与无档案写入",
+    "Three射线点选与真实只读预演",
+    "真实献祭/成长/有界粒子",
+    "30次重开资源不累积",
+    "减少动态不发粒子且照常结算",
+    "窄屏自适应与低画质",
+    "WebGL上下文丢失/恢复不改规则盘面"
+  ],
+  "errors": [],
+  "diagnostics": {
+    "frame": 119,
+    "averageMs": 16.59999999999991,
+    "calls": 124,
+    "triangles": 31804,
+    "geometries": 32,
+    "textures": 7,
+    "activeParticles": 0,
+    "particleCapacity": 640,
+    "mechanicalInstances": 15,
+    "mechanicalDraws": 18,
+    "lowQuality": false,
+    "pixelRatio": 1
+  }
+}
