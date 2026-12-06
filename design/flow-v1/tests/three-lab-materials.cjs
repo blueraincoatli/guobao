@@ -5,11 +5,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|THREE\./i.test(m.text()))errors.push(m.text());});
  try{
   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html');await page.waitForFunction(()=>window.ThreeLab?.ready);
-  const surface=await page.evaluate(()=>ThreeLab.surfaceAudit()),board=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
+  const surface=await page.evaluate(()=>ThreeLab.surfaceAudit()),geometry=await page.evaluate(()=>ThreeLab.geometryAudit()),board=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
   assert(surface.depth>=1.5);assert.equal(surface.microTextures,2);
   for(const hex of surface.metalColors){const rgb=hex.match(/../g).map(x=>parseInt(x,16));assert(Math.max(...rgb)-Math.min(...rgb)<=8,'结构金属应保持中性枪灰');}
   assert.equal(surface.serviceModules.modules,15);assert.equal(surface.serviceModules.coveredTiles.length,6);assert.equal(surface.serviceModules.bareModules,9);assert(surface.serviceModules.transmission>.5);
   assert.equal(surface.markings.loaded,5);assert.equal(surface.markings.portSerials,15);assert(surface.markings.styles.includes('chinese-brush'));assert(surface.markings.wear.includes('fastener-oxidation'));
+  assert(geometry.chassis.outlineSegments>20);assert(geometry.chassis.bevelSize>=.07);assert.equal(geometry.chassis.sidePods,4);assert.equal(geometry.chassis.openPerimeterLayers,2);
+  assert.equal(surface.circuitAccents.coloredWireRuns,18);assert.equal(surface.circuitAccents.ledLenses,30);
   await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('high');await page.locator('#motion').check();await page.locator('#inspect').click();await page.locator('.lab-settings summary').click();await page.waitForTimeout(180);
   assert(await page.evaluate(()=>ThreeLab.diagnostics().ambientOcclusion));await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-socket-closeup.png')});
   await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('low');assert.equal(await page.evaluate(()=>ThreeLab.diagnostics().ambientOcclusion),false);await page.locator('.lab-settings summary').click();await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-surface-low.png')});

@@ -6,6 +6,7 @@ import { ServiceModules } from './service-modules';
 import { SurfaceDetails } from './surface-details';
 import { CARD_FACE, CARD_BODY } from './board-layout';
 import { ChassisDetails, chassisShape } from './chassis';
+import { CircuitAccents } from './circuit-accents';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -72,6 +73,7 @@ export class BoardRenderer {
   private serviceModules: ServiceModules;
   private surfaceDetails!: SurfaceDetails;
   private chassis: ChassisDetails;
+  private circuitAccents: CircuitAccents;
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
   onLayout: () => void = () => {};
@@ -83,16 +85,18 @@ export class BoardRenderer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.2;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.host.appendChild(this.renderer.domElement);
     this.impacts=new PublicEffects(cards,(canvas,texture,tile)=>this.drawCard({canvas,texture},tile));this.scene.add(this.impacts.group);
-    this.hemisphere=new THREE.HemisphereLight('#e3e5e7', '#161719', .65);this.scene.add(this.hemisphere);
-    this.environment=this.makeEnvironment();this.scene.environment=this.environment;this.scene.environmentIntensity=2.1;
-    this.directional = new THREE.DirectionalLight('#fff5e8', 3.4); this.directional.position.set(-3, 8, 1);
+    this.hemisphere=new THREE.HemisphereLight('#e3e5e7', '#101112', .3);this.scene.add(this.hemisphere);
+    this.environment=this.makeEnvironment();this.scene.environment=this.environment;this.scene.environmentIntensity=1.45;
+    this.directional = new THREE.DirectionalLight('#fff5e8', 2.6); this.directional.position.set(-6, 7, -3.5);
     this.directional.castShadow = true; this.directional.shadow.mapSize.set(2048, 2048); this.directional.shadow.camera.left = -6; this.directional.shadow.camera.right = 6;
     this.directional.shadow.camera.top = 6; this.directional.shadow.camera.bottom = -6; this.directional.shadow.bias = -.00015; this.directional.shadow.normalBias = .018;
     this.scene.add(this.directional, this.flash, this.flow, this.particles.points,this.windup);
-    const rimLight = new THREE.DirectionalLight('#e5ebf2', 1.7); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
+    const rimLight = new THREE.DirectionalLight('#e5ebf2', .7); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
+    const taskLight=new THREE.SpotLight('#fff0dd',75,20,.58,.85,2);taskLight.position.set(-4,6,1);taskLight.target.position.set(-2,-.3,-.4);taskLight.castShadow=true;taskLight.shadow.mapSize.set(1024,1024);taskLight.shadow.camera.near=.5;taskLight.shadow.camera.far=20;taskLight.shadow.bias=-.0003;taskLight.shadow.normalBias=.015;this.scene.add(taskLight,taskLight.target);
     this.glowTexture = this.makeGlow(); this.makeBoard();
     this.chassis=new ChassisDetails(this.gunmetal);this.scene.add(this.chassis.group);
     this.serviceModules = new ServiceModules(this.gunmetal); this.scene.add(this.serviceModules.group);
+    this.circuitAccents=new CircuitAccents();this.scene.add(this.circuitAccents.group);
     this.renderer.transmissionResolutionScale = .5;
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera); this.composer.addPass(this.renderPass);
@@ -123,7 +127,7 @@ export class BoardRenderer {
   private makeBoard() {
     const shell = chassisShape();
     const body = this.geometry(new THREE.ExtrudeGeometry(shell, { depth: 1.46, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .075, bevelThickness: .06 })); body.rotateX(-Math.PI / 2);
-    const platform = new THREE.Mesh(body, this.material(this.gunmetal.make('#323436', .77)));
+    const platform = new THREE.Mesh(body, this.material(this.gunmetal.make('#242628', .77)));
     platform.position.y = -1.50; platform.castShadow = platform.receiveShadow = true; this.scene.add(platform); this.roots.push(platform);
     const shape = new THREE.Shape(), w = .83, h = 1.04, bevel = .12;
     shape.moveTo(-w + bevel, -h); shape.lineTo(w - bevel, -h); shape.lineTo(w, -h + bevel); shape.lineTo(w, h - bevel); shape.lineTo(w - bevel, h); shape.lineTo(-w + bevel, h); shape.lineTo(-w, h - bevel); shape.lineTo(-w, -h + bevel); shape.closePath();
@@ -135,11 +139,11 @@ export class BoardRenderer {
     const pipGeometry = this.geometry(new THREE.CylinderGeometry(.035, .04, .035, 7));
     const faceGeometry = this.geometry(new THREE.PlaneGeometry(CARD_FACE.width, CARD_FACE.height)); faceGeometry.rotateX(-Math.PI / 2);
     const backGeometry = this.geometry(new THREE.BoxGeometry(CARD_BODY.width, .055, CARD_BODY.height));
-    const rearMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#162a32', metalness: .8, roughness: .35 }));
+    const rearMaterial = this.material(new THREE.MeshStandardMaterial({ color: '#17191b', metalness: .8, roughness: .35 }));
     const pickGeometry = this.geometry(new THREE.PlaneGeometry(1.68, 2.1)); pickGeometry.rotateX(-Math.PI / 2);
     const pickMaterial = this.material(new THREE.MeshBasicMaterial({ visible: false }));
     for (let ti = 0; ti < 15; ti++) {
-      const p = position(ti), plate = new THREE.Mesh(tileGeometry, this.material(this.gunmetal.make('#3c3e40', .77)));
+      const p = position(ti), plate = new THREE.Mesh(tileGeometry, this.material(this.gunmetal.make('#2e3032', .77)));
       plate.position.copy(p); plate.position.y = -BAY_DEPTH; plate.castShadow = plate.receiveShadow = true; plate.userData.ti = ti; this.scene.add(plate);
       const pick = new THREE.Mesh(pickGeometry, pickMaterial); pick.position.copy(p); pick.position.y = .07; pick.userData.ti = ti; this.scene.add(pick); this.pickables.push(pick);
       const rim = new THREE.LineSegments(rimGeometry, this.material(new THREE.LineBasicMaterial({ color: neutral, transparent: true, opacity: .55 }))); rim.position.copy(plate.position); this.scene.add(rim);
@@ -167,9 +171,9 @@ export class BoardRenderer {
   }
   private makeMechanics() {
     /* 同一套实体机械嵌入每块底座；按零件实例化，不按格子增加绘制批次。 */
-    const steel = this.material(this.gunmetal.make('#505254', .7));
-    const darkSteel = this.material(this.gunmetal.make('#303234', .84));
-    const machined = this.material(this.gunmetal.make('#424446', .63));
+    const steel = this.material(this.gunmetal.make('#414345', .7));
+    const darkSteel = this.material(this.gunmetal.make('#242628', .84));
+    const machined = this.material(this.gunmetal.make('#343638', .63));
     const contact = this.material(this.gunmetal.make('#555759', .63));
     const black = this.material(new THREE.MeshStandardMaterial({ color: '#111213', metalness: .05, roughness: .94 }));
     const transforms: Record<string, THREE.Matrix4[]> = {};
@@ -347,10 +351,11 @@ export class BoardRenderer {
   }
   options(quality: string, reduced: boolean, glow: boolean) {
     this.quality = quality; this.reduced = reduced; this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); this.tiles.forEach(t => t.card.position.y = .09); }
+    this.circuitAccents.lighting(glow,this.fxStrength);
     this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
   }
-  lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; if (!particles) this.particles.clear(); }
-  lightPreset(preset:string){const cool=preset==='industrial';this.directional.color.set(cool?'#edf1f6':'#fff5e8');this.hemisphere.color.set('#e3e5e7');this.hemisphere.groundColor.set('#161719');this.scene.environmentIntensity=cool?1.9:2.1;}
+  lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles; this.circuitAccents.lighting(this.glow,strength); if (!particles) this.particles.clear(); }
+  lightPreset(preset:string){const cool=preset==='industrial';this.directional.color.set(cool?'#edf1f6':'#fff5e8');this.hemisphere.color.set('#e3e5e7');this.hemisphere.groundColor.set('#101112');this.scene.environmentIntensity=cool?1.3:1.45;}
   reset() { this.particles.clear();this.impacts.reset(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09); }
   inspect(ti: number | null) { this.inspection = ti; this.resize(); }
   private isLow() { return this.quality === 'low' || this.quality === 'auto' && this.host.clientWidth < 760; }
@@ -362,11 +367,11 @@ export class BoardRenderer {
     this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h);
     this.ao.setSize(Math.max(1, Math.round(w * this.renderer.getPixelRatio() * .65)), Math.max(1, Math.round(h * this.renderer.getPixelRatio() * .65)));
     this.camera.aspect = aspect;
-    if (this.inspection !== null) { const p = position(this.inspection); this.camera.position.copy(p).add(new THREE.Vector3(1.3, 2.8, 3.1)); p.y = -.45; this.camera.lookAt(p); }
+    if (this.inspection !== null) { const p = position(this.inspection); this.camera.position.copy(p).add(new THREE.Vector3(1.2, 2.15, 3.35)); p.y = -.45; this.camera.lookAt(p); }
     else {
       const narrow=w<850||h>w*.9;let distance=Math.max(13.5,10.7/(.65*aspect));
       for(let step=0;step<40;step++){
-        this.camera.position.set(0,distance*(narrow?.97:.85),distance*(narrow?.25:.53));this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
+        this.camera.position.set(0,distance*(narrow?.94:.76),distance*(narrow?.35:.65));this.camera.lookAt(0,0,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
         let fits=true;for(const x of [-5.48,5.48])for(const y of [-1.70,1.05])for(const z of [-4.0,4.0]){const p=new THREE.Vector3(x,y,z).project(this.camera);if(Math.abs(p.x)>.94||p.y>(narrow?.74:.81)||p.y<-.91)fits=false;}
         if(fits)break;distance*=1.025;
       }
@@ -415,12 +420,12 @@ export class BoardRenderer {
     const face=(this.tiles[0].face.geometry as THREE.PlaneGeometry).parameters;
     return { chassis:{...this.chassis.audit(),outlineSegments:((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).curves.length,bevelSize:(this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.options.bevelSize}, cardFace:{width:face.width,height:face.height,cellWidthRatio:face.width/1.82}, tiles: this.tiles.length, tileOpenings: this.tiles.map(t => (t.plate.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).map(s => s.holes.length), shellOpenings: (this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes instanceof THREE.Shape ? ((this.roots[0] as THREE.Mesh<THREE.ExtrudeGeometry>).geometry.parameters.shapes as THREE.Shape).holes.length : 0, depth: (this.tiles[0].plate.geometry as THREE.ExtrudeGeometry).parameters.options.depth, fixedParts: this.roots.filter(x => x instanceof THREE.InstancedMesh).reduce((sum, x) => sum + (x as THREE.InstancedMesh).count, 0) };
   }
-  surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit() }; }
+  surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit(), circuitAccents:this.circuitAccents.audit() }; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.windup.children.length, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   dispose() {
     this.disposed = true; this.renderer.setAnimationLoop(null); this.observer.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.rebuildFlow([]);this.rebuildWindup([]);this.impacts.dispose();this.environment.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.composer.dispose(); this.tiles.forEach(t => t.texture.dispose()); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

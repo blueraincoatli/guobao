@@ -35,7 +35,7 @@ const fs=require('node:fs'),path=require('node:path');
     for(let i=0;i<120;i++){const side=rnd()<.5?-1:1,x=(.83+side*(.72+rnd()*.10))*sx,y=rnd()*800;line(x,y,(rnd()-.5)*8,2+rnd()*22,.12+rnd()*.3,'#a1a5a7');}
     for(let i=0;i<55;i++){const x=rnd()*640,y=rnd()<.5?rnd()*50:750+rnd()*50;line(x,y,2+rnd()*22,(rnd()-.5)*6,.1+rnd()*.25,'#93999c');}
     g.globalAlpha=1;
-    for(const dx of [-.74,.74])for(const dz of [-.86,.86]){const x=(dx+.83)*sx,y=(dz+1.04)*sz;for(let i=0;i<300;i++){const a=rnd()*Math.PI*2,r=rnd()*18;g.fillStyle=i%3?'#583927':'#805034';g.globalAlpha=rnd()*.4;g.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1+rnd()*3,1+rnd()*3);}for(let i=0;i<30;i++)line(x+(rnd()-.5)*30,y+(rnd()-.5)*30,rnd()*12,rnd()*2,rnd()*.55,'#93999c');}
+    for(const dx of [-.792,.792])for(const dz of [-.86,.86]){const x=(dx+.83)*sx,y=(dz+1.04)*sz;for(let i=0;i<300;i++){const a=rnd()*Math.PI*2,r=rnd()*18;g.fillStyle=i%3?'#583927':'#805034';g.globalAlpha=rnd()*.4;g.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1+rnd()*3,1+rnd()*3);}for(let i=0;i<30;i++)line(x+(rnd()-.5)*30,y+(rnd()-.5)*30,rnd()*12,rnd()*2,rnd()*.55,'#93999c');}
     g.globalAlpha=1;outputs['rim-wear.png']=c.toDataURL();
    }
    {
