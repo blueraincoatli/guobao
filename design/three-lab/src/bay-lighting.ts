@@ -12,7 +12,7 @@ const illuminateBay=`
   vec2 cell=floor(bayWorld.xz/baySpacing+0.5);
   vec2 localXZ=bayWorld.xz-cell*baySpacing;
   int bayIndex=int(clamp(cell.y+1.0,0.0,2.0))*5+int(clamp(cell.x+2.0,0.0,4.0));
-  vec3 ink=bayColors[bayIndex]*bayStrength;
+  vec3 ink=bayColors[bayIndex]*(1.22*bayStrength);
   if(any(greaterThan(ink,vec3(0.0))) && abs(cell.x)<=2.0 && abs(cell.y)<=1.0 && bayWorld.y<${fadeEnd} && abs(localXZ.x)<.83 && abs(localXZ.y)<1.04){
     vec3 local=vec3(localXZ.x,bayWorld.y,localXZ.y);
     vec3 wallNormal=inverseTransformDirection(geometryNormal,viewMatrix);
