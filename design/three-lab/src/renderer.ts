@@ -101,7 +101,6 @@ export class BoardRenderer {
     this.circuitAccents=new CircuitAccents();this.scene.add(this.circuitAccents.group);
     this.interfaceLevels=new InterfaceLevels(this.gunmetal);this.scene.add(this.interfaceLevels.group);
     this.bayLighting.attach([...this.tiles.map(tile=>tile.plate),...this.roots,this.serviceModules.group,this.interfaceLevels.group]);
-    this.scene.add(this.bayLighting.panels);
     this.renderer.transmissionResolutionScale = .5;
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera); this.composer.addPass(this.renderPass);
@@ -138,6 +137,7 @@ export class BoardRenderer {
     const shape = new THREE.Shape(), w = .83, h = 1.04, bevel = .12;
     shape.moveTo(-w + bevel, -h); shape.lineTo(w - bevel, -h); shape.lineTo(w, -h + bevel); shape.lineTo(w, h - bevel); shape.lineTo(w - bevel, h); shape.lineTo(-w + bevel, h); shape.lineTo(-w, h - bevel); shape.lineTo(-w, -h + bevel); shape.closePath();
     const bay = new THREE.Path(); bay.moveTo(-.71, -.96); bay.lineTo(-.755, -.90); bay.lineTo(-.755, .90); bay.lineTo(-.71, .96); bay.lineTo(.71, .96); bay.lineTo(.755, .90); bay.lineTo(.755, -.90); bay.lineTo(.71, -.96); bay.closePath(); shape.holes.push(bay);
+    this.scene.add(this.bayLighting.extendWalls(bay,BAY_DEPTH));
     this.surfaceDetails=new SurfaceDetails(this.gunmetal,shape);this.scene.add(this.surfaceDetails.group);
     const tileGeometry = this.geometry(new THREE.ExtrudeGeometry(shape, { depth: BAY_DEPTH, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .025, bevelThickness: .025 })); tileGeometry.rotateX(-Math.PI / 2);
     const rimGeometry = this.geometry(new THREE.EdgesGeometry(tileGeometry));

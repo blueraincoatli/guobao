@@ -3,73 +3,59 @@ import type { Tile } from './types';
 
 const warm=new THREE.Color('#ffa353'),cool=new THREE.Color('#57cdec');
 const spacingX=1.82,spacingZ=2.28;
-const lampX=.22,lampY=-.99,lampZ=-.18;
-const fadeStart=-.89,fadeEnd=-.43;
+const sourceDepth=-2.65,shaftDepth=8;
+const fadeEnd=-.14;
 
-// 低处背板的透光区照到附近机件，向上衰减到舱口以下。
+// 只让阵营光落在内向的立面和侧肋上。光源位于机械层以下，没有可见的发光表面。
 const illuminateBay=`
   vec2 baySpacing=vec2(${spacingX},${spacingZ});
   vec2 cell=floor(bayWorld.xz/baySpacing+0.5);
   vec2 localXZ=bayWorld.xz-cell*baySpacing;
   int bayIndex=int(clamp(cell.y+1.0,0.0,2.0))*5+int(clamp(cell.x+2.0,0.0,4.0));
   vec3 ink=bayColors[bayIndex]*bayStrength;
-  if(any(greaterThan(ink,vec3(0.0))) && abs(cell.x)<=2.0 && abs(cell.y)<=1.0 && bayWorld.y<${fadeEnd} && abs(localXZ.x)<.84 && abs(localXZ.y)<1.04){
+  if(any(greaterThan(ink,vec3(0.0))) && abs(cell.x)<=2.0 && abs(cell.y)<=1.0 && bayWorld.y<${fadeEnd} && abs(localXZ.x)<.83 && abs(localXZ.y)<1.04){
     vec3 local=vec3(localXZ.x,bayWorld.y,localXZ.y);
+    vec3 wallNormal=inverseTransformDirection(geometryNormal,viewMatrix);
+    float vertical=1.0-smoothstep(.35,.92,abs(wallNormal.y));
+    float inward=smoothstep(-.15,.65,dot(wallNormal.xz,-normalize(local.xz+vec2(.001))));
     float side=ink.r>ink.b?-1.0:1.0;
-    vec3 emitter=vec3(side*${lampX},${lampY},${lampZ});
-    vec3 ray=emitter-local;
-    float d2=dot(ray,ray);
-    vec3 toLight=ray*inversesqrt(max(d2,.00001));
-    vec3 aim=normalize(vec3(side*.27,.77,-.58));
-    float cone=smoothstep(.50,.91,dot(-toLight,aim));
-    float reach=exp(-3.2*d2);
-    float hood=1.0-smoothstep(${fadeStart},${fadeEnd},local.y);
-    float energy=(.2+.8*cone)*reach*hood;
+    vec3 ray=vec3(.18*side,${sourceDepth},-.20)-local;
+    float d2=max(dot(ray,ray),.00001);
+    float rise=exp(-1.6*max(0.0,local.y+1.24))*(1.0-smoothstep(-.46,${fadeEnd},local.y));
+    float along=mix(.44,1.0,exp(-1.6*dot(ray.xz,ray.xz)));
+    float energy=vertical*inward*along*rise*smoothstep(-2.50,-1.17,local.y);
     IncidentLight bayLight;
-    bayLight.direction=mat3(viewMatrix)*toLight;
-    bayLight.color=ink*energy*7.0;
+    bayLight.direction=normalize(mat3(viewMatrix)*ray);
+    bayLight.color=ink*energy*6.0/(1.0+.35*d2);
     bayLight.visible=true;
     RE_Direct(bayLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
-    // 只保留下部肋板之间的短距离反射。
-    reflectedLight.indirectDiffuse+=ink*energy*(.12+.32*roughnessFactor);
+    reflectedLight.indirectDiffuse+=ink*energy*(.13+.35*roughnessFactor);
   }
 `;
 
 export class BayLighting {
   private colors={value:Array.from({length:15},()=>new THREE.Color(0))};
   private strength={value:.7};
-  private backing=new THREE.MeshStandardMaterial({color:'#24282b',metalness:.55,roughness:.76});
-  // 局部背板跨在下层两根导轨之间，前后仍留出检修口。
-  readonly panels=new THREE.InstancedMesh(new THREE.BoxGeometry(1.16,.045,.84),this.backing,15);
-  private inks=new THREE.InstancedBufferAttribute(new Float32Array(15*3),3);
   private active=0;
+  private shaftMaterial=new THREE.MeshStandardMaterial({color:'#17191b',metalness:.55,roughness:.82});
+  private shafts?:THREE.InstancedMesh;
 
-  constructor(){
-    this.panels.receiveShadow=true;
-    this.panels.geometry.setAttribute('panelInk',this.inks);
-    const matrix=new THREE.Matrix4();
-    for(let i=0;i<15;i++){
-      matrix.makeRotationX(.14);
-      matrix.setPosition((i%5-2)*spacingX,lampY,(Math.floor(i/5)-1)*spacingZ+lampZ);
-      this.panels.setMatrixAt(i,matrix);
+  extendWalls(mouth:THREE.Path,depth:number){
+    this.shaftMaterial.customProgramCacheKey=()=>'bay-open-shaft';
+    const corners=mouth.getPoints();
+    const vertices:number[]=[],indices:number[]=[];
+    // 延续现有内壁的削角轮廓。网格只有侧壁，上下两端均开口。
+    for(let i=0;i<corners.length-1;i++){
+      const a=corners[i],b=corners[i+1],n=vertices.length/3;
+      vertices.push(a.x,-depth+.02,-a.y,b.x,-depth+.02,-b.y,b.x,-shaftDepth,-b.y,a.x,-shaftDepth,-a.y);
+      indices.push(n,n+2,n+1,n,n+3,n+2);
     }
-    this.backing.onBeforeCompile=shader=>{
-      shader.uniforms.bayStrength=this.strength;
-      shader.vertexShader='attribute vec3 panelInk; varying vec3 panelColor; varying vec3 panelLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-        #include <begin_vertex>
-        panelColor=panelInk;panelLocal=position;
-      `);
-      shader.fragmentShader='uniform float bayStrength; varying vec3 panelColor; varying vec3 panelLocal;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
-        #include <emissivemap_fragment>
-        float side=panelColor.r>panelColor.b?-1.0:1.0;
-        vec2 fromSource=(panelLocal.xz-vec2(side*${lampX},0.0))*vec2(2.8,3.6);
-        vec2 border=vec2(.58,.42)-abs(panelLocal.xz);
-        float inset=smoothstep(.01,.10,min(border.x,border.y))*smoothstep(.005,.02,panelLocal.y);
-        vec2 grille=fract(panelLocal.xz*vec2(19.,25.))-.5;
-        float perforation=1.0-.28*smoothstep(.18,.31,length(grille));
-        totalEmissiveRadiance+=panelColor*bayStrength*inset*perforation*(.05+.92*exp(-dot(fromSource,fromSource)));
-      `);
-    };
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
+    const shafts=new THREE.InstancedMesh(geometry,this.shaftMaterial,15),matrix=new THREE.Matrix4();
+    for(let i=0;i<15;i++)shafts.setMatrixAt(i,matrix.makeTranslation((i%5-2)*spacingX,0,(Math.floor(i/5)-1)*spacingZ));
+    this.shafts=shafts;this.attach([shafts]);return shafts;
   }
   attach(objects:THREE.Object3D[]){
     const metals=new Set<THREE.MeshStandardMaterial>();
@@ -88,6 +74,19 @@ export class BayLighting {
         bayWorld=(modelMatrix*bayPosition).xyz;
       `);
       shader.fragmentShader='uniform vec3 bayColors[15];\nuniform float bayStrength;\nvarying vec3 bayWorld;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n'+illuminateBay);
+      if(metal===this.shaftMaterial){
+        // 从格口观察延伸段，棋盘外部看不到悬在框架下方的井壁。
+        shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+          #include <clipping_planes_fragment>
+          vec2 center=floor(bayWorld.xz/vec2(${spacingX},${spacingZ})+.5)*vec2(${spacingX},${spacingZ});
+          vec3 eye=cameraPosition-bayWorld;
+          vec2 aperture=abs(bayWorld.xz+eye.xz*(-bayWorld.y/eye.y)-center);
+          if(aperture.x>.755||aperture.y>.96||aperture.x+aperture.y>1.668)discard;
+        `).replace('#include <opaque_fragment>',`
+          outgoingLight*=smoothstep(-2.95,-1.54,bayWorld.y);
+          #include <opaque_fragment>
+        `);
+      }
     };
   }
   sync(board:Tile[]){
@@ -96,13 +95,19 @@ export class BayLighting {
       const color=this.colors.value[i];
       if(tile.card||(tile.owner!==0&&tile.owner!==1))color.set(0);
       else{color.copy(tile.owner===0?warm:cool);this.active++;}
-      this.inks.setXYZ(i,color.r,color.g,color.b);
     });
-    this.inks.needsUpdate=true;
   }
   lighting(enabled:boolean,strength:number){
     this.strength.value=enabled?strength:0;
   }
-  audit(){return {colors:this.colors.value.map(color=>color.getHex()),strength:this.strength.value,visibleLamps:this.strength.value>0?this.active:0};}
-  dispose(){this.panels.dispose();this.panels.geometry.dispose();this.backing.dispose();}
+  audit(){
+    const geometry=this.shafts?.geometry;
+    const normals=geometry?.getAttribute('normal');
+    let hasCap=false;
+    if(normals)for(let i=0;i<normals.count;i++)if(Math.abs(normals.getY(i))>.01){hasCap=true;break;}
+    return {colors:this.colors.value.map(color=>color.getHex()),strength:this.strength.value,
+      visibleLamps:this.strength.value>0?this.active:0,shaftDepth,sourceDepth,fadeEnd,
+      shaftFaces:(geometry?.index?.count??0)/6,hasCap};
+  }
+  dispose(){this.shafts?.dispose();this.shafts?.geometry.dispose();this.shaftMaterial.dispose();}
 }

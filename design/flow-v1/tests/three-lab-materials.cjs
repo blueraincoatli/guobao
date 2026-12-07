@@ -31,6 +31,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-bay-uplight.png'),clip:await clipFor([7,8])});
   const audit=()=>page.evaluate(()=>ThreeLab.feedbackAudit().bayLighting);
   const initial=await audit();assert(initial.visibleLamps>0&&initial.strength===.7);
+  assert.equal(initial.shaftFaces,8);assert.equal(initial.hasCap,false);
+  assert(initial.sourceDepth < -surface.depth && initial.shaftDepth > -initial.sourceDepth && initial.fadeEnd < 0);
+
   await page.locator('.lab-settings summary').click();await page.locator('#glow').uncheck();
   assert.equal((await audit()).visibleLamps,0);assert.equal((await audit()).strength,0);
   await page.locator('#glow').check();await page.locator('#fx-strength').fill('40');await page.locator('#fx-strength').dispatchEvent('input');
@@ -38,6 +41,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>ThreeLab.diagnostics().lowQuality);
   assert.deepEqual((await audit()).colors,initial.colors);assert.equal((await audit()).visibleLamps,initial.visibleLamps);
   assert.deepEqual(errors,[]);
-  const report={passed:true,checks:['阵营光照亮已占领的空仓，强度、开关和窄屏低画质生效','1.56深舱与中性枪灰材质','6个透光保护罩与9个裸露元件模块','5张本地印刷/磨损贴花与15个端口编号','高/低画质材质与GTAO降级不改变公开盘面','后处理/透光材质上下文恢复与资源稳定','无Three/WebGL着色器错误'],surface,diagnostics:recovered,errors};fs.writeFileSync(path.join(__dirname,'three-lab-materials-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+  const report={passed:true,checks:['井道四壁及削角贯通、无底盖，隐藏的阵营光沿内壁向上衰减，窄屏与强度设置生效','1.56深舱与中性枪灰材质','6个透光保护罩与9个裸露元件模块','5张本地印刷/磨损贴花与15个端口编号','高/低画质材质与GTAO降级不改变公开盘面','后处理/透光材质上下文恢复与资源稳定','无Three/WebGL着色器错误'],surface,diagnostics:recovered,errors};fs.writeFileSync(path.join(__dirname,'three-lab-materials-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  }finally{await browser.close();await app.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
