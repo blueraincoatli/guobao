@@ -222,8 +222,6 @@
       var faceKey = id + '-' + activeSide;
       if (button.dataset.faceKey !== faceKey) {
         button.innerHTML = cardFace(card, activeSide === 1);
-        var readout = button.querySelector('.card-readout');
-        readout.dataset.spec = card.rank ? card.rank + '级' : TYPE_NAMES[card.type];
         button.dataset.faceKey = faceKey; watchAssets(button);
       }
       button.dataset.handIndex = String(index);

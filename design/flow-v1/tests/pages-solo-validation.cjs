@@ -25,10 +25,19 @@ async function checkPhoneBattle(page, frame) {
       scrolling:hand.scrollWidth>hand.clientWidth+1 || document.documentElement.scrollHeight>innerHeight+1,
       count:cards.length,
       rows:new Set(cards.map(r=>Math.round(r.top))).size,
-      portrait:innerHeight>innerWidth
+      portrait:innerHeight>innerWidth,
+      hardware:Array.from(hand.children,button=>{
+        const shell=button.querySelector('.device-enclosure');
+        const ports=button.querySelector('.card-interfaces');
+        const readout=button.querySelector('.card-readout');
+        return getComputedStyle(shell).display!=='none' && getComputedStyle(shell).backgroundImage.includes('card-device-shell.svg') &&
+          getComputedStyle(ports).display!=='none' && getComputedStyle(readout).position==='absolute' &&
+          getComputedStyle(readout,'::after').content==='none';
+      }).every(Boolean)
     };
   });
   assert(result.visible && !result.scrolling,JSON.stringify(result));
+  assert(result.hardware,'手机手牌必须保留金属仓、实体接口和原位分值表窗');
   assert.equal(result.count,5);
   if(result.portrait)assert.equal(result.rows,2);
 }

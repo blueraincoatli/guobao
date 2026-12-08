@@ -57,37 +57,29 @@
 }
 .is-live .phone-hand-heading { display:flex; align-items:baseline; justify-content:space-between; margin:0 12px; padding:4px 0; border-bottom:1px solid #a2b59b44 }
 .phone-hand-heading strong { font-size:15px; color:#efe8ca }
+/* 沿用完整硬件卡面，布局只决定整张牌的尺寸与位置。 */
 .is-live .hand {
-  grid-row:2; min-height:0; height:100%; display:grid; grid-template-columns:minmax(0,1fr);
-  grid-template-rows:repeat(5,minmax(0,1fr)); align-content:stretch; align-items:stretch; gap:3px; padding:3px 6px;
+  grid-row:2; min-height:0; height:100%; display:grid;
+  grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr));
+  align-items:center; justify-items:center; gap:8px 14px; padding:4px 10px 9px 16px;
   overflow:visible;
 }
 .is-live .hand .hand-card {
-  min-width:0; min-height:0; width:100%; height:100%; aspect-ratio:auto; transform:none;
-  border:1px solid #70877b82; border-radius:3px; background:linear-gradient(145deg,#283c37,#121e1c);
+  container-type:size; width:100%; height:100%; min-width:0; min-height:0;
+  display:grid; place-items:center; aspect-ratio:auto; transform:none;
+  border:0; border-radius:0; background:transparent;
 }
-.is-live .hand-card:is(.is-selected,.is-swap-mark) { border:2px solid #f3c777; background:#3d3728 }
 .is-live .hand-card .card-face {
-  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; height:100%; width:100%;
-  container-type:size; padding:1px 4px; gap:5px; filter:none;
+  width:min(94cqw,calc(94cqh * 5 / 7)); height:auto; aspect-ratio:5/7;
 }
-.is-live .hand-card :is(.device-enclosure,.card-model,.card-interfaces) { display:none }
-.is-live .hand-card .card-art { position:relative; inset:auto; width:min(100cqh,58px); height:auto; justify-self:center }
-.is-live .hand-card .card-readout {
-  position:static; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 5px;
-  width:100%; height:auto; container-type:normal;
+.is-live .hand-card:is(.is-selected,.is-swap-mark) .card-face {
+  filter:drop-shadow(0 0 3px #ffd68e) drop-shadow(3px 6px 3px #0009);
 }
-.is-live .hand-card .card-name {
-  flex:1 1 auto; font:600 15px/1.25 "Microsoft YaHei",sans-serif; color:#fff1db; white-space:normal;
-}
-.is-live .hand-card .card-readout::after { content:attr(data-spec); color:#b5c7bd; font:12px/1.35 sans-serif }
-.is-live .hand-card .card-value { order:1; font:600 13px/1.35 sans-serif; color:#f1d8a1 }
-.is-live .hand-card .power-number::before { content:'威力 ' }
 .is-live .hand-inspection-info {
-  grid-area:1/1; position:relative; inset:auto !important; width:100%; max-width:none; min-height:32px;
-  max-height:68px; padding:4px 36px 4px 8px; align-items:stretch;
+  position:absolute; inset:auto 4px 6px auto !important;
+  width:calc((100% - 24px)/3); height:calc((100% - 42px)/2); max-width:none;
+  min-height:0; max-height:none; padding:25px 5px 4px; align-items:stretch;
 }
-.is-live .hand-dock:has(.hand-inspection-info:not([hidden])) .phone-hand-heading { display:none }
 .is-live .inspection-copy { white-space:normal; overflow:auto }
 .is-live :is(.inspector-effect,.inspector-status) { font-size:14px; line-height:1.4; white-space:normal }
 .is-live .flyline-options { flex-wrap:wrap; padding:0; gap:4px }
@@ -104,15 +96,9 @@
 .is-projector .hand-dock { display:none }
 .is-projector .arena { grid-column:1/-1 }
 @media (orientation:portrait) {
-  .is-live .game { grid-template:40px minmax(0,1fr) clamp(192px,38vh,292px) auto / minmax(0,1fr) }
+  .is-live .game { grid-template:40px minmax(0,1fr) clamp(228px,46vh,360px) auto / minmax(0,1fr) }
   .is-live .hand-dock { grid-area:3/1; border:1px solid #8da78d66 }
   .is-live .page-footer { grid-area:4/1 }
-  .is-live .hand { grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap:5px; padding:4px }
-  .is-live .hand-card .card-face { grid-template:minmax(0,1fr) auto / minmax(0,1fr); gap:2px; padding:3px }
-  .is-live .hand-card .card-art { width:min(calc(100cqh - 39px),100cqw,82px); align-self:center }
-  .is-live .hand-card .card-name { flex-basis:100%; text-align:center }
-  .is-live .hand-card .card-readout { justify-content:center }
-  .is-live .hand-inspection-info { max-height:76px }
   .is-live .top-actions { gap:5px }
   .is-live #samples-open { display:none }
   .is-live .live-counts { display:none }
@@ -123,7 +109,6 @@
   .is-live .arena { grid-row:2/4 }
   .is-live .page-footer { grid-column:2; min-height:35px; padding:2px 4px }
   .is-live .live-counts { display:none }
-  .is-live .hand-inspection-info { max-height:72px }
   .is-live.is-embedded .top-actions { margin-right:166px }
 }
 
