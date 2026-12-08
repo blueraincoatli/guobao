@@ -6,32 +6,32 @@
     "结算数字稳定、跳过与重开",
     "320px无横向溢出"
   ],
-  "actions": 15,
+  "actions": 12,
   "types": {
-    "place": 13,
-    "windup": 1,
-    "ability": 1
+    "place": 10,
+    "ability": 1,
+    "windup": 1
   },
   "result": {
     "lanes": [
       [
-        0,
-        11
+        4,
+        4
       ],
       [
-        5,
-        1
+        4,
+        9
       ],
       [
-        8,
-        0
+        3,
+        6
       ]
     ],
     "total": [
-      13,
-      11
+      0,
+      15
     ],
-    "winner": 0
+    "winner": 1
   },
   "errors": []
 }

@@ -109,3 +109,36 @@
 .setup-seat-picker button{border:1px solid #a9b88755;background:#12221b;color:#b9c4b1;min-height:36px;padding:5px 15px;font-size:12px}
 .setup-seat-picker button[aria-pressed="true"]{border-color:var(--gold);color:#f4dfad;background:#3b3621}
 .setup-notice:not(.setup-sr-only){display:block;color:#edbd8d;font-size:11px;margin-top:5px}
+/* 检视使用原拳手侧栏，牌库和当前牌组继续接收点击。 */
+.deck-builder .setup-fighter.is-inspecting>:not(.setup-inspector){display:none}
+.deck-builder .setup-fighter.is-inspecting{display:block}
+.setup-inspector{min-width:0;padding:12px;border:1px solid #a6b27066;background:linear-gradient(140deg,#24312bf5,#111d1bf5)}
+.setup-inspector-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.setup-inspector-heading h2{margin:0;color:var(--gold);font-size:16px;line-height:1.4}
+.setup-inspector-heading button{flex:none;min-width:44px;min-height:44px;padding:4px 8px;border:0;background:none;color:#c8d3c1;font-size:11px}
+.setup-inspector .setup-detail{position:static!important;display:block!important;padding:0;margin:0}
+.setup-inspector .setup-section-label,.setup-inspector .setup-range-legend{display:none}
+.setup-inspector .setup-card-preview{display:block!important;width:calc(100% - 16px)!important;max-width:180px;margin:0 auto 16px!important}
+.setup-inspector .setup-model{font-size:10px;overflow-wrap:anywhere}
+.setup-inspector .setup-detail-type{font-size:11px}
+.setup-inspector .setup-card-effect{font-size:13px;line-height:1.7;min-height:0;margin:10px 0}
+.setup-inspector .setup-limit-note{font-size:11px;line-height:1.6}
+.setup-inspector .setup-detail-actions{gap:4px;flex-wrap:wrap}
+.setup-inspector .setup-detail-actions .btn{min-width:44px;min-height:44px;padding:5px;font-size:11px}
+@media(min-width:1001px){.setup-inspector{max-height:calc(100svh - 50px);overflow-y:auto;scrollbar-width:thin}}
+@media(max-width:1000px){
+  .deck-builder.card-grid-setup .setup-fighter.is-inspecting{position:sticky;top:0;z-index:12;align-self:start}
+  .setup-inspector .setup-detail{display:grid!important;grid-template-columns:92px minmax(0,1fr);column-gap:16px;align-items:start}
+  .setup-inspector .setup-card-preview{grid-column:1;grid-row:1/6;width:84px!important;margin:0!important}
+  .setup-inspector .setup-model,.setup-inspector .setup-detail-type,.setup-inspector .setup-card-effect,.setup-inspector .setup-detail-actions,.setup-inspector .setup-limit-note,.setup-inspector .setup-help-link{grid-column:2;margin-top:0}
+  .setup-inspector .setup-detail-actions{padding-top:6px}
+  .setup-inspector .setup-card-effect{margin-bottom:8px}
+  .setup-inspector .setup-help-link{min-height:24px}
+  .setup-inspector-heading{margin-bottom:8px}
+}
+@media(max-width:760px){
+  .deck-builder .setup-fighter.is-inspecting{top:0}
+  .deck-builder.has-setup-inspector .setup-mobile-bar{top:var(--setup-inspector-height,0px)}
+  .setup-inspector{padding:10px;max-height:38svh;overflow-y:auto;scrollbar-width:thin;background:#15221f}
+  .setup-inspector .setup-card-effect{font-size:12px}
+}

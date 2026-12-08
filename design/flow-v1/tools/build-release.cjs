@@ -3,12 +3,12 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),workspace=path.resolve(root,'../..');
 function hash(buffer){return crypto.createHash('sha256').update(buffer).digest('hex');}
 function buildRelease(){
- const files=new Map(),add=(name,file)=>{var data=fs.readFileSync(file);if(!/\.(png|woff2?|ttf)$/.test(name)){var text=data.toString('utf8').replace(/\r\n?/g,'\n');data=Buffer.from(name.endsWith('.cmd')?text.replace(/\n/g,'\r\n'):text);}files.set(name,data);};
+ const files=new Map(),add=(name,file)=>{var data=fs.readFileSync(file);if(!/\.(png|webp|woff2?|ttf)$/.test(name)){var text=data.toString('utf8').replace(/\r\n?/g,'\n');data=Buffer.from(name.endsWith('.cmd')?text.replace(/\n/g,'\r\n'):text);}files.set(name,data);};
  const top=['index.html','room.html','room.js','room.css','server.cjs','data.js','flow.js','theme.css','hud.css','card-ui.js','card-ui.css','card-copy.js','device-card.css','help.html','help.css','tactics.html','tactics.js','tactics.css','CURRENT-TACTICS.md'];
  for(const name of top)add(name,path.join(root,name));
  function tree(relative,allowed){for(const entry of fs.readdirSync(path.join(root,relative),{withFileTypes:true})){const rel=relative+'/'+entry.name;if(entry.isDirectory())tree(rel,allowed);else if(entry.isFile()&&allowed.test(entry.name))add(rel,path.join(root,rel));}}
  for(const dir of ['game','pages','battle'])tree(dir,/\.(js|css|html)$/);
- tree('assets',/\.(png|svg|woff2?|ttf|txt)$/);
+ tree('assets',/\.(png|webp|json|svg|woff2?|ttf|txt)$/);
  for(const name of ['Dockerfile','compose.yaml','Caddyfile','.env.example','.dockerignore','start.cmd','start.sh','DEPLOY.md'])add(name,path.join(root,'deploy',name));
  let revision='unversioned',dirty=true;
  try{revision=execFileSync('git',['rev-parse','HEAD'],{cwd:workspace,encoding:'utf8'}).trim();dirty=!!execFileSync('git',['status','--porcelain'],{cwd:workspace,encoding:'utf8'}).trim();}catch(_){}

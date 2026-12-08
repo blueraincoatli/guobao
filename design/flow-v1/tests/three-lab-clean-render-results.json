@@ -1,0 +1,107 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "desktop",
+      "checks": [
+        "棋盘及手牌最终FXAA、桌面支持时4倍MSAA、移动默认不启用MSAA",
+        "承托板只覆盖有牌格，预演/取消同步且不改真实盘面",
+        "画质切换后抗锯齿仍有效，静止零重绘"
+      ],
+      "audit": {
+        "board": {
+          "fxaa": true,
+          "samples": 4,
+          "availableSamples": 8,
+          "width": 1440,
+          "height": 724
+        },
+        "console": {
+          "fxaa": true,
+          "samples": 4,
+          "availableSamples": 8,
+          "width": 1392,
+          "height": 236
+        },
+        "covers": {
+          "tiles": [
+            5,
+            6
+          ],
+          "opaque": true,
+          "top": 0.086,
+          "finish": "matte-gunmetal"
+        }
+      },
+      "errors": []
+    },
+    {
+      "name": "phone",
+      "checks": [
+        "棋盘及手牌最终FXAA、桌面支持时4倍MSAA、移动默认不启用MSAA",
+        "承托板只覆盖有牌格，预演/取消同步且不改真实盘面",
+        "画质切换后抗锯齿仍有效，静止零重绘"
+      ],
+      "audit": {
+        "board": {
+          "fxaa": true,
+          "samples": 0,
+          "availableSamples": 8,
+          "width": 390,
+          "height": 488
+        },
+        "console": {
+          "fxaa": true,
+          "samples": 0,
+          "availableSamples": 8,
+          "width": 378,
+          "height": 356
+        },
+        "covers": {
+          "tiles": [
+            5,
+            6
+          ],
+          "opaque": true,
+          "top": 0.086,
+          "finish": "matte-gunmetal"
+        }
+      },
+      "errors": []
+    },
+    {
+      "name": "ipad",
+      "checks": [
+        "棋盘及手牌最终FXAA、桌面支持时4倍MSAA、移动默认不启用MSAA",
+        "承托板只覆盖有牌格，预演/取消同步且不改真实盘面",
+        "画质切换后抗锯齿仍有效，静止零重绘"
+      ],
+      "audit": {
+        "board": {
+          "fxaa": true,
+          "samples": 0,
+          "availableSamples": 8,
+          "width": 1024,
+          "height": 532
+        },
+        "console": {
+          "fxaa": true,
+          "samples": 0,
+          "availableSamples": 8,
+          "width": 976,
+          "height": 236
+        },
+        "covers": {
+          "tiles": [
+            5,
+            6
+          ],
+          "opaque": true,
+          "top": 0.086,
+          "finish": "matte-gunmetal"
+        }
+      },
+      "errors": []
+    }
+  ]
+}

@@ -6,7 +6,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 function check(name,fn){fn();report.checks.push(name);}
 function fixture(fighter,seat=0){const m=E.create({fighters:seat?[fighter,fighter]:[fighter,'baici'],seed:5});m.act(0,{type:'ready'});m.act(1,{type:'ready'});return m.view(seat);}
 function card(cid,owner,power){return {cid,owner,power:power??E.cards[cid].power,instance:'test-'+cid};}
-function invariant(m,decks){const s=m.debugState();for(let p=0;p<2;p++)assert.deepEqual([...s.hands[p],...s.decks[p],...s.played[p]].sort(),decks[p].slice().sort());const ids=s.board.filter(t=>t.card).map(t=>t.card.instance);assert.equal(ids.length,new Set(ids).size);s.board.forEach(t=>{assert(t.pawns>=0&&t.pawns<=3);if(t.card)assert(t.card.power>0);});assert(!Object.hasOwn(m.view(-1),'hand'));}
+function invariant(m,decks){const s=m.debugState();for(let p=0;p<2;p++)assert.deepEqual([...s.hands[p],...s.decks[p],...s.played[p]].sort(),decks[p].slice().sort());const ids=s.board.filter(t=>t.card).map(t=>t.card.instance);assert.equal(ids.length,new Set(ids).size);s.board.forEach(t=>{assert(t.pawns>=0&&t.pawns<=3);if(t.card){assert(t.card.power>0);assert.equal(t.owner,t.card.owner,'有牌格必须仍属于牌主');}});assert(!Object.hasOwn(m.view(-1),'hand'));}
 check('四角色技能双向、免疫、无效目标、预演不改盘面',()=>{
   for(const p of [0,1])for(const fighter of Object.keys(E.abilities)){
     const v=fixture(fighter,p);v.fighters[p]=fighter;v.board[6].card=card('c04',p,4);v.board[7].card=card('c04',1-p,2);v.board[8].card=card('c26',1-p,3);Object.assign(v.board[9],{card:null,owner:1-p,pawns:3});
@@ -53,7 +53,7 @@ check('群体增益降为1、低阶正前攻击、远距摧毁与屏蔽',()=>{
     assert.equal(JSON.stringify(v),before,'供能注入预演不能改动真实盘面');
   }
   const v=fixture('linjin');v.board[1].card=card('c04',0,3);v.board[5].card=card('c04',0,3);let next=E.previewView(v,0,'s01',0);assert.equal(next.board[1].card.power,4);assert.equal(next.board[5].card.power,4);
-  v.board[1].card=card('c04',1,2);next=E.previewView(v,0,'c06',0);assert.equal(next.board[1].card,null);assert.equal(E.cards.c06.rank,1);
+  v.board[1].card=card('c04',1,1);next=E.previewView(v,0,'c06',0);assert.equal(next.board[1].card,null);assert.equal(E.cards.c06.rank,1);
   v.board[0].pawns=2;v.board[2].card=card('c04',1,9);assert.equal(E.previewView(v,0,'c17',0).board[2].card,null);v.board[2].card=card('c26',1,3);assert(E.previewView(v,0,'c17',0).board[2].card);
 });
 check('接口倍增真正形成三级落点，敌方接口只夺取、不会直接升三级',()=>{
@@ -72,7 +72,7 @@ check('10000个随机合法回合的牌张守恒、实例唯一与正常结束',
   let rnd=177;function random(n){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;return rnd%n;}
   let games=0;
   while(report.randomTurns<10000){const decks=[E.decks[games%3].cards,E.decks[(games+1)%3].cards],fighters=Object.keys(E.abilities),m=E.create({decks,seed:games,fighters:[fighters[games%4],fighters[(games+1)%4]]});m.act(0,{type:'ready'});m.act(1,{type:'ready'});let n=0;
-    while(m.view(-1).phase!=='ended'&&n++<90){const v=m.view(m.view(-1).turn),p=v.seat,actions=[];for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(E.legal(v,p,v.hand[hi],ti)){actions.push({type:'place',hi,ti});if(['c04','c08'].includes(v.hand[hi]))for(const wire of ['up','down'])actions.push({type:'place',hi,ti,wire});}E.abilityOptions(v,p).forEach(ti=>actions.push({type:'ability',ti}));E.windupOptions(v,p).forEach(o=>actions.push({type:'windup',ti:o.ti}));assert(actions.length);assert(m.act(p,actions[random(actions.length)]).ok);invariant(m,decks);if(m.view(-1).phase==='animating')m.finish();report.randomTurns++;}
+    while(m.view(-1).phase!=='ended'&&n++<90){const v=m.view(m.view(-1).turn),p=v.seat,actions=[];for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(E.legal(v,p,v.hand[hi],ti)){actions.push({type:'place',hi,ti});if(['c04','c08'].includes(v.hand[hi]))for(const wire of ['up','down'])actions.push({type:'place',hi,ti,wire});}E.abilityOptions(v,p).forEach(ti=>actions.push({type:'ability',ti}));E.reconnectOptions(v,p).forEach(ti=>actions.push({type:'reconnect',ti}));E.windupOptions(v,p).forEach(o=>actions.push({type:'windup',ti:o.ti}));assert(actions.length);assert(m.act(p,actions[random(actions.length)]).ok);invariant(m,decks);if(m.view(-1).phase==='animating')m.finish();report.randomTurns++;}
     assert.equal(m.view(-1).phase,'ended');games++;
   }
   report.randomGames=games;

@@ -77,6 +77,8 @@
   }
 
   function bindCommon(root) {
+    var records=root.querySelector('[data-record-book]');
+    if(records)records.onclick=Flow.showRecordBook;
     root.querySelectorAll('[data-eh-mode]').forEach(function(button){button.addEventListener('click',function(){Flow.startMode(button.dataset.ehMode);});});
     root.querySelectorAll('[data-eh-route]').forEach(function (button) {
       button.addEventListener('click', function () { Flow.go(button.getAttribute('data-eh-route')); });
@@ -122,7 +124,7 @@
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button><button class="btn text" data-eh-route="practice">先打一手 · 三个短练习</button><button class="btn text" data-eh-route="collection">收藏与兑换</button>' +
       '<button class="btn text" data-eh-route="setup">调整人物与牌组</button></div>' +
-      '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
+      '<div class="eh-secondary-actions"><button class="btn text" data-record-book>我的战绩册</button><span aria-hidden="true">/</span><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
       '</div>' +
       '<div class="eh-home-bottom"><span>义体过保之后，照样上场。</span><span class="eyebrow">NO WARRANTY. ALL FIGHT.</span></div></section>';
     bindCommon(root);

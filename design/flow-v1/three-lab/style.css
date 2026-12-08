@@ -135,3 +135,15 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 }
 body.reduce-motion *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 实体人物成功后移除立绘与二维脚影，装备反馈仍留在独立HUD。 */
+.lab-fighter[data-model=ready]{filter:none}
+.lab-fighter[data-model=ready]>img,.lab-fighter[data-model=ready]>.lab-foot{display:none}
+.fighter-model-status{font:10px/1.2 system-ui,sans-serif!important;letter-spacing:0;color:#e1b87c!important}
+.fighter-name[data-model=failed]{border-bottom-color:#b98c59}
+@media(max-width:1150px){.fighter-name{display:flex;top:78px;min-width:0;gap:5px;padding-bottom:4px}.fighter-name-left{left:12px}.fighter-name-right{right:12px}.fighter-name span{font-size:15px}.fighter-name small{font-size:10px}}
+@media(max-width:760px){.fighter-name{top:64px;gap:4px;max-width:44%;flex-wrap:wrap}.fighter-name span{font-size:13px}.fighter-model-status{flex-basis:100%}.fighter-name-right{justify-content:flex-end}.lab-fighter[data-model=failed]{display:block;top:17%;height:32%;width:23%}}
+.fighter-name .avatar-rig{position:static;display:flex;align-items:center;gap:4px;opacity:.85;margin-left:3px}
+.fighter-name .avatar-rig i{width:13px;height:4px}.fighter-name .avatar-rig b{width:6px;height:6px;margin:1px 3px}
+@media(max-width:760px){.fighter-name .avatar-rig{display:none}}
+/* 只压实工坊背景的背光层次，灯芯保留亮部；不影响WebGL与HUD。 */
+.lab-world{filter:contrast(1.13) brightness(.98) saturate(.96)}

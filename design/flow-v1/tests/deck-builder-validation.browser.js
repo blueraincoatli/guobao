@@ -4,12 +4,12 @@
   function check(ok, name, detail) { results.push({name:name,ok:!!ok,detail:detail}); if (!ok) throw Error(name+': '+JSON.stringify(detail)); }
   function click(selector) { var b=document.querySelector(selector);check(!!b,'找到控件',selector);check(!b.disabled,'控件可用',selector);b.click(); }
   function wait() { return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); }
-  function close() { var d=document.getElementById('flow-dialog');if(d.open)d.close(); }
+  function close() { var b=document.querySelector('[data-action="close-inspector"]');if(b)b.click(); }
   function norm(points) { return JSON.stringify(points.map(p=>p.join(',')).sort()); }
   var before = localStorage.getItem('starlane_save_v1');
   Flow.update({setupCustom:false,setupDrafts:{},deck:'territory',cards:Flow.data.decks[0].cards.slice()});
   Flow.go('setup'); await wait();
-  check(document.querySelectorAll('#setup-pool .setup-card-row').length===41,'进入配置立即呈现完整41卡牌库');
+  check(document.querySelectorAll('#setup-pool .setup-card-row').length===Flow.data.cards.length,'进入配置立即呈现完整牌库');
   check(!document.querySelector('.setup-view-switch'),'没有隐藏牌库的旧视图切换');
   check(document.querySelector('.setup-presets')&&!document.querySelector('.setup-presets').open,'预组收为次级起点');
   check(document.querySelectorAll('.setup-presets [data-action=deck]').length===3,'3套预组有明确载入入口');
@@ -35,7 +35,7 @@
   click('#setup-pool [data-action=add][data-id=c01]');
   if(innerWidth<=760) click('[data-action=view][data-view=deck]');
   click((innerWidth<=760?'#setup-equipped':'#setup-pool')+' [data-action=inspect][data-id=c01]');
-  click('#flow-dialog [data-action=remove][data-id=c01]');close();await wait();
+  click('.setup-inspector [data-action=remove][data-id=c01]');close();await wait();
   check(document.activeElement!==document.body&&document.activeElement.getClientRects().length>0,'详情移除最后一张后关闭回到可见控件');
   if(innerWidth<=760){
     click('[data-action=view][data-view=pool]');click('#setup-pool [data-action=add][data-id=c01]');
@@ -75,9 +75,9 @@
   check(document.querySelectorAll('#setup-pool .setup-card-row').length===Flow.data.cards.filter(c=>c.type==='spell').length,'协议类型筛选');
   filter=document.getElementById('setup-filter');filter.value='all';filter.dispatchEvent(new Event('change',{bubbles:true}));
   click('#setup-pool [data-action=inspect][data-id=c03]');
-  var d=document.getElementById('flow-dialog');
-  check(d.open&&d.querySelectorAll('.setup-range-cell').length===25,'点牌打开完整详情');
-  click('#flow-dialog [data-action=add][data-id=c03]');
+  var d=document.querySelector('.setup-inspector');
+  check(d&&!document.getElementById('flow-dialog').open&&d.querySelectorAll('.setup-range-cell').length===25,'点牌打开非模态检视栏');
+  click('.setup-inspector [data-action=add][data-id=c03]');
   check(Flow.state.cards.includes('c03'),'放大详情可加入牌组');
   close();await wait();
   check(document.activeElement.dataset.focus==='pool-inspect-c03','关闭详情回到原牌焦点');

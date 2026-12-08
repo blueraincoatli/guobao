@@ -1,0 +1,130 @@
+{
+  "version": "candidate-v15.6",
+  "source": "旧封锁牌序适配V15.6占格保护；左方填上保留下来的6号空接口后，验证应急接入",
+  "seed": 0,
+  "deckIds": [
+    0,
+    1
+  ],
+  "fighters": [
+    "baici",
+    "linjin"
+  ],
+  "blocked": 0,
+  "hand": [
+    "c24",
+    "c15",
+    "c18",
+    "c03",
+    "c01"
+  ],
+  "history": [
+    {
+      "seat": 0,
+      "cid": "c03",
+      "type": "place",
+      "hi": 0,
+      "ti": 5
+    },
+    {
+      "seat": 1,
+      "cid": "c03",
+      "type": "place",
+      "hi": 3,
+      "ti": 9
+    },
+    {
+      "seat": 0,
+      "cid": "c06",
+      "type": "place",
+      "hi": 4,
+      "ti": 6
+    },
+    {
+      "seat": 1,
+      "cid": "c03",
+      "type": "place",
+      "hi": 3,
+      "ti": 8
+    },
+    {
+      "seat": 0,
+      "cid": "c02",
+      "type": "place",
+      "hi": 4,
+      "ti": 0
+    },
+    {
+      "seat": 1,
+      "cid": "c05",
+      "type": "place",
+      "hi": 4,
+      "ti": 14
+    },
+    {
+      "seat": 0,
+      "cid": "c09",
+      "type": "place",
+      "hi": 0,
+      "ti": 10
+    },
+    {
+      "seat": 1,
+      "cid": "c01",
+      "type": "place",
+      "hi": 3,
+      "ti": 4
+    },
+    {
+      "seat": 0,
+      "cid": "s02",
+      "type": "place",
+      "hi": 1,
+      "ti": 10
+    },
+    {
+      "seat": 1,
+      "cid": "c25",
+      "type": "place",
+      "hi": 1,
+      "ti": 3
+    },
+    {
+      "seat": 0,
+      "type": "ability",
+      "ti": 5
+    },
+    {
+      "seat": 1,
+      "cid": "c06",
+      "type": "place",
+      "hi": 0,
+      "ti": 7
+    },
+    {
+      "seat": 0,
+      "type": "place",
+      "cid": "c13",
+      "hi": 3,
+      "ti": 11
+    },
+    {
+      "seat": 1,
+      "type": "place",
+      "cid": "c11",
+      "hi": 4,
+      "ti": 13
+    },
+    {
+      "seat": 0,
+      "type": "place",
+      "cid": "c04",
+      "hi": 4,
+      "ti": 6
+    },
+    {
+      "seat": 1,
+      "type": "pass"
+    }
+  ]
+}

@@ -10,23 +10,51 @@
   var footer=document.querySelector('.page-footer'),cover=document.createElement('div'),result=document.createElement('section');
   cover.className='live-cover';cover.hidden=true;document.querySelector('.hand-dock').appendChild(cover);
   result.className='live-result';result.hidden=true;game.appendChild(result);
-  var abilityButton=document.createElement('button');abilityButton.type='button';abilityButton.id='ability-toggle';abilityButton.className='windup-button ability-button';document.querySelector('.board-underbar').appendChild(abilityButton);
+  var skillRail=document.createElement('section');skillRail.className='fighter-skills';skillRail.hidden=true;skillRail.setAttribute('aria-label','角色技能');
+  skillRail.innerHTML='<div class="fighter-skills-owner"></div><div class="fighter-skills-buttons"></div>';document.querySelector('.arena').appendChild(skillRail);
+  var skillButtons=skillRail.querySelector('.fighter-skills-buttons');
+  var abilityButton=document.createElement('button');abilityButton.type='button';abilityButton.id='ability-toggle';abilityButton.className='fighter-skill ability-button';skillButtons.appendChild(abilityButton);
   abilityButton.onclick=function(){api.toggleAbility();};
+  var reconnectButton=document.createElement('button');reconnectButton.type='button';reconnectButton.id='reconnect-toggle';reconnectButton.className='fighter-skill reconnect-button';skillButtons.appendChild(reconnectButton);
+  reconnectButton.onclick=function(){api.toggleReconnect();};
+  var skillIcons={
+    linjin:'<path d="M16 3c2 7-4 8-1 13 2-1 4-4 4-6 6 6 7 10 4 14-4 6-14 5-16-1-2-5 2-9 5-12-1 5 0 7 2 8-2-6 5-8 2-16Z"/>',
+    baici:'<path d="M11 4h10v7h7v10h-7v7H11v-7H4V11h7Z"/><path d="M16 9v14M9 16h14"/>',
+    youzhun:'<path d="m5 24 8-8-6-6 19-5-5 19-5-6-8 8Z"/><path d="m4 15 4-4M17 28l4-4"/>',
+    lishan:'<path d="M5 5h8v8H5ZM19 19h8v8h-8ZM19 5h8v8h-8ZM5 19h8v8H5Z"/><path d="m12 22 8-12M10 16h12"/>',
+    reconnect:'<path d="M10 3v7M22 3v7M7 10h18v8l-5 5v5h-8v-5l-5-5Z"/><path d="M12 15h8M16 11v8M3 22h4M25 22h4"/>'
+  };
+  function skillContent(button,icon,kind,name,count,state){
+    button.innerHTML='<span class="fighter-skill-top"><svg viewBox="0 0 32 32" aria-hidden="true">'+icon+'</svg><span class="fighter-skill-kind">'+kind+'</span><span class="fighter-skill-count">'+count+'</span></span><strong class="fighter-skill-name">'+esc(name)+'</strong><span class="fighter-skill-state">'+esc(state)+'</span>';
+    button.setAttribute('aria-label',kind+' · '+name+' · '+count+' · '+state);
+  }
+  function skillState(used,available,selected){
+    if(used)return '本局已用尽';
+    if(current.paused)return '等待重连';
+    if(current.phase==='ended')return '对局结束';
+    if(current.phase==='swap'||current.phase==='lobby')return '出阵后可用';
+    if(current.phase==='animating'||pending)return '行动结算中';
+    if(concealed)return '查看手牌后可用';
+    if(!control())return '等待己方回合';
+    return selected?'选目标 · 再点取消':available?'点击选择目标':'';
+  }
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function control(){return !!current&&!pending&&!concealed&&!current.paused&&(current.seat===0||current.seat===1)&&((current.phase==='swap'&&!current.swapDone[current.seat])||(current.phase==='playing'&&current.turn===current.seat));}
   function showHand(){return !!current&&!concealed&&current.seat>=0&&current.phase!=='animating'&&!current.paused;}
   function notify(message){statusText=message||'';paintControls();}
   function clearWork(){if(window.CharacterFeedback)window.CharacterFeedback.clear();epoch++;clearTimeout(timer);timer=0;pending=false;swap=[];document.querySelectorAll('.live-ability-active').forEach(function(node){node.classList.remove('live-ability-active');});if(window.BattleEffects)window.BattleEffects.clear();}
   function isLocalAI(){return !isRoom&&config&&config.mode==='ai';}
-  var controller={control:control,showHand:showHand,controls:paintControls,ability:function(ti){return perform({type:'ability',ti:ti});},commit:function(hi,ti,wire){return perform({type:'place',hi:hi,ti:ti,wire:wire||''});},windup:function(ti){return perform({type:'windup',ti:ti});},reset:restart,toggleSwap:function(hi){
+  var controller={control:control,showHand:showHand,controls:paintControls,reconnect:function(ti){return perform({type:'reconnect',ti:ti});},ability:function(ti){return perform({type:'ability',ti:ti});},commit:function(hi,ti,wire){return perform({type:'place',hi:hi,ti:ti,wire:wire||''});},windup:function(ti){return perform({type:'windup',ti:ti});},reset:restart,toggleSwap:function(hi){
     if(!control()||current.phase!=='swap'||hi<0||hi>=current.hand.length)return;
     var i=swap.indexOf(hi);if(i>=0)swap.splice(i,1);else swap.push(hi);paintControls();
   }};
   function paintControls(){
     if(!current){footer.innerHTML='<span class="live-turn" role="status">'+esc(statusText||'正在连接')+'</span>';return;}
-    var p=current.seat,phase=current.phase,names=current.names||['玩家一','玩家二'],text=statusText||current.notice||'',picking=api.getState().abilityPicking;
+    var p=current.seat,phase=current.phase,names=current.names||['玩家一','玩家二'],text=statusText||current.notice||'',picking=api.getState().abilityPicking,reconnecting=api.getState().reconnectPicking;
     if(current.lesson&&!text)text=current.lesson.title+' · '+current.lesson.prompt;
     if(picking)text=engine.abilities[current.fighters[p]].text+' 点目标预演，再点确认。';
+    if(reconnecting)text='应急接入：占一回合，恢复'+engine.reconnectLevel+'级接口，保护至你下次行动结束。点空格预演，再点确认。';
+    if(!text&&phase==='playing'&&control()&&engine.reconnectOptions(current,p).length)text='已无部署落点，可使用应急接入。';
     if(!text){
       if(current.paused)text='连接已断开，等待重连';
       else if(phase==='lobby')text=role==='host'?'等待两位玩家准备':'请先完成装配';
@@ -37,12 +65,21 @@
     }
     var buttons='';
     if(phase==='swap'&&control())buttons='<button type="button" data-live-action="swap" '+(!swap.length?'disabled':'')+'>置换'+(swap.length||'')+'张</button><button type="button" data-live-action="ready">确认出阵</button>';
-    if(phase==='playing'&&control()&&!current.lesson)buttons=(picking?'<button type="button" data-live-action="cancel-ability">取消绝技</button>':'')+'<button type="button" data-live-action="pass">轮空</button>';
+    if(phase==='playing'&&control()&&!current.lesson)buttons=(picking||reconnecting?'<button type="button" data-live-action="cancel-ability">取消'+(reconnecting?'接入':'绝技')+'</button>':'')+'<button type="button" data-live-action="pass">轮空</button>';
     if(phase==='lobby'&&role==='host'&&current.canStart)buttons='<button type="button" data-live-action="start">开始对局</button>';
     footer.innerHTML='<span class="live-turn" role="status">'+esc(text)+'</span><span class="live-counts">'+(p>=0?'牌库 '+current.deckCounts[p]+' · 手牌 '+current.handCounts[p]:'')+'</span><div class="live-actions">'+buttons+'</div>';
     footer.querySelectorAll('[data-live-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.liveAction;if(action==='cancel-ability'){api.clearSelection();return;}if(action==='start'){client.send({type:'start'});return;}if(action==='pass'&&!confirm('确认本回合轮空？双方连续轮空将结束对局。'))return;perform(action==='swap'?{type:'swap',indices:swap.slice()}:{type:action});};});
-    var fighter=(current.fighters||[])[p>=0?p:current.turn],ability=engine.abilities[fighter],spent=(current.abilitySpent||[])[p>=0?p:current.turn];
-    abilityButton.hidden=!!current.lesson||!ability||role==='host'&&isRoom;abilityButton.disabled=!control()||!engine.abilityOptions(current,p).length;abilityButton.textContent=ability?'绝技 · '+ability.name+(spent?' · 已用':' · 1次'):'';abilityButton.title=ability?ability.text+' 每局一次，占用一回合，不抽牌。':'';abilityButton.setAttribute('aria-pressed',String(!!picking));
+    var skillSeat=p>=0?p:current.turn,fighter=(current.fighters||[])[skillSeat],ability=engine.abilities[fighter],spent=(current.abilitySpent||[])[skillSeat];
+    skillRail.hidden=!!current.lesson||!ability||role==='host'&&isRoom;skillRail.dataset.side=String(skillSeat);skillRail.querySelector('.fighter-skills-owner').textContent=names[skillSeat]+' / 技能';skillRail.setAttribute('aria-label',names[skillSeat]+'的角色技能');
+    var abilityAvailable=control()&&engine.abilityOptions(current,p).length>0;
+    abilityButton.disabled=!abilityAvailable;abilityButton.dataset.spent=String(!!spent);abilityButton.setAttribute('aria-pressed',String(!!picking));
+    skillContent(abilityButton,skillIcons[fighter]||skillIcons.linjin,'绝技',ability?ability.name:'绝技',(spent?0:1)+'/1',skillState(spent,abilityAvailable,picking)||'暂无合法目标');
+    abilityButton.title=ability?ability.text+' 每局一次，占用一回合，不抽牌。':'';
+    var reconnectSeat=p>=0?p:current.turn,reconnects=engine.reconnectLimit-(current.reconnectSpent||[0,0])[reconnectSeat];
+    var reconnectAvailable=control()&&engine.reconnectOptions(current,p).length>0;
+    reconnectButton.disabled=!reconnectAvailable;reconnectButton.dataset.spent=String(reconnects<=0);reconnectButton.setAttribute('aria-pressed',String(!!reconnecting));
+    skillContent(reconnectButton,skillIcons.reconnect,'接入','应急接入',reconnects+'/'+engine.reconnectLimit,skillState(reconnects<=0,reconnectAvailable,reconnecting)||'无落点时可用');
+    reconnectButton.title='没有己方空接口、没有部署或换装落点，且仍有己方在场牌与配件手牌时可用。占一回合，不抽牌，在空格恢复'+engine.reconnectLevel+'级接口，保护至你下次行动结束。';
     document.querySelectorAll('#hand .hand-card').forEach(function(card,i){card.classList.toggle('is-swap-mark',swap.indexOf(i)>=0);card.disabled=!control()&&phase==='swap';});
     var options=current.phase==='playing'&&control()?engine.windupOptions(current,p):[];
     document.getElementById('windup-toggle').hidden=!!current.lesson;document.getElementById('windup-toggle').disabled=!options.length;

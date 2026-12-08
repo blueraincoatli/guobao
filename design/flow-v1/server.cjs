@@ -135,7 +135,7 @@ function createServer(options = {}) {
       const p=room.players[client.seat];if(p.seen.has(m.actionId))return error(client,'此操作已经处理',m.actionId);
       if(m.matchId && m.matchId!==room.match.view(-1).id)return error(client,'这是上一局的操作，请刷新牌局',m.actionId);
       if(!Number.isInteger(m.revision)||m.revision!==room.match.view(-1).revision)return error(client,'牌局已变化，请按当前画面重新操作',m.actionId);
-      if(!m.action || !['swap','ready','place','pass','windup','ability'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
+      if(!m.action || !['swap','ready','place','pass','windup','ability','reconnect'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
       let result;
       try{result=room.match.act(client.seat,m.action,m.revision);}catch(e){return error(client,'本次操作无法执行',m.actionId);}
       if(!result || !result.ok)return error(client,result && result.error || '本次操作无法执行',m.actionId);

@@ -1,12 +1,13 @@
 import { BoardRenderer } from './renderer';
 import { ConsoleRenderer } from './console-renderer';
+import { CARD_ART } from './card-art';
 import type { Action, Match, Preview, View, Motion } from './types';
 
 const E = window.GuobaoEngine;
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const paths: Record<string, string> = { unit: 'assets/parts-step.png', spell: 'assets/parts-boost.png', replace: 'assets/parts-replace.png', summon: 'assets/parts-overdrive.png' };
-const cardArt = Object.fromEntries(window.FlowData.cards.map(card => [card.id, card.art || paths[card.type]]));
+const cardArt = Object.fromEntries(window.FlowData.cards.map(card => [card.id, CARD_ART[card.id] || card.art || paths[card.type]]));
 const hand = el('hand'), status = el('status'), wireInput = el<HTMLSelectElement>('wire'), scenarioInput = el<HTMLSelectElement>('scenario');
 const confirmButton = el<HTMLButtonElement>('confirm'), cancelButton = el<HTMLButtonElement>('cancel');
 let renderer: BoardRenderer, consoleRenderer:ConsoleRenderer, match: Match, selected = -1, tile = -1, preview: Preview | null = null, wire = '', timer = 0, generation = 0, mode = 'card', diagnosticsTimer = 0;
@@ -68,6 +69,7 @@ function paint() {
 }
 function syncConsole(){
   if(!consoleRenderer||!match&&!replayView)return;
+  consoleRenderer.fighterLighting(publicView().fighters);
   const tone=el<HTMLSelectElement>('screen-tone').value;document.body.dataset.screenTone=tone;
   consoleRenderer.sync((own().hand||[]).map((cid,hi)=>({card:E.cards[cid],image:consoleArt[cid]||consoleArt[E.cards[cid].type],selected:hi===selected,wire:hi===selected?wire:''})),{tone,opacity:Number(el<HTMLInputElement>('screen-opacity').value)/100,quality:el<HTMLSelectElement>('quality').value,reduced:isReduced()});
 }
@@ -88,7 +90,7 @@ function layoutScores() {
 }
 function layoutFeet(){
   const feet:Record<string,number[][]>={linjin:[[14.16,96.16],[84.86,99.67]],baici:[[26.66,97.92],[76.76,92.77]],youzhun:[[19.43,98.24],[81.84,99.15]],lishan:[[21.78,98.70],[75.34,98.37]]};
-  document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(figure=>{const image=figure.querySelector('img')!,points=feet[figure.dataset.fighter||'linjin'];if(!image.naturalWidth||!figure.clientWidth)return;const scale=Math.min(figure.clientWidth/image.naturalWidth,figure.clientHeight/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale,mirror=image.style.getPropertyValue('--facing')==='-1';
+  document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(figure=>{if(figure.dataset.model==='ready')return;const image=figure.querySelector('img')!,points=feet[figure.dataset.fighter||'linjin'];if(!image.naturalWidth||!figure.clientWidth)return;const scale=Math.min(figure.clientWidth/image.naturalWidth,figure.clientHeight/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale,mirror=image.style.getPropertyValue('--facing')==='-1';
     points.forEach((point,i)=>{let shadow=figure.querySelector<HTMLElement>('[data-foot="'+i+'"]');if(!shadow){shadow=document.createElement('i');shadow.className='lab-foot';shadow.dataset.foot=String(i);figure.appendChild(shadow);}shadow.style.left=(figure.clientWidth-w)/2+(mirror?100-point[0]:point[0])/100*w+'px';shadow.style.top=(figure.clientHeight-h)/2+point[1]/100*h+'px';shadow.style.width=w*.17+'px';shadow.style.height=Math.max(6,w*.035)+'px';});
   });
 }
@@ -133,10 +135,27 @@ function paintFighters(view: View) {
     if(image.getAttribute('src')!==fighter.art){image.onload=layoutFeet;image.src=fighter.art;}
     image.style.setProperty('--facing',String((side===0?1:-1)===facings[fighter.id]?1:-1));
     el(side===0?'fighter-name-left':'fighter-name-right').textContent=fighter.name;
-    figure.dataset.fighter=fighter.id;figure.style.setProperty('--recoil',(side===0?-5:5)+'px');figure.style.setProperty('--strike',(side===0?4:-4)+'px');let rig=figure.querySelector<HTMLElement>('.avatar-rig');if(!rig){rig=document.createElement('span');rig.className='avatar-rig';figure.appendChild(rig);}
+    figure.dataset.fighter=fighter.id;figure.style.setProperty('--recoil',(side===0?-5:5)+'px');figure.style.setProperty('--strike',(side===0?4:-4)+'px');let rig=document.getElementById('fighter-rig-'+side);if(!rig){rig=document.createElement('span');rig.id='fighter-rig-'+side;rig.className='avatar-rig';rig.setAttribute('aria-hidden','true');el(side===0?'fighter-name-left':'fighter-name-right').parentElement!.appendChild(rig);}
     rig.innerHTML=installed[side].lanes.map(n=>'<i class="'+(n?'lit':'')+'" style="--installed:'+n+'"></i>').join('')+'<b class="'+(installed[side].cores?'lit':'')+'"></b>';
   });
   layoutFeet();
+  syncFighterModels();
+}
+function syncFighterModels(){
+  if(!renderer)return;
+  renderer.fighterStatus().forEach((slot,side)=>{
+    const figure=document.querySelector<HTMLElement>(side===0?'.lab-left':'.lab-right')!;
+    if(figure.dataset.model===slot.status&&figure.dataset.modelId===slot.id)return;
+    figure.dataset.modelId=slot.id;
+    figure.dataset.model=slot.status;
+    const name=el(side===0?'fighter-name-left':'fighter-name-right').parentElement!;
+    let badge=name.querySelector<HTMLElement>('.fighter-model-status');
+    if(!badge){badge=document.createElement('small');badge.className='fighter-model-status';name.appendChild(badge);}
+    badge.textContent=slot.status==='ready'?'':slot.status==='failed'?'立绘回退':'模型载入中';
+    badge.hidden=slot.status==='ready';
+    name.dataset.model=slot.status;
+    if(slot.status==='ready')figure.querySelectorAll('.lab-foot').forEach(foot=>foot.remove());
+  });
 }
 function characterMotion(motion: Motion) {
   const token=generation;window.GuobaoPresentation.reactions(motion,E.cards).forEach((reaction,side)=>{const figure=document.querySelector<HTMLElement>(side===0?'.lab-left':'.lab-right')!;figure.dataset.action=reaction;reactionTimers.push(window.setTimeout(()=>{if(token===generation)delete figure.dataset.action;},900));});
@@ -215,9 +234,11 @@ async function init() {
     if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key) && document.activeElement === el('viewport')) { const legal = legalTiles(); if (!legal.length) return; event.preventDefault(); const direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1, index = legal.indexOf(tile), next = legal[(index + direction + legal.length) % legal.length]; tile = -1; pick(next); }
   });
   matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', options);
-  diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 500);
-  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), consoleAudit: () => consoleRenderer.audit(), loseConsoleContext: () => consoleRenderer.context()?.loseContext(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5 && consoleRenderer.audit().faceTextureLoaded && consoleRenderer.audit().glassPanes > 0; } };
+  diagnosticsTimer = window.setInterval(() => { syncFighterModels(); if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 250);
+  window.ThreeLab = { getView: () => own(), getPublicView: () => publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), consoleAudit: () => consoleRenderer.audit(), fighterAudit: () => renderer.fighterAudit(), loseConsoleContext: () => consoleRenderer.context()?.loseContext(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5 && consoleRenderer.audit().faceTextureLoaded && consoleRenderer.audit().glassPanes > 0; } };
   const params=new URLSearchParams(location.search),scenario=params.get('scenario');
+  window.ThreeLab.energyAudit=()=>({board:renderer.energyAudit(),console:consoleRenderer.energyAudit()});
+  window.ThreeLab.cardDeviceAudit=()=>renderer.cardDeviceAudit();
   if(scenario&&[...scenarioInput.options].some(option=>option.value===scenario))scenarioInput.value=scenario;
   options();start();
   const bay=params.get('bay');

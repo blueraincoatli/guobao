@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "archive": "./dist/guobao-three-lab.zip",
+  "directory": "./dist/guobao-three-lab-4a525b780fdd",
+  "sha256": "4a525b780fddda0866b0ed41868478aba8c3a4039550b7f19a54be897bae1b0b",
+  "files": 106,
+  "glbBytesEqual": true,
+  "runtimeBytesEqual": true,
+  "licenseContentEqual": true,
+  "formalBaseline": "bfe4c9630e2f037231da70913a1b13deccaf15e3",
+  "sourceRevision": "6a4a6e4af858818147448f2805e75207713eabbf",
+  "sourceDirty": true
+}

@@ -21,10 +21,10 @@ function buildLabRelease(){
  const changed=git(['diff','--name-only','feature/overnight-playable','--','design/flow-v1']).split('\n').filter(Boolean);
  if(changed.some(name=>!/^design\/flow-v1\/(three-lab\/|tests\/three-lab|screenshots\/three-lab)/.test(name)))throw Error('实验目录以外存在正式程序差异，停止打包');
  const files=new Map();
- function add(name,file){let data=fs.readFileSync(file);if(!/\.(png|woff2?|ttf)$/.test(name)){let text=data.toString('utf8').replace(/\r\n?/g,'\n');if(name.endsWith('.cmd'))text=text.replace(/\n/g,'\r\n');data=Buffer.from(text);}files.set(name,data);}
+ function add(name,file){let data=fs.readFileSync(file);if(!/\.(png|jpe?g|webp|glb|bin|woff2?|ttf)$/i.test(name)){let text=data.toString('utf8').replace(/\r\n?/g,'\n');if(name.endsWith('.cmd'))text=text.replace(/\n/g,'\r\n');data=Buffer.from(text);}files.set(name,data);}
  for(const name of ['index.html','room.html','room.js','room.css','server.cjs','data.js','flow.js','theme.css','hud.css','card-ui.js','card-ui.css','card-copy.js','device-card.css','help.html','help.css','tactics.html','tactics.js','tactics.css','CURRENT-TACTICS.md','DEPLOY.md'])add(name,path.join(root,name));
  function tree(dir,allowed){for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const name=dir+'/'+entry.name;if(entry.isDirectory())tree(name,allowed);else if(entry.isFile()&&allowed.test(name))add(name,path.join(root,name));}}
- for(const dir of ['game','pages','battle'])tree(dir,/\.(js|css|html)$/);tree('assets',/\.(png|svg|woff2?|ttf|txt)$/);tree('three-lab',/\.(js|css|html|md|txt|png)$/);
+ for(const dir of ['game','pages','battle'])tree(dir,/\.(js|css|html)$/);tree('assets',/\.(png|svg|woff2?|ttf|txt)$/);tree('three-lab',/(?:\.(?:js|css|html|md|txt|png|jpe?g|webp|glb|gltf|bin|json)|(?:^|\/)LICENSE(?:\.[^/]*)?)$/i);
  add('serve-lab.cjs',path.join(__dirname,'serve-lab.cjs'));add('start.cmd',path.join(__dirname,'start-package.cmd'));
  for(const name of ['Dockerfile','compose.yaml','Caddyfile','.env.example','.dockerignore'])add(name,path.join(root,'deploy',name));
  files.set('start.sh',Buffer.from('#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\nexec node serve-lab.cjs\n'));

@@ -1,5 +1,9 @@
 (function () {
   'use strict';
+  var closeActiveInspector=null;
+  document.addEventListener('click',function(event){
+    if(closeActiveInspector&&window.Flow&&Flow.getRoute()==='setup'&&!event.target.closest('.setup-card-select,.setup-inspector,button,input,select,a,summary'))closeActiveInspector(false);
+  });
 
   var TYPE_NAMES = { unit: '配件', spell: '协议', replace: '换装', summon: '禁装' };
   var RARITY_NAMES = { common: '普通', rare: '稀有', epic: '史诗' };
@@ -75,6 +79,7 @@
     var selected = flow.state.cards[0] || cards[0].id;
     var filter = 'all', query = '', notice = '', showDeck = false;
     var selectedScope = 'pool';
+    var inspectorOpen = false;
     if (!flow.state.setupDrafts) flow.update({ setupDrafts: {} });
     function draftKey() { return flow.state.setupCustom ? 'custom' : flow.state.deck; }
     function assemblyName() { return flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
@@ -116,30 +121,30 @@
           '<div class="setup-quantity"><button type="button" data-action="remove" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'remove-' + esc(c.id) + '" aria-label="移除一张' + esc(c.name) + '" ' + (!number ? 'disabled' : '') + '>−</button><span aria-label="已装入' + number + '张">' + number + '<small>张</small></span><button type="button" data-action="add" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'add-' + esc(c.id) + '" aria-label="加入一张' + esc(c.name) + '" title="' + esc(reason || '加入一张') + '" ' + (reason ? 'disabled' : '') + '>+</button></div></article>';
       }).join('');
     }
-    function refreshInspector(open, focusKey) {
-      var dialog = document.getElementById('flow-dialog'), card = map[selected] || cards[0];
-      if (open) {
-        dialog = flow.showDialog(card.name + ' · 详情', detail(card, inspect(flow.state.cards, map)));
-        dialog.classList.add('setup-inspector-dialog');
-        dialog.onclose = function () {
-          if (!root.querySelector('.deck-builder')) return;
-          var opener = root.querySelector('[data-focus="' + selectedScope + '-inspect-' + selected + '"]');
-          if (!opener || !opener.getClientRects().length) {
-            opener = root.querySelector(window.matchMedia('(max-width:760px)').matches && showDeck ? '#setup-equipped [data-action=inspect], #setup-equipped [data-action=new]' : '#setup-pool [data-focus="pool-inspect-' + selected + '"]');
-          }
-          if (!opener) opener = root.querySelector('[data-focus="home"]');
-          if (opener) opener.focus({ preventScroll: true });
-        };
-      } else if (dialog.open && dialog.classList.contains('setup-inspector-dialog')) {
-        document.getElementById('dialog-body').innerHTML = detail(card, inspect(flow.state.cards, map));
-      } else return;
-      document.getElementById('dialog-body').onclick = root.onclick;
-      if (focusKey) {
-        var target = dialog.querySelector('[data-focus="' + focusKey + '"]');
-        if (!target || target.disabled) target = dialog.querySelector('.setup-detail-actions button:not(:disabled)');
-        if (target) target.focus({ preventScroll: true });
-      }
+    function refreshInspector() {
+      var host=root.querySelector('.setup-fighter'),old=root.querySelector('.setup-inspector');
+      if(old)old.remove();
+      host.classList.toggle('is-inspecting',inspectorOpen);
+      root.querySelector('.setup-page').classList.toggle('has-setup-inspector',inspectorOpen);
+      root.style.removeProperty('--setup-inspector-height');
+      root.querySelectorAll('[data-action="inspect"]').forEach(function(button){
+        var active=inspectorOpen&&button.dataset.id===selected&&button.dataset.scope===selectedScope;
+        button.setAttribute('aria-pressed',String(active));
+        button.closest('.setup-card-row').classList.toggle('is-selected',active);
+      });
+      if(!inspectorOpen)return;
+      var card=map[selected]||cards[0],panel=document.createElement('section');
+      panel.className='setup-inspector';panel.setAttribute('aria-label','卡牌检视');
+      panel.innerHTML='<header class="setup-inspector-heading"><h2>'+esc(card.name)+'</h2><button type="button" data-action="close-inspector" aria-label="收起卡牌检视">收起</button></header>'+detail(card,inspect(flow.state.cards,map));
+      host.appendChild(panel);
+      root.style.setProperty('--setup-inspector-height',Math.ceil(panel.getBoundingClientRect().height)+'px');
     }
+    function closeInspector(restoreFocus) {
+      if(!inspectorOpen)return;
+      inspectorOpen=false;refreshInspector();
+      if(restoreFocus){var opener=root.querySelector('[data-focus="'+selectedScope+'-inspect-'+selected+'"]');if(!opener||!opener.getClientRects().length)opener=root.querySelector(window.matchMedia('(max-width:760px)').matches&&showDeck?'#setup-equipped [data-action="new"]':'#setup-search');if(opener)opener.focus({preventScroll:true});}
+    }
+    closeActiveInspector=closeInspector;
     function render(focusKey, selection) {
       var fighter = currentFighter(), ids = flow.state.cards, report = inspect(ids, map);
       var rows = cards.filter(function (c) {
@@ -176,6 +181,7 @@
       if(window.CampaignSlots)window.CampaignSlots(root);
       var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
       root.querySelector('#setup-pool .setup-card-list').scrollTop = poolScroll;
+      refreshInspector();
       if (focusKey) {
         var target = root.querySelector('[data-focus="' + focusKey + '"]');
         if (target && !target.disabled) {
@@ -187,9 +193,17 @@
     root.onclick = function (event) {
       if (!root.querySelector('.setup-page')) return;
       var button = event.target.closest('button[data-action]');
-      if (!button || (!root.contains(button) && !button.closest('.setup-inspector-dialog')) || button.disabled) return;
-      var fromDialog = !!button.closest('.setup-inspector-dialog');
+      if (!button || !root.contains(button) || button.disabled) {
+        if(!event.target.closest('.setup-inspector,input,select,a,summary'))closeInspector(false);
+        return;
+      }
+      var fromInspector = !!button.closest('.setup-inspector');
       var action = button.dataset.action, id = button.dataset.id, focusKey = button.dataset.focus;
+      if(action==='close-inspector'){closeInspector(true);return;}
+      if(action==='inspect'){
+        inspectorOpen=!(inspectorOpen&&selected===id&&selectedScope===(button.dataset.scope||'pool'));
+        selected=id;selectedScope=button.dataset.scope||'pool';refreshInspector();return;
+      }
       var ids = flow.state.cards.slice(), report = inspect(ids, map);
       var presetsOpen = root.querySelector('.setup-presets').open;
       notice = '';
@@ -225,7 +239,6 @@
         notice = '已恢复原始15张预组。';
       }
       if (action === 'view') showDeck = button.dataset.view === 'deck';
-      if (action === 'inspect') { selected = id; selectedScope = button.dataset.scope || 'pool'; }
       if (action === 'add' && map[id] && !addReason(map[id], report)) {
         ids.push(id); selected = id;
         flow.update({ cards: ids, setupInitialized: true });
@@ -244,9 +257,11 @@
         var region = root.querySelector(action === 'view' && showDeck ? '#setup-equipped' : '#setup-pool');
         region.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
-      if (action === 'inspect') refreshInspector(true);
-      else if (fromDialog) refreshInspector(false, focusKey);
-      if (!fromDialog && (action === 'add' || action === 'remove') && document.activeElement === document.body) {
+      if (fromInspector) {
+        var inspectorButton=root.querySelector('.setup-inspector [data-focus="'+focusKey+'"]');
+        if(inspectorButton&&!inspectorButton.disabled)inspectorButton.focus({preventScroll:true});
+      }
+      if (!fromInspector && (action === 'add' || action === 'remove') && document.activeElement === document.body) {
         var fallback = root.querySelector('[data-focus="pool-inspect-' + id + '"]');
         if (!fallback || !fallback.getClientRects().length) fallback = root.querySelector('#setup-equipped [data-action=inspect], #setup-equipped [data-action=new]');
         if (fallback) fallback.focus({ preventScroll: true });
@@ -262,6 +277,7 @@
       filter = event.target.value;
       render('filter');
     };
+    root.onkeydown = function(event){if(event.key==='Escape'&&inspectorOpen){event.preventDefault();closeInspector(true);}};
     render();
   };
 }());

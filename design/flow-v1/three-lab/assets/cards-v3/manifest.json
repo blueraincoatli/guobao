@@ -1,0 +1,1016 @@
+{
+  "version": "cards-v3",
+  "generator": "built-in image_gen",
+  "strategy": "3x3 sheets, independent 384px transparent WebP exports",
+  "cards": [
+    {
+      "id": "c01",
+      "name": "前推驱动",
+      "path": "three-lab/assets/cards-v3/c01.webp",
+      "source": "sheet-01.png",
+      "row": 0,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        121,
+        352,
+        262
+      ],
+      "transparentPixels": 109843,
+      "bytes": 19586,
+      "sha256": "94b3d2e605ced306dd3b5c4ca69588d584a53602f6aa0974d4cc03d459e82876"
+    },
+    {
+      "id": "c02",
+      "name": "抬升接头",
+      "path": "three-lab/assets/cards-v3/c02.webp",
+      "source": "sheet-01.png",
+      "row": 0,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        45,
+        32,
+        338,
+        352
+      ],
+      "transparentPixels": 91858,
+      "bytes": 27888,
+      "sha256": "6e7c32ce69b2058d22363f08947275f8625c3f20d4d131160491673731712220"
+    },
+    {
+      "id": "c03",
+      "name": "侧步驱动",
+      "path": "three-lab/assets/cards-v3/c03.webp",
+      "source": "sheet-01.png",
+      "row": 0,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        96,
+        352,
+        287
+      ],
+      "transparentPixels": 102059,
+      "bytes": 26114,
+      "sha256": "39a08caf0a31fb0f43dec278b30d325b3f68a7aaf72313f53f9ff063627bb30d"
+    },
+    {
+      "id": "c04",
+      "name": "强扭电机",
+      "path": "three-lab/assets/cards-v3/c04.webp",
+      "source": "sheet-01.png",
+      "row": 1,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        83,
+        352,
+        300
+      ],
+      "transparentPixels": 87946,
+      "bytes": 27484,
+      "sha256": "3cfc8b180fc86e6185bc27005b27e28e8c3c303cda489b7d749910a6e958b23d"
+    },
+    {
+      "id": "c05",
+      "name": "供能接头",
+      "path": "three-lab/assets/cards-v3/c05.webp",
+      "source": "sheet-01.png",
+      "row": 1,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        57,
+        352,
+        326
+      ],
+      "transparentPixels": 82524,
+      "bytes": 34252,
+      "sha256": "9097aff1771a3d46d9dc7370d75aebf25bf3888df6c06b275ab14dd548d87e21"
+    },
+    {
+      "id": "c06",
+      "name": "干扰探针",
+      "path": "three-lab/assets/cards-v3/c06.webp",
+      "source": "sheet-01.png",
+      "row": 1,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        36,
+        352,
+        348
+      ],
+      "transparentPixels": 108418,
+      "bytes": 25940,
+      "sha256": "4fbfd05905b04a3165c139f9991945b274d31e364adc417f48c5a85ea223eacf"
+    },
+    {
+      "id": "c07",
+      "name": "下挂支架",
+      "path": "three-lab/assets/cards-v3/c07.webp",
+      "source": "sheet-01.png",
+      "row": 2,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        39,
+        32,
+        345,
+        352
+      ],
+      "transparentPixels": 84864,
+      "bytes": 29234,
+      "sha256": "a1d132a8ed354fa3250d3493dc94947abee2b9922f8cc97a9f34291a724f0bdc"
+    },
+    {
+      "id": "c08",
+      "name": "重拳伺服",
+      "path": "three-lab/assets/cards-v3/c08.webp",
+      "source": "sheet-01.png",
+      "row": 2,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        61,
+        352,
+        323
+      ],
+      "transparentPixels": 81202,
+      "bytes": 31888,
+      "sha256": "d87cb3a12ec3e5de4c6c1591e231f214b928d660a677a02e94ecc4d7560c804e"
+    },
+    {
+      "id": "c09",
+      "name": "接口倍增器",
+      "path": "three-lab/assets/cards-v3/c09.webp",
+      "source": "sheet-01.png",
+      "row": 2,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        52,
+        32,
+        331,
+        352
+      ],
+      "transparentPixels": 72014,
+      "bytes": 33512,
+      "sha256": "204a1c73767469e3763d98e875d7259d14250d8f8f38ef1a8099f339867bc322"
+    },
+    {
+      "id": "c10",
+      "name": "胜路增压",
+      "path": "three-lab/assets/cards-v3/c10.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 0,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        49,
+        32,
+        335,
+        352
+      ],
+      "transparentPixels": 77231,
+      "bytes": 34188,
+      "sha256": "de6fe9b1b720dd91a05d28d09d31675457b2fcb164143da7fc7a1e5556c6844f"
+    },
+    {
+      "id": "c11",
+      "name": "脉冲助推",
+      "path": "three-lab/assets/cards-v3/c11.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 0,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        36,
+        41,
+        347,
+        343
+      ],
+      "transparentPixels": 61088,
+      "bytes": 38298,
+      "sha256": "d5031db4d5e58e508db5cf22f370449fdb654a240a051ef09104487d93b44a87"
+    },
+    {
+      "id": "c12",
+      "name": "高功供能",
+      "path": "three-lab/assets/cards-v3/c12.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 0,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        42,
+        32,
+        342,
+        352
+      ],
+      "transparentPixels": 68134,
+      "bytes": 29220,
+      "sha256": "71847f4f69084ddb540dd219c6a8e9a022fff121cf2591514fcad38a743733df"
+    },
+    {
+      "id": "c13",
+      "name": "散扰线圈",
+      "path": "three-lab/assets/cards-v3/c13.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 1,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        55,
+        352,
+        329
+      ],
+      "transparentPixels": 87396,
+      "bytes": 33794,
+      "sha256": "1c1e05c0ffc494e689b3c32543b5ec43db91120928f12bcf4dc30ff19686e198"
+    },
+    {
+      "id": "c14",
+      "name": "双向接口",
+      "path": "three-lab/assets/cards-v3/c14.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 1,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        39,
+        352,
+        345
+      ],
+      "transparentPixels": 90074,
+      "bytes": 32950,
+      "sha256": "b7308286d0213f50d74bbcdaccb707663b958d0ac528a99d19e352e5544f1862"
+    },
+    {
+      "id": "c15",
+      "name": "三向分线",
+      "path": "three-lab/assets/cards-v3/c15.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 1,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        68,
+        352,
+        315
+      ],
+      "transparentPixels": 100615,
+      "bytes": 22766,
+      "sha256": "739633e99092f4539c91127bfe9c7f306fd80c7c919e098183e10ff8ffc50abf"
+    },
+    {
+      "id": "c16",
+      "name": "重载动力",
+      "path": "three-lab/assets/cards-v3/c16.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 2,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        56,
+        352,
+        327
+      ],
+      "transparentPixels": 68154,
+      "bytes": 33458,
+      "sha256": "9d1be05ca20a4cab5ae9f575350faea9c5d6ff69aac4ad0e6d0595f6020f48f5"
+    },
+    {
+      "id": "c17",
+      "name": "熔断刃",
+      "path": "three-lab/assets/cards-v3/c17.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 2,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        73,
+        352,
+        310
+      ],
+      "transparentPixels": 90132,
+      "bytes": 33610,
+      "sha256": "e5a9353c5755aed96c21a6ec74ba3b9a5c5e297189e12f1bee3ea34df1ff8e18"
+    },
+    {
+      "id": "c18",
+      "name": "三叉接口",
+      "path": "three-lab/assets/cards-v3/c18.webp",
+      "source": "sheet-02-alpha.png",
+      "row": 2,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        42,
+        352,
+        341
+      ],
+      "transparentPixels": 92936,
+      "bytes": 34242,
+      "sha256": "8527a0166510e495501849f70610df6f8745593831901dda2dab28104080de74"
+    },
+    {
+      "id": "c19",
+      "name": "双路供能",
+      "path": "three-lab/assets/cards-v3/c19.webp",
+      "source": "sheet-03.png",
+      "row": 0,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        44,
+        352,
+        339
+      ],
+      "transparentPixels": 64729,
+      "bytes": 39872,
+      "sha256": "daa69a07fd8ab5fb7494611ed35754fa38724e0ba1582bf0fb3367f903ebd06e"
+    },
+    {
+      "id": "c20",
+      "name": "深度干扰",
+      "path": "three-lab/assets/cards-v3/c20.webp",
+      "source": "sheet-03.png",
+      "row": 0,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        66,
+        32,
+        317,
+        352
+      ],
+      "transparentPixels": 89105,
+      "bytes": 30428,
+      "sha256": "63a383fe14bc91c9fc707c411b8c4c56dfb15b514c57416acaa653940c0726c1"
+    },
+    {
+      "id": "c21",
+      "name": "斜接助推",
+      "path": "three-lab/assets/cards-v3/c21.webp",
+      "source": "sheet-03.png",
+      "row": 0,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        33,
+        32,
+        351,
+        352
+      ],
+      "transparentPixels": 81529,
+      "bytes": 38918,
+      "sha256": "2c75c815d3f20d0eb5af78911b34802cccae0ae9b5fe7fa10fd1407b0c9b00ef"
+    },
+    {
+      "id": "c22",
+      "name": "极限动力",
+      "path": "three-lab/assets/cards-v3/c22.webp",
+      "source": "sheet-03.png",
+      "row": 1,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        44,
+        352,
+        340
+      ],
+      "transparentPixels": 67543,
+      "bytes": 45446,
+      "sha256": "cac121174e3f842b6b01b944018bdc0c21a668b212ce9a37194798fb876afb86"
+    },
+    {
+      "id": "c23",
+      "name": "数据分接",
+      "path": "three-lab/assets/cards-v3/c23.webp",
+      "source": "sheet-03.png",
+      "row": 1,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        34,
+        352,
+        350
+      ],
+      "transparentPixels": 67942,
+      "bytes": 41520,
+      "sha256": "7ff1fd5a734c057594ee875dc266498e84fd49a651ca167681b74b7dd8204c66"
+    },
+    {
+      "id": "c24",
+      "name": "断供探针",
+      "path": "three-lab/assets/cards-v3/c24.webp",
+      "source": "sheet-03.png",
+      "row": 1,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        61,
+        352,
+        323
+      ],
+      "transparentPixels": 79915,
+      "bytes": 36024,
+      "sha256": "ba8f55667337663839e135be8a535ce1f2f9db032ba9b4653b4712b275c4f26d"
+    },
+    {
+      "id": "c25",
+      "name": "自适应核",
+      "path": "three-lab/assets/cards-v3/c25.webp",
+      "source": "sheet-03.png",
+      "row": 2,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        36,
+        352,
+        347
+      ],
+      "transparentPixels": 68472,
+      "bytes": 35506,
+      "sha256": "5722e413a5ea58152812584c7920da84f724e162ebecbd5773384d9ae55cab21"
+    },
+    {
+      "id": "c26",
+      "name": "屏蔽装甲",
+      "path": "three-lab/assets/cards-v3/c26.webp",
+      "source": "sheet-03.png",
+      "row": 2,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        51,
+        352,
+        333
+      ],
+      "transparentPixels": 82928,
+      "bytes": 28104,
+      "sha256": "6929f3e940d48e7c81c956e4fb2721a628bdbf69086b84e7d09e1ab78645db9f"
+    },
+    {
+      "id": "c27",
+      "name": "拆解回收臂",
+      "path": "three-lab/assets/cards-v3/c27.webp",
+      "source": "sheet-03.png",
+      "row": 2,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        54,
+        352,
+        330
+      ],
+      "transparentPixels": 93300,
+      "bytes": 36102,
+      "sha256": "58533b336144fdf0f309809840eb569d70ba2b04df0b344a77e114d669c43573"
+    },
+    {
+      "id": "c28",
+      "name": "爆闪线圈",
+      "path": "three-lab/assets/cards-v3/c28.webp",
+      "source": "sheet-04.png",
+      "row": 0,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        36,
+        32,
+        347,
+        352
+      ],
+      "transparentPixels": 63330,
+      "bytes": 36238,
+      "sha256": "13b0b18080cb5259df0f811ab1f510a13d62120202510885b6567b9a0c0a99c9"
+    },
+    {
+      "id": "c29",
+      "name": "反测增幅",
+      "path": "three-lab/assets/cards-v3/c29.webp",
+      "source": "sheet-04.png",
+      "row": 0,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        57,
+        352,
+        326
+      ],
+      "transparentPixels": 84284,
+      "bytes": 35648,
+      "sha256": "d9e0710f4e564a5f5d8a4e0d6a906ce2803075d373c3dc4bb301f1dfdd58e39a"
+    },
+    {
+      "id": "c30",
+      "name": "断网震荡器",
+      "path": "three-lab/assets/cards-v3/c30.webp",
+      "source": "sheet-04.png",
+      "row": 0,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        87,
+        32,
+        297,
+        352
+      ],
+      "transparentPixels": 100198,
+      "bytes": 28436,
+      "sha256": "d91d8e086886deae00c1accc62c4c48488c87acece76a8345134e2dd98fe6fbb"
+    },
+    {
+      "id": "c31",
+      "name": "缓存接头",
+      "path": "three-lab/assets/cards-v3/c31.webp",
+      "source": "sheet-04.png",
+      "row": 1,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        36,
+        48,
+        347,
+        336
+      ],
+      "transparentPixels": 74357,
+      "bytes": 33586,
+      "sha256": "113defc7a78916e6b249126591929d657d22380240ab6148edc83ca1cf50e77c"
+    },
+    {
+      "id": "c32",
+      "name": "重载屏蔽甲",
+      "path": "three-lab/assets/cards-v3/c32.webp",
+      "source": "sheet-04.png",
+      "row": 1,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        47,
+        352,
+        337
+      ],
+      "transparentPixels": 67112,
+      "bytes": 35072,
+      "sha256": "40ca50b348d4d68b0c41966b8bfbbdcf2c78e76799d7a901a00a848aca684054"
+    },
+    {
+      "id": "c33",
+      "name": "余烬回收核",
+      "path": "three-lab/assets/cards-v3/c33.webp",
+      "source": "sheet-04.png",
+      "row": 1,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        32,
+        352,
+        352
+      ],
+      "transparentPixels": 55297,
+      "bytes": 35812,
+      "sha256": "00d683a8bd3c2923e652493ffa8714f78a4bb90b291f193e7751c5e5625863f0"
+    },
+    {
+      "id": "s01",
+      "name": "供能注入",
+      "path": "three-lab/assets/cards-v3/s01.webp",
+      "source": "sheet-04.png",
+      "row": 2,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        50,
+        352,
+        333
+      ],
+      "transparentPixels": 87942,
+      "bytes": 34030,
+      "sha256": "555b6dd9f337e96287f9a9c086ef75fa80a8e24afe378ab685bc4378dcfe5438"
+    },
+    {
+      "id": "s02",
+      "name": "干扰注入",
+      "path": "three-lab/assets/cards-v3/s02.webp",
+      "source": "sheet-04.png",
+      "row": 2,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        63,
+        352,
+        320
+      ],
+      "transparentPixels": 100389,
+      "bytes": 31724,
+      "sha256": "d4f8357e570cc6ddbf86ccdfc017750329fca3ccbff7f83d47c7231684ca6a02"
+    },
+    {
+      "id": "s03",
+      "name": "断供指令",
+      "path": "three-lab/assets/cards-v3/s03.webp",
+      "source": "sheet-04.png",
+      "row": 2,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        48,
+        352,
+        335
+      ],
+      "transparentPixels": 80523,
+      "bytes": 39814,
+      "sha256": "ecdc2379122671208cf72dd3bd4288647de61aa787dfd00ed331d55783499e0f"
+    },
+    {
+      "id": "s04",
+      "name": "数据刷新",
+      "path": "three-lab/assets/cards-v3/s04.webp",
+      "source": "sheet-05-alpha.png",
+      "row": 0,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        64,
+        352,
+        320
+      ],
+      "transparentPixels": 92798,
+      "bytes": 30548,
+      "sha256": "b5bdb7e81b14f7939c6c00c417d118aeb475bc11c867ea03353ef96f257dc1ff"
+    },
+    {
+      "id": "r01",
+      "name": "热插拔",
+      "path": "three-lab/assets/cards-v3/r01.webp",
+      "source": "sheet-05-alpha.png",
+      "row": 0,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        51,
+        352,
+        332
+      ],
+      "transparentPixels": 83092,
+      "bytes": 34456,
+      "sha256": "acee14cb88ad1dd3c3a3c07424eb51b3309f43ac1b3238bef283fb41c570e13b"
+    },
+    {
+      "id": "r02",
+      "name": "功率转接",
+      "path": "three-lab/assets/cards-v3/r02.webp",
+      "source": "sheet-05-alpha.png",
+      "row": 0,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        74,
+        352,
+        309
+      ],
+      "transparentPixels": 94110,
+      "bytes": 28386,
+      "sha256": "2606e975706e9f939563117284b9f7b6ba1b2d8912e62e7bb9e6105b32246556"
+    },
+    {
+      "id": "r03",
+      "name": "余热重构",
+      "path": "three-lab/assets/cards-v3/r03.webp",
+      "source": "sheet-05-alpha.png",
+      "row": 1,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        51,
+        32,
+        333,
+        352
+      ],
+      "transparentPixels": 71416,
+      "bytes": 40954,
+      "sha256": "7884da1e99881c36a38043a515f63eeb5bce1fc15a2e869737da60918aca8be1"
+    },
+    {
+      "id": "u01",
+      "name": "过载",
+      "path": "three-lab/assets/cards-v3/u01.webp",
+      "source": "sheet-05-alpha.png",
+      "row": 1,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        37,
+        352,
+        346
+      ],
+      "transparentPixels": 63771,
+      "bytes": 40112,
+      "sha256": "284c1eebad2fea3bc8b238960507b2909cf4c5a6f0387a80873c05278f220730"
+    },
+    {
+      "id": "u02",
+      "name": "同频联动",
+      "path": "three-lab/assets/cards-v3/u02.webp",
+      "source": "sheet-05-alpha.png",
+      "row": 1,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        37,
+        352,
+        346
+      ],
+      "transparentPixels": 97681,
+      "bytes": 38372,
+      "sha256": "a4789313c2cb20183d9c1ae23c1a59410697982d41621b3ad59890e900abb43e"
+    },
+    {
+      "id": "c34",
+      "name": "下沉接头",
+      "path": "three-lab/assets/cards-v3/c34.webp",
+      "source": "sheet-06-alpha.png",
+      "row": 0,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        46,
+        32,
+        337,
+        352
+      ],
+      "transparentPixels": 90559,
+      "bytes": 26994,
+      "sha256": "2bcb8a5396ee888e1b51d7512a39e48e76852477a0abf7820eda22fb103c5f7d"
+    },
+    {
+      "id": "c35",
+      "name": "上托支架",
+      "path": "three-lab/assets/cards-v3/c35.webp",
+      "source": "sheet-06-alpha.png",
+      "row": 0,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        56,
+        32,
+        328,
+        352
+      ],
+      "transparentPixels": 89954,
+      "bytes": 28668,
+      "sha256": "cdddbc9a72e89916e906938f8d05d74cf7719a2e7dafced985f4a75f7491a0d8"
+    },
+    {
+      "id": "c36",
+      "name": "下挂屏蔽甲",
+      "path": "three-lab/assets/cards-v3/c36.webp",
+      "source": "sheet-06-alpha.png",
+      "row": 0,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        39,
+        32,
+        344,
+        352
+      ],
+      "transparentPixels": 82517,
+      "bytes": 31426,
+      "sha256": "b622d3f1f910b2a82e13183bdae78f30009c181a4b45337105d26d00189f892e"
+    },
+    {
+      "id": "c37",
+      "name": "下行高功供能",
+      "path": "three-lab/assets/cards-v3/c37.webp",
+      "source": "sheet-06-alpha.png",
+      "row": 1,
+      "col": 0,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        49,
+        32,
+        335,
+        352
+      ],
+      "transparentPixels": 88331,
+      "bytes": 33136,
+      "sha256": "12aa74f4c1338b748ca6eda584dff38ff95fc5705fe5c2934ad3b54dfb18dc6e"
+    },
+    {
+      "id": "c38",
+      "name": "交叉分线器",
+      "path": "three-lab/assets/cards-v3/c38.webp",
+      "source": "sheet-06-alpha.png",
+      "row": 1,
+      "col": 1,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        32,
+        43,
+        352,
+        341
+      ],
+      "transparentPixels": 87805,
+      "bytes": 36300,
+      "sha256": "6aaed0dfe2a3181527e182cc471a0f09a0dc6a326a400664d74f7369125c9c25"
+    },
+    {
+      "id": "c39",
+      "name": "跨路中继",
+      "path": "three-lab/assets/cards-v3/c39.webp",
+      "source": "sheet-06-alpha.png",
+      "row": 1,
+      "col": 2,
+      "size": [
+        384,
+        384
+      ],
+      "bounds": [
+        98,
+        32,
+        285,
+        352
+      ],
+      "transparentPixels": 110906,
+      "bytes": 21774,
+      "sha256": "9556408a3124b87cbca3e6cd5ed821ef9aa29b1c6ba25f4f2863e87f0cda2baf"
+    }
+  ],
+  "bytes": 1581830
+}

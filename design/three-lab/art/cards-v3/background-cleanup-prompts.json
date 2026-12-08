@@ -1,0 +1,16 @@
+{
+  "tool": "built-in image_gen",
+  "transparent_background": true,
+  "edits": [
+    {
+      "input": "masters/sheet-02.png",
+      "output": "masters/sheet-02-alpha.png",
+      "prompt": "BACKGROUND EXTRACTION ONLY. Remove EVERY trace of the light-gray background, gray fog, floor/contact shadows and colored edge fringes from this 3x3 sprite sheet. All space between/around and inside holes of the NINE mechanical objects must be genuinely fully transparent alpha zero, NOT white or gray. Preserve the nine objects themselves EXACTLY: all shapes, original pixels, material colors, electronic wire harnesses, connectors, printing, tiny LEDs and the same row/column positions. Preserve their internal frosted transparent covers as they are. Do not add anything or redraw them. Return a precise clean 3x3 transparent cutout sheet with crisp antialiased edges, no outside shadow, no halo. Identical square canvas size and layout."
+    },
+    {
+      "input": "masters/sheet-05.png",
+      "output": "masters/sheet-05-alpha.png",
+      "prompt": "BACKGROUND EXTRACTION ONLY. This image has SIX cyberware components in the TOP TWO rows of a precise 3x3 sprite grid; BOTTOM ROW EMPTY. Remove EVERY trace of gray/colored background haze, contact shadows and edge fringes around/between these six objects, and make all background and holes fully transparent alpha zero. Preserve EXACTLY these same SIX objects, their mechanical details, wiring harnesses, connectors, printed marks, material colors and tiny LEDs, and EXACT same positions, orientations and square canvas dimensions. Do not add anything to the empty bottom row. Keep the frosted transparent physical casings and visible internal electronics intact. No redraw or new objects. Return clean transparent isolated cutouts with crisp antialiased edges, no outside shadows, no gray matte, no halo."
+    }
+  ]
+}

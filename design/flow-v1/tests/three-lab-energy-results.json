@@ -1,0 +1,272 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "desktop",
+      "checks": [
+        "静止1.2秒棋盘/控制台零重绘、阴影零更新",
+        "空闲后选牌/预演主动唤醒且不修改真实盘面",
+        "取消预演后再次进入零重绘",
+        "落牌/成长/动画完整结算，绘制频率不超过上限并自动停绘",
+        "模拟后台停止全部渲染，恢复后正确重绘",
+        "棋盘/控制台分别丢失及恢复WebGL上下文后可重绘"
+      ],
+      "idleFrameDelta": {
+        "board": 0,
+        "console": 0
+      },
+      "initial": {
+        "board": {
+          "frames": 21,
+          "pending": false,
+          "targetFps": 60,
+          "mobile": false,
+          "lowQuality": false,
+          "pixelRatio": 1,
+          "shadowUpdates": 21,
+          "shadowSize": 2048,
+          "ambientOcclusion": true,
+          "paused": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 4,
+            "availableSamples": 8,
+            "width": 1440,
+            "height": 724
+          }
+        },
+        "console": {
+          "frames": 2,
+          "pending": false,
+          "targetFps": 60,
+          "lowQuality": false,
+          "pixelRatio": 1,
+          "shadows": true,
+          "antialias": {
+            "fxaa": true,
+            "samples": 4,
+            "availableSamples": 8,
+            "width": 1392,
+            "height": 236
+          }
+        }
+      },
+      "afterAction": {
+        "board": {
+          "frames": 133,
+          "pending": false,
+          "targetFps": 60,
+          "mobile": false,
+          "lowQuality": false,
+          "pixelRatio": 1,
+          "shadowUpdates": 106,
+          "shadowSize": 2048,
+          "ambientOcclusion": true,
+          "paused": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 4,
+            "availableSamples": 8,
+            "width": 1440,
+            "height": 724
+          }
+        },
+        "console": {
+          "frames": 5,
+          "pending": false,
+          "targetFps": 60,
+          "lowQuality": false,
+          "pixelRatio": 1,
+          "shadows": true,
+          "antialias": {
+            "fxaa": true,
+            "samples": 4,
+            "availableSamples": 8,
+            "width": 1392,
+            "height": 236
+          }
+        }
+      },
+      "animationSeconds": 2.017,
+      "errors": []
+    },
+    {
+      "name": "phone",
+      "checks": [
+        "手机/横屏iPad自动省电画质、DPR1、30帧上限、关闭AO/手牌阴影",
+        "静止1.2秒棋盘/控制台零重绘、阴影零更新",
+        "空闲后选牌/预演主动唤醒且不修改真实盘面",
+        "取消预演后再次进入零重绘",
+        "落牌/成长/动画完整结算，绘制频率不超过上限并自动停绘",
+        "模拟后台停止全部渲染，恢复后正确重绘"
+      ],
+      "idleFrameDelta": {
+        "board": 0,
+        "console": 0
+      },
+      "initial": {
+        "board": {
+          "frames": 14,
+          "pending": false,
+          "targetFps": 30,
+          "mobile": true,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadowUpdates": 14,
+          "shadowSize": 512,
+          "ambientOcclusion": false,
+          "paused": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 390,
+            "height": 488
+          }
+        },
+        "console": {
+          "frames": 2,
+          "pending": false,
+          "targetFps": 30,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadows": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 378,
+            "height": 356
+          }
+        }
+      },
+      "afterAction": {
+        "board": {
+          "frames": 75,
+          "pending": false,
+          "targetFps": 30,
+          "mobile": true,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadowUpdates": 61,
+          "shadowSize": 512,
+          "ambientOcclusion": false,
+          "paused": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 390,
+            "height": 488
+          }
+        },
+        "console": {
+          "frames": 5,
+          "pending": false,
+          "targetFps": 30,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadows": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 378,
+            "height": 356
+          }
+        }
+      },
+      "animationSeconds": 2.347,
+      "errors": []
+    },
+    {
+      "name": "ipad-landscape",
+      "checks": [
+        "手机/横屏iPad自动省电画质、DPR1、30帧上限、关闭AO/手牌阴影",
+        "静止1.2秒棋盘/控制台零重绘、阴影零更新",
+        "空闲后选牌/预演主动唤醒且不修改真实盘面",
+        "取消预演后再次进入零重绘",
+        "落牌/成长/动画完整结算，绘制频率不超过上限并自动停绘",
+        "模拟后台停止全部渲染，恢复后正确重绘"
+      ],
+      "idleFrameDelta": {
+        "board": 0,
+        "console": 0
+      },
+      "initial": {
+        "board": {
+          "frames": 14,
+          "pending": false,
+          "targetFps": 30,
+          "mobile": true,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadowUpdates": 14,
+          "shadowSize": 512,
+          "ambientOcclusion": false,
+          "paused": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 1024,
+            "height": 532
+          }
+        },
+        "console": {
+          "frames": 2,
+          "pending": false,
+          "targetFps": 30,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadows": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 976,
+            "height": 236
+          }
+        }
+      },
+      "afterAction": {
+        "board": {
+          "frames": 75,
+          "pending": false,
+          "targetFps": 30,
+          "mobile": true,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadowUpdates": 67,
+          "shadowSize": 512,
+          "ambientOcclusion": false,
+          "paused": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 1024,
+            "height": 532
+          }
+        },
+        "console": {
+          "frames": 5,
+          "pending": false,
+          "targetFps": 30,
+          "lowQuality": true,
+          "pixelRatio": 1,
+          "shadows": false,
+          "antialias": {
+            "fxaa": true,
+            "samples": 0,
+            "availableSamples": 8,
+            "width": 976,
+            "height": 236
+          }
+        }
+      },
+      "animationSeconds": 1.394,
+      "errors": []
+    }
+  ]
+}

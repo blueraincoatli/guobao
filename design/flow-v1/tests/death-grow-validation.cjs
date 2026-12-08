@@ -4,15 +4,15 @@ const report={passed:false,checks:[]};
 function check(name,fn){fn();report.checks.push(name);}
 function card(cid,owner,power){return {cid,owner,power:power??E.cards[cid].power,instance:'fixture-'+cid+'-'+owner+'-'+Math.random()};}
 function view(){const v=E.create().view(0);v.phase='playing';v.board.forEach(t=>{t.owner=0;t.pawns=3;t.card=null;});return v;}
-check('自适应核仍是一级1威力，新牌二级2威力，42卡与换装预组合规',()=>{
+check('自适应核仍是一级1威力，新牌二级2威力，48卡与换装预组合规',()=>{
   assert.equal(E.cards.c25.rank,1);assert.equal(E.cards.c25.power,1);assert.equal(E.cards.c25.eff.type,'grow');
-  assert.equal(E.cards.c33.rank,2);assert.equal(E.cards.c33.power,2);assert.equal(Object.keys(E.cards).length,42);assert(E.decks[2].cards.includes('c33'));E.decks.forEach(d=>assert(E.validateDeck(d.cards).valid));
+  assert.equal(E.cards.c33.rank,2);assert.equal(E.cards.c33.power,2);assert.equal(Object.keys(E.cards).length,48);assert(E.decks[2].cards.includes('c33'));E.decks.forEach(d=>assert(E.validateDeck(d.cards).valid));
 });
 check('左右两方被减分归零均成长，每张各计一次，两核心独立成长',()=>{
   for(const owner of [0,1]){
-    const v=view(),actor=1-owner,ti=owner?6:8,home=owner?4:0,second=owner?14:10;
-    v.board[home].card=card('c33',owner);v.board[second].card=card('c33',owner);v.board[7].card=card('c04',owner,2);v.board[owner?8:6].card=card('c04',owner,1);v.board[ti].owner=actor;
-    const before=JSON.stringify(v),next=E.previewView(v,actor,'c06',ti);assert.equal(next.board[home].card.power,4);assert.equal(next.board[second].card.power,4);assert.equal(next.removed.length,2);assert.equal(next.changed[home],2);assert.equal(next.changed[second],2);assert.equal(JSON.stringify(v),before);
+    const v=view(),actor=1-owner,ti=7,home=owner?4:0,second=owner?14:10,front=actor?1:3;
+    v.board[home].card=card('c33',owner);v.board[second].card=card('c33',owner);v.board[front].card=card('c04',owner,1);v.board[front+10].card=card('c04',owner,1);v.board[ti].owner=actor;
+    const before=JSON.stringify(v),next=E.previewView(v,actor,'c13',ti);assert.equal(next.board[home].card.power,4);assert.equal(next.board[second].card.power,4);assert.equal(next.removed.length,2);assert.equal(next.changed[home],2);assert.equal(next.changed[second],2);assert.equal(JSON.stringify(v),before);
   }
 });
 check('换装献祭一次成长，被换装的核心不能继续触发',()=>{

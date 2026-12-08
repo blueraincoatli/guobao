@@ -15,4 +15,21 @@ const full=C.migrate({owned:cards.map(c=>c.id),dust:999});assert.throws(()=>C.pu
 const bad=JSON.parse(backup);bad.campaign.transactions=[{id:'x',dust:NaN,cards:[]}];assert.throws(()=>P.restore(JSON.stringify(bad)));
 const duplicate=JSON.parse(backup);duplicate.campaign.transactions.push(duplicate.campaign.transactions[0]);assert.throws(()=>P.restore(JSON.stringify(duplicate)));
 const denied=factory({getItem:()=>null,setItem:()=>{throw Error('full');}});assert.throws(()=>denied.updateCampaign(c=>C.claim(c,'x',0,0)));
+const journal=C.migrate({wins:{npc0:2}});
+C.claim(journal,'old',1,1);
+const oldJournal=structuredClone(journal);
+C.recordSolo(journal,'old',1,{total:[6,14],winner:1},true);
+C.recordSolo(journal,'solo',2,{total:[7,7],winner:-1},false);
+C.recordSolo(journal,'solo',2,{total:[7,7],winner:-1},false);
+C.recordSolo(journal,'win',1,{total:[13,2],winner:0},true);
+for(const combined of [C.merge(oldJournal,journal),C.merge(journal,oldJournal)]){
+  assert(C.valid(combined));
+  const book=C.recordBook(combined);
+  assert.deepEqual([book.played,book.wins,book.best,book.points,book.unscored],[5,3,13,26,2]);
+  assert.equal(book.recent.length,3);
+  assert.equal(C.balance(combined),115);
+}
+const invalidJournal=structuredClone(journal);
+invalidJournal.transactions[0].match.total=[99,0];
+assert.equal(C.valid(invalidJournal),false);
 console.log(JSON.stringify({passed:true,checks:['旧档案原文与迁移快照','六槽初始牌组','消费不可被旧备份回滚','奖励按match id幂等','新旧格式备份合并收藏和首胜','开包不重复与全收藏不扣款','四副挑战牌组合法','损坏备份与存储失败拒绝']}));

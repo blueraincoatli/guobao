@@ -1,0 +1,2079 @@
+{
+  "games": 100,
+  "events": 722,
+  "cases": [
+    {
+      "seed": 0,
+      "deckIds": [
+        0,
+        1
+      ],
+      "fighters": [
+        "baici",
+        "linjin"
+      ],
+      "blocked": 0,
+      "ownCards": 3,
+      "hand": [
+        "c24",
+        "c15",
+        "c18",
+        "c13",
+        "c03"
+      ],
+      "history": [
+        {
+          "seat": 0,
+          "cid": "c03",
+          "type": "place",
+          "hi": 0,
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 9
+        },
+        {
+          "seat": 0,
+          "cid": "c06",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 8
+        },
+        {
+          "seat": 0,
+          "cid": "c02",
+          "type": "place",
+          "hi": 4,
+          "ti": 0
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 14
+        },
+        {
+          "seat": 0,
+          "cid": "c09",
+          "type": "place",
+          "hi": 0,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c01",
+          "type": "place",
+          "hi": 3,
+          "ti": 4
+        },
+        {
+          "seat": 0,
+          "cid": "s02",
+          "type": "place",
+          "hi": 1,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c25",
+          "type": "place",
+          "hi": 1,
+          "ti": 3
+        },
+        {
+          "seat": 0,
+          "type": "ability",
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c06",
+          "type": "place",
+          "hi": 0,
+          "ti": 7
+        }
+      ],
+      "view": {
+        "rulesVersion": "candidate-v15.2",
+        "presentationSeed": 580681287,
+        "id": "gb-mxbw23jj-1",
+        "revision": 26,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": -1,
+            "pawns": 0,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c25",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-9"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 3,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-10"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-4"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-2"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-6"
+            }
+          }
+        ],
+        "lanes": [
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          5,
+          4
+        ],
+        "fighters": [
+          "baici",
+          "linjin"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "windup": [
+          null,
+          null
+        ],
+        "windupSpent": [
+          false,
+          false
+        ],
+        "abilitySpent": [
+          true,
+          false
+        ],
+        "result": null,
+        "notice": "玩家一没有可用出牌，轮空"
+      }
+    },
+    {
+      "seed": 0,
+      "deckIds": [
+        0,
+        1
+      ],
+      "fighters": [
+        "baici",
+        "linjin"
+      ],
+      "blocked": 0,
+      "ownCards": 2,
+      "hand": [
+        "c24",
+        "c15",
+        "c18",
+        "c13",
+        "c03"
+      ],
+      "history": [
+        {
+          "seat": 0,
+          "cid": "c03",
+          "type": "place",
+          "hi": 0,
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 9
+        },
+        {
+          "seat": 0,
+          "cid": "c06",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 8
+        },
+        {
+          "seat": 0,
+          "cid": "c02",
+          "type": "place",
+          "hi": 4,
+          "ti": 0
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 14
+        },
+        {
+          "seat": 0,
+          "cid": "c09",
+          "type": "place",
+          "hi": 0,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c01",
+          "type": "place",
+          "hi": 3,
+          "ti": 4
+        },
+        {
+          "seat": 0,
+          "cid": "s02",
+          "type": "place",
+          "hi": 1,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c25",
+          "type": "place",
+          "hi": 1,
+          "ti": 3
+        },
+        {
+          "seat": 0,
+          "type": "ability",
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c06",
+          "type": "place",
+          "hi": 0,
+          "ti": 7
+        },
+        {
+          "seat": 1,
+          "cid": "c13",
+          "type": "place",
+          "hi": 1,
+          "ti": 11
+        }
+      ],
+      "view": {
+        "rulesVersion": "candidate-v15.2",
+        "presentationSeed": 580681287,
+        "id": "gb-mxbw23jj-1",
+        "revision": 28,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": -1,
+            "pawns": 0,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c25",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-9"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 3,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-10"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-4"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-2"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-11"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-6"
+            }
+          }
+        ],
+        "lanes": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          5,
+          3
+        ],
+        "fighters": [
+          "baici",
+          "linjin"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "windup": [
+          null,
+          null
+        ],
+        "windupSpent": [
+          false,
+          false
+        ],
+        "abilitySpent": [
+          true,
+          false
+        ],
+        "result": null,
+        "notice": "玩家一没有可用出牌，轮空"
+      }
+    },
+    {
+      "seed": 0,
+      "deckIds": [
+        0,
+        1
+      ],
+      "fighters": [
+        "baici",
+        "linjin"
+      ],
+      "blocked": 0,
+      "ownCards": 2,
+      "hand": [
+        "c24",
+        "c15",
+        "c18",
+        "c13",
+        "c03"
+      ],
+      "history": [
+        {
+          "seat": 0,
+          "cid": "c03",
+          "type": "place",
+          "hi": 0,
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 9
+        },
+        {
+          "seat": 0,
+          "cid": "c06",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 8
+        },
+        {
+          "seat": 0,
+          "cid": "c02",
+          "type": "place",
+          "hi": 4,
+          "ti": 0
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 14
+        },
+        {
+          "seat": 0,
+          "cid": "c09",
+          "type": "place",
+          "hi": 0,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c01",
+          "type": "place",
+          "hi": 3,
+          "ti": 4
+        },
+        {
+          "seat": 0,
+          "cid": "s02",
+          "type": "place",
+          "hi": 1,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c25",
+          "type": "place",
+          "hi": 1,
+          "ti": 3
+        },
+        {
+          "seat": 0,
+          "type": "ability",
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c06",
+          "type": "place",
+          "hi": 0,
+          "ti": 7
+        },
+        {
+          "seat": 1,
+          "cid": "c13",
+          "type": "place",
+          "hi": 1,
+          "ti": 11
+        },
+        {
+          "seat": 1,
+          "cid": "s01",
+          "type": "place",
+          "hi": 4,
+          "ti": 9
+        }
+      ],
+      "view": {
+        "rulesVersion": "candidate-v15.2",
+        "presentationSeed": 580681287,
+        "id": "gb-mxbw23jj-1",
+        "revision": 30,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": -1,
+            "pawns": 0,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c25",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-9"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 3,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-10"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-4"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-2"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-11"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-6"
+            }
+          }
+        ],
+        "lanes": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          5,
+          2
+        ],
+        "fighters": [
+          "baici",
+          "linjin"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "windup": [
+          null,
+          null
+        ],
+        "windupSpent": [
+          false,
+          false
+        ],
+        "abilitySpent": [
+          true,
+          false
+        ],
+        "result": null,
+        "notice": "玩家一没有可用出牌，轮空"
+      }
+    },
+    {
+      "seed": 0,
+      "deckIds": [
+        0,
+        1
+      ],
+      "fighters": [
+        "baici",
+        "linjin"
+      ],
+      "blocked": 0,
+      "ownCards": 2,
+      "hand": [
+        "c24",
+        "c15",
+        "c18",
+        "c13",
+        "c03"
+      ],
+      "history": [
+        {
+          "seat": 0,
+          "cid": "c03",
+          "type": "place",
+          "hi": 0,
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 9
+        },
+        {
+          "seat": 0,
+          "cid": "c06",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 8
+        },
+        {
+          "seat": 0,
+          "cid": "c02",
+          "type": "place",
+          "hi": 4,
+          "ti": 0
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 14
+        },
+        {
+          "seat": 0,
+          "cid": "c09",
+          "type": "place",
+          "hi": 0,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c01",
+          "type": "place",
+          "hi": 3,
+          "ti": 4
+        },
+        {
+          "seat": 0,
+          "cid": "s02",
+          "type": "place",
+          "hi": 1,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c25",
+          "type": "place",
+          "hi": 1,
+          "ti": 3
+        },
+        {
+          "seat": 0,
+          "type": "ability",
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c06",
+          "type": "place",
+          "hi": 0,
+          "ti": 7
+        },
+        {
+          "seat": 1,
+          "cid": "c13",
+          "type": "place",
+          "hi": 1,
+          "ti": 11
+        },
+        {
+          "seat": 1,
+          "cid": "s01",
+          "type": "place",
+          "hi": 4,
+          "ti": 9
+        },
+        {
+          "seat": 1,
+          "cid": "c09",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        }
+      ],
+      "view": {
+        "rulesVersion": "candidate-v15.2",
+        "presentationSeed": 580681287,
+        "id": "gb-mxbw23jj-1",
+        "revision": 32,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c25",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-9"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 3,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-12"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-10"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-4"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-2"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 1,
+            "pawns": 3,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-11"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-6"
+            }
+          }
+        ],
+        "lanes": [
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          5,
+          1
+        ],
+        "fighters": [
+          "baici",
+          "linjin"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "windup": [
+          null,
+          null
+        ],
+        "windupSpent": [
+          false,
+          false
+        ],
+        "abilitySpent": [
+          true,
+          false
+        ],
+        "result": null,
+        "notice": "玩家一没有可用出牌，轮空"
+      }
+    },
+    {
+      "seed": 0,
+      "deckIds": [
+        0,
+        1
+      ],
+      "fighters": [
+        "baici",
+        "linjin"
+      ],
+      "blocked": 0,
+      "ownCards": 2,
+      "hand": [
+        "c24",
+        "c15",
+        "c18",
+        "c13",
+        "c03"
+      ],
+      "history": [
+        {
+          "seat": 0,
+          "cid": "c03",
+          "type": "place",
+          "hi": 0,
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 9
+        },
+        {
+          "seat": 0,
+          "cid": "c06",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 8
+        },
+        {
+          "seat": 0,
+          "cid": "c02",
+          "type": "place",
+          "hi": 4,
+          "ti": 0
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 14
+        },
+        {
+          "seat": 0,
+          "cid": "c09",
+          "type": "place",
+          "hi": 0,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c01",
+          "type": "place",
+          "hi": 3,
+          "ti": 4
+        },
+        {
+          "seat": 0,
+          "cid": "s02",
+          "type": "place",
+          "hi": 1,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c25",
+          "type": "place",
+          "hi": 1,
+          "ti": 3
+        },
+        {
+          "seat": 0,
+          "type": "ability",
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c06",
+          "type": "place",
+          "hi": 0,
+          "ti": 7
+        },
+        {
+          "seat": 1,
+          "cid": "c13",
+          "type": "place",
+          "hi": 1,
+          "ti": 11
+        },
+        {
+          "seat": 1,
+          "cid": "s01",
+          "type": "place",
+          "hi": 4,
+          "ti": 9
+        },
+        {
+          "seat": 1,
+          "cid": "c09",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 13
+        }
+      ],
+      "view": {
+        "rulesVersion": "candidate-v15.2",
+        "presentationSeed": 580681287,
+        "id": "gb-mxbw23jj-1",
+        "revision": 34,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c25",
+              "owner": 1,
+              "power": 5,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-9"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 3,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-12"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-10"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-4"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-2"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 1,
+            "pawns": 3,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-11"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-13"
+            }
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-6"
+            }
+          }
+        ],
+        "lanes": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          5,
+          0
+        ],
+        "fighters": [
+          "baici",
+          "linjin"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "windup": [
+          null,
+          null
+        ],
+        "windupSpent": [
+          false,
+          false
+        ],
+        "abilitySpent": [
+          true,
+          false
+        ],
+        "result": null,
+        "notice": "玩家一没有可用出牌，轮空"
+      }
+    },
+    {
+      "seed": 0,
+      "deckIds": [
+        0,
+        1
+      ],
+      "fighters": [
+        "baici",
+        "linjin"
+      ],
+      "blocked": 0,
+      "ownCards": 2,
+      "hand": [
+        "c24",
+        "c15",
+        "c18",
+        "c13",
+        "c03"
+      ],
+      "history": [
+        {
+          "seat": 0,
+          "cid": "c03",
+          "type": "place",
+          "hi": 0,
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 9
+        },
+        {
+          "seat": 0,
+          "cid": "c06",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c03",
+          "type": "place",
+          "hi": 3,
+          "ti": 8
+        },
+        {
+          "seat": 0,
+          "cid": "c02",
+          "type": "place",
+          "hi": 4,
+          "ti": 0
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 14
+        },
+        {
+          "seat": 0,
+          "cid": "c09",
+          "type": "place",
+          "hi": 0,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c01",
+          "type": "place",
+          "hi": 3,
+          "ti": 4
+        },
+        {
+          "seat": 0,
+          "cid": "s02",
+          "type": "place",
+          "hi": 1,
+          "ti": 10
+        },
+        {
+          "seat": 1,
+          "cid": "c25",
+          "type": "place",
+          "hi": 1,
+          "ti": 3
+        },
+        {
+          "seat": 0,
+          "type": "ability",
+          "ti": 5
+        },
+        {
+          "seat": 1,
+          "cid": "c06",
+          "type": "place",
+          "hi": 0,
+          "ti": 7
+        },
+        {
+          "seat": 1,
+          "cid": "c13",
+          "type": "place",
+          "hi": 1,
+          "ti": 11
+        },
+        {
+          "seat": 1,
+          "cid": "s01",
+          "type": "place",
+          "hi": 4,
+          "ti": 9
+        },
+        {
+          "seat": 1,
+          "cid": "c09",
+          "type": "place",
+          "hi": 4,
+          "ti": 6
+        },
+        {
+          "seat": 1,
+          "cid": "c05",
+          "type": "place",
+          "hi": 4,
+          "ti": 13
+        },
+        {
+          "seat": 1,
+          "cid": "c12",
+          "type": "place",
+          "hi": 4,
+          "ti": 12
+        }
+      ],
+      "view": {
+        "rulesVersion": "candidate-v15.2",
+        "presentationSeed": 580681287,
+        "id": "gb-mxbw23jj-1",
+        "revision": 36,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c25",
+              "owner": 1,
+              "power": 6,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-9"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 3,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-12"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-10"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-4"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-2"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 1,
+            "pawns": 3,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-11"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 1,
+            "pawns": 2,
+            "card": {
+              "cid": "c12",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-14"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-13"
+            }
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c05",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "gb-mxbw23jj-1-card-6"
+            }
+          }
+        ],
+        "lanes": [
+          [
+            1,
+            9
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "handCounts": [
+          5,
+          4
+        ],
+        "deckCounts": [
+          5,
+          0
+        ],
+        "fighters": [
+          "baici",
+          "linjin"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "windup": [
+          null,
+          null
+        ],
+        "windupSpent": [
+          false,
+          false
+        ],
+        "abilitySpent": [
+          true,
+          false
+        ],
+        "result": null,
+        "notice": "玩家一没有可用出牌，轮空"
+      }
+    }
+  ]
+}

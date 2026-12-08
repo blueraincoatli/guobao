@@ -1,0 +1,12 @@
+.record-book > p { margin: 8px 0; }
+.record-book dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 16px 0; }
+.record-book dl div { padding: 10px 14px; background: #202b24; border-left: 2px solid #8e8257; }
+.record-book dt { color: #c4c7b7; font-size: 13px; }
+.record-book dd { margin: 0; font-size: 26px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.record-book h3 { margin: 20px 0 5px; font-size: 16px; }
+.record-book ul { margin: 0; padding: 0; list-style: none; }
+.record-book li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid #394439; }
+.book-milestone span, .book-matches strong { margin-left: auto; }
+.book-milestone span { color: #bec3b4; }
+.book-milestone.earned span { color: var(--gold); }
+.book-matches strong { font-variant-numeric: tabular-nums; }

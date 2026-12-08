@@ -1,7 +1,8 @@
 /* 自动生成：node tools/build-engine.cjs；规则来源为旧正式程序。 */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.GuobaoEngine=factory();})(typeof globalThis!=='undefined'?globalThis:this,function factory() {
   'use strict';
-  var ABILITIES={"linjin":{"name":"焚线","text":"一张未被屏蔽的敌牌威力 −3，归零摧毁。"},"baici":{"name":"返修","text":"一张己方牌威力 +3。"},"youzhun":{"name":"跃接","text":"从己方接口跨越最多两格，将空格接为己方至少二级接口。"},"lishan":{"name":"断桩","text":"拆除一个敌方空接口，使其成为中立零级格。"}};
+  var RECONNECT_LIMIT=2,RECONNECT_LEVEL=2;
+  var ABILITIES={"linjin":{"name":"焚线","text":"一张未被屏蔽的敌牌威力 −3。击破后，该格变为中立零级。"},"baici":{"name":"返修","text":"一张己方牌威力 +3。"},"youzhun":{"name":"跃接","text":"从己方接口跨越最多两格，将空格接为己方至少二级接口。"},"lishan":{"name":"断桩","text":"拆除一个敌方空接口，使其成为中立零级格。"}};
 var CARDS=[
   {
     "id": "c01",
@@ -39,7 +40,7 @@ var CARDS=[
       ]
     ],
     "R": [],
-    "flavor": "掠过星轨的幼鸟，斜向拓展领地。",
+    "flavor": "向上方一格和正前方两格布线。",
     "type": "unit",
     "original": "彗星雏鸟"
   },
@@ -57,11 +58,11 @@ var CARDS=[
       ],
       [
         1,
-        2
+        1
       ]
     ],
     "R": [],
-    "flavor": "背着星云的横行家伙，向下前方铺开阵地。",
+    "flavor": "向正前和相邻下斜前各布线一格，不再跨两列。",
     "type": "unit",
     "original": "星云蟹"
   },
@@ -72,14 +73,9 @@ var CARDS=[
     "power": 3,
     "rar": "common",
     "sym": "",
-    "Y": [
-      [
-        0,
-        1
-      ]
-    ],
+    "Y": [],
     "R": [],
-    "flavor": "小熊座的心跳，朴实的三点星光。",
+    "flavor": "一级3威力，不直接布线。可牺牲1威力飞线，接通斜上或斜下一个接口。",
     "type": "unit",
     "original": "北斗小熊"
   },
@@ -127,18 +123,15 @@ var CARDS=[
       [
         0,
         1
-      ],
-      [
-        0,
-        2
       ]
     ],
     "eff": {
       "type": "debuff",
-      "amt": 2
+      "amt": 1
     },
-    "flavor": "部署时，红区内的敌方卡牌威力-2（降到0则被摧毁）。",
+    "flavor": "向前方布线一格；仅正前一格敌牌减1威力，归零摧毁。",
     "type": "unit",
+    "model": "EM-01 单点干扰探针",
     "original": "暗流星"
   },
   {
@@ -160,10 +153,6 @@ var CARDS=[
         1
       ],
       [
-        0,
-        1
-      ],
-      [
         1,
         1
       ]
@@ -172,8 +161,9 @@ var CARDS=[
       "type": "debuff",
       "amt": 1
     },
-    "flavor": "部署时，红区内的敌方卡牌威力-1（降到0则被摧毁）。",
+    "flavor": "向前方布线一格；仅上、下斜前两格敌牌各减1威力，归零摧毁。正前格不受技能影响。",
     "type": "unit",
+    "model": "SC-01 双斜散扰线圈",
     "original": "星尘散布者"
   },
   {
@@ -185,17 +175,18 @@ var CARDS=[
     "sym": "",
     "Y": [
       [
-        0,
-        2
+        -1,
+        1
       ],
       [
-        0,
-        -1
+        1,
+        1
       ]
     ],
     "R": [],
-    "flavor": "同时向前后铺开阵地的双子暗影。",
+    "flavor": "向落点的前方斜上一格、斜下一格各布线，接通两处空阵地；不向正前或后方布线。",
     "type": "unit",
+    "model": "BI-02 双斜接口",
     "original": "双星之影"
   },
   {
@@ -319,7 +310,7 @@ var CARDS=[
     "id": "c15",
     "name": "三向分线",
     "rank": 2,
-    "power": 4,
+    "power": 3,
     "rar": "rare",
     "sym": "",
     "Y": [
@@ -337,7 +328,7 @@ var CARDS=[
       ]
     ],
     "R": [],
-    "flavor": "致密如中子星的骑士，纵向全线推进。",
+    "flavor": "二级3威力，向前方、上方和下方各布线一格；比下挂支架少1威力，多一个上方接口。",
     "type": "unit",
     "original": "中子核骑士"
   },
@@ -473,6 +464,7 @@ var CARDS=[
     },
     "flavor": "部署时，摧毁红区内的一张敌方卡牌。",
     "type": "unit",
+    "model": "FC-02 远距熔断切割器",
     "original": "黑洞捕食者"
   },
   {
@@ -534,6 +526,7 @@ var CARDS=[
     },
     "flavor": "部署时，红区内的敌方卡牌威力-3（降到0则被摧毁）。",
     "type": "unit",
+    "model": "EM-03 远距三点干扰器",
     "original": "事件视界"
   },
   {
@@ -543,14 +536,9 @@ var CARDS=[
     "power": 7,
     "rar": "epic",
     "sym": "",
-    "Y": [
-      [
-        0,
-        1
-      ]
-    ],
+    "Y": [],
     "R": [],
-    "flavor": "传说中的星冠本体，七点威光无可匹敌。",
+    "flavor": "三级7威力，不布线，集中输出争夺本路。",
     "type": "unit",
     "original": "群星之冠"
   },
@@ -808,7 +796,7 @@ var CARDS=[
     "id": "c32",
     "name": "重载屏蔽甲",
     "rank": 3,
-    "power": 6,
+    "power": 4,
     "rar": "epic",
     "sym": "",
     "Y": [
@@ -830,7 +818,7 @@ var CARDS=[
       "type": "shield",
       "amt": 0
     },
-    "flavor": "免疫敌方技能效果的高威力守护兽。",
+    "flavor": "三级4威力，向前方、上方和下方布线；免疫敌方减益、摧毁及双方过载伤害。",
     "type": "unit",
     "original": "熵能守护兽"
   },
@@ -875,27 +863,16 @@ var CARDS=[
     "Y": [],
     "R": [
       [
-        -1,
-        0
-      ],
-      [
-        0,
-        -1
-      ],
-      [
         0,
         1
-      ],
-      [
-        1,
-        0
       ]
     ],
     "eff": {
       "type": "debuff",
       "amt": 2
     },
-    "flavor": "法术：以己方一个阵地为锚点，相邻四格的敌方卡牌威力-2，归零则摧毁。不占格。",
+    "flavor": "以己方接口为注入点，仅正前一格敌牌威力减2，归零摧毁。不影响上、下、身后，不布线、不夺取阵地。",
+    "model": "IN-E2 单点干扰协议",
     "original": "陨星坠落"
   },
   {
@@ -999,8 +976,12 @@ var CARDS=[
     "sym": "",
     "Y": [
       [
-        0,
-        1
+        -1,
+        0
+      ],
+      [
+        1,
+        0
       ]
     ],
     "R": [],
@@ -1008,7 +989,7 @@ var CARDS=[
       "type": "inherit",
       "amt": 0
     },
-    "flavor": "献祭：摧毁己方一张卡并在该格落位，威力+被献祭卡的威力，向前延伸一格阵地。",
+    "flavor": "继承被换装牌的当前威力，再加1；向上、下布线，不向前布线。",
     "original": "超新星余烬"
   },
   {
@@ -1104,26 +1085,225 @@ var CARDS=[
     },
     "flavor": "此牌在场时，每有一张其他己方牌被摧毁，本牌威力 +1；换装献祭、主动拆解和敌方消灭均计入。",
     "art": "assets/parts-boost.png"
+  },
+  {
+    "id": "c34",
+    "name": "下沉接头",
+    "model": "DN-01 下折接头",
+    "type": "unit",
+    "typeLabel": "配件",
+    "rank": 1,
+    "power": 1,
+    "rar": "common",
+    "Y": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "R": [],
+    "flavor": "向下方一格和正前方两格布线。",
+    "art": "assets/cards-v3/c34.webp",
+    "sym": ""
+  },
+  {
+    "id": "c35",
+    "name": "上托支架",
+    "model": "BR-02 上托支架",
+    "type": "unit",
+    "typeLabel": "配件",
+    "rank": 2,
+    "power": 4,
+    "rar": "rare",
+    "Y": [
+      [
+        0,
+        1
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    "R": [],
+    "flavor": "向正前方和上方各布线一格。",
+    "art": "assets/cards-v3/c35.webp",
+    "sym": ""
+  },
+  {
+    "id": "c36",
+    "name": "下挂屏蔽甲",
+    "model": "SH-03D 下挂屏蔽甲",
+    "type": "unit",
+    "typeLabel": "配件",
+    "rank": 2,
+    "power": 3,
+    "rar": "rare",
+    "Y": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "R": [],
+    "eff": {
+      "type": "shield",
+      "amt": 0
+    },
+    "flavor": "向正前方和下方布线，护盾抵抗干扰。",
+    "art": "assets/cards-v3/c36.webp",
+    "sym": ""
+  },
+  {
+    "id": "c37",
+    "name": "下行高功供能",
+    "model": "PW-02D 下行供能线圈",
+    "type": "unit",
+    "typeLabel": "配件",
+    "rank": 2,
+    "power": 3,
+    "rar": "epic",
+    "Y": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "R": [
+      [
+        1,
+        1
+      ]
+    ],
+    "eff": {
+      "type": "buff",
+      "amt": 3
+    },
+    "flavor": "向正前方和下方布线，斜下前方的友牌威力 +3。",
+    "art": "assets/cards-v3/c37.webp",
+    "sym": ""
+  },
+  {
+    "id": "c38",
+    "name": "交叉分线器",
+    "model": "XJ-04 四臂分线器",
+    "type": "unit",
+    "typeLabel": "配件",
+    "rank": 2,
+    "power": 2,
+    "rar": "rare",
+    "Y": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "R": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "eff": {
+      "type": "buff",
+      "amt": 1
+    },
+    "flavor": "四个相邻对角格：空格布线，友牌威力 +1。",
+    "art": "assets/cards-v3/c38.webp",
+    "sym": ""
+  },
+  {
+    "id": "c39",
+    "name": "跨路中继",
+    "model": "LR-02 跨路中继器",
+    "type": "unit",
+    "typeLabel": "配件",
+    "rank": 1,
+    "power": 1,
+    "rar": "common",
+    "Y": [
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "R": [
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "eff": {
+      "type": "buff",
+      "amt": 1
+    },
+    "flavor": "向前一列、上下相隔两行的格子：空格布线，友牌威力 +1。在上路或下路部署才能接到另一条边路。",
+    "art": "assets/cards-v3/c39.webp",
+    "sym": ""
   }
 ];
 var DECKS=[
   {
     "id": "territory",
     "name": "抢线 · 三线突进",
-    "desc": "跳格与斜线争夺入口，接口倍增器帮助铺出三级接口；干扰和减分牌制造进攻机会。",
+    "desc": "用抬升或下沉接头争夺入口，交叉分线器从中路连接四角，跨路中继从边路接到对面边路。",
     "cards": [
       "c01",
       "c01",
       "c02",
-      "c02",
+      "c34",
       "c03",
-      "c03",
+      "c39",
       "c14",
       "c09",
       "c04",
       "c06",
       "c13",
-      "c15",
+      "c38",
       "c24",
       "s02",
       "c18"
@@ -1210,7 +1390,7 @@ function consumeWindup(state,p,card,ti){
   var hit=card&&isDeployCard(card)&&ti===mark.ti&&liveWindup(state,p)&&canPlaceAt(p,card,state.board[ti]);
   state.windup[p]=null;
   if(hit){
-    destroyCard(state,mark.target);
+    destroyCard(state,mark.target,p);
     state.log.push(state.names[p]+" 的起势击破了 "+CMAP[mark.lockedCard.cid].name+"。");
   }else{
     state.log.push(state.names[p]+" 的起势结束。");
@@ -1232,7 +1412,7 @@ function resolvePlacementBase(state,p,card,ti){
   if(card.type==="replace"&&t.card&&t.card.owner===p){
     inherited=t.card.power;
     state.log.push("　献祭：摧毁己方 "+CMAP[t.card.cid].name+"（威力"+inherited+"）腾出格位。");
-    destroyCard(state,ti);
+    destroyCard(state,ti,p);
   }
   var placed={cid:cid,owner:p,power:card.power,bonus:(card.eff&&card.eff.type==="lane")?card.eff.amt:0};
   if(card.type==="replace"&&card.eff&&card.eff.type==="inherit"){
@@ -1244,7 +1424,7 @@ function resolvePlacementBase(state,p,card,ti){
   card.Y.forEach(function(o){
     var rr=t.r+o[0],cc=t.c+o[1]*mirror;
     if(rr<0||rr>2||cc<0||cc>4)return;
-    var q=state.board[rr*5+cc];
+    var q=state.board[rr*5+cc];if(q.card||interfaceProtected(q,p))return;state.expandedTargets.push(rr*5+cc);
     if(q.owner===p){q.pawns=Math.min(3,q.pawns+(card.socketBoost||1));}
     else if(q.owner===1-p){/*夺取,保留棋子数*/q.owner=p;}
     else{q.owner=p;q.pawns=1;}
@@ -1266,7 +1446,7 @@ function resolvePlacementBase(state,p,card,ti){
     if(qi!==ti&&q.card&&q.card.owner===p){
       var cq=CMAP[q.card.cid];
       if(cq.eff&&cq.eff.type==="grow"){
-        q.card.power+=cq.eff.amt;
+        changePower(state,qi,cq.eff.amt,'grow',qi);
         state.log.push("　成长星核吸收星光，威力+"+cq.eff.amt+"（现"+q.card.power+"）");
       }
     }
@@ -1281,7 +1461,7 @@ function resolveSkill(state,p,card,placed,t,mirror){
     if(rr<0||rr>2||cc<0||cc>4)return;
     var q=state.board[rr*5+cc];
     var eff=card.eff;
-    if(eff.type==="suppress"){
+    if(eff.type==="suppress"){if(q.card||interfaceProtected(q,p))return;
       if(q.owner===1-p&&q.pawns>0){
         q.pawns-=1;
         if(q.pawns<=0){q.owner=-1;q.pawns=0;state.log.push("　技能：敌方阵地塌陷为中立。");}
@@ -1293,15 +1473,15 @@ function resolveSkill(state,p,card,placed,t,mirror){
     var c2=CMAP[q.card.cid];
     var prot=c2.eff&&c2.eff.type==="shield";
     if(eff.type==="buff"&&q.card.owner===p){
-      q.card.power+=eff.amt;
+      changePower(state,rr*5+cc,eff.amt,'buff',t.r*5+t.c);
       state.log.push("　技能：友方 "+c2.name+" 威力+"+eff.amt+"（现"+q.card.power+"）");
     }
     if(eff.type==="debuff"&&q.card.owner===1-p){
       if(prot){state.log.push("　技能：敌方 "+c2.name+" 的圣盾抵消了减益。");return;}
-      q.card.power-=eff.amt;
+      changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);
       if(q.card.power<=0){
         state.log.push("　技能：敌方 "+c2.name+" 威力归零，被摧毁！");
-        destroyCard(state,rr*5+cc);
+        destroyCard(state,rr*5+cc,p);
       }else{
         state.log.push("　技能：敌方 "+c2.name+" 威力-"+eff.amt+"（现"+q.card.power+"）");
       }
@@ -1309,12 +1489,12 @@ function resolveSkill(state,p,card,placed,t,mirror){
     if(eff.type==="destroy"&&q.card.owner===1-p){
       if(prot){state.log.push("　技能：敌方 "+c2.name+" 的圣盾免疫了吞噬。");return;}
       state.log.push("　技能：敌方 "+c2.name+" 被黑洞吞噬！");
-      destroyCard(state,rr*5+cc);
+      destroyCard(state,rr*5+cc,p);
     }
     if(eff.type==="nova"){
       if(prot){state.log.push("　技能："+c2.name+" 的圣盾抵挡了超新星。");return;}
-      q.card.power-=eff.amt;
-      if(q.card.power<=0){state.log.push("　技能：超新星吞没 "+c2.name+"！");destroyCard(state,rr*5+cc);}
+      changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);
+      if(q.card.power<=0){state.log.push("　技能：超新星吞没 "+c2.name+"！");destroyCard(state,rr*5+cc,p);}
       else state.log.push("　技能："+c2.name+" 受超新星冲击，威力-"+eff.amt+"（现"+q.card.power+"）");
     }
     if(eff.type==="mimic"&&q.card.owner===1-p)enemiesHit++;
@@ -1329,20 +1509,20 @@ function resolveSkill(state,p,card,placed,t,mirror){
   if(card.eff.type==="devour"&&alliedBest){
     var ap=alliedBest.card.power;
     state.log.push("　技能：吞噬友方 "+CMAP[alliedBest.card.cid].name+"（威力"+ap+"），本卡威力+"+ap);
-    destroyCard(state,alliedBest.r*5+alliedBest.c);
+    destroyCard(state,alliedBest.r*5+alliedBest.c,p);
     placed.power+=ap;
   }
 }
 
 function clonePublicState(source){
   var board=source.board.map(function(t){
-    return {r:t.r,c:t.c,owner:t.owner,pawns:t.pawns,card:t.card?Object.assign({},t.card):null};
+    return {r:t.r,c:t.c,owner:t.owner,pawns:t.pawns,reconnectGuard:t.reconnectGuard,card:t.card?Object.assign({},t.card):null};
   });
   var marks=(source.windup||[null,null]).map(function(mark){
     if(!mark||(mark.active!==true&&mark.lockedCard!==source.board[mark.target].card))return null;
     return {ti:mark.ti,target:mark.target,lockedCard:board[mark.target].card};
   });
-  return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),windupSpent:(source.windupSpent||[false,false]).slice(),board:board,windup:marks,names:(source.names||["左方","右方"]).slice(),log:[]};
+  return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),windupSpent:(source.windupSpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,windup:marks,names:(source.names||["左方","右方"]).slice(),log:[]};
 }
 
 function simulatePublicMove(source,p,cid,ti){
@@ -1507,14 +1687,61 @@ function aiChooseMove(p,publicState,ownHand,opts){
   best.stats=stats;return best;
 }
 
-function destroyCard(state,index){
-  var victim=state.board[index].card;
+function changePower(state,index,amount,kind,source){
+  var target=state.board[index].card;
+  if(!target||!amount)return;
+  target.power+=amount;
+  var changes=state.powerChanges||(state.powerChanges=[]);
+  changes.push({ti:index,amount:amount,kind:kind,source:source});
+}
+
+function interfaceProtected(tile,actor){
+  return tile.reconnectGuard===1-actor;
+}
+
+function releaseReconnect(state,actor){
+  state.board.forEach(function(tile){if(tile.reconnectGuard===actor)delete tile.reconnectGuard;});
+}
+
+function reconnectOptions(state,actor,hand){
+  if(!state||!isSeat(actor)||state.phase!=='playing'||state.lesson||(state.reconnectSpent||[0,0])[actor]>=RECONNECT_LIMIT)return [];
+  if(!hand)hand=state.seat===actor?state.hand||[]:state.hands?state.hands[actor]:[];
+  if(!hand.some(function(id){return isDeployCard(CMAP[id]);}))return [];
+  if(!state.board.some(function(tile){return tile.card&&tile.card.owner===actor;}))return [];
+  // 只救被封锁的局面；已有空接口或可换装时不能借此跳过接口培养。
+  if(state.board.some(function(tile){return !tile.card&&tile.owner===actor&&tile.pawns>0;}))return [];
+  if(movesForState(state,actor,hand.filter(function(id){return CMAP[id]&&CMAP[id].type!=='spell';})).length)return [];
+  return state.board.map(function(tile,i){return !tile.card&&!interfaceProtected(tile,actor)?i:-1;}).filter(function(i){return i>=0;});
+}
+
+function applyReconnect(state,actor,index){
+  state.powerChanges=[];
+  consumeWindup(state,actor,null,-1);
+  releaseReconnect(state,actor);
+  var tile=state.board[index];tile.owner=actor;tile.pawns=RECONNECT_LEVEL;tile.reconnectGuard=actor;
+  if(!state.reconnectSpent)state.reconnectSpent=[0,0];
+  state.reconnectSpent[actor]++;
+}
+
+function previewReconnect(view,actor,index,hand){
+  if(!integer(index)||reconnectOptions(view,actor,hand).indexOf(index)<0)return null;
+  var state=hydrate(view);applyReconnect(state,actor,index);
+  return {board:copy(state.board),lanes:scores(state.board),expanded:[index],affected:[],changed:{},removed:[],placement:null,windup:marksFor(state),powerChanges:[],reconnectSpent:state.reconnectSpent.slice()};
+}
+
+function destroyCard(state,index,actor){
+  var tile=state.board[index],victim=tile.card;
   if(!victim)return;
   var watchers=state.board.map(function(tile){return tile.card;}).filter(function(card){
     var effect=card&&CMAP[card.cid].eff;
     return card&&card!==victim&&card.owner===victim.owner&&card.power>0&&effect&&effect.type==='deathGrow';
   });
-  state.board[index].card=null;
+  tile.card=null;
+  if(actor===1-victim.owner){
+    tile.owner=-1;
+    tile.pawns=0;
+    delete tile.reconnectGuard;
+  }
   if(!watchers.length)return;
   var events=state.destructionEvents||(state.destructionEvents=[]);
   if(events.length>=100){state.log.push('摧毁触发达到100次上限，停止追加成长事件。');return;}
@@ -1528,14 +1755,18 @@ function flushDestructionGrowth(state){
   events.forEach(function(event){event.watchers.forEach(function(card){
     if(!state.board.some(function(tile){return tile.card===card;})||card.power<=0)return;
     var effect=CMAP[card.cid].eff;
-    card.power+=effect.amt;
+    var index=state.board.findIndex(function(tile){return tile.card===card;});
+    changePower(state,index,effect.amt,'deathGrow',index);
     state.log.push('　回收成长：'+CMAP[card.cid].name+' 威力+'+effect.amt+'（现'+card.power+'）');
   });});
 }
 
 function resolvePlacement(state,p,card,ti){
+  state.powerChanges=[];
+  state.expandedTargets=[];
   resolvePlacementBase(state,p,card,ti);
   flushDestructionGrowth(state);
+  releaseReconnect(state,p);
 }
 
 function searchActions(state,p,hand){
@@ -1548,6 +1779,7 @@ function searchActions(state,p,hand){
     });
   });
   abilityOptions(state,p).forEach(function(ti){actions.push({type:'ability',ti:ti});});
+  reconnectOptions(state,p,hand).forEach(function(ti){actions.push({type:'reconnect',ti:ti});});
   optionsFor(state,p,hand,state.windupSpent).forEach(function(o){actions.push({type:'windup',ti:o.ti,target:o.target});});
   return actions;
 }
@@ -1559,9 +1791,12 @@ function simulateAction(source,p,action){
     if(action.wire&&state.board[action.ti].card)state.board[action.ti].card.wire=action.wire;
   }else if(action.type==='ability'){
     applyAbility(state,p,action.ti);state.abilitySpent[p]=true;
+  }else if(action.type==='reconnect'){
+    applyReconnect(state,p,action.ti);
   }else if(action.type==='windup'){
     state.windup[p]={ti:action.ti,target:action.target,lockedCard:state.board[action.target].card};state.windupSpent[p]=true;
   }else{consumeWindup(state,p,null,-1);flushDestructionGrowth(state);}
+  if(action.type!=='reconnect')releaseReconnect(state,p);
   state.lanes=laneScores(state.board);return state;
 }
 
@@ -1608,21 +1843,21 @@ function analyzeAction(publicState,p,ownHand,opts){
 function lessonState(id){
   var lessons={
     wiring:{title:'布线争入口',prompt:'选一张牌部署到中路接口，让前方第3格接通。',hand:['c01','c09']},
-    counter:{title:'低威力拆起势',prompt:'保住中路8威力主力：用双向接口抢走敌人起势的入口。',hand:['c14','c04']},
+    counter:{title:'低威力拆起势',prompt:'保住上路8威力主力：用双向接口斜上布线，抢走敌人起势的入口。',hand:['c14','c04']},
     recycle:{title:'献祭养核心',prompt:'把前推驱动换装为热插拔，让余烬回收核成长。',hand:['r01','c04']}
   },lesson=lessons[id];if(!lesson)return null;
   var board=makeBoard();board.forEach(function(t){t.owner=-1;t.pawns=0;});
   board[6].owner=0;board[6].pawns=1;
   var windup=[null,null];
   function put(ti,cid,owner,power){board[ti].owner=owner;board[ti].pawns=2;board[ti].card={cid:cid,owner:owner,power:power,instance:'lesson-'+id+'-'+ti};}
-  if(id==='counter'){put(7,'c04',0,8);board[8].owner=1;board[8].pawns=1;windup[1]={ti:8,target:7,lockedCard:board[7].card};}
+  if(id==='counter'){put(1,'c04',0,8);board[2].owner=1;board[2].pawns=1;windup[1]={ti:2,target:1,lockedCard:board[1].card};}
   if(id==='recycle'){put(5,'c33',0,2);put(6,'c01',0,2);board[0].owner=0;board[0].pawns=1;}
   return {board:board,windup:windup,hand:lesson.hand.slice(),title:lesson.title,prompt:lesson.prompt,id:id};
 }
 
 function lessonOutcome(state,id){
   if(id==='wiring')return state.board[7].owner===0;
-  if(id==='counter')return state.board[8].owner===0&&state.board[7].card&&state.board[7].card.power===8&&!liveWindup(state,1);
+  if(id==='counter')return state.board[2].owner===0&&state.board[1].card&&state.board[1].card.power===8&&!liveWindup(state,1);
   return !!state.board[5].card&&state.board[5].card.cid==='c33'&&state.board[5].card.power===3&&state.board[6].card&&state.board[6].card.cid==='r01';
 }
   var serial = 0;
@@ -1654,7 +1889,7 @@ function lessonOutcome(state,id){
       if (mark.active !== true && mark.lockedCard !== original) return null;
       return { ti: mark.ti, target: mark.target, lockedCard: board[mark.target].card };
     });
-    return { board: board, windup: marks, names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(), log: [] };
+    return { phase:view.phase||'playing',board: board, windup: marks, names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(),reconnectSpent:(view.reconnectSpent||[0,0]).slice(), log: [] };
   }
   function marksFor(state) {
     return (state.windup || [null,null]).map(function(mark,p) {
@@ -1676,14 +1911,15 @@ function lessonOutcome(state,id){
     before.board.forEach(function(tile,i) {
       var old = tile.card, next = after.board[i].card;
       if (old && !next) { removed.push(i); changed[i] = -old.power; }
-      else if (old && next && i !== ti && (old.instance ? old.instance === next.instance : old.cid === next.cid && old.owner === next.owner)) {
+      else if (old && next && (i !== ti || card.type === 'spell') && (old.instance ? old.instance === next.instance : old.cid === next.cid && old.owner === next.owner)) {
         if (next.power !== old.power) changed[i] = next.power - old.power;
       }
     });
     if (card.type !== 'spell' && after.board[ti].card && after.board[ti].card.power !== card.power) changed[ti] = after.board[ti].card.power - card.power;
-    return { board: copy(after.board), lanes: scores(after.board), expanded: card.type === 'spell' ? [] : range(ti,card.Y,seat),
+    return { board: copy(after.board), lanes: scores(after.board), expanded: copy(after.expandedTargets||[]),
+      removedInterfaces: removed.filter(function(i){return before.board[i].owner!==-1&&after.board[i].owner===-1;}),
       affected: range(ti,card.R,seat), changed: changed, removed: removed, placement: card.type === 'spell' ? null : ti,
-      windup: marksFor(after) };
+      windup: marksFor(after), powerChanges: copy(after.powerChanges||[]) };
   }
   function previewView(view, seat, cid, ti) {
     if (!legal(view,seat,cid,ti)) return null;
@@ -1693,7 +1929,7 @@ function lessonOutcome(state,id){
     resolvePlacement(state,seat,card,ti);
     if(wire&&state.board[ti].card)state.board[ti].card.wire=wire;
     state.board.forEach(function(t,i) { if (t.card && !t.card.instance) t.card.instance = 'preview-' + cid + '-' + ti + '-' + i; });
-    var result=diff(view,state,cid,ti,seat);result.expanded=card.type==='spell'?[]:range(ti,card.Y,seat);return result;
+    return diff(view,state,cid,ti,seat);
   }
   function flylineCard(card,wire){
     if(!wire)return card;
@@ -1725,19 +1961,21 @@ function lessonOutcome(state,id){
       var c=t.card,valid=false;
       if(fighter==='linjin')valid=!!c&&c.owner!==seat&&!(CMAP[c.cid].eff&&CMAP[c.cid].eff.type==='shield');
       if(fighter==='baici')valid=!!c&&c.owner===seat;
-      if(fighter==='lishan')valid=!c&&t.owner===1-seat&&t.pawns>0;
-      if(fighter==='youzhun')valid=!c&&!(t.owner===seat&&t.pawns>=2)&&view.board.some(function(source){var distance=Math.abs(source.r-t.r)+Math.abs(source.c-t.c);return source.owner===seat&&source.pawns>0&&distance>0&&distance<=2;});
+      if(fighter==='lishan')valid=!c&&!interfaceProtected(t,seat)&&t.owner===1-seat&&t.pawns>0;
+      if(fighter==='youzhun')valid=!c&&!interfaceProtected(t,seat)&&!(t.owner===seat&&t.pawns>=2)&&view.board.some(function(source){var distance=Math.abs(source.r-t.r)+Math.abs(source.c-t.c);return source.owner===seat&&source.pawns>0&&distance>0&&distance<=2;});
       return valid?i:-1;
     }).filter(function(i){return i>=0;});
   }
   function applyAbility(state,seat,ti){
+    state.powerChanges=[];
     consumeWindup(state,seat,null,-1);
     var fighter=state.fighters[seat],target=state.board[ti];
-    if(fighter==='linjin'){target.card.power-=3;if(target.card.power<=0)destroyCard(state,ti);}
-    if(fighter==='baici')target.card.power+=3;
+    if(fighter==='linjin'){changePower(state,ti,-3,'ability',ti);if(target.card.power<=0)destroyCard(state,ti,seat);}
+    if(fighter==='baici')changePower(state,ti,3,'ability',ti);
     if(fighter==='youzhun'){target.owner=seat;target.pawns=Math.max(2,target.pawns);}
     if(fighter==='lishan'){target.owner=-1;target.pawns=0;}
     flushDestructionGrowth(state);
+    releaseReconnect(state,seat);
   }
   function previewAbility(view,seat,ti){
     if(!integer(ti)||abilityOptions(view,seat).indexOf(ti)<0)return null;
@@ -1746,7 +1984,7 @@ function lessonOutcome(state,id){
     view.board.forEach(function(tile,index){var old=tile.card,next=state.board[index].card;
       if(old&&!next){changed[index]=-old.power;removed.push(index);}else if(old&&next&&old.power!==next.power)changed[index]=next.power-old.power;
     });
-    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:state.fighters[seat]==='lishan'?[ti]:[],changed:changed,removed:removed,placement:null,windup:marksFor(state)};
+    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,windup:marksFor(state),powerChanges:copy(state.powerChanges||[])};
   }
   function seeded(seed) {
     var x = typeof seed === 'number' ? seed >>> 0 : String(seed).split('').reduce(function(a,c) { return (Math.imul(a,31) + c.charCodeAt(0)) >>> 0; },2166136261);
@@ -1764,10 +2002,10 @@ function lessonOutcome(state,id){
     var fighters = Array.isArray(config.fighters) && config.fighters.length === 2 ? config.fighters.map(function(id,i) { return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i]; }) : ['linjin','baici'];
     var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
-      swapDone: [false,false], windup: [null,null], windupSpent: [false,false],abilitySpent:[false,false], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
+      swapDone: [false,false], windup: [null,null], windupSpent: [false,false],abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
     var lesson=config.practice?lessonState(config.practice):null;
     if(config.practice&&!lesson)throw Error('无法识别的练习');
-    if(lesson){state.board=lesson.board;state.windup=lesson.windup;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.windupSpent=[true,true];}
+    if(lesson){state.board=lesson.board;state.windup=lesson.windup;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.windupSpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
     function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
     function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
     function finishResult() {
@@ -1779,19 +2017,19 @@ function lessonOutcome(state,id){
     function ensureTurn() {
       if (state.phase !== 'playing') return;
       var skipped = [];
-      while (!movesForState(state,state.turn,state.hands[state.turn]).length&&!abilityOptions(state,state.turn).length) {
+      while (!movesForState(state,state.turn,state.hands[state.turn]).length&&!abilityOptions(state,state.turn).length&&!reconnectOptions(state,state.turn,state.hands[state.turn]).length) {
         skipped.push(state.names[state.turn] + '没有可用出牌，轮空');
-        consumeWindup(state,state.turn,null,-1); state.passes++;
+        consumeWindup(state,state.turn,null,-1);releaseReconnect(state,state.turn); state.passes++;
         if (state.passes >= 2) { finishResult(); return; }
         state.turn = 1 - state.turn;
       }
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.1',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.8',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
-        windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
+        windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
       if(lesson)output.lesson={id:lesson.id,title:lesson.title,prompt:lesson.prompt,completed:state.phase==='ended',success:state.phase==='ended'?!!lessonOutcome(state,lesson.id):false};
       if (isSeat(seat)) output.hand = state.hands[seat].slice();
       return output;
@@ -1818,6 +2056,12 @@ function lessonOutcome(state,id){
         state.revision++; return { ok: true, revision: state.revision };
       }
       if (state.turn !== seat) return fail('还没有轮到你');
+      if(type==='reconnect'){
+        var reconnectBefore=view(seat),reconnectPreview=previewReconnect(reconnectBefore,seat,action.ti);
+        if(!reconnectPreview)return fail('仅被封锁且没有部署落点时可应急接入，每局最多两次，只能选择空格');
+        var reconnectPublic=view(-1);applyReconnect(state,seat,action.ti);state.passes=0;state.phase='animating';state.notice='应急接入已建立，保护至你下次行动结束';state.revision++;
+        return {ok:true,revision:state.revision,motion:{before:reconnectPublic,after:view(-1),placement:{p:seat,ti:action.ti,reconnect:true},preview:reconnectPreview}};
+      }
       if(type==='ability'){
         var abilityBefore=view(-1),abilityPreview=previewAbility(abilityBefore,seat,action.ti);
         if(!abilityPreview)return fail('此格不能发动绝技，或本局绝技已使用');
@@ -1838,7 +2082,6 @@ function lessonOutcome(state,id){
         if (card.type !== 'spell' && card.eff && card.eff.type === 'draw') draw(seat);
         state.passes = 0; state.phase = 'animating'; state.revision++;
         var after = view(-1), preview = diff(before,state,cid,ti,seat);
-        preview.expanded=card.type==='spell'?[]:range(ti,card.Y,seat);
         return { ok: true, revision: state.revision, motion: { before: before, after: after, placement: { p: seat, hi: hi, ti: ti, cid: cid }, preview: preview } };
       }
       if (type === 'windup') {
@@ -1848,9 +2091,10 @@ function lessonOutcome(state,id){
         state.windup[seat] = { ti: option.ti, target: option.target, lockedCard: state.board[option.target].card }; state.windupSpent[seat] = true; state.passes = 0;
       } else if (type === 'pass') {
         state.notice = '';
-        consumeWindup(state,seat,null,-1); state.passes++;
+        consumeWindup(state,seat,null,-1);releaseReconnect(state,seat); state.passes++;
         if (state.passes >= 2) { finishResult(); state.revision++; return { ok: true, revision: state.revision }; }
       } else return fail('未知行动');
+      if(type!=='reconnect')releaseReconnect(state,seat);
       state.turn = 1 - seat; ensureTurn(); state.revision++; return { ok: true, revision: state.revision };
     }
     function finish() {
@@ -1872,9 +2116,9 @@ function lessonOutcome(state,id){
     function debugState() {
       var publicCopy = clonePublicState(state);
       return Object.assign(publicCopy,{ id: id, revision: state.revision, phase: state.phase, turn: state.turn, hands: copy(state.hands), decks: copy(state.decks),
-        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
+        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
     }
     return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.1',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.8',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 });

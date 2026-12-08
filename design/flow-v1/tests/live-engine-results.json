@@ -7,7 +7,7 @@
       "ok": true
     },
     {
-      "name": "40卡使用第二轮数据后与原结算器一致；接口倍增另作专项验证",
+      "name": "40卡的威力、摧毁和计分与原结算器一致；有牌格接口保护另作专项验证",
       "ok": true
     },
     {
@@ -45,200 +45,200 @@
       "seed": 1,
       "left": 0,
       "right": 0,
-      "actions": 25,
+      "actions": 30,
       "total": [
-        10,
-        0
+        8,
+        11
       ],
-      "winner": 0
+      "winner": 1
     },
     {
       "seed": 1,
       "left": 0,
       "right": 1,
-      "actions": 22,
+      "actions": 29,
       "total": [
-        25,
-        0
+        0,
+        26
       ],
-      "winner": 0
+      "winner": 1
     },
     {
       "seed": 1,
       "left": 0,
       "right": 2,
-      "actions": 26,
+      "actions": 31,
       "total": [
-        10,
+        8,
+        18
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 0,
+      "actions": 29,
+      "total": [
+        6,
+        20
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 1,
+      "actions": 33,
+      "total": [
+        26,
+        11
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 1,
+      "right": 2,
+      "actions": 30,
+      "total": [
+        16,
+        11
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 0,
+      "actions": 31,
+      "total": [
+        9,
+        11
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 1,
+      "actions": 34,
+      "total": [
+        8,
         16
       ],
       "winner": 1
     },
     {
       "seed": 1,
-      "left": 1,
-      "right": 0,
-      "actions": 29,
+      "left": 2,
+      "right": 2,
+      "actions": 32,
       "total": [
-        5,
-        9
+        0,
+        8
       ],
       "winner": 1
     },
     {
-      "seed": 1,
-      "left": 1,
-      "right": 1,
-      "actions": 23,
-      "total": [
-        28,
-        0
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 1,
-      "left": 1,
-      "right": 2,
-      "actions": 31,
-      "total": [
-        10,
-        7
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 1,
-      "left": 2,
+      "seed": 2,
+      "left": 0,
       "right": 0,
-      "actions": 27,
+      "actions": 30,
       "total": [
-        13,
+        12,
         10
       ],
       "winner": 0
     },
     {
-      "seed": 1,
-      "left": 2,
-      "right": 1,
-      "actions": 27,
-      "total": [
-        6,
-        6
-      ],
-      "winner": -1
-    },
-    {
-      "seed": 1,
-      "left": 2,
-      "right": 2,
-      "actions": 27,
-      "total": [
-        8,
-        12
-      ],
-      "winner": 1
-    },
-    {
       "seed": 2,
       "left": 0,
-      "right": 0,
+      "right": 1,
       "actions": 28,
       "total": [
-        13,
-        6
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 1,
-      "actions": 23,
-      "total": [
-        15,
-        11
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 2,
-      "actions": 30,
-      "total": [
-        10,
-        8
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 2,
-      "left": 1,
-      "right": 0,
-      "actions": 29,
-      "total": [
         5,
-        17
+        10
       ],
       "winner": 1
     },
     {
       "seed": 2,
-      "left": 1,
-      "right": 1,
-      "actions": 23,
-      "total": [
-        0,
-        24
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 2,
-      "left": 1,
-      "right": 2,
-      "actions": 26,
-      "total": [
-        0,
-        21
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 2,
-      "left": 2,
-      "right": 0,
-      "actions": 29,
-      "total": [
-        18,
-        6
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 2,
-      "left": 2,
-      "right": 1,
-      "actions": 25,
-      "total": [
-        17,
-        8
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 2,
-      "left": 2,
+      "left": 0,
       "right": 2,
       "actions": 31,
       "total": [
-        10,
-        17
+        0,
+        14
       ],
       "winner": 1
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 0,
+      "actions": 29,
+      "total": [
+        14,
+        9
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 1,
+      "actions": 25,
+      "total": [
+        22,
+        9
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 1,
+      "right": 2,
+      "actions": 33,
+      "total": [
+        17,
+        16
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 2,
+      "right": 0,
+      "actions": 31,
+      "total": [
+        16,
+        5
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 2,
+      "right": 1,
+      "actions": 28,
+      "total": [
+        18,
+        8
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 2,
+      "right": 2,
+      "actions": 34,
+      "total": [
+        14,
+        6
+      ],
+      "winner": 0
     }
   ],
-  "searches": 481
+  "searches": 548
 }

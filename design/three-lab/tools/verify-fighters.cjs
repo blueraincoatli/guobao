@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const workspace=path.resolve(__dirname,'../../..');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||path.join(workspace,'.cache/mobile-qa/node_modules/playwright'));
+(async()=>{
+ const base=process.env.THREE_LAB_URL||'http://127.0.0.1:8790';
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader']});
+ const evidence=path.resolve(__dirname,'../review');fs.mkdirSync(evidence,{recursive:true});
+ const errors=[],external=[],models=[];const page=await browser.newPage({viewport:{width:1440,height:960}});
+ page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>{if(!r.url().startsWith(base+'/')&&!r.url().startsWith('blob:'+base+'/'))external.push(r.url());});
+ page.on('console',message=>{if(message.type()==='error'&&/shader|GL_INVALID|THREE\./i.test(message.text()))errors.push(message.text());});
+ page.on('response',r=>{if(r.url().endsWith('.glb'))models.push({url:r.url(),status:r.status()});});
+ const settled=()=>page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.fighterAudit().length===2&&ThreeLab.fighterAudit().every(s=>s.status==='ready'));
+ try{
+  const modelUrl=base+'/three-lab/assets/fighters/Cyborg.glb';
+  const head=await fetch(modelUrl,{method:'HEAD'});assert.equal(head.status,200);assert.equal(head.headers.get('content-type'),'model/gltf-binary');assert.equal((await head.arrayBuffer()).byteLength,0);
+  assert.equal((await fetch(modelUrl,{method:'POST'})).status,405);
+  assert.equal((await fetch(base+'/three-lab/assets/fighters/unknown.glb')).status,404);
+  const bytes=Buffer.from(await(await fetch(modelUrl)).arrayBuffer());assert.deepEqual(bytes,fs.readFileSync(path.join(workspace,'design/flow-v1/three-lab/assets/fighters/Cyborg.glb')));
+  await page.goto(base+'/three-lab/index.html');await settled();
+  const assertFramed=async(minHeight)=>{const audit=await page.evaluate(()=>ThreeLab.fighterAudit()),height=await page.locator('#viewport').evaluate(e=>e.clientHeight);for(const actor of audit){assert(actor.screenBox.min.every(n=>n>=-1.05),JSON.stringify(actor));assert(actor.screenBox.max.every(n=>n<=1.05),JSON.stringify(actor));actor.pixelHeight=(actor.screenBox.max[1]-actor.screenBox.min[1])*height/2;assert(actor.pixelHeight>=minHeight,JSON.stringify(actor));assert(actor.screenBox.min[1]<-.85,JSON.stringify(actor));}return audit;};
+  const desktopActors=await assertFramed(240);
+  assert.deepEqual(await page.evaluate(()=>ThreeLab.getView().fighters),['linjin','baici']);
+  assert.equal(await page.locator('.lab-fighter[data-model=ready] img:visible').count(),0);assert.equal(await page.locator('.lab-foot').count(),0);
+  await page.screenshot({path:path.join(evidence,'after-1440.png')});
+  const snapshot=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
+  await page.evaluate(()=>{document.querySelector('#quality').value='low';document.querySelector('#quality').dispatchEvent(new Event('change'));document.querySelector('#motion').checked=true;document.querySelector('#motion').dispatchEvent(new Event('change'));});
+  assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),snapshot);
+  await page.evaluate(()=>{document.querySelector('#fighter-left').value='baici';document.querySelector('#fighter-right').value='linjin';document.querySelector('#fighter-left').dispatchEvent(new Event('change'));});await settled();
+  assert.deepEqual(await page.evaluate(()=>ThreeLab.getView().fighters),['baici','linjin']);await page.evaluate(()=>{document.querySelector('#quality').value='auto';document.querySelector('#quality').dispatchEvent(new Event('change'));document.querySelector('#motion').checked=false;document.querySelector('#motion').dispatchEvent(new Event('change'));});await page.waitForTimeout(250);await page.screenshot({path:path.join(evidence,'swapped-1440.png')});
+  await page.evaluate(()=>{document.querySelector('#fighter-left').value='youzhun';document.querySelector('#fighter-right').value='lishan';document.querySelector('#fighter-left').dispatchEvent(new Event('change'));});await settled();
+  assert.deepEqual(await page.evaluate(()=>ThreeLab.getView().fighters),['youzhun','lishan']);
+  await page.evaluate(()=>ThreeLab.start('recycle'));await settled();await page.locator('[data-hi="0"]').click();assert(await page.evaluate(()=>ThreeLab.pick(6)));assert(await page.evaluate(()=>!!ThreeLab.getPreview()));await page.locator('#confirm').click();assert.equal(await page.evaluate(()=>ThreeLab.getView().phase),'animating');
+  await page.waitForFunction(()=>ThreeLab.getView().phase!=='animating');
+  await page.evaluate(()=>ThreeLab.start('recycle'));await page.setViewportSize({width:390,height:844});await settled();await page.waitForTimeout(500);
+  const mobileActors=await assertFramed(90);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:path.join(evidence,'after-390.png')});
+  const blocked=await browser.newPage({viewport:{width:1440,height:960}});await blocked.route('**/*.glb',route=>route.abort());await blocked.goto(base+'/three-lab/index.html');await blocked.waitForFunction(()=>window.ThreeLab?.fighterAudit?.().length===2&&ThreeLab.fighterAudit().every(s=>s.status==='failed'));
+  await blocked.waitForFunction(()=>document.querySelectorAll('.lab-fighter[data-model=failed]').length===2);assert.equal(await blocked.locator('.lab-fighter img:visible').count(),2);assert.equal(await blocked.locator('.fighter-model-status:visible').count(),2);await blocked.screenshot({path:path.join(evidence,'fallback-1440.png')});
+  const partial=await browser.newPage({viewport:{width:1440,height:960}});await partial.route('**/CyborgFemale.glb',route=>route.abort());await partial.goto(base+'/three-lab/index.html');await partial.waitForFunction(()=>window.ThreeLab?.fighterAudit?.()[0]?.status==='ready'&&ThreeLab.fighterAudit()[1]?.status==='failed');await partial.waitForFunction(()=>document.querySelector('.lab-left').dataset.model==='ready'&&document.querySelector('.lab-right').dataset.model==='failed');assert.equal(await partial.locator('.lab-left img:visible').count(),0);assert.equal(await partial.locator('.lab-right img:visible').count(),1);await partial.screenshot({path:path.join(evidence,'partial-fallback-1440.png')});
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(models.length&&models.every(r=>r.status===200));
+  const report={passed:true,models,desktopActors,mobileActors,errors,external,checks:['两侧GLB真实加载','成功侧无重复立绘与脚影','四角色与换边','低画质及减少动态不改盘面','选牌预演部署','390竖屏无横向溢出','模型请求失败明确立绘回退']};fs.writeFileSync(path.join(evidence,'fighter-verification.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

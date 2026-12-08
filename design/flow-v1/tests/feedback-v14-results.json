@@ -12,11 +12,11 @@
     "24000次洗牌的四张指定卡相对顺序无显著偏差",
     "贪心AI超过1000个实际回合，不在有技能可用时错误轮空"
   ],
-  "randomTurns": 10021,
-  "greedyTurns": 1012,
+  "randomTurns": 10010,
+  "greedyTurns": 1026,
   "abilities": 8,
   "flylines": 4,
-  "randomGames": 432,
+  "randomGames": 380,
   "shuffleChiSquare": 30.659999999999993,
-  "greedyGames": 44
+  "greedyGames": 36
 }

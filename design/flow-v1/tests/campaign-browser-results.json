@@ -2,17 +2,20 @@
   "passed": true,
   "checks": [
     "真实征战完整结算与发奖",
+    "刷新保留结算/奖励/征战对手且不重复发奖",
     "兑换与开包",
     "刷新保留收藏与命名槽",
     "全卡自由试玩保留"
   ],
   "errors": [],
   "reward": {
-    "id": "reward:gb-mxapxgvo-1",
+    "id": "reward:gb-mxbwixld-1",
     "reward": true,
     "npc": 2,
-    "winner": 1,
-    "dust": 15,
-    "cards": []
+    "winner": 0,
+    "dust": 100,
+    "cards": [
+      "c12"
+    ]
   }
 }

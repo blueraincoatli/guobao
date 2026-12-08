@@ -7,6 +7,8 @@
   var room=params.get('room')&&params.get('role')==='player'?{roomId:params.get('room'),role:'player',joinCode:params.get('code')||''}:null;
   var state={fighter:'linjin',deck:data.decks[0].id,cards:data.decks[0].cards.slice(),background:'alley',reducedMotion:false,mode:room?'room':'pvp',setupSeat:0,lineups:[lineup(0),lineup(1)],room:room,result:null};
   var editKeys=['fighter','deck','cards','setupCustom','setupDrafts','setupInitialized'];
+  var resultKey='guobao_last_result_v1';
+  function saveResult(){try{if(state.result)sessionStorage.setItem(resultKey,JSON.stringify({version:1,rulesVersion:GuobaoEngine.version,result:state.result,config:state.liveConfig}));else sessionStorage.removeItem(resultKey);}catch(_){}}
   function find(list,id){return list.filter(function(x){return x.id===id;})[0];}
   function validProfile(p){
     function ids(a){return Array.isArray(a)&&a.length<=15&&a.every(function(id){return !!find(data.cards,id);});}
@@ -76,15 +78,31 @@
     lanes.forEach(function(l){if(l[0]>l[1])total[0]+=l[0];else if(l[1]>l[0])total[1]+=l[1];});
     var winner=total[0]>total[1]?0:total[1]>total[0]?1:-1;
     if(total[0]!==value.total[0]||total[1]!==value.total[1]||winner!==value.winner)return null;
-    var config=state.liveConfig||buildConfig();
-    return {lanes:clone(lanes),total:total,winner:winner,fighters:Array.isArray(fighters)&&fighters.length===2?fighters.slice():config.fighters.slice(),names:Array.isArray(names)&&names.length===2?names.slice():config.names.slice()};
+    var hasFighters=Array.isArray(fighters)&&fighters.length===2,hasNames=Array.isArray(names)&&names.length===2,config=state.liveConfig;
+    if(!hasFighters||!hasNames)config=config||buildConfig();
+    return {lanes:clone(lanes),total:total,winner:winner,fighters:hasFighters?fighters.slice():config.fighters.slice(),names:hasNames?names.slice():config.names.slice()};
   }
+  try{
+    var saved=JSON.parse(sessionStorage.getItem(resultKey)),stored=saved&&saved.result;
+    if(saved&&saved.version===1&&saved.rulesVersion===GuobaoEngine.version&&stored&&Array.isArray(stored.fighters)&&Array.isArray(stored.names)){
+      state.result=acceptResult(stored,stored.fighters,stored.names);
+      if(state.result&&stored.reward&&Number.isFinite(stored.reward.dust)&&Array.isArray(stored.reward.cards)&&stored.reward.cards.every(function(id){return !!find(data.cards,id);}))state.result.reward=stored.reward;
+      if(state.result&&typeof stored.rewardError==='string')state.result.rewardError=stored.rewardError;
+      var lastConfig=saved.config;
+      if(state.result&&!room&&location.hash==='#result'&&lastConfig&&['ai','pvp'].indexOf(lastConfig.mode)>=0&&Array.isArray(lastConfig.decks)&&lastConfig.decks.length===2&&lastConfig.decks.every(function(ids){return validateCards(ids).valid;})&&Array.isArray(lastConfig.fighters)&&lastConfig.fighters.length===2&&lastConfig.fighters.every(function(id){return !!find(data.fighters,id);})){
+        state.liveConfig=lastConfig;state.mode=lastConfig.mode;state.campaign=!!lastConfig.campaign;
+        state.challengeIndex=Number.isInteger(lastConfig.npc)&&lastConfig.npc>=0&&lastConfig.npc<window.GuobaoChallenges.length?lastConfig.npc:0;
+        if(state.campaign){state.fighter=lastConfig.fighters[0];state.cards=lastConfig.decks[0].slice();state.setupCustom=true;}
+      }
+    }
+  }catch(_){}
   window.Flow={state:state,data:data,go:go,update:update,fighter:function(){return find(data.fighters,state.fighter)||data.fighters[0];},deck:function(){return state.setupCustom?{id:'custom',name:'自选牌组',title:'自选牌组',cards:state.cards.slice()}:find(data.decks,state.deck)||data.decks[0];},showDialog:showDialog,getRoute:function(){return route;},startMode:startMode,startChallenge:startChallenge,startPractice:startPractice,selectSetupSeat:selectSeat,rememberSeat:rememberSeat,confirmSetup:confirmSetup,buildConfig:buildConfig,validateCards:validateCards};
   window.Flow.exportSave=function(){persist();var blob=new Blob([window.GuobaoProfile.backup()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='义体过保-本机备份-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);};
   window.Flow.importSave=async function(file){if(!file||file.size>2*1024*1024)throw Error('请选择小于2MB的义体过保备份文件');var p=window.GuobaoProfile.restore(await file.text(),validProfile);state.setupSeat=0;restoreProfile(p);render();};
   if(!room&&params.get('mode')==='ai')state.mode='ai';
   function render(){
-    var next=location.hash.slice(1)||(room?'setup':'enter');route=['enter','home','setup','battle','result','challenge','collection','practice'].indexOf(next)>=0?next:'enter';
+    var previous=route,next=location.hash.slice(1)||(room?'setup':'enter');route=['enter','home','setup','battle','result','challenge','collection','practice'].indexOf(next)>=0?next:'enter';
+    if(route==='battle'&&previous==='battle'&&document.querySelector('.battle-route iframe')){updateRoomControls();return;}
     if(route==='setup'&&state.practice){state.practice=null;Object.assign(state,clone(state.lineups[0]));}
     if(route==='setup'&&roomPlaying()){
       history.replaceState(null,'','#battle');route='battle';
@@ -94,7 +112,7 @@
     var screen=document.getElementById('screen');document.body.dataset.route=route;
     document.querySelectorAll('[data-step]').forEach(function(a){if(a.dataset.step===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     if(document.getElementById('flow-dialog').open)document.getElementById('flow-dialog').close();
-    screen.onclick=null;screen.oninput=null;screen.onchange=null;
+    screen.onclick=null;screen.oninput=null;screen.onchange=null;screen.onkeydown=null;
     var campaignFailure='';if(route==='challenge'||route==='collection'||route==='setup'&&state.campaign){try{window.GuobaoProfile.campaign();}catch(e){campaignFailure=e.message;}}
     if(campaignFailure){
       screen.innerHTML='<section class="campaign-page"><h1 class="page-title">成长档案需要恢复</h1><p data-recovery-message role="alert"></p><div class="campaign-tools"><button class="btn primary" data-recovery-export>导出原始备份</button><label class="btn">导入有效备份<input type="file" accept=".json,application/json" data-recovery-import hidden></label><button class="btn" data-recovery-free>全卡自由试玩</button></div></section>';
@@ -108,7 +126,7 @@
       else{
         var config=buildConfig(),invalid=config.decks.findIndex(function(ids){return !validateCards(ids).valid;});
         if(invalid>=0){state.setupSeat=invalid;update(clone(state.lineups[invalid]));history.replaceState(null,'','#setup');render();return;}
-        state.liveConfig=config;state.activeMatchId='';state.result=null;
+        state.liveConfig=config;state.activeMatchId='';state.result=null;saveResult();
       }
       screen.innerHTML='<section class="battle-route" aria-label="真实牌局"><iframe title="义体过保 · 对局" src="'+src+'"></iframe><div class="battle-bridge"><button class="btn back-setup" type="button" id="battle-back">返回配置</button><button class="btn text" type="button" id="battle-fullscreen">全屏棋盘</button></div></section>';
       document.getElementById('battle-back').textContent=state.practice?'返回练习':'返回配置';document.getElementById('battle-back').onclick=function(){go(state.practice?'practice':'setup');};
@@ -125,7 +143,22 @@
     if(event.data.type==='guobao-live-ready'&&!room)frame.contentWindow.postMessage({type:'guobao-live-config',config:state.liveConfig||buildConfig()},'*');
     if(event.data.type==='guobao-room-phase'&&room&&['lobby','swap','playing','animating','ended'].indexOf(event.data.phase)>=0){state.roomPhase=event.data.phase;updateRoomControls();}
     if(event.data.type==='guobao-live-start'&&!room)state.activeMatchId=event.data.matchId;
-    if(event.data.type==='guobao-live-result'){var result=acceptResult(event.data.result,event.data.fighters,event.data.names);if(result){if(!room&&state.campaign&&state.liveConfig&&state.liveConfig.campaign&&event.data.matchId===state.activeMatchId){try{result.reward=window.GuobaoProfile.updateCampaign(function(c){return window.GuobaoCampaign.claim(c,event.data.matchId,state.liveConfig.npc,result.winner);});}catch(e){result.rewardError=e.message;}}update({result:result});go('result');}}
+    if(event.data.type==='guobao-live-result'){
+      if(!room&&(!state.activeMatchId||event.data.matchId!==state.activeMatchId))return;
+      var result=acceptResult(event.data.result,event.data.fighters,event.data.names);
+      if(result){
+        var config=state.liveConfig;
+        if(!room&&config&&config.mode==='ai'&&!config.practice){
+          try{
+            var entry=GuobaoProfile.updateCampaign(function(c){
+              return GuobaoCampaign.recordSolo(c,event.data.matchId,config.npc,result,config.campaign);
+            });
+            if(config.campaign)result.reward=entry;
+          }catch(e){result.rewardError='本局战绩保存失败。'+e.message;}
+        }
+        update({result:result});saveResult();go('result');
+      }
+    }
   });
   document.addEventListener('click',function(event){if(roomPlaying()&&event.target.closest('a[data-step="setup"]')){event.preventDefault();if(route!=='battle')go('battle');}});
   document.addEventListener('DOMContentLoaded',function(){document.getElementById('dialog-close').onclick=function(){document.getElementById('flow-dialog').close();};document.getElementById('flow-dialog').addEventListener('click',function(e){if(e.target===this){var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close();}});render();});

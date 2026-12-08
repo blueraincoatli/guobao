@@ -392,3 +392,10 @@ button:disabled { cursor: default; }
 @media(max-width:760px){.game{grid-template-rows:46px minmax(390px,1fr) var(--hand-row-height) 36px}.topbar{grid-template-columns:1fr auto}.match-title{font-size:10px;letter-spacing:.1em;gap:5px}.match-title i{display:none}.top-actions{gap:8px}.quiet-button{font-size:10px;padding:10px 2px}.sample-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.samples-dialog{padding:18px}.samples-heading{margin-bottom:15px}.sample-direction-note{font-size:9px;max-width:135px}.sample-wrap .card-name{font-size:19px}.sample-legend{gap:8px;flex-wrap:wrap}.page-footer small{font-size:9px}}
 
 @media(min-width:1130px){:root{--plane-width:clamp(690px,50.3vw,1000px);--hand-width:clamp(108px,7.65vw,146px)}.game{min-height:100svh}}
+
+/* 手机竖屏用正视棋盘，所有行列与点按区域保持对齐。 */
+@media(max-width:760px) and (orientation:portrait){
+  .board-plane{--board-angle:0deg;transform:none}
+  .slot.is-legal:hover{transform:none}
+  .placement-ghost{--ghost-lift:6px}
+}

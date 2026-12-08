@@ -10,7 +10,7 @@ window.FlowData = {
       "number": "01",
       "ability": {
         "name": "焚线",
-        "text": "一张未被屏蔽的敌牌威力 −3，归零摧毁。"
+        "text": "一张未被屏蔽的敌牌威力 −3。击破后，该格变为中立零级。"
       }
     },
     {
@@ -54,20 +54,20 @@ window.FlowData = {
     {
       "id": "territory",
       "name": "抢线 · 三线突进",
-      "desc": "跳格与斜线争夺入口，接口倍增器帮助铺出三级接口；干扰和减分牌制造进攻机会。",
+      "desc": "用抬升或下沉接头争夺入口，交叉分线器从中路连接四角，跨路中继从边路接到对面边路。",
       "cards": [
         "c01",
         "c01",
         "c02",
-        "c02",
+        "c34",
         "c03",
-        "c03",
+        "c39",
         "c14",
         "c09",
         "c04",
         "c06",
         "c13",
-        "c15",
+        "c38",
         "c24",
         "s02",
         "c18"
@@ -141,7 +141,7 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "向前方连通一个接口。基础威力 2。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c01.webp"
     },
     {
       "id": "c02",
@@ -165,8 +165,8 @@ window.FlowData = {
         ]
       ],
       "R": [],
-      "flavor": "向上方和前方各连通一个接口。基础威力 1。",
-      "art": "assets/parts-step.png"
+      "flavor": "向上方一格和正前方两格布线。",
+      "art": "assets/cards-v3/c02.webp"
     },
     {
       "id": "c03",
@@ -186,12 +186,12 @@ window.FlowData = {
         ],
         [
           1,
-          2
+          1
         ]
       ],
       "R": [],
-      "flavor": "向前方和下斜前方各连通一个接口；出牌方向改变时，前后方向自动镜像。",
-      "art": "assets/parts-step.png"
+      "flavor": "向正前和相邻下斜前各布线一格，不再跨两列。",
+      "art": "assets/cards-v3/c03.webp"
     },
     {
       "id": "c04",
@@ -204,15 +204,10 @@ window.FlowData = {
       "rank": 1,
       "power": 3,
       "rar": "common",
-      "Y": [
-        [
-          0,
-          1
-        ]
-      ],
+      "Y": [],
       "R": [],
-      "flavor": "向前方连通一个接口。基础威力 3。",
-      "art": "assets/parts-overdrive.png"
+      "flavor": "一级3威力，不直接布线。可牺牲1威力飞线，接通斜上或斜下一个接口。",
+      "art": "assets/cards-v3/c04.webp"
     },
     {
       "id": "c05",
@@ -242,14 +237,14 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "向前方连通一个接口；部署时，作用区内的友方牌威力 +2。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c05.webp"
     },
     {
       "id": "c06",
       "name": "干扰探针",
       "original": "干扰探针",
       "legacyName": "暗流星",
-      "model": "EM-02 下斜干扰探针",
+      "model": "EM-01 单点干扰探针",
       "type": "unit",
       "typeLabel": "配件",
       "rank": 1,
@@ -265,25 +260,21 @@ window.FlowData = {
         [
           0,
           1
-        ],
-        [
-          0,
-          2
         ]
       ],
       "eff": {
         "type": "debuff",
-        "amt": 2
+        "amt": 1
       },
-      "flavor": "向前方连通一个接口；部署时，作用区内的敌方牌威力 -2，降至 0 或以下则摧毁。",
-      "art": "assets/parts-step.png"
+      "flavor": "向前方布线一格；仅正前一格敌牌减1威力，归零摧毁。",
+      "art": "assets/cards-v3/c06.webp"
     },
     {
       "id": "c13",
       "name": "散扰线圈",
       "original": "散扰线圈",
       "legacyName": "星尘散布者",
-      "model": "EM-01 双点散扰线圈",
+      "model": "SC-01 双斜散扰线圈",
       "type": "unit",
       "typeLabel": "配件",
       "rank": 1,
@@ -301,10 +292,6 @@ window.FlowData = {
           1
         ],
         [
-          0,
-          1
-        ],
-        [
           1,
           1
         ]
@@ -313,15 +300,15 @@ window.FlowData = {
         "type": "debuff",
         "amt": 1
       },
-      "flavor": "向前方连通一个接口；部署时，作用区内的敌方牌威力 -1，降至 0 或以下则摧毁。",
-      "art": "assets/parts-step.png"
+      "flavor": "向前方布线一格；仅上、下斜前两格敌牌各减1威力，归零摧毁。正前格不受技能影响。",
+      "art": "assets/cards-v3/c13.webp"
     },
     {
       "id": "c14",
       "name": "双向接口",
       "original": "双向接口",
       "legacyName": "双星之影",
-      "model": "BI-02 前后贯通接口",
+      "model": "BI-02 双斜接口",
       "type": "unit",
       "typeLabel": "配件",
       "rank": 1,
@@ -329,17 +316,17 @@ window.FlowData = {
       "rar": "common",
       "Y": [
         [
-          0,
-          2
+          -1,
+          1
         ],
         [
-          0,
-          -1
+          1,
+          1
         ]
       ],
       "R": [],
-      "flavor": "向前方和后方各连通一个接口。基础威力 2。",
-      "art": "assets/parts-replace.png"
+      "flavor": "向落点的前方斜上一格、斜下一格各布线，接通两处空阵地；不向正前或后方布线。",
+      "art": "assets/cards-v3/c14.webp"
     },
     {
       "id": "c07",
@@ -364,7 +351,7 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "向前方和下方各连通一个接口。基础威力 4。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c07.webp"
     },
     {
       "id": "c08",
@@ -385,7 +372,7 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "向前方连通一个接口。基础威力 5。",
-      "art": "assets/parts-overdrive.png"
+      "art": "assets/cards-v3/c08.webp"
     },
     {
       "id": "c09",
@@ -410,7 +397,7 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "不连通接口。仅需 1 级接口，基础威力 3。",
-      "art": "assets/parts-step.png",
+      "art": "assets/cards-v3/c09.webp",
       "socketBoost": 2
     },
     {
@@ -436,7 +423,7 @@ window.FlowData = {
         "amt": 4
       },
       "flavor": "向前方连通一个接口；所在路获胜时，总分额外 +4。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c10.webp"
     },
     {
       "id": "c11",
@@ -470,7 +457,7 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "向前方和上斜前方连通接口；部署时，作用区内的友方牌威力 +2。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c11.webp"
     },
     {
       "id": "c15",
@@ -481,7 +468,7 @@ window.FlowData = {
       "type": "unit",
       "typeLabel": "配件",
       "rank": 2,
-      "power": 4,
+      "power": 3,
       "rar": "rare",
       "Y": [
         [
@@ -498,8 +485,8 @@ window.FlowData = {
         ]
       ],
       "R": [],
-      "flavor": "向前方、上方和下方各连通一个接口。基础威力 4。",
-      "art": "assets/parts-step.png"
+      "flavor": "二级3威力，向前方、上方和下方各布线一格；比下挂支架少1威力，多一个上方接口。",
+      "art": "assets/cards-v3/c15.webp"
     },
     {
       "id": "c19",
@@ -533,7 +520,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "向前方连通一个接口；部署时，作用区内的友方牌威力 +1。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c19.webp"
     },
     {
       "id": "c21",
@@ -563,7 +550,7 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "向上斜前方连通一个接口；部署时，作用区内的友方牌威力 +2。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c21.webp"
     },
     {
       "id": "c12",
@@ -597,7 +584,7 @@ window.FlowData = {
         "amt": 3
       },
       "flavor": "向前方和上方连通接口；部署时，作用区内的友方牌威力 +3。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c12.webp"
     },
     {
       "id": "c16",
@@ -618,14 +605,14 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "需 3 级接口。向前方连通一个接口，基础威力 6。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c16.webp"
     },
     {
       "id": "c17",
       "name": "熔断刃",
       "original": "熔断刃",
       "legacyName": "黑洞捕食者",
-      "model": "FC-01 下斜熔断切割器",
+      "model": "FC-02 远距熔断切割器",
       "type": "unit",
       "typeLabel": "配件",
       "rank": 2,
@@ -648,7 +635,7 @@ window.FlowData = {
         "amt": 0
       },
       "flavor": "向前方连通一个接口；部署时，摧毁作用区内的敌方牌。具有屏蔽效果的牌可免疫。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c17.webp"
     },
     {
       "id": "c18",
@@ -677,14 +664,14 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "向前方、上斜前方和下斜前方各连通一个接口。基础威力 5。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c18.webp"
     },
     {
       "id": "c20",
       "name": "深度干扰",
       "original": "深度干扰",
       "legacyName": "事件视界",
-      "model": "EM-03 双点深度干扰器",
+      "model": "EM-03 远距三点干扰器",
       "type": "unit",
       "typeLabel": "配件",
       "rank": 3,
@@ -715,7 +702,7 @@ window.FlowData = {
         "amt": 3
       },
       "flavor": "向前方连通一个接口；部署时，作用区内的敌方牌威力 -3，降至 0 或以下则摧毁。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c20.webp"
     },
     {
       "id": "c22",
@@ -728,15 +715,10 @@ window.FlowData = {
       "rank": 3,
       "power": 7,
       "rar": "epic",
-      "Y": [
-        [
-          0,
-          1
-        ]
-      ],
+      "Y": [],
       "R": [],
-      "flavor": "需 3 级接口。向前方连通一个接口，基础威力 7。",
-      "art": "assets/parts-step.png"
+      "flavor": "三级7威力，不布线，集中输出争夺本路。",
+      "art": "assets/cards-v3/c22.webp"
     },
     {
       "id": "c23",
@@ -761,7 +743,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "向前方连通一个接口；部署时，额外从牌组抽 1 张牌。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c23.webp"
     },
     {
       "id": "c24",
@@ -799,7 +781,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "向前方连通一个接口；部署时，作用区内的敌方接口等级 -1，降至 0 则变为中立。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c24.webp"
     },
     {
       "id": "c25",
@@ -824,7 +806,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "向前方连通一个接口；此后每部署一张己方配件、换装或禁装，本牌威力 +1。协议不触发成长。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c25.webp"
     },
     {
       "id": "c26",
@@ -853,7 +835,7 @@ window.FlowData = {
         "amt": 0
       },
       "flavor": "向前方和上方连通接口。本牌免疫敌方减益、摧毁，以及双方的过载脉冲减威力效果。",
-      "art": "assets/parts-overdrive.png"
+      "art": "assets/cards-v3/c26.webp"
     },
     {
       "id": "c27",
@@ -887,7 +869,7 @@ window.FlowData = {
         "amt": 0
       },
       "flavor": "向前方连通一个接口；部署时，摧毁作用区内威力最高的一张友方牌，本牌增加等同于其当前威力的威力。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c27.webp"
     },
     {
       "id": "c28",
@@ -925,7 +907,7 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "向前方连通一个接口；部署时，作用区内所有牌威力 -2，降至 0 或以下则摧毁。具有屏蔽效果的牌可免疫。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c28.webp"
     },
     {
       "id": "c29",
@@ -959,7 +941,7 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "向前方连通一个接口；部署时，作用区内每有一张敌方牌，本牌威力 +2。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c29.webp"
     },
     {
       "id": "c30",
@@ -988,7 +970,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "不连通接口。部署时，作用区内的敌方接口等级 -1，降至 0 则变为中立。",
-      "art": "assets/parts-step.png"
+      "art": "assets/cards-v3/c30.webp"
     },
     {
       "id": "c31",
@@ -1013,7 +995,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "向前方连通一个接口；部署时，额外从牌组抽 1 张牌。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c31.webp"
     },
     {
       "id": "c32",
@@ -1024,7 +1006,7 @@ window.FlowData = {
       "type": "unit",
       "typeLabel": "配件",
       "rank": 3,
-      "power": 6,
+      "power": 4,
       "rar": "epic",
       "Y": [
         [
@@ -1045,8 +1027,8 @@ window.FlowData = {
         "type": "shield",
         "amt": 0
       },
-      "flavor": "向前方、上方和下方连通接口。本牌免疫敌方减益、摧毁，以及双方的过载脉冲减威力效果。",
-      "art": "assets/parts-overdrive.png"
+      "flavor": "三级4威力，向前方、上方和下方布线；免疫敌方减益、摧毁及双方过载伤害。",
+      "art": "assets/cards-v3/c32.webp"
     },
     {
       "id": "s01",
@@ -1079,14 +1061,14 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "以己方接口为注入点，上、下、前方三格的友方牌威力 +1。不占格，不连通接口。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/s01.webp"
     },
     {
       "id": "s02",
       "name": "干扰注入",
       "original": "干扰注入",
       "legacyName": "陨星坠落",
-      "model": "IN-E2 十字干扰协议",
+      "model": "IN-E2 单点干扰协议",
       "type": "spell",
       "typeLabel": "协议",
       "rank": 0,
@@ -1095,28 +1077,16 @@ window.FlowData = {
       "Y": [],
       "R": [
         [
-          -1,
-          0
-        ],
-        [
-          0,
-          -1
-        ],
-        [
           0,
           1
-        ],
-        [
-          1,
-          0
         ]
       ],
       "eff": {
         "type": "debuff",
         "amt": 2
       },
-      "flavor": "以任意己方接口为注入点，相邻四格的敌方牌威力 -2，降至 0 或以下则摧毁。不占格，不连通接口。",
-      "art": "assets/parts-boost.png"
+      "flavor": "以己方接口为注入点，仅正前一格敌牌威力减2，归零摧毁。不影响上、下、身后，不布线、不夺取阵地。",
+      "art": "assets/cards-v3/s02.webp"
     },
     {
       "id": "s03",
@@ -1153,7 +1123,7 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "以任意己方接口为注入点，相邻四格的敌方接口等级 -1，降至 0 则变为中立。不占格，不连通接口。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/s03.webp"
     },
     {
       "id": "s04",
@@ -1173,7 +1143,7 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "以任意己方接口为注入点，从牌组抽 2 张牌。不占格，不连通接口。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/s04.webp"
     },
     {
       "id": "r01",
@@ -1194,7 +1164,7 @@ window.FlowData = {
       ],
       "R": [],
       "flavor": "摧毁一张己方牌并在原格换装，无视接口等级；向前方连通一个接口。基础威力 4。",
-      "art": "assets/parts-replace.png"
+      "art": "assets/cards-v3/r01.webp"
     },
     {
       "id": "r02",
@@ -1219,7 +1189,7 @@ window.FlowData = {
         "amt": 0
       },
       "flavor": "摧毁一张己方牌并在原格换装，无视接口等级；本牌基础威力 1，加上旧牌当前威力；向前方连通一个接口。",
-      "art": "assets/parts-replace.png"
+      "art": "assets/cards-v3/r02.webp"
     },
     {
       "id": "r03",
@@ -1234,8 +1204,12 @@ window.FlowData = {
       "rar": "epic",
       "Y": [
         [
-          0,
-          1
+          -1,
+          0
+        ],
+        [
+          1,
+          0
         ]
       ],
       "R": [],
@@ -1243,8 +1217,8 @@ window.FlowData = {
         "type": "inherit",
         "amt": 0
       },
-      "flavor": "摧毁一张己方牌并在原格换装，无视接口等级；本牌基础威力 3，加上旧牌当前威力；向前方连通一个接口。",
-      "art": "assets/parts-replace.png"
+      "flavor": "继承被换装牌的当前威力，再加1；向上、下布线，不向前布线。",
+      "art": "assets/cards-v3/r03.webp"
     },
     {
       "id": "u01",
@@ -1286,7 +1260,7 @@ window.FlowData = {
         "amt": 2
       },
       "flavor": "需 3 级接口。向前方连通接口；部署时，相邻四格的所有牌威力 -2，降至 0 或以下则摧毁，具有屏蔽效果的牌可免疫。整副牌组的禁装合计限 1 张。",
-      "art": "assets/parts-overdrive.png"
+      "art": "assets/cards-v3/u01.webp"
     },
     {
       "id": "u02",
@@ -1319,7 +1293,7 @@ window.FlowData = {
         "amt": 0
       },
       "flavor": "需 3 级接口。向前方及两侧斜前方连通接口；部署时，本路每有一张其他己方牌，本牌威力 +1。整副牌组的禁装合计限 1 张。",
-      "art": "assets/parts-overdrive.png"
+      "art": "assets/cards-v3/u02.webp"
     },
     {
       "id": "c33",
@@ -1344,7 +1318,200 @@ window.FlowData = {
         "amt": 1
       },
       "flavor": "此牌在场时，每有一张其他己方牌被摧毁，本牌威力 +1；换装献祭、主动拆解和敌方消灭均计入。",
-      "art": "assets/parts-boost.png"
+      "art": "assets/cards-v3/c33.webp"
+    },
+    {
+      "id": "c34",
+      "name": "下沉接头",
+      "model": "DN-01 下折接头",
+      "type": "unit",
+      "typeLabel": "配件",
+      "rank": 1,
+      "power": 1,
+      "rar": "common",
+      "Y": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "R": [],
+      "flavor": "向下方一格和正前方两格布线。",
+      "art": "assets/cards-v3/c34.webp"
+    },
+    {
+      "id": "c35",
+      "name": "上托支架",
+      "model": "BR-02 上托支架",
+      "type": "unit",
+      "typeLabel": "配件",
+      "rank": 2,
+      "power": 4,
+      "rar": "rare",
+      "Y": [
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "R": [],
+      "flavor": "向正前方和上方各布线一格。",
+      "art": "assets/cards-v3/c35.webp"
+    },
+    {
+      "id": "c36",
+      "name": "下挂屏蔽甲",
+      "model": "SH-03D 下挂屏蔽甲",
+      "type": "unit",
+      "typeLabel": "配件",
+      "rank": 2,
+      "power": 3,
+      "rar": "rare",
+      "Y": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "R": [],
+      "eff": {
+        "type": "shield",
+        "amt": 0
+      },
+      "flavor": "向正前方和下方布线，护盾抵抗干扰。",
+      "art": "assets/cards-v3/c36.webp"
+    },
+    {
+      "id": "c37",
+      "name": "下行高功供能",
+      "model": "PW-02D 下行供能线圈",
+      "type": "unit",
+      "typeLabel": "配件",
+      "rank": 2,
+      "power": 3,
+      "rar": "epic",
+      "Y": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "R": [
+        [
+          1,
+          1
+        ]
+      ],
+      "eff": {
+        "type": "buff",
+        "amt": 3
+      },
+      "flavor": "向正前方和下方布线，斜下前方的友牌威力 +3。",
+      "art": "assets/cards-v3/c37.webp"
+    },
+    {
+      "id": "c38",
+      "name": "交叉分线器",
+      "model": "XJ-04 四臂分线器",
+      "type": "unit",
+      "typeLabel": "配件",
+      "rank": 2,
+      "power": 2,
+      "rar": "rare",
+      "Y": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "R": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "eff": {
+        "type": "buff",
+        "amt": 1
+      },
+      "flavor": "四个相邻对角格：空格布线，友牌威力 +1。",
+      "art": "assets/cards-v3/c38.webp"
+    },
+    {
+      "id": "c39",
+      "name": "跨路中继",
+      "model": "LR-02 跨路中继器",
+      "type": "unit",
+      "typeLabel": "配件",
+      "rank": 1,
+      "power": 1,
+      "rar": "common",
+      "Y": [
+        [
+          -2,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "R": [
+        [
+          -2,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "eff": {
+        "type": "buff",
+        "amt": 1
+      },
+      "flavor": "向前一列、上下相隔两行的格子：空格布线，友牌威力 +1。在上路或下路部署才能接到另一条边路。",
+      "art": "assets/cards-v3/c39.webp"
     }
   ],
   "typeLabels": {

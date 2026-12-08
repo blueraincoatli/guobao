@@ -7,17 +7,163 @@
     "选牌宽高放大26%，模型与按钮共用实际边界",
     "墨绿/暖棕隔行屏与透明度切换不改规则状态",
     "窄屏自动低画质、真实模型随原生手牌滚动/裁切且无横向溢出",
-    "20次跨局面重建后控制台纹理与几何不累积",
+    "高低画质模板预热后20次跨局面重建不累积纹理/几何，模板最多8类",
     "独立控制台WebGL中断恢复，真实对局与手牌保持",
     "三级手牌入口选中真实三叉接口，三个插座计入模型，窄屏可见整牌"
   ],
   "baseline": {
     "backend": "three-mesh",
+    "deviceModels": [
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c04",
+        "power": 3,
+        "wire": "",
+        "facing": 1,
+        "rank": 1,
+        "artHash": "423f2dfc",
+        "nameHash": "139f44f6",
+        "scoreHash": "6b426516",
+        "sourceParts": 49,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 1,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 4,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c24",
+        "power": 2,
+        "wire": "",
+        "facing": 1,
+        "rank": 2,
+        "artHash": "d5709ce9",
+        "nameHash": "73d751e8",
+        "scoreHash": "eda44201",
+        "sourceParts": 52,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 2,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c06",
+        "power": 1,
+        "wire": "",
+        "facing": 1,
+        "rank": 1,
+        "artHash": "7da0645e",
+        "nameHash": "1b2d8231",
+        "scoreHash": "4342f4f8",
+        "sourceParts": 49,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 1,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 4,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c38",
+        "power": 2,
+        "wire": "",
+        "facing": 1,
+        "rank": 2,
+        "artHash": "f0aaf7d",
+        "nameHash": "20e5af03",
+        "scoreHash": "eda44201",
+        "sourceParts": 52,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 2,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c09",
+        "power": 1,
+        "wire": "",
+        "facing": 1,
+        "rank": 1,
+        "artHash": "fdb6edeb",
+        "nameHash": "d7f747ee",
+        "scoreHash": "4342f4f8",
+        "sourceParts": 49,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 1,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 4,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      }
+    ],
+    "deviceCache": {
+      "templates": 3,
+      "live": 5,
+      "templateBatches": [
+        12,
+        12,
+        12
+      ]
+    },
     "joint": {
       "clamps": 10,
       "maxAngle": 0,
-      "minEngagement": 8.993750953674322,
-      "maxClearance": 1.7881394143159923e-8
+      "minEngagement": 9.019453915953635,
+      "maxClearance": 1.853797589376066e-8
     },
     "inspectionLight": 0,
     "cards": 5,
@@ -75,18 +221,166 @@
       "width": 484.953125,
       "height": 126
     },
-    "geometries": 277,
-    "textures": 25,
-    "drawCalls": 760,
+    "geometries": 51,
+    "textures": 28,
+    "drawCalls": 205,
     "contextLost": false
   },
   "after": {
     "backend": "three-mesh",
+    "deviceModels": [
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c04",
+        "power": 3,
+        "wire": "",
+        "facing": 1,
+        "rank": 1,
+        "artHash": "423f2dfc",
+        "nameHash": "139f44f6",
+        "scoreHash": "6b426516",
+        "sourceParts": 49,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 1,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 4,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c24",
+        "power": 2,
+        "wire": "",
+        "facing": 1,
+        "rank": 2,
+        "artHash": "d5709ce9",
+        "nameHash": "73d751e8",
+        "scoreHash": "eda44201",
+        "sourceParts": 52,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 2,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c06",
+        "power": 1,
+        "wire": "",
+        "facing": 1,
+        "rank": 1,
+        "artHash": "7da0645e",
+        "nameHash": "1b2d8231",
+        "scoreHash": "4342f4f8",
+        "sourceParts": 49,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 1,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 4,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c38",
+        "power": 2,
+        "wire": "",
+        "facing": 1,
+        "rank": 2,
+        "artHash": "f0aaf7d",
+        "nameHash": "20e5af03",
+        "scoreHash": "eda44201",
+        "sourceParts": 52,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 2,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c09",
+        "power": 1,
+        "wire": "",
+        "facing": 1,
+        "rank": 1,
+        "artHash": "fdb6edeb",
+        "nameHash": "d7f747ee",
+        "scoreHash": "4342f4f8",
+        "sourceParts": 49,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 1,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 4,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      }
+    ],
+    "deviceCache": {
+      "templates": 5,
+      "live": 5,
+      "templateBatches": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
     "joint": {
       "clamps": 10,
       "maxAngle": 0,
-      "minEngagement": 8.993750953674322,
-      "maxClearance": 1.7881394143159923e-8
+      "minEngagement": 9.019453915953635,
+      "maxClearance": 1.853797589376066e-8
     },
     "inspectionLight": 0,
     "cards": 5,
@@ -144,9 +438,9 @@
       "width": 484.953125,
       "height": 126
     },
-    "geometries": 277,
-    "textures": 25,
-    "drawCalls": 760,
+    "geometries": 75,
+    "textures": 28,
+    "drawCalls": 205,
     "contextLost": false
   },
   "errors": []

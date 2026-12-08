@@ -1,0 +1,131 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "desktop",
+      "checks": [
+        "wiring：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "counter：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "recycle：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "recycle飞线：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "敌方公开牌同款硬件，范围按牌主镜像，飞线保留",
+        "三级牌保留三个实体接口及共用总成",
+        "多次换装/回放/重开后资源不累积，最多8类硬件模板",
+        "共用实体卡牌静止后仍为零新增重绘"
+      ],
+      "heldModel": {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c18",
+        "power": 5,
+        "wire": "",
+        "facing": 1,
+        "rank": 3,
+        "artHash": "c9790378",
+        "nameHash": "c8e2e04e",
+        "scoreHash": "f257e8ae",
+        "sourceParts": 59,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 3,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      "drawCalls": 90,
+      "errors": []
+    },
+    {
+      "name": "phone",
+      "checks": [
+        "wiring：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "counter：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "recycle：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "recycle飞线：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "敌方公开牌同款硬件，范围按牌主镜像，飞线保留",
+        "三级牌保留三个实体接口及共用总成",
+        "多次换装/回放/重开后资源不累积，最多8类硬件模板",
+        "共用实体卡牌静止后仍为零新增重绘"
+      ],
+      "heldModel": {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c18",
+        "power": 5,
+        "wire": "",
+        "facing": 1,
+        "rank": 3,
+        "artHash": "c9790378",
+        "nameHash": "c8e2e04e",
+        "scoreHash": "f257e8ae",
+        "sourceParts": 59,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 3,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      "drawCalls": 39,
+      "errors": []
+    },
+    {
+      "name": "ipad",
+      "checks": [
+        "wiring：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "counter：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "recycle：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "recycle飞线：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致",
+        "敌方公开牌同款硬件，范围按牌主镜像，飞线保留",
+        "三级牌保留三个实体接口及共用总成",
+        "多次换装/回放/重开后资源不累积，最多8类硬件模板",
+        "共用实体卡牌静止后仍为零新增重绘"
+      ],
+      "heldModel": {
+        "model": "gb-card-device-v1",
+        "size": [
+          100,
+          140
+        ],
+        "cardId": "c18",
+        "power": 5,
+        "wire": "",
+        "facing": 1,
+        "rank": 3,
+        "artHash": "c9790378",
+        "nameHash": "c8e2e04e",
+        "scoreHash": "f257e8ae",
+        "sourceParts": 59,
+        "batches": 15,
+        "counts": {
+          "cards": 1,
+          "ordinaryPorts": 3,
+          "servicePorts": 0,
+          "ribbonRuns": 3,
+          "bolts": 2,
+          "glassPanes": 1,
+          "inspectionWindows": 1,
+          "housingLayers": 4
+        }
+      },
+      "drawCalls": 38,
+      "errors": []
+    }
+  ]
+}

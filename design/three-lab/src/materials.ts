@@ -32,8 +32,10 @@ export class GunmetalMaterials {
     texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.generateMipmaps = true; texture.needsUpdate = true; this.textures.push(texture); return texture;
   }
-  make(color = '#303234', roughness = .83, metalness = .92) {
-    return new THREE.MeshStandardMaterial({ color, metalness, roughness, roughnessMap: this.roughness, normalMap: this.normal, normalScale: new THREE.Vector2(.14, .14) });
+  make(color = '#303234', roughness = .83, metalness?:number) {
+    const exposed=metalness===undefined&&roughness<.65;
+    const base=new THREE.Color(color);if(exposed)base.lerp(new THREE.Color('#8c9297'),.65);
+    return new THREE.MeshStandardMaterial({ color:base, metalness:metalness??(exposed?.87:.12), roughness, roughnessMap: this.roughness, normalMap: this.normal, normalScale: new THREE.Vector2(.085, .085) });
   }
   dispose() { this.textures.forEach(texture => texture.dispose()); }
 }

@@ -24,7 +24,7 @@
   click('[data-action="remove"][data-id="c01"]');check(Flow.state.cards.length===14&&document.querySelector('.setup-start').disabled,'移除后禁止不完整牌组开赛');
   click('[data-action="add"][data-id="c01"]');check(Flow.state.cards.length===15&&!document.querySelector('.setup-start').disabled,'补齐后恢复开赛');
   click('[data-action="view"][data-view="pool"]');
-  check(document.querySelectorAll('#setup-pool .setup-card-row').length===41,'卡池41张均显示牌面');
+  check(document.querySelectorAll('#setup-pool .setup-card-row').length===Flow.data.cards.length,'完整卡池均显示牌面');
   var input=document.getElementById('setup-search');input.value='u01';input.dispatchEvent(new Event('input',{bubbles:true}));
   check(document.querySelectorAll('#setup-pool .setup-card-row').length===1&&document.querySelector('#setup-pool .setup-card-row').dataset.cardId==='u01','按ID搜索卡牌');
   input=document.getElementById('setup-search');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
@@ -34,13 +34,13 @@
   click('[data-action="view"][data-view="deck"]');click('[data-action="inspect"][data-id="c03"]');
   var compact=matchMedia('(max-width:760px)').matches;
   {
-    var dialog=document.getElementById('flow-dialog');check(dialog.open&&dialog.classList.contains('setup-inspector-dialog'),'窄屏触发放大检视');
-    check(dialog.querySelectorAll('.setup-range-cell').length===25,'弹窗完整25格');
-    dialog.querySelector('[data-action="remove"]').click();check(Flow.state.cards.length===14,'弹窗可移除');
-    dialog.querySelector('[data-action="add"]').click();check(Flow.state.cards.length===15,'弹窗可加入');
-    dialog.close();
+    var inspector=document.querySelector('.setup-inspector');check(inspector&&!document.getElementById('flow-dialog').open,'窄屏使用非模态检视栏');
+    check(inspector.querySelectorAll('.setup-range-cell').length===25,'检视栏完整25格');
+    inspector.querySelector('[data-action="remove"]').click();check(Flow.state.cards.length===14,'检视栏可移除');
+    document.querySelector('.setup-inspector [data-action="add"]').click();check(Flow.state.cards.length===15,'检视栏可加入');
+    document.querySelector('[data-action="close-inspector"]').click();
   }
-  var thumb=document.querySelector('.setup-thumb');
+  var thumb=Array.from(document.querySelectorAll('.setup-thumb')).find(function(card){return card.getClientRects().length>0;});
   check(thumb.offsetWidth>=90,'缩略图保留可判断的范围尺寸',thumb.offsetWidth);
   check(Math.abs(thumb.offsetWidth/thumb.offsetHeight-5/7)<.01,'缩略牌体5:7');
   check(document.documentElement.scrollWidth<=innerWidth+1,'页面无横向溢出');

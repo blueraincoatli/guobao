@@ -30,14 +30,14 @@
 .setup-card-preview .card-readout{height:18.5%;bottom:5%;left:7%;right:7%}
 .card-art,.setup-card-art{overflow:hidden}
 .art-cell::after{border-color:#e7e7d765!important}
-.art-cell.is-self,.setup-range .origin{background:#f0dfb81c!important;box-shadow:none!important}
+.art-cell.is-self,.setup-range .origin{background:transparent!important;box-shadow:none!important}
 .art-cell.is-self::before,.art-cell.is-y::before,.art-cell.is-r::before,.art-cell.is-both::before,.cell-xray{display:none!important}
-.art-cell.is-self::after{inset:0!important;border:0!important;background:url('assets/ui/origin-reticle.svg') center/100% 100% no-repeat!important;box-shadow:inset 0 0 7px #fff0c51a!important;filter:drop-shadow(0 0 1px #171e16)}
-.setup-range .origin{background:#f0dfb81c url('assets/ui/origin-reticle.svg') center/100% 100% no-repeat!important;border:0!important}
+.art-cell.is-self::after{inset:0!important;border:0!important;background:url('assets/ui/origin-reticle.svg') center/100% 100% no-repeat!important;box-shadow:none!important;filter:none}
+.setup-range .origin{background:transparent url('assets/ui/origin-reticle.svg') center/100% 100% no-repeat!important;border:0!important}
 .art-cell.is-y::after,.setup-range .extend{border:2px solid #ffd16d!important;background:repeating-linear-gradient(135deg,#ffd77e55 0 3px,#cd8e3240 3px 6px),linear-gradient(#dc9c384d,#dc9c384d)!important;box-shadow:inset 0 0 6px #ffcb6660!important}
 .art-cell.is-r::after,.setup-range .effect{border:2px solid #8ff2f4!important;background:radial-gradient(circle,#ccffff9c 0 1px,transparent 1.3px) 0 0/5px 5px,linear-gradient(#3cb3cd5c,#3cb3cd5c)!important;box-shadow:inset 0 0 0 2px #073d4b66!important}
 .art-cell.is-both::after,.setup-range .compound{border:2px solid!important;border-color:#ffd16d #85eaf0 #85eaf0 #ffd16d!important;background:linear-gradient(135deg,transparent 46%,#fff8de 47% 49%,#122c2b 50% 53%,transparent 54%),linear-gradient(135deg,#f3bc5d9c 0 49%,#5ad9ee8c 50% 100%)!important;box-shadow:inset 0 0 8px #b5f2df44!important}
-.legend-self,.setup-range-legend .origin,.eh-key-origin{position:relative;border:0!important;box-shadow:none!important;background:#f0dfb81c url('assets/ui/origin-reticle.svg') center/100% 100% no-repeat!important}
+.legend-self,.setup-range-legend .origin,.eh-key-origin{position:relative;border:0!important;box-shadow:none!important;background:transparent url('assets/ui/origin-reticle.svg') center/100% 100% no-repeat!important}
 .legend-y,.setup-range-legend .extend,.eh-key-expand{background:repeating-linear-gradient(135deg,#ffda8566 0 2px,#cd8e3240 2px 4px)!important;border:1px solid #ffd16d!important;box-shadow:none!important}
 .legend-r,.setup-range-legend .effect,.eh-key-skill{background:radial-gradient(circle,#ccffffaa 0 .7px,transparent 1px) 0 0/3px 3px,#3cb3cd70!important;border:1px solid #8ff2f4!important;box-shadow:none!important}
 .legend-both,.setup-range-legend .compound{border:1px solid #afd8bd!important;background:linear-gradient(135deg,#f3bc5d 0 45%,#fff6de 46% 50%,#5ad9ee 51% 100%)!important;box-shadow:none!important}

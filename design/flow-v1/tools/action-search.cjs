@@ -9,6 +9,7 @@ function searchActions(state,p,hand){
     });
   });
   abilityOptions(state,p).forEach(function(ti){actions.push({type:'ability',ti:ti});});
+  reconnectOptions(state,p,hand).forEach(function(ti){actions.push({type:'reconnect',ti:ti});});
   optionsFor(state,p,hand,state.windupSpent).forEach(function(o){actions.push({type:'windup',ti:o.ti,target:o.target});});
   return actions;
 }
@@ -19,9 +20,12 @@ function simulateAction(source,p,action){
     if(action.wire&&state.board[action.ti].card)state.board[action.ti].card.wire=action.wire;
   }else if(action.type==='ability'){
     applyAbility(state,p,action.ti);state.abilitySpent[p]=true;
+  }else if(action.type==='reconnect'){
+    applyReconnect(state,p,action.ti);
   }else if(action.type==='windup'){
     state.windup[p]={ti:action.ti,target:action.target,lockedCard:state.board[action.target].card};state.windupSpent[p]=true;
   }else{consumeWindup(state,p,null,-1);flushDestructionGrowth(state);}
+  if(action.type!=='reconnect')releaseReconnect(state,p);
   state.lanes=laneScores(state.board);return state;
 }
 function actionValue(p,state,hand){

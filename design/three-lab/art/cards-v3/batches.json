@@ -1,0 +1,378 @@
+{
+  "batches": [
+    {
+      "id": "sheet-01",
+      "grid": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "id": "c01",
+          "name": "前推驱动"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "id": "c02",
+          "name": "抬升接头"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "id": "c03",
+          "name": "侧步驱动"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "id": "c04",
+          "name": "强扭电机"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "id": "c05",
+          "name": "供能接头"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "id": "c06",
+          "name": "干扰探针"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "id": "c07",
+          "name": "下挂支架"
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "id": "c08",
+          "name": "重拳伺服"
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "id": "c09",
+          "name": "接口倍增器"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE SQUARE 1536x1536 transparent 3x3 SPRITE SHEET of NINE different original HIGH-TECH CYBERWARE inventory items. Exact uniform three rows and three columns. Each cell one separate object, centered within the middle 72 percent of its cell, ALL parts and cables at least 14 percent away from cell boundaries. No object may cross a cell. Transparent gutters, no visible dividing lines, no labels outside the objects. Genuine alpha background; not white, not a checkerboard painted on the image. All nine items share polished contemporary sci-fi inventory-render quality: precision machining, coherent advanced industrial design, satin titanium, ceramic, carbon composite, FROSTED TRANSLUCENT POLYCARBONATE covers revealing some dark inner mechanics, and restrained sophisticated accent colors. Broad designed surfaces, strong clean readable silhouette at 90px, selective mechanical detail. Minimal wear, NOT rusty, NOT dirty, NOT antique, NOT steampunk, NO brown patina. Soft neutral studio lighting and narrow controlled metallic highlights. Deliberate futuristic details: THIN INSET LED LIGHT TRACES and a FEW SMALL status LEDs, sparse precision PAD-PRINTED GEOMETRIC graphics and tiny plausible model codes (such as AX-04, IO, small alignment marks) attached to physical surfaces. LEDs are sharply bounded, under one percent of each object area, no bloom or fog or emitted light spreading into transparent space. No glowing whole shells, no bright energy cores, no active effects, no flash, no beam, no sparks, no halo. Keep most surfaces mid-value so thin gameplay grid overlays remain readable. Three-quarter product view, whole object and cables in frame, no detached floating extras. No people, no hands, no whole robots, no cards or frames, no floor or background, no cast shadow outside the object, no watermark or real brand. CELL finish/material brief overrides any old worn colors in the structural brief. All empty cells must be fully transparent. Each item has a completely distinct engineered structure, not recolors of one model.\n\nCELL 1 (row 1, column 1): Structure: A compact horizontal linear pusher actuator: one thick offset piston extending from a short dovetail carriage, forked nose shoe, exposed lead screw underneath and one tucked cable. ochre-yellow rail guards on graphite steel. Low long rectangular silhouette, no round turbine, no fist.\nHIGH-TECH FINISH OVERRIDE: satin titanium and carbon-black; thin ice-blue inset LED rails; a small frosted clear rail cover.\n\nCELL 2 (row 1, column 2): Structure: An upward-angled elbow lift connector: deep U-shaped cradle, tall vertical threaded jack screw, bent 90-degree articulated neck and one small mounting flange. pale sage paint, brushed steel joints, black cable following the elbow. Distinct upright hook-shaped silhouette.\nHIGH-TECH FINISH OVERRIDE: pearl-white ceramic and deep graphite; frosted blue-green polycarbonate joint covers with visible inner mechanics.\n\nCELL 3 (row 1, column 3): Structure: A lateral sidestep linkage drive with an asymmetric Z-shaped pair of flat mechanical links, one off-center eccentric cam and a narrow double sliding guide; one diagonal hydraulic micro-cylinder. Muted dusty blue enamel, exposed dull steel pins. Broad flat zigzag silhouette, not a straight piston.\nHIGH-TECH FINISH OVERRIDE: deep blue anodized metal, short segmented magenta LEDs and fine silver geometric pad-printed markings.\n\nCELL 4 (row 2, column 1): Structure: A high-torque short barrel electric motor with a squat ribbed cylindrical casing, an exposed crescent of planetary reduction gears on one side, a short chunky splined output shaft, copper windings seen through two narrow cutouts. brick-red endcap and graphite body. Powerful compact cylindrical silhouette, no glowing energy.\nHIGH-TECH FINISH OVERRIDE: brushed titanium, black ceramic, a thin broken cyan status ring, small clean copper winding details.\n\nCELL 5 (row 2, column 2): Structure: A single power-feed coupler with an off-white ceramic horseshoe insulator around a thick dull-copper bridge, one heavy recessed round plug and a single curved black braided lead ending in a small flat lug. Pale cream ceramic, copper, graphite clamps. An open horseshoe-shaped silhouette, no battery box.\nHIGH-TECH FINISH OVERRIDE: frosted translucent ice-blue outer shell over black structure, fine white printed engineering diagrams and a tiny amber indicator.\n\nCELL 6 (row 2, column 3): Structure: A slender interference probe assembly: long offset needle mast, three stacked dark ceramic insulating discs, a bifurcated tuning-fork tip and an asymmetric small hexagonal control foot. Muted burgundy insulators and steel, one short coiled wire. Thin diagonal spear-like silhouette, no weapon trigger or gun.\nHIGH-TECH FINISH OVERRIDE: ceramic white and graphite, one narrow magenta illuminated groove and tiny dark-gray model-code printing.\n\nCELL 7 (row 3, column 1): Structure: An underslung support bracket: inverted L-shaped cast metal mounting arm, deep downward-hanging clevis hook, two chunky rubber isolation blocks and triangular gussets with large hollow negative spaces. olive-green cast iron, dark rubber and steel edges. Heavy downward hook silhouette, no motor.\nHIGH-TECH FINISH OVERRIDE: black titanium, one smoked frosted clear guard, short amber inset LEDs and white triangular calibration marks.\n\nCELL 8 (row 3, column 2): Structure: A detached heavy punch servo mechanism, NOT a human hand: a compact front bank of four thick rectangular impact knuckle blocks mounted on a mechanical yoke, rear hydraulic pressure cylinder and two short protected hoses. Muted oxblood armor, dull steel pistons, graphite rubber bumpers. Squat wide fist-like industrial silhouette without fingers or skin.\nHIGH-TECH FINISH OVERRIDE: pearl-white armor over black frame, narrow red status LEDs, restrained red geometric screen-printed decals.\n\nCELL 9 (row 3, column 3): Structure: A compact interface multiplier shaped like a vertical open clamp: two large opposed recessed multi-pin sockets at top and bottom, a narrow central distribution spine, small exposed busbar link between them and two hinged locking tabs. Desaturated teal enamel and dark steel. Distinct vertically separated two-lobed silhouette, no turbine or tripod.\nHIGH-TECH FINISH OVERRIDE: frosted translucent cyan insulator covers, anodized silver socket frames and a small dim lime status dot.\n\nUSER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\n\nElectronics for row 1, column 1: A recessed rectangular multi-pin service port, two short red/black power leads seated in real ferrules, and a neatly clipped blue flat sensor ribbon along the carriage.\nElectronics for row 1, column 2: An exposed crescent PCB at the elbow, one circular keyed data port and a pale-blue ribbon following the joint under two metal clips.\nElectronics for row 1, column 3: Two square mini data sockets beside the cam, orange and teal signal wires routed along the Z-links with joint service loops and clear strain reliefs.\nElectronics for row 2, column 1: A three-phase cable bundle in three insulated colors connected to a side terminal block, a separate small multi-pin encoder socket and an exposed dark PCB under a frosted cap.\nElectronics for row 2, column 2: Two different keyed power/data ports with visible gold contacts, a transparent-insulated cyan service cable and a tightly clipped red/black feed pair.\nElectronics for row 2, column 3: A tiny populated PCB at the probe foot, a small locking round data plug, and three fine blue/white/magenta wires seated in a visible terminal strip.\nElectronics for row 3, column 1: A recessed six-pin strain-sensor socket, a small dark sensor board under the guard and two thin orange/black wires clipped along the bracket.\nElectronics for row 3, column 2: A rear locking 12-pin socket, two clearly ELECTRICAL braided power cables instead of only hydraulic hoses, and a flat blue encoder ribbon loop at one pivot.\nElectronics for row 3, column 3: Dense exposed gold pin arrays in both sockets, a small dark distribution PCB between them and three separately clipped orange/teal/black jumper wires.",
+      "mode": "edit",
+      "editPrompt": "Edit the reference 3x3 cyberware sheet. Keep EXACTLY the same nine objects, the same row/column order, distinctive mechanical forms, orientations and material colors. Enhance only their electronic detailing as specified below. USER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\nCELL row 1, column 1: A recessed rectangular multi-pin service port, two short red/black power leads seated in real ferrules, and a neatly clipped blue flat sensor ribbon along the carriage.\nCELL row 1, column 2: An exposed crescent PCB at the elbow, one circular keyed data port and a pale-blue ribbon following the joint under two metal clips.\nCELL row 1, column 3: Two square mini data sockets beside the cam, orange and teal signal wires routed along the Z-links with joint service loops and clear strain reliefs.\nCELL row 2, column 1: A three-phase cable bundle in three insulated colors connected to a side terminal block, a separate small multi-pin encoder socket and an exposed dark PCB under a frosted cap.\nCELL row 2, column 2: Two different keyed power/data ports with visible gold contacts, a transparent-insulated cyan service cable and a tightly clipped red/black feed pair.\nCELL row 2, column 3: A tiny populated PCB at the probe foot, a small locking round data plug, and three fine blue/white/magenta wires seated in a visible terminal strip.\nCELL row 3, column 1: A recessed six-pin strain-sensor socket, a small dark sensor board under the guard and two thin orange/black wires clipped along the bracket.\nCELL row 3, column 2: A rear locking 12-pin socket, two clearly ELECTRICAL braided power cables instead of only hydraulic hoses, and a flat blue encoder ribbon loop at one pivot.\nCELL row 3, column 3: Dense exposed gold pin arrays in both sockets, a small dark distribution PCB between them and three separately clipped orange/teal/black jumper wires."
+    },
+    {
+      "id": "sheet-02",
+      "grid": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "id": "c10",
+          "name": "胜路增压"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "id": "c11",
+          "name": "脉冲助推"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "id": "c12",
+          "name": "高功供能"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "id": "c13",
+          "name": "散扰线圈"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "id": "c14",
+          "name": "双向接口"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "id": "c15",
+          "name": "三向分线"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "id": "c16",
+          "name": "重载动力"
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "id": "c17",
+          "name": "熔断刃"
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "id": "c18",
+          "name": "三叉接口"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE SQUARE 1536x1536 transparent 3x3 SPRITE SHEET of NINE different original HIGH-TECH CYBERWARE inventory items. Exact uniform three rows and three columns. Each cell one separate object, centered within the middle 72 percent of its cell, ALL parts and cables at least 14 percent away from cell boundaries. No object may cross a cell. Transparent gutters, no visible dividing lines, no labels outside the objects. Genuine alpha background; not white, not a checkerboard painted on the image. All nine items share polished contemporary sci-fi inventory-render quality: precision machining, coherent advanced industrial design, satin titanium, ceramic, carbon composite, FROSTED TRANSLUCENT POLYCARBONATE covers revealing some dark inner mechanics, and restrained sophisticated accent colors. Broad designed surfaces, strong clean readable silhouette at 90px, selective mechanical detail. Minimal wear, NOT rusty, NOT dirty, NOT antique, NOT steampunk, NO brown patina. Soft neutral studio lighting and narrow controlled metallic highlights. Deliberate futuristic details: THIN INSET LED LIGHT TRACES and a FEW SMALL status LEDs, sparse precision PAD-PRINTED GEOMETRIC graphics and tiny plausible model codes (such as AX-04, IO, small alignment marks) attached to physical surfaces. LEDs are sharply bounded, under one percent of each object area, no bloom or fog or emitted light spreading into transparent space. No glowing whole shells, no bright energy cores, no active effects, no flash, no beam, no sparks, no halo. Keep most surfaces mid-value so thin gameplay grid overlays remain readable. Three-quarter product view, whole object and cables in frame, no detached floating extras. No people, no hands, no whole robots, no cards or frames, no floor or background, no cast shadow outside the object, no watermark or real brand. CELL finish/material brief overrides any old worn colors in the structural brief. All empty cells must be fully transparent. Each item has a completely distinct engineered structure, not recolors of one model.\n\nCELL 1 (row 1, column 1): Structure: A lane pressure booster built as a snail-shaped mechanical centrifugal compressor, an asymmetric curved outlet pipe, small recessed analog pressure dial with no readable characters and one thick spring-loaded valve. mustard paint and gunmetal, no open fan. Compact curled comma silhouette, mechanically pressurized not magical.\nHIGH-TECH FINISH OVERRIDE: deep graphite shell, satin silver bevels, a narrow blue edge-lit dial ring and tiny white model printing.\n\nCELL 2 (row 1, column 2): Structure: A pulse assist module comprising two opposed short ram pistons flanking one thick central compression spring, short transverse tension bar and two asymmetrical hose connectors. Muted navy-blue guards, brushed steel spring, graphite frame. Distinct compact double-hammer silhouette, no jets or propulsion flames.\nHIGH-TECH FINISH OVERRIDE: black-and-white piston guards, frosted clear spring shroud, thin cyan linear LEDs and sparse geometric pad prints.\n\nCELL 3 (row 1, column 3): Structure: A high-output power supply module with three tall unequal ceramic capacitor cans tightly bound into a stepped tower, a large finned side heat sink and two thick exposed copper busbars crossing the lower face. cream ceramic, charcoal fins, small dull red retaining straps. Stepped industrial tower silhouette, all capacitors opaque and unlit.\nHIGH-TECH FINISH OVERRIDE: satin silver-white capacitor tower, translucent smoked-gray side cover, short amber status bars and fine dark model labels.\n\nCELL 4 (row 2, column 1): Structure: A scatter interference coil: two offset flattened oval dark-copper induction coils mounted on a folded fork-shaped support, the coils leaning apart like open ears, a small ceramic spacer block between them and one thin bundled lead. Dull aubergine brackets, graphite and copper. Open two-ear silhouette, no luminous electricity.\nHIGH-TECH FINISH OVERRIDE: black ceramic coils, violet frosted translucent coil frames, tiny cyan LEDs and a silver calibration pattern.\n\nCELL 5 (row 2, column 2): Structure: A bidirectional connector with exactly TWO articulated branching arms opening diagonally upward-right and downward-right from a short central elbow block, each ending in a different keyed mechanical port. Large V-shaped negative space between arms. Muted bone-white armor panels over dark steel, small orange rubber seals, no third arm. Clear two-prong fork silhouette.\nHIGH-TECH FINISH OVERRIDE: pearl-white articulated arms, translucent frosted cyan joints, thin red printed warning geometry and tiny blue LEDs.\n\nCELL 6 (row 2, column 3): Structure: A three-way cable splitter with exactly three thick cable sockets arranged in a T layout, one central square junction chamber, three short cable stubs held by ribbed strain reliefs and a removable side cover showing orderly wiring. Dusty olive housing, charcoal rubber, brass ferrules. Distinct broad T silhouette, not a radial trident.\nHIGH-TECH FINISH OVERRIDE: graphite junction shell, frosted ice-blue inspection cover, silver circuit-path pad prints and tiny lime indicators.\n\nCELL 7 (row 3, column 1): Structure: A heavy-load drive powertrain: thick armored rectangular cradle containing two visibly meshing huge toothed reduction gears and a low chain drive, broad cast mounting feet, external oil reservoir. industrial slate-blue armor and dark steel. Low massively built rectangular silhouette, no hand, no turbine, no bright core.\nHIGH-TECH FINISH OVERRIDE: titanium cradle, deep navy gear guards, very narrow cyan LED strips and clean white alignment decals.\n\nCELL 8 (row 3, column 2): Structure: A detachable thermal fuse cutter: one short crescent ceramic cutting blade inside an open scissor-like mechanical jaw, compact screw clamp, a shielded heating cartridge behind the blade and a heat-resistant woven cable. Dark graphite and dull ivory ceramic with a narrow rust-red heat shield. Sharp crescent beak silhouette; blade is cold, no glow, no sparks, no long sword.\nHIGH-TECH FINISH OVERRIDE: black ceramic blade, satin silver jaw frame, frosted dark-red heat shroud and one tiny red standby light; blade remains unlit.\n\nCELL 9 (row 3, column 3): Structure: A three-prong cyberware connector head: exactly THREE short stout articulated plug arms spreading across a semicircle like a mechanical trident, all attached to one rounded central distributor hub, visible different keyed sockets and a rear cable braid. burgundy enamel and brushed nickel. Clearly three-pronged fan silhouette, not T-shaped.\nHIGH-TECH FINISH OVERRIDE: black titanium hub, three frosted ice-blue locking collars, thin cyan status segments and small white port markings.\n\nUSER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\n\nElectronics for row 1, column 1: A small pressure-sensor circuit board, two keyed miniature electronic sockets and a slim red/blue sensor wire harness attached to the valve with visible terminal pins.\nElectronics for row 1, column 2: Two round locking sensor connectors, an exposed transverse populated control PCB and an orange/black cable harness with service loops behind the piston heads.\nElectronics for row 1, column 3: A clearly visible three-position terminal block, two different shielded data sockets, and red/black heavy power wires alongside a thin cyan ribbon.\nElectronics for row 2, column 1: A small tuning PCB bridging the coils, two tiny microcoax sockets and thin violet/white signal cables connecting the coil ends through real solder lugs.\nElectronics for row 2, column 2: Each of the TWO arms ends in a clearly different dense multi-pin electrical socket; exposed blue/orange ribbon harness follows the joints into a central dark controller PCB.\nElectronics for row 2, column 3: THREE distinct electrical connector standards with clearly visible contacts, several colored wires visibly terminating in a central terminal strip behind the frosted cover, one external clipped flat ribbon.\nElectronics for row 3, column 1: A large rear power connector, a separate encoder multi-pin port, and two thick red/black electrical harnesses with strain reliefs along the armored cradle.\nElectronics for row 3, column 2: A small shielded control socket, a visible dark control PCB behind the cold cutter, and short yellow/black heat-sensor electrical leads attached with ceramic terminals.\nElectronics for row 3, column 3: THREE distinct keyed electronic plug heads with exposed gold contacts, blue/white/orange cable bundles running into each arm, and an open central PCB crescent.",
+      "mode": "edit",
+      "editPrompt": "Edit the reference 3x3 cyberware sheet. Keep EXACTLY the same nine objects, the same row/column order, distinctive mechanical forms, orientations and material colors. Enhance only their electronic detailing as specified below. USER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\nCELL row 1, column 1: A small pressure-sensor circuit board, two keyed miniature electronic sockets and a slim red/blue sensor wire harness attached to the valve with visible terminal pins.\nCELL row 1, column 2: Two round locking sensor connectors, an exposed transverse populated control PCB and an orange/black cable harness with service loops behind the piston heads.\nCELL row 1, column 3: A clearly visible three-position terminal block, two different shielded data sockets, and red/black heavy power wires alongside a thin cyan ribbon.\nCELL row 2, column 1: A small tuning PCB bridging the coils, two tiny microcoax sockets and thin violet/white signal cables connecting the coil ends through real solder lugs.\nCELL row 2, column 2: Each of the TWO arms ends in a clearly different dense multi-pin electrical socket; exposed blue/orange ribbon harness follows the joints into a central dark controller PCB.\nCELL row 2, column 3: THREE distinct electrical connector standards with clearly visible contacts, several colored wires visibly terminating in a central terminal strip behind the frosted cover, one external clipped flat ribbon.\nCELL row 3, column 1: A large rear power connector, a separate encoder multi-pin port, and two thick red/black electrical harnesses with strain reliefs along the armored cradle.\nCELL row 3, column 2: A small shielded control socket, a visible dark control PCB behind the cold cutter, and short yellow/black heat-sensor electrical leads attached with ceramic terminals.\nCELL row 3, column 3: THREE distinct keyed electronic plug heads with exposed gold contacts, blue/white/orange cable bundles running into each arm, and an open central PCB crescent."
+    },
+    {
+      "id": "sheet-03",
+      "grid": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "id": "c19",
+          "name": "双路供能"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "id": "c20",
+          "name": "深度干扰"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "id": "c21",
+          "name": "斜接助推"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "id": "c22",
+          "name": "极限动力"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "id": "c23",
+          "name": "数据分接"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "id": "c24",
+          "name": "断供探针"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "id": "c25",
+          "name": "自适应核"
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "id": "c26",
+          "name": "屏蔽装甲"
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "id": "c27",
+          "name": "拆解回收臂"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE SQUARE 1536x1536 transparent 3x3 SPRITE SHEET of NINE different original HIGH-TECH CYBERWARE inventory items. Exact uniform three rows and three columns. Each cell one separate object, centered within the middle 72 percent of its cell, ALL parts and cables at least 14 percent away from cell boundaries. No object may cross a cell. Transparent gutters, no visible dividing lines, no labels outside the objects. Genuine alpha background; not white, not a checkerboard painted on the image. All nine items share polished contemporary sci-fi inventory-render quality: precision machining, coherent advanced industrial design, satin titanium, ceramic, carbon composite, FROSTED TRANSLUCENT POLYCARBONATE covers revealing some dark inner mechanics, and restrained sophisticated accent colors. Broad designed surfaces, strong clean readable silhouette at 90px, selective mechanical detail. Minimal wear, NOT rusty, NOT dirty, NOT antique, NOT steampunk, NO brown patina. Soft neutral studio lighting and narrow controlled metallic highlights. Deliberate futuristic details: THIN INSET LED LIGHT TRACES and a FEW SMALL status LEDs, sparse precision PAD-PRINTED GEOMETRIC graphics and tiny plausible model codes (such as AX-04, IO, small alignment marks) attached to physical surfaces. LEDs are sharply bounded, under one percent of each object area, no bloom or fog or emitted light spreading into transparent space. No glowing whole shells, no bright energy cores, no active effects, no flash, no beam, no sparks, no halo. Keep most surfaces mid-value so thin gameplay grid overlays remain readable. Three-quarter product view, whole object and cables in frame, no detached floating extras. No people, no hands, no whole robots, no cards or frames, no floor or background, no cast shadow outside the object, no watermark or real brand. CELL finish/material brief overrides any old worn colors in the structural brief. All empty cells must be fully transparent. Each item has a completely distinct engineered structure, not recolors of one model.\n\nCELL 1 (row 1, column 1): Structure: A dual-channel power module: TWO distinct squat horizontal insulated battery cylinders mounted side by side with a large exposed copper bridge between their terminals, separate braided outlet leads and a single rear carrying brace. Desaturated petrol-blue sleeves, copper and graphite. Twin parallel cylinder silhouette, no luminous cores.\nHIGH-TECH FINISH OVERRIDE: smoked frosted translucent battery sleeves, satin silver binding rings, short magenta segmented indicators and minimal white model printing.\n\nCELL 2 (row 1, column 2): Structure: A deep interference emitter built around a small dark concave dish nested in three staggered shielding fins, a telescopic narrow antenna off to one side and one heavy ceramic tuning block under the dish. Muted plum-black ceramics and pewter metal. Asymmetric deep shell silhouette, not a satellite scene, no waves or glowing signals.\nHIGH-TECH FINISH OVERRIDE: midnight blue shielding fins, satin silver dish, one thin violet status ring and white geometric calibration prints.\n\nCELL 3 (row 1, column 3): Structure: An oblique boost actuator: one long diagonal pneumatic cylinder held inside an open triangular truss, a ratcheting mechanical foot at its lower end and a curved angled coupling at the upper end. orange paint patches, dark steel and black rubber. Distinct diagonal triangle silhouette, no straight horizontal rail or exhaust.\nHIGH-TECH FINISH OVERRIDE: satin titanium truss, frosted translucent pneumatic cylinder sleeve, tiny orange LEDs and black diagonal alignment marks.\n\nCELL 4 (row 2, column 1): Structure: An extreme mechanical power unit with THREE compact piston banks arranged in a W, visible interlocking connecting rods along the front, a central short crankshaft and bolted skeletal crankcase. Gunmetal, dark copper bearing caps and a few ivory armor plates. Wide spiky W-engine silhouette, not a turbine, no bright reactor.\nHIGH-TECH FINISH OVERRIDE: black titanium W-frame, frosted violet cylinder covers, thin cyan status grooves and small silver model codes.\n\nCELL 5 (row 2, column 2): Structure: A data-tap module shaped like an opened hinged clamshell with a smoked translucent upper protective cover, a dense recessed dark circuit board, three different small cable connectors and one folded flat ribbon cable curling from the side. Dusty lavender-gray outer plates, dark green PCB, brass hinge. Clear open clamshell silhouette; no glowing screen or visible text.\nHIGH-TECH FINISH OVERRIDE: frosted translucent clamshell, dark chipset, cyan-white printed circuit geometry and short non-blooming blue LEDs.\n\nCELL 6 (row 2, column 3): Structure: A power-cut probe shaped as a compact open C-jaw breaker clamp with two broad insulated opposing contact teeth, a visible removable dark fuse cartridge behind the jaw and a short thick segmented cable tail. Muted safety-red clamps and graphite ceramic. Clear open C-shaped silhouette, no long needle or antenna.\nHIGH-TECH FINISH OVERRIDE: pearl-white jaws, matte black insulators, narrow red status strips and tiny gray model printing.\n\nCELL 7 (row 3, column 1): Structure: An adaptive cyberware core: an irregular faceted dodecahedron-like mechanical assembly with three small sliding armor petals partially open to reveal interlocking miniature gear layers and a replaceable dark ceramic chip. pale mint enamel, smoked clear inserts and dark steel. Compact angular seed silhouette, no orb or luminous energy center.\nHIGH-TECH FINISH OVERRIDE: frosted translucent mint-green sliding petals over titanium skeleton, tiny violet LEDs and black geometric printed arrows.\n\nCELL 8 (row 3, column 2): Structure: A detachable single curved shielding armor plate shaped like an asymmetric shoulder guard, overlapping dark ceramic scales on its outer face, exposed ribbed metal underside, two compact mounting hooks and a short copper grounding braid. Muted sand-beige armor, graphite scales. Broad curved shield silhouette, no energy shield effect, no person.\nHIGH-TECH FINISH OVERRIDE: satin silver-white curved shield, frosted smoky edge laminate, thin cyan edge status lights and gray geometric hatch print.\n\nCELL 9 (row 3, column 3): Structure: A folded manipulator arm with THREE visibly different mechanical joints, an asymmetric two-finger pincer with one serrated jaw and one rounded pad, a small cable winch at the elbow and visible hydraulic hoses. industrial yellow paint and graphite steel. Articulated bent crane-arm silhouette, no human hand, no whole robot.\nHIGH-TECH FINISH OVERRIDE: titanium joints and carbon-black links, frosted blue joint guards, a short amber LED and white engineering decals.\n\nUSER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\n\nElectronics for row 1, column 1: Separate red/black electrical leads, two different keyed power/data sockets, a clearly visible BMS circuit board and small balancing wires between the two battery cells.\nElectronics for row 1, column 2: Three small microcoax sockets with metallic collars, thin teal/violet antenna wires leading into a visible dark RF board under the lower clear cover.\nElectronics for row 1, column 3: One rectangular multi-pin control port, a compact position-sensor circuit board and two flat orange/blue ribbon cables routed along the triangle with clips.\nElectronics for row 2, column 1: Three separate colored encoder cable branches running to one large locking multipin service port, a compact side PCB and tidy red/black power leads.\nElectronics for row 2, column 2: A prominent array of DIFFERENT keyed round, rectangular and miniature sockets, a clearly populated dark circuit board and TWO separate curling ribbon cables with visible pin terminations.\nElectronics for row 2, column 3: A ceramic two-pole electrical terminal block, a separate small round data connector and a short clipped turquoise/black wiring pair beside a visible sensor PCB.\nElectronics for row 3, column 1: Several tiny exposed board-to-board sockets around the opening, a short orange flex ribbon linking two sliding petals and a visible populated controller PCB around the removable chip.\nElectronics for row 3, column 2: A shielded electronic grounding connector, two small diagnostic sockets on the underside, and a braided teal/black wiring harness clipped behind the plate.\nElectronics for row 3, column 3: Visible exposed circuit boards at two joints, distinct locking multi-pin control sockets, and a colorful orange/blue electrical cable harness looping correctly around moving joints.",
+      "mode": "edit",
+      "editPrompt": "Edit the reference 3x3 cyberware sheet. Keep EXACTLY the same nine objects, the same row/column order, distinctive mechanical forms, orientations and material colors. Enhance only their electronic detailing as specified below. USER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\nCELL row 1, column 1: Separate red/black electrical leads, two different keyed power/data sockets, a clearly visible BMS circuit board and small balancing wires between the two battery cells.\nCELL row 1, column 2: Three small microcoax sockets with metallic collars, thin teal/violet antenna wires leading into a visible dark RF board under the lower clear cover.\nCELL row 1, column 3: One rectangular multi-pin control port, a compact position-sensor circuit board and two flat orange/blue ribbon cables routed along the triangle with clips.\nCELL row 2, column 1: Three separate colored encoder cable branches running to one large locking multipin service port, a compact side PCB and tidy red/black power leads.\nCELL row 2, column 2: A prominent array of DIFFERENT keyed round, rectangular and miniature sockets, a clearly populated dark circuit board and TWO separate curling ribbon cables with visible pin terminations.\nCELL row 2, column 3: A ceramic two-pole electrical terminal block, a separate small round data connector and a short clipped turquoise/black wiring pair beside a visible sensor PCB.\nCELL row 3, column 1: Several tiny exposed board-to-board sockets around the opening, a short orange flex ribbon linking two sliding petals and a visible populated controller PCB around the removable chip.\nCELL row 3, column 2: A shielded electronic grounding connector, two small diagnostic sockets on the underside, and a braided teal/black wiring harness clipped behind the plate.\nCELL row 3, column 3: Visible exposed circuit boards at two joints, distinct locking multi-pin control sockets, and a colorful orange/blue electrical cable harness looping correctly around moving joints."
+    },
+    {
+      "id": "sheet-04",
+      "grid": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "id": "c28",
+          "name": "爆闪线圈"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "id": "c29",
+          "name": "反测增幅"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "id": "c30",
+          "name": "断网震荡器"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "id": "c31",
+          "name": "缓存接头"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "id": "c32",
+          "name": "重载屏蔽甲"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "id": "c33",
+          "name": "余烬回收核"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "id": "s01",
+          "name": "供能注入"
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "id": "s02",
+          "name": "干扰注入"
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "id": "s03",
+          "name": "断供指令"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE SQUARE 1536x1536 transparent 3x3 SPRITE SHEET of NINE different original HIGH-TECH CYBERWARE inventory items. Exact uniform three rows and three columns. Each cell one separate object, centered within the middle 72 percent of its cell, ALL parts and cables at least 14 percent away from cell boundaries. No object may cross a cell. Transparent gutters, no visible dividing lines, no labels outside the objects. Genuine alpha background; not white, not a checkerboard painted on the image. All nine items share polished contemporary sci-fi inventory-render quality: precision machining, coherent advanced industrial design, satin titanium, ceramic, carbon composite, FROSTED TRANSLUCENT POLYCARBONATE covers revealing some dark inner mechanics, and restrained sophisticated accent colors. Broad designed surfaces, strong clean readable silhouette at 90px, selective mechanical detail. Minimal wear, NOT rusty, NOT dirty, NOT antique, NOT steampunk, NO brown patina. Soft neutral studio lighting and narrow controlled metallic highlights. Deliberate futuristic details: THIN INSET LED LIGHT TRACES and a FEW SMALL status LEDs, sparse precision PAD-PRINTED GEOMETRIC graphics and tiny plausible model codes (such as AX-04, IO, small alignment marks) attached to physical surfaces. LEDs are sharply bounded, under one percent of each object area, no bloom or fog or emitted light spreading into transparent space. No glowing whole shells, no bright energy cores, no active effects, no flash, no beam, no sparks, no halo. Keep most surfaces mid-value so thin gameplay grid overlays remain readable. Three-quarter product view, whole object and cables in frame, no detached floating extras. No people, no hands, no whole robots, no cards or frames, no floor or background, no cast shadow outside the object, no watermark or real brand. CELL finish/material brief overrides any old worn colors in the structural brief. All empty cells must be fully transparent. Each item has a completely distinct engineered structure, not recolors of one model.\n\nCELL 1 (row 1, column 1): Structure: A flash-discharge coil module in its dormant closed state: four folded thick mechanical shutter petals around a shielded opaque capacitor drum, thick copper induction loops visible only through small slots and one short locking handle. Muted dark red-brown casing and cold steel. Four-lobed mechanical flower silhouette, absolutely NO flash, light rays, electric arcs, sparks or glowing center.\nHIGH-TECH FINISH OVERRIDE: deep violet-black shutters, satin silver coil shroud, very thin red standby lines and a small white hazard triangle; NO active flash.\n\nCELL 2 (row 1, column 2): Structure: A counter-sampling amplifier with TWO unequal dark sensor discs connected by an exposed adjustable toothed rack, an offset articulated measuring caliper and one narrow sealed analog readout window with no readable markings. gray-violet housing, brushed steel and black rubber. Asymmetric dumbbell-and-caliper silhouette, no camera lens glow.\nHIGH-TECH FINISH OVERRIDE: satin silver sensor discs, deep navy rack, fine cyan printed calibration geometry and tiny magenta status bars.\n\nCELL 3 (row 1, column 3): Structure: A network-disruption oscillator: a large blunt U-shaped mechanical tuning fork with two unequal prongs, a suspended rectangular damper weight between the prongs, one compact piezoelectric ceramic stack at its base and a short threaded mounting stem. Muted teal-black metal and cream ceramic. Tall tuning-fork silhouette, no radio waves or neon.\nHIGH-TECH FINISH OVERRIDE: ceramic white fork prongs, frosted ice-blue damper cover, tiny dim cyan LEDs and fine charcoal model printing.\n\nCELL 4 (row 2, column 1): Structure: A cache connector cartridge: a short chunky trapezoidal socket with a partly extended stack of three thin dark memory wafers, a knurled mechanical release lever and one very short flat braided connector tail. tan polymer, dark green wafer edges, graphite steel latch. Small stepped drawer silhouette, no screen, no glow.\nHIGH-TECH FINISH OVERRIDE: smoked frosted translucent cartridge, satin silver release lever, tiny lime status indicators and white triangular chip-slot print.\n\nCELL 5 (row 2, column 2): Structure: A heavy shielding armor module comprising THREE offset thick interlocking slab plates on a stout hinged frame, large side hinges, visible honeycomb impact-absorber ribs and two heavy grounding lugs. olive drab, dark steel and black ceramic. Bulky stepped bunker-like silhouette, clearly much heavier than a single curved shoulder plate, no energy barrier.\nHIGH-TECH FINISH OVERRIDE: black titanium stacked armor, white ceramic edges, thin segmented cyan status rails and sparse silver geometric printing.\n\nCELL 6 (row 2, column 3): Structure: An ember-recycling core, entirely cold and dormant: a compact asymmetric furnace-like recovery canister with a deep black annular intake, a visible helical metal scrap collection chute winding down one side, three small ash filter drawers and a precision-jointed heatproof collar. graphite, copper, graphite enamel. Distinct curled recovery-vessel silhouette, NO fire, embers, smoke or bright core.\nHIGH-TECH FINISH OVERRIDE: graphite recovery canister, frosted translucent amber inspection cover, satin silver heatpipe and tiny ice-blue status LEDs; NO embers or soot.\n\nCELL 7 (row 3, column 1): Structure: A detachable energy-injection service tool: one short thick opaque insulated injection cylinder with a broad ceramic plunger head, exactly three blunt copper electrical contacts instead of a needle and a single hinged safety collar. Muted pale cream ceramic, dark burgundy rubber and dull copper. Compact syringe-like silhouette, no human, no liquid glow.\nHIGH-TECH FINISH OVERRIDE: frosted translucent ice-blue service cylinder, silver-white plunger, thin cyan status line and black model-code print.\n\nCELL 8 (row 3, column 2): Structure: An interference injection key: slender flat dark service wand with a short bifurcated electronic plug, a large offset knurled rotary tuning wheel near the handle and a folded fine antenna strip running along one edge. Desaturated mauve polymer and steel. Thin key-and-wheel silhouette, no gun, no bright emission.\nHIGH-TECH FINISH OVERRIDE: frosted translucent violet service key, black titanium tuning wheel, tiny cyan LEDs and fine white geometric pad print.\n\nCELL 9 (row 3, column 3): Structure: A power-isolation command key: a removable chunky mechanical breaker blade with a hinged red-brown protective flip cover, two broad flat brass disconnect terminals, a thick black grip and a small safety retaining chain. oxblood cover, graphite grip, brass. Distinct wide cleaver-key silhouette, no text, no switchboard background.\nHIGH-TECH FINISH OVERRIDE: pearl-white isolation key, frosted translucent red flip cover, black warning geometry and a tiny amber standby LED.\n\nUSER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\n\nElectronics for row 1, column 1: Four separately terminated orange/black capacitor leads, a small interlock circuit board and two multi-pin diagnostic ports around the SHUT cold drum.\nElectronics for row 1, column 2: Twin round sensor plugs, a miniature exposed measurement PCB and two violet/cyan shielded cables routed with clips between the unequal sensor discs.\nElectronics for row 1, column 3: A small ceramic oscillator PCB between the fork bases, two different microcoax sockets and thin blue/black tuning wires with visible contacts.\nElectronics for row 2, column 1: A clearly exposed row of gold memory edge contacts, two small keyed service sockets and a short orange flat ribbon emerging from the cartridge.\nElectronics for row 2, column 2: Two armored multi-pin electronic sockets along the underside, a wide clipped braided grounding cable and a small blue/white signal harness between armor layers.\nElectronics for row 2, column 3: Two keyed salvage input sockets, a dark visible controller PCB behind the amber cover, and orange/teal sensor cables fixed to the collection chute with metal clips.\nElectronics for row 3, column 1: Three blunt gold electrical contacts, a small two-pin charging socket, and a short translucent blue electrical cable terminated in a rectangular plug.\nElectronics for row 3, column 2: A clearly forked multi-pin signal plug, a tiny visible tuning PCB and two fine violet/white wires in a short clipped service loop.\nElectronics for row 3, column 3: Two broad electronic disconnect terminals, a small interlock microswitch with red/black leads and a separate short keyed diagnostic plug.",
+      "mode": "generate",
+      "editPrompt": "Edit the reference 3x3 cyberware sheet. Keep EXACTLY the same nine objects, the same row/column order, distinctive mechanical forms, orientations and material colors. Enhance only their electronic detailing as specified below. USER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\nCELL row 1, column 1: Four separately terminated orange/black capacitor leads, a small interlock circuit board and two multi-pin diagnostic ports around the SHUT cold drum.\nCELL row 1, column 2: Twin round sensor plugs, a miniature exposed measurement PCB and two violet/cyan shielded cables routed with clips between the unequal sensor discs.\nCELL row 1, column 3: A small ceramic oscillator PCB between the fork bases, two different microcoax sockets and thin blue/black tuning wires with visible contacts.\nCELL row 2, column 1: A clearly exposed row of gold memory edge contacts, two small keyed service sockets and a short orange flat ribbon emerging from the cartridge.\nCELL row 2, column 2: Two armored multi-pin electronic sockets along the underside, a wide clipped braided grounding cable and a small blue/white signal harness between armor layers.\nCELL row 2, column 3: Two keyed salvage input sockets, a dark visible controller PCB behind the amber cover, and orange/teal sensor cables fixed to the collection chute with metal clips.\nCELL row 3, column 1: Three blunt gold electrical contacts, a small two-pin charging socket, and a short translucent blue electrical cable terminated in a rectangular plug.\nCELL row 3, column 2: A clearly forked multi-pin signal plug, a tiny visible tuning PCB and two fine violet/white wires in a short clipped service loop.\nCELL row 3, column 3: Two broad electronic disconnect terminals, a small interlock microswitch with red/black leads and a separate short keyed diagnostic plug."
+    },
+    {
+      "id": "sheet-05",
+      "grid": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "id": "s04",
+          "name": "数据刷新"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "id": "r01",
+          "name": "热插拔"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "id": "r02",
+          "name": "功率转接"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "id": "r03",
+          "name": "余热重构"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "id": "u01",
+          "name": "过载"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "id": "u02",
+          "name": "同频联动"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "id": null
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "id": null
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "id": null
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE SQUARE 1536x1536 transparent 3x3 SPRITE SHEET of NINE different original HIGH-TECH CYBERWARE inventory items. Exact uniform three rows and three columns. Each cell one separate object, centered within the middle 72 percent of its cell, ALL parts and cables at least 14 percent away from cell boundaries. No object may cross a cell. Transparent gutters, no visible dividing lines, no labels outside the objects. Genuine alpha background; not white, not a checkerboard painted on the image. All nine items share polished contemporary sci-fi inventory-render quality: precision machining, coherent advanced industrial design, satin titanium, ceramic, carbon composite, FROSTED TRANSLUCENT POLYCARBONATE covers revealing some dark inner mechanics, and restrained sophisticated accent colors. Broad designed surfaces, strong clean readable silhouette at 90px, selective mechanical detail. Minimal wear, NOT rusty, NOT dirty, NOT antique, NOT steampunk, NO brown patina. Soft neutral studio lighting and narrow controlled metallic highlights. Deliberate futuristic details: THIN INSET LED LIGHT TRACES and a FEW SMALL status LEDs, sparse precision PAD-PRINTED GEOMETRIC graphics and tiny plausible model codes (such as AX-04, IO, small alignment marks) attached to physical surfaces. LEDs are sharply bounded, under one percent of each object area, no bloom or fog or emitted light spreading into transparent space. No glowing whole shells, no bright energy cores, no active effects, no flash, no beam, no sparks, no halo. Keep most surfaces mid-value so thin gameplay grid overlays remain readable. Three-quarter product view, whole object and cables in frame, no detached floating extras. No people, no hands, no whole robots, no cards or frames, no floor or background, no cast shadow outside the object, no watermark or real brand. CELL finish/material brief overrides any old worn colors in the structural brief. All empty cells must be fully transparent. Each item has a completely distinct engineered structure, not recolors of one model.\n\nCELL 1 (row 1, column 1): Structure: A data refresh service cartridge: an off-center flat circular mechanical selector dial set into a slim open rectangular frame, one ejecting thin dark memory plate, a short loop of transparent insulated ribbon and four small latch teeth. Smoked clear polycarbonate, muted dusty blue metal, dull nickel. Flat ring-and-frame silhouette, no glowing display.\nHIGH-TECH FINISH OVERRIDE: smoked frosted data cartridge, translucent blue selector ring, thin cyan status notches and fine white engineering print.\n\nCELL 2 (row 1, column 2): Structure: A hot-swap cyberware docking sled with its small detachable rectangular module halfway withdrawn, TWO open over-center locking latches on the sides, a chunky pull handle and exposed shielded contact rails. off-white enamel, graphite body and small dull orange rubber tabs. Open sliding two-part sled silhouette, no luminous screen.\nHIGH-TECH FINISH OVERRIDE: satin titanium sled, frosted translucent ice-blue removable module, restrained orange latches and tiny cyan locking indicators.\n\nCELL 3 (row 1, column 3): Structure: A power-transfer adapter with a large octagonal input collar transitioning through an eccentric stepped tapered housing into a much smaller splined output coupler, an external curved copper bypass bridge and one compact ceramic shunt. steel-gray shell, copper and muted mustard inserts. Strong asymmetric stepped-cone silhouette, no motor fan.\nHIGH-TECH FINISH OVERRIDE: black titanium stepped adapter, frosted violet insulation layers, thin cyan inset lines and silver geometric printed arrows.\n\nCELL 4 (row 2, column 1): Structure: A residual-heat reconstruction exchanger: a vertically curved stack of thin uneven metal cooling fins, two opposed thermal pipe couplers at top and bottom, one visibly precision-jointed U-shaped copper heatpipe and a small latched manifold on the side. Oxidized copper, dark graphite and cream insulation. Distinct open S-shaped fin-stack silhouette, entirely cold with NO orange glow or steam.\nHIGH-TECH FINISH OVERRIDE: satin silver cooling fins, frosted translucent teal heatpipe guards, tiny amber status dots and sparse black engineering labels; no heat glow.\n\nCELL 5 (row 2, column 2): Structure: A forbidden overdrive assembly in a dormant secured state: a dense squat cuboid power block contained inside an asymmetrical external blast cage, two oversized black coiled cables strapped across it, thick ceramic circuit breakers and a small sealed emergency disconnect loop. black-red industrial plating and dull steel. Jagged cblock silhouette, absolutely no explosion, red aura, glowing vents or bright energy.\nHIGH-TECH FINISH OVERRIDE: black-and-white secured overdrive block, frosted translucent red safety shields, thin segmented red standby LEDs and tiny white hazard printing; NO aura.\n\nCELL 6 (row 2, column 3): Structure: A synchronized cyberware linkage composed of THREE unequal open mechanical rotor rings arranged diagonally along one flexible segmented spinal shaft, each ring linked by thin tension rods, small clutch teeth and restrained cable bundles. slate-indigo frames, brass bearings and graphite vertebrae. Long curved three-ring spine silhouette, no luminous rings, no floating disconnected parts.\nHIGH-TECH FINISH OVERRIDE: satin titanium synchronization rings, frosted ice-blue spinal covers, narrow violet status lines and tiny dark geometric model printing.\n\nCELL 7 (row 3, column 1): EMPTY: fully transparent, no object.\n\nCELL 8 (row 3, column 2): EMPTY: fully transparent, no object.\n\nCELL 9 (row 3, column 3): EMPTY: fully transparent, no object.\n\nUSER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\n\nElectronics for row 1, column 1: Exposed gold memory plate contacts, two mini data ports and an orange flex ribbon attached to a visible dark controller PCB.\nElectronics for row 1, column 2: A dense exposed docking pin rail, a small side multi-pin diagnostic socket, red/black power leads and a cyan flexible ribbon joining sled and removable module.\nElectronics for row 1, column 3: Different LARGE and SMALL keyed power sockets at the two ends, an external multi-color jumper harness, a small shielded data port and visible copper PCB tracks under a frosted cover.\nElectronics for row 2, column 1: Two small thermal sensor PCBs, two keyed diagnostic sockets and orange/blue signal wire loops clipped along the cooling manifold with visible terminations.\nElectronics for row 2, column 2: Several oversized electrical power plugs, red/black braided high-current harnesses, a separate shielded multi-pin interlock socket and a dense dark controller PCB visible through the red cover.\nElectronics for row 2, column 3: A clearly terminated fine blue/violet ribbon harness running along the segmented spine, a small populated PCB at each ring, and three different keyed synchronization sockets.",
+      "mode": "generate",
+      "editPrompt": "Edit the reference 3x3 cyberware sheet. Keep EXACTLY the same nine objects, the same row/column order, distinctive mechanical forms, orientations and material colors. Enhance only their electronic detailing as specified below. USER REVISION: Make these read as ADVANCED ELECTRONIC CYBERWARE, not purely mechanical machinery. Add physically connected electrical wiring harnesses, flat flex/ribbon cables, populated dark green/black PCBs, and DISTINCT ELECTRONIC CONNECTORS with visible small gold contacts, keyed shells, locking collars and strain reliefs. Do not substitute thick hydraulic hoses for all wiring. Cables must visibly terminate in sockets or terminal blocks, be routed with clips and modest service loops, not loose spaghetti. Preserve each object's structural silhouette, clean futuristic materials, frosted translucent covers, sparse physical geometric printing and tiny model codes, thin LEDs. A few cables may contour around each object but must remain INSIDE its own cell. Reduce object scale slightly if needed to guarantee a generous transparent margin and no crossover. No inter-cell connection. No large bright emission, no bloom, no background matte, no white/color fringing outside silhouettes. Genuine transparent alpha, crisp antialiased isolated edges.\nCELL row 1, column 1: Exposed gold memory plate contacts, two mini data ports and an orange flex ribbon attached to a visible dark controller PCB.\nCELL row 1, column 2: A dense exposed docking pin rail, a small side multi-pin diagnostic socket, red/black power leads and a cyan flexible ribbon joining sled and removable module.\nCELL row 1, column 3: Different LARGE and SMALL keyed power sockets at the two ends, an external multi-color jumper harness, a small shielded data port and visible copper PCB tracks under a frosted cover.\nCELL row 2, column 1: Two small thermal sensor PCBs, two keyed diagnostic sockets and orange/blue signal wire loops clipped along the cooling manifold with visible terminations.\nCELL row 2, column 2: Several oversized electrical power plugs, red/black braided high-current harnesses, a separate shielded multi-pin interlock socket and a dense dark controller PCB visible through the red cover.\nCELL row 2, column 3: A clearly terminated fine blue/violet ribbon harness running along the segmented spine, a small populated PCB at each ring, and three different keyed synchronization sockets."
+    },
+    {
+      "id": "sheet-06",
+      "grid": 3,
+      "mode": "generate",
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "id": "c34",
+          "name": "下沉接头"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "id": "c35",
+          "name": "上托支架"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "id": "c36",
+          "name": "下挂屏蔽甲"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "id": "c37",
+          "name": "下行高功供能"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "id": "c38",
+          "name": "交叉分线器"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "id": "c39",
+          "name": "跨路中继"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "id": null,
+          "name": null
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "id": null,
+          "name": null
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "id": null,
+          "name": null
+        }
+      ],
+      "prompt": "Transparent 3 by 3 atlas of machined cyberware parts. Top two rows only, last row empty. Downward-facing hinged elbow plug. Upward-arching bronze load-bearing fork bracket. Downward overlapping slate armor with shield emitter. Copper coil distributor with lower output cable. Signal junction with four diagonal plug arms in an X. Long vertical relay prongs on an offset terminal"
+    }
+  ]
+}

@@ -1,0 +1,831 @@
+{
+  "passed": true,
+  "checks": [
+    "48张独立384px透明纹理成功载入，内容哈希无重复",
+    "所有卡图四角全透明、主体非空、透明留白足够",
+    "实验入口所有手牌使用新图",
+    "手牌与棋盘预演新图一致",
+    "390px无横向溢出，桌面/手机及全卡范围叠加截图"
+  ],
+  "bytes": 1581830,
+  "cards": [
+    {
+      "id": "c01",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 109843,
+      "opaque": 33404,
+      "bright": 124,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c01.webp"
+    },
+    {
+      "id": "c02",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 91858,
+      "opaque": 47903,
+      "bright": 124,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c02.webp"
+    },
+    {
+      "id": "c03",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 102059,
+      "opaque": 38691,
+      "bright": 289,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c03.webp"
+    },
+    {
+      "id": "c04",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 87946,
+      "opaque": 55636,
+      "bright": 287,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c04.webp"
+    },
+    {
+      "id": "c05",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 82524,
+      "opaque": 55810,
+      "bright": 431,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c05.webp"
+    },
+    {
+      "id": "c06",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 108418,
+      "opaque": 22972,
+      "bright": 330,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c06.webp"
+    },
+    {
+      "id": "c07",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 84864,
+      "opaque": 53405,
+      "bright": 130,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c07.webp"
+    },
+    {
+      "id": "c08",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 81202,
+      "opaque": 60729,
+      "bright": 180,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c08.webp"
+    },
+    {
+      "id": "c09",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 72014,
+      "opaque": 67595,
+      "bright": 283,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c09.webp"
+    },
+    {
+      "id": "c10",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 77231,
+      "opaque": 61414,
+      "bright": 1259,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c10.webp"
+    },
+    {
+      "id": "c11",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 61088,
+      "opaque": 77234,
+      "bright": 1675,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c11.webp"
+    },
+    {
+      "id": "c12",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 68134,
+      "opaque": 73466,
+      "bright": 1074,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c12.webp"
+    },
+    {
+      "id": "c13",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 87396,
+      "opaque": 53064,
+      "bright": 1144,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c13.webp"
+    },
+    {
+      "id": "c14",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 90074,
+      "opaque": 48656,
+      "bright": 1478,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c14.webp"
+    },
+    {
+      "id": "c15",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 100615,
+      "opaque": 42052,
+      "bright": 696,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c15.webp"
+    },
+    {
+      "id": "c16",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 68154,
+      "opaque": 75012,
+      "bright": 1478,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c16.webp"
+    },
+    {
+      "id": "c17",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 90132,
+      "opaque": 49516,
+      "bright": 1208,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c17.webp"
+    },
+    {
+      "id": "c18",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 92936,
+      "opaque": 46306,
+      "bright": 1579,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c18.webp"
+    },
+    {
+      "id": "c19",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 64729,
+      "opaque": 73528,
+      "bright": 542,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c19.webp"
+    },
+    {
+      "id": "c20",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 89105,
+      "opaque": 51795,
+      "bright": 224,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c20.webp"
+    },
+    {
+      "id": "c21",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 81529,
+      "opaque": 58115,
+      "bright": 508,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c21.webp"
+    },
+    {
+      "id": "c22",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 67543,
+      "opaque": 69834,
+      "bright": 288,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c22.webp"
+    },
+    {
+      "id": "c23",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 67942,
+      "opaque": 70800,
+      "bright": 81,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c23.webp"
+    },
+    {
+      "id": "c24",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 79915,
+      "opaque": 59126,
+      "bright": 331,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c24.webp"
+    },
+    {
+      "id": "c25",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 68472,
+      "opaque": 73506,
+      "bright": 267,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c25.webp"
+    },
+    {
+      "id": "c26",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 82928,
+      "opaque": 58901,
+      "bright": 174,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c26.webp"
+    },
+    {
+      "id": "c27",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 93300,
+      "opaque": 46614,
+      "bright": 498,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c27.webp"
+    },
+    {
+      "id": "c28",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 63330,
+      "opaque": 77281,
+      "bright": 849,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c28.webp"
+    },
+    {
+      "id": "c29",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 84284,
+      "opaque": 54051,
+      "bright": 572,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c29.webp"
+    },
+    {
+      "id": "c30",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 100198,
+      "opaque": 37283,
+      "bright": 1012,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c30.webp"
+    },
+    {
+      "id": "c31",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 74357,
+      "opaque": 66721,
+      "bright": 548,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c31.webp"
+    },
+    {
+      "id": "c32",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 67112,
+      "opaque": 73419,
+      "bright": 451,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c32.webp"
+    },
+    {
+      "id": "c33",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 55297,
+      "opaque": 86889,
+      "bright": 677,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c33.webp"
+    },
+    {
+      "id": "s01",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 87942,
+      "opaque": 50777,
+      "bright": 1383,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/s01.webp"
+    },
+    {
+      "id": "s02",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 100389,
+      "opaque": 38645,
+      "bright": 453,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/s02.webp"
+    },
+    {
+      "id": "s03",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 80523,
+      "opaque": 55208,
+      "bright": 792,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/s03.webp"
+    },
+    {
+      "id": "s04",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 92798,
+      "opaque": 48863,
+      "bright": 855,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/s04.webp"
+    },
+    {
+      "id": "r01",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 83092,
+      "opaque": 59229,
+      "bright": 1715,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/r01.webp"
+    },
+    {
+      "id": "r02",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 94110,
+      "opaque": 48273,
+      "bright": 884,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/r02.webp"
+    },
+    {
+      "id": "r03",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 71416,
+      "opaque": 67058,
+      "bright": 1122,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/r03.webp"
+    },
+    {
+      "id": "u01",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 63771,
+      "opaque": 77361,
+      "bright": 1259,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/u01.webp"
+    },
+    {
+      "id": "u02",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 97681,
+      "opaque": 39041,
+      "bright": 740,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/u02.webp"
+    },
+    {
+      "id": "c34",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 90559,
+      "opaque": 51578,
+      "bright": 467,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c34.webp"
+    },
+    {
+      "id": "c35",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 89954,
+      "opaque": 52146,
+      "bright": 514,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c35.webp"
+    },
+    {
+      "id": "c36",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 82517,
+      "opaque": 59956,
+      "bright": 706,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c36.webp"
+    },
+    {
+      "id": "c37",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 88331,
+      "opaque": 52870,
+      "bright": 804,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c37.webp"
+    },
+    {
+      "id": "c38",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 87805,
+      "opaque": 52722,
+      "bright": 1012,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c38.webp"
+    },
+    {
+      "id": "c39",
+      "size": [
+        384,
+        384
+      ],
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "clear": 110906,
+      "opaque": 29968,
+      "bright": 194,
+      "src": "http://127.0.0.1:62992/three-lab/assets/cards-v3/c39.webp"
+    }
+  ],
+  "errors": [],
+  "failures": []
+}

@@ -34,7 +34,9 @@
       '<section class="result-lanes" aria-labelledby="result-lanes-title"><div class="result-section-heading"><h2 id="result-lanes-title">三路得分</h2></div>'+laneMarkup+'</section>'+ 
       (result.reward?'<p class="campaign-notice">星尘 +'+result.reward.dust+(result.reward.cards.length?' · 新卡：'+result.reward.cards.map(function(id){return esc(Flow.data.cards.find(function(c){return c.id===id;}).name);}).join('、'):'')+'</p>':'')+(result.rewardError?'<p role="alert">'+esc(result.rewardError)+'</p>':'')+
       '<div class="result-actions"><button class="btn" data-result-route="collection">收藏与兑换</button><button class="btn" data-result-route="challenge">选择下一位对手</button><button class="btn primary" type="button" data-result-route="battle">再来一局 <span aria-hidden="true">→</span></button><button class="btn" type="button" data-result-route="home">返回首页</button><button class="btn text" type="button" data-result-route="setup">调整配置</button></div>'+ 
-      '<p class="result-disclaimer"><a href="help.html#battle" target="_blank">帮助</a></p></div></div></div></section>';
+      '<p class="result-disclaimer">'+(Flow.state.liveConfig&&Flow.state.liveConfig.mode==='ai'&&!Flow.state.liveConfig.practice?'<button type="button" class="btn" data-record-book>我的战绩册</button> ':'')+'<a href="help.html#battle" target="_blank">帮助</a></p></div></div></div></section>';
+    var records=root.querySelector('[data-record-book]');
+    if(records)records.onclick=Flow.showRecordBook;
     root.querySelectorAll('[data-result-route]').forEach(function(button){button.onclick=function(){Flow.go(button.dataset.resultRoute);};});
   };
 })();

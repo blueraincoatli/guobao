@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),source=path.join(root,'three-lab/assets/cards-v3'),destination=path.join(root,'assets/cards-v3');
+const manifest=JSON.parse(fs.readFileSync(path.join(source,'manifest.json'),'utf8')),context={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'data.js'),'utf8'),context);
+const data=context.window.FlowData,ids=new Set(data.cards.map(c=>c.id));
+if(manifest.cards.length!==ids.size||manifest.cards.some(c=>!ids.has(c.id))||new Set(manifest.cards.map(c=>c.id)).size!==ids.size)throw Error('卡图与现行卡表不一致');
+const files=manifest.cards.map(c=>{const file=path.join(source,c.id+'.webp'),bytes=fs.readFileSync(file);if(crypto.createHash('sha256').update(bytes).digest('hex')!==c.sha256)throw Error('卡图校验失败：'+c.id);return {card:c,bytes};});
+fs.mkdirSync(destination,{recursive:true});
+for(const file of files)fs.writeFileSync(path.join(destination,file.card.id+'.webp'),file.bytes);
+const shared={...manifest,cards:manifest.cards.map(c=>({...c,path:'assets/cards-v3/'+c.id+'.webp'}))};
+fs.writeFileSync(path.join(destination,'manifest.json'),JSON.stringify(shared,null,2)+'\n');
+const art=new Map(shared.cards.map(c=>[c.id,c.path]));for(const card of data.cards)card.art=art.get(card.id);
+fs.writeFileSync(path.join(root,'data.js'),'/* 显示资料；规则补丁由 tools/build-engine.cjs 同步。 */\nwindow.FlowData = '+JSON.stringify(data,null,2)+';\n');
+console.log(JSON.stringify({cards:shared.cards.length,bytes:shared.bytes,destination}));

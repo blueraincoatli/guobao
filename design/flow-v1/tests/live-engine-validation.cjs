@@ -33,11 +33,12 @@ check('三预组合法且未知/原型属性卡ID被拒绝',()=>{
   for(const id of ['unknown','constructor','__proto__','toString'])assert(!E.validateDeck([id,...E.decks[0].cards.slice(1)]).valid);
   assert.throws(()=>E.create({decks:[[],E.decks[0].cards]}));
 });
-check('40卡使用第二轮数据后与原结算器一致；接口倍增另作专项验证',()=>{
+check('40卡的威力、摧毁和计分与原结算器一致；有牌格接口保护另作专项验证',()=>{
   for(const cid of Object.keys(E.cards).filter(id=>id!=='c09'&&context.CMAP[id]))for(const p of [0,1])for(let ti=0;ti<15;ti++)for(const v of [0,1]){
     const s=fixture(cid,p,ti,v),before=json(s),old=context.simulatePublicMove(s,p,cid,ti);
     const next=E.previewView(s,p,cid,ti);assert(old&&next);
-    assert.deepEqual(cleanBoard(next.board),cleanBoard(old.board),cid+' @ '+ti+' side '+p);
+    const units=board=>cleanBoard(board).map(t=>({r:t.r,c:t.c,card:t.card}));
+    assert.deepEqual(units(next.board),units(old.board),cid+' @ '+ti+' side '+p);
     assert.deepEqual(next.lanes,clone(old.lanes.map(l=>l.s)),cid+' score');
     assert.equal(json(s),before);report.probes++;
   }

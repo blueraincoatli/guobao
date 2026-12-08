@@ -36,6 +36,7 @@ export class LocalFeedback {
     for(;lightIndex<2;lightIndex++)this.lights[lightIndex].intensity=0;
     this.strips.instanceMatrix.needsUpdate=true;if(this.strips.instanceColor)this.strips.instanceColor.needsUpdate=true;this.strips.computeBoundingSphere();
   }
+  isAnimating(){return this.pulse.size>0;}
   reset(){this.preview.clear();this.marks.clear();this.pulse.clear();this.update(0,false,false,0);}
   audit(){return {crossTileLinks:0,travelingDots:0,activeTiles:[...this.active],previewTiles:[...this.preview.keys()],markedTiles:[...this.marks.keys()],lightPool:2,activeLights:this.lights.filter(light=>light.intensity>0).length};}
   dispose(){this.geometry.dispose();this.material.dispose();this.lights.forEach(light=>light.dispose());}

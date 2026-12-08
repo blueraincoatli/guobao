@@ -1,0 +1,697 @@
+[
+  {
+    "source": "https://mint.gg/free-3d-models/sci-fi-cyborg-character",
+    "retrieved": "2026-12-07",
+    "schema": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#webpage",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character",
+          "name": "Sci-Fi Cyborg Character 3D model",
+          "description": "Free Sci-Fi Cyborg Character 3D model: realistic GLB, 2.2 MB, 19,900 triangles. CC0 public domain, commercial use, no attribution, no sign-up.",
+          "dateModified": "2026-12-04",
+          "primaryImageOfPage": {
+            "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#primaryimage"
+          },
+          "mainEntity": {
+            "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#model"
+          },
+          "about": {
+            "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#model"
+          },
+          "isPartOf": {
+            "@id": "https://mint.gg/#website"
+          },
+          "breadcrumb": {
+            "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#breadcrumb"
+          },
+          "publisher": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "3DModel",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#model",
+          "name": "Sci-Fi Cyborg Character",
+          "description": "A muscular cyborg soldier in dark gray armor with glowing blue trim and a round blue light in the chest. Half of his bald head is covered by a metal plate with a red eye, and he holds a heavy blue-lit rifle in one hand. He suits science fiction shooters, cutscenes and character concept scenes.",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character",
+          "mainEntityOfPage": {
+            "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#webpage"
+          },
+          "image": [
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#primaryimage"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-front"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-side"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-back"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-top"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-wire"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-transparent"
+            }
+          ],
+          "thumbnailUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character.webp",
+          "encodingFormat": "model/gltf-binary",
+          "contentUrl": "https://cdn.mint.gg/owned-artifacts/5634572869f7f5bc10576db80ce7a68c53bcb9d9d442a9b8b3bb6d684a7d1fe4",
+          "contentSize": "2.2 MB",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "isAccessibleForFree": true,
+          "dateCreated": "2026-12-01",
+          "genre": "Generic characters, robots and creatures",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          },
+          "publisher": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#primaryimage",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Sci-Fi Cyborg Character 3D model — realistic render, three-quarter view on a plain background: muscular cyborg soldier in dark gray armor with glowing blue trim and a round blue",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-front",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-front.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-front.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Sci-Fi Cyborg Character 3D model — realistic render, front view on a plain background: muscular cyborg soldier in dark gray armor with glowing blue trim and a round blue",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-side",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-side.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-side.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Sci-Fi Cyborg Character 3D model — realistic render, side view on a plain background: muscular cyborg soldier in dark gray armor with glowing",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-back",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-back.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-back.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Sci-Fi Cyborg Character 3D model — realistic render, back view on a plain background: muscular cyborg soldier in dark gray armor with glowing",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-top",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-top.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-top.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Sci-Fi Cyborg Character 3D model — realistic render, top view on a plain background: muscular cyborg soldier in dark gray armor with glowing",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-wire",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-wire.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-wire.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Sci-Fi Cyborg Character 3D model — wireframe render showing the mesh topology: muscular cyborg soldier in dark gray armor with glowing",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#image-transparent",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-transparent.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/sci-fi-cyborg-character-transparent.webp",
+          "width": 1200,
+          "height": 1200,
+          "caption": "Free Sci-Fi Cyborg Character 3D model cut-out with a transparent background",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#faq",
+          "url": "https://mint.gg/free-3d-models/sci-fi-cyborg-character",
+          "isPartOf": {
+            "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#webpage"
+          },
+          "name": "Frequently asked questions about Sci-Fi Cyborg Character 3D model",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is there a free cyborg 3D model?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. This realistic Sci-Fi Cyborg Character is the free cyborg 3D model: one 2.2 MB GLB that downloads without an account under CC0, for commercial use with no attribution."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What file do I download, and does it include its textures?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sci-Fi Cyborg Character downloads as one GLB (binary glTF 2.0) of 2.2 MB with 19,900 triangles and 1 material. Its 3 textures sit inside that file, so Sci-Fi Cyborg Character arrives with its colors and surface detail and there is no separate image folder to keep beside it."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How large is the model when I import it?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sci-Fi Cyborg Character measures 1.13 × 1.91 × 0.57 m along X, Y and Z in meters, its delivered bounds rather than a claim about the real object. Against a 1.8 m doorway this 1.91 m figure reads as near life-size, and the uniform factor is the doorway height divided by its Y extent."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which programs can open this GLB?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sci-Fi Cyborg Character is standard glTF 2.0 with 3 textures embedded, so its surface detail travels with the mesh into Blender, Godot, Unity, Unreal Engine, Three.js and most 3D viewers. The file holds 19,900 triangles and is usable in real time after one level-of-detail pass; keep the textures with the GLB when you re-export rather than rebuilding the material from scratch. Drag the Sci-Fi Cyborg Character GLB into the viewport or choose Import, and it loads as one file. Mint's free browser viewer opens the same download, with a converter and polygon reducer built in and nothing to install."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use it commercially, and do I need to credit anyone?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Sci-Fi Cyborg Character is released under CC0 1.0 Universal, which allows personal and commercial use, editing and redistribution with no attribution and no royalty, and the grant covers its 3 textures as well as the mesh. Mint generated the 19,900-triangle model and applied CC0 to it, so the grant comes from the maker. A recognizable Sci-Fi Cyborg Character used as a logo may still raise trademark questions even though copyright is waived."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I resize it without distorting the shape?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Sci-Fi Cyborg Character keeps its shape when all three axes take the same multiplier, so never stretch X, Y or Z alone. At 1.91 m tall as delivered, a 1 m target needs a factor of 0.524 and a 1.8 m target 0.944; a 1.13 m wide file becomes 1.06 m wide at the second factor. Turn it a quarter turn and its floor footprint swaps from 1.13 × 0.57 m to 0.57 × 1.13 m, so recheck the floor area afterward."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the model rigged or animated?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Sci-Fi Cyborg Character is a static mesh made of 1 mesh object, with no skeleton, skin weights or animation clips, so it holds the one pose shown. Add an armature in Blender, weight the parts you want to move, and export the rigged result as a new GLB; keep the original file if you still need the exact static download."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does it come with a transparent PNG?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. This page renders Sci-Fi Cyborg Character from every available angle, and the Transparent PNG section links a 1200 × 1200 px cut-out with a transparent background. Download that image for cards, thumbnails, stickers and interface art when you do not need to open the 3D file itself."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I 3D print it?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You can, and a figure is the usual reason to print one. The GLB is a display mesh rather than a prepared print file, so check that the surface is watertight, thicken limbs, tails and other thin parts, and add supports wherever the pose overhangs. Mint's free STL converter and mesh tools export and repair a copy; scale the whole figure with one factor and print a short test piece before committing to full height."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/sci-fi-cyborg-character#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Mint",
+              "item": "https://mint.gg"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Free 3D models",
+              "item": "https://mint.gg/free-3d-models"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Generic characters, robots and creatures",
+              "item": "https://mint.gg/free-3d-models/category/characters"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Sci-Fi Cyborg Character",
+              "item": "https://mint.gg/free-3d-models/sci-fi-cyborg-character"
+            }
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://mint.gg/#organization",
+          "name": "Mint",
+          "alternateName": [
+            "mint.gg",
+            "Mint 3D"
+          ],
+          "disambiguatingDescription": "The Mint blockchain and similarly named NFT launchpads and Web3 platforms are separate projects from the Mint.gg 3D creation platform.",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "url": "https://docs.mint.gg/support",
+            "email": "hello@mint.gg"
+          },
+          "knowsAbout": [
+            "AI 3D model generation",
+            "Text to 3D",
+            "Image to 3D",
+            "GLB and glTF 2.0 assets",
+            "3D asset packs",
+            "3D materials",
+            "3D animation",
+            "3D worlds and scenes",
+            "3D website building",
+            "MCP server for 3D asset generation"
+          ],
+          "url": "https://mint.gg",
+          "description": "Mint.gg is an AI agent for creating and refining 3D models, worlds, materials, and asset packs. Create and revise downloadable GLB models from text or reference images with Mint Modeler, the Mint API, or Mint MCP at mcp.mint.gg.",
+          "logo": "https://mint.gg/brand/mint-logo.svg",
+          "sameAs": [
+            "https://x.com/mintdotgg",
+            "https://github.com/mintdotgg",
+            "https://www.youtube.com/@mintdotgg",
+            "https://www.tiktok.com/@mintdotgg",
+            "https://www.instagram.com/mintdotgg",
+            "https://apps.apple.com/us/app/mint-3d-worlds/id6761145739"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/#website",
+          "name": "Mint",
+          "url": "https://mint.gg",
+          "description": "Create and revise static 3D models from text and images with Mint Modeler, then download GLB files or work through the API and AI agents. Modeler is open to everyone with a Mint account.",
+          "publisher": {
+            "@id": "https://mint.gg/#organization"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": "https://mint.gg/free-3d-models/anime-cyberpunk-girl",
+    "retrieved": "2026-12-07",
+    "schema": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#webpage",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl",
+          "name": "Anime Cyberpunk Girl 3D model",
+          "description": "Free Anime Cyberpunk Girl 3D model: stylized GLB, 2.1 MB, 19,242 triangles. CC0 public domain, commercial use, no attribution, no sign-up.",
+          "dateModified": "2026-12-06",
+          "primaryImageOfPage": {
+            "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#primaryimage"
+          },
+          "mainEntity": {
+            "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#model"
+          },
+          "about": {
+            "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#model"
+          },
+          "isPartOf": {
+            "@id": "https://mint.gg/#website"
+          },
+          "breadcrumb": {
+            "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#breadcrumb"
+          },
+          "publisher": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "3DModel",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#model",
+          "name": "Anime Cyberpunk Girl",
+          "description": "A stylized anime cyberpunk girl with a bright pink bob haircut and a glowing cyan visor. She wears a black puffy jacket with purple straps and cyan light lines, cargo shorts, a metallic prosthetic arm and glowing legs, with black boots. Fits sci-fi city scenes, neon themed games, or futuristic character mockups.",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl",
+          "mainEntityOfPage": {
+            "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#webpage"
+          },
+          "image": [
+            {
+              "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#primaryimage"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-front"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-side"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-back"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-top"
+            },
+            {
+              "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-wire"
+            }
+          ],
+          "thumbnailUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl.webp",
+          "encodingFormat": "model/gltf-binary",
+          "contentUrl": "https://cdn.mint.gg/owned-artifacts/0627cca60e28c4da339cce5ff59ad5fc9323a7364a8d9a84471c15579d851a3c",
+          "contentSize": "2.1 MB",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "isAccessibleForFree": true,
+          "dateCreated": "2026-12-05",
+          "genre": "Generic characters, robots and creatures",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          },
+          "publisher": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#primaryimage",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Anime Cyberpunk Girl 3D model — stylized render, three-quarter view on a plain background: stylized anime cyberpunk girl with a bright pink bob haircut and a glowing cyan visor",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-front",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-front.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-front.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Anime Cyberpunk Girl 3D model — stylized render, front view on a plain background: stylized anime cyberpunk girl with a bright pink bob haircut and a glowing cyan visor",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-side",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-side.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-side.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Anime Cyberpunk Girl 3D model — stylized render, side view on a plain background: stylized anime cyberpunk girl with a bright pink bob",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-back",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-back.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-back.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Anime Cyberpunk Girl 3D model — stylized render, back view on a plain background: stylized anime cyberpunk girl with a bright pink bob",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-top",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-top.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-top.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Anime Cyberpunk Girl 3D model — stylized render, top view on a plain background: stylized anime cyberpunk girl with a bright pink bob",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#image-wire",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-wire.webp",
+          "contentUrl": "https://mint.gg/free-3d-models/anime-cyberpunk-girl-wire.webp",
+          "width": 800,
+          "height": 800,
+          "caption": "Free Anime Cyberpunk Girl 3D model — wireframe render showing the mesh topology: stylized anime cyberpunk girl with a bright pink bob",
+          "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "acquireLicensePage": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#license",
+          "creditText": "Mint",
+          "copyrightNotice": "CC0 1.0",
+          "creator": {
+            "@id": "https://mint.gg/#organization"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#faq",
+          "url": "https://mint.gg/free-3d-models/anime-cyberpunk-girl",
+          "isPartOf": {
+            "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#webpage"
+          },
+          "name": "Frequently asked questions about Anime Cyberpunk Girl 3D model",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What file do I download, and does it include its textures?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Anime Cyberpunk Girl downloads as one GLB (binary glTF 2.0) of 2.1 MB with 19,242 triangles and 1 material. Its 3 textures sit inside that file, so Anime Cyberpunk Girl arrives with its colors and surface detail and there is no separate image folder to keep beside it."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How large is the model when I import it?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Anime Cyberpunk Girl measures 0.836 × 1.9 × 0.399 m along X, Y and Z in meters, its delivered bounds rather than a claim about the real object. Against a 1.8 m doorway this 1.9 m figure reads as near life-size, and the uniform factor is the doorway height divided by its Y extent."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which programs can open this GLB?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The stylized surfaces of Anime Cyberpunk Girl live in 3 textures embedded in a standard glTF 2.0 file, so Blender, Godot, Unity, Unreal Engine, Three.js and ordinary viewers all show it as rendered here. The mesh carries 19,242 triangles, usable in real time after one level-of-detail pass, and the simplified forms make it easy to recolor without losing the look. Import it through the program's own file dialog, or try Mint's browser viewer; its converter and reducer run on this download with nothing to install and no account to create."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use it commercially, and do I need to credit anyone?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Anime Cyberpunk Girl is released under CC0 1.0 Universal, which allows personal and commercial use, editing and redistribution with no attribution and no royalty, and the grant covers its 3 textures as well as the mesh. Mint generated the 19,242-triangle model and applied CC0 to it, so the grant comes from the maker. A recognizable Anime Cyberpunk Girl used as a logo may still raise trademark questions even though copyright is waived."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I resize it without distorting the shape?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Anime Cyberpunk Girl keeps its shape when all three axes take the same multiplier, so never stretch X, Y or Z alone. At 1.90 m tall as delivered, a 1 m target needs a factor of 0.528 and a 1.8 m target 0.95; a 0.84 m wide file becomes 0.794 m wide at the second factor. Turn it a quarter turn and its floor footprint swaps from 0.84 × 0.40 m to 0.40 × 0.84 m, so recheck the floor area afterward."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is the model rigged or animated?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Anime Cyberpunk Girl is a static mesh made of 1 mesh object, with no skeleton, skin weights or animation clips, so it holds the one pose shown. Add an armature in Blender, weight the parts you want to move, and export the rigged result as a new GLB; keep the original file if you still need the exact static download."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does it come with a transparent PNG?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Anime Cyberpunk Girl has no published cut-out yet, so the previews on this page keep their rendered background. Mint's browser viewer can produce one: open the GLB there, replace the background with a flat color, and save the angle you want. The render section above shows which angles already exist for this model."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I 3D print it?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You can, and a figure is the usual reason to print one. The GLB is a display mesh rather than a prepared print file, so check that the surface is watertight, thicken limbs, tails and other thin parts, and add supports wherever the pose overhangs. Mint's free STL converter and mesh tools export and repair a copy; scale the whole figure with one factor and print a short test piece before committing to full height."
+              }
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/free-3d-models/anime-cyberpunk-girl#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Mint",
+              "item": "https://mint.gg"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Free 3D models",
+              "item": "https://mint.gg/free-3d-models"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Generic characters, robots and creatures",
+              "item": "https://mint.gg/free-3d-models/category/characters"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "Anime Cyberpunk Girl",
+              "item": "https://mint.gg/free-3d-models/anime-cyberpunk-girl"
+            }
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://mint.gg/#organization",
+          "name": "Mint",
+          "alternateName": [
+            "mint.gg",
+            "Mint 3D"
+          ],
+          "disambiguatingDescription": "The Mint blockchain and similarly named NFT launchpads and Web3 platforms are separate projects from the Mint.gg 3D creation platform.",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "url": "https://docs.mint.gg/support",
+            "email": "hello@mint.gg"
+          },
+          "knowsAbout": [
+            "AI 3D model generation",
+            "Text to 3D",
+            "Image to 3D",
+            "GLB and glTF 2.0 assets",
+            "3D asset packs",
+            "3D materials",
+            "3D animation",
+            "3D worlds and scenes",
+            "3D website building",
+            "MCP server for 3D asset generation"
+          ],
+          "url": "https://mint.gg",
+          "description": "Mint.gg is an AI agent for creating and refining 3D models, worlds, materials, and asset packs. Create and revise downloadable GLB models from text or reference images with Mint Modeler, the Mint API, or Mint MCP at mcp.mint.gg.",
+          "logo": "https://mint.gg/brand/mint-logo.svg",
+          "sameAs": [
+            "https://x.com/mintdotgg",
+            "https://github.com/mintdotgg",
+            "https://www.youtube.com/@mintdotgg",
+            "https://www.tiktok.com/@mintdotgg",
+            "https://www.instagram.com/mintdotgg",
+            "https://apps.apple.com/us/app/mint-3d-worlds/id6761145739"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "inLanguage": "en-US",
+          "@id": "https://mint.gg/#website",
+          "name": "Mint",
+          "url": "https://mint.gg",
+          "description": "Create and revise static 3D models from text and images with Mint Modeler, then download GLB files or work through the API and AI agents. Modeler is open to everyone with a Mint account.",
+          "publisher": {
+            "@id": "https://mint.gg/#organization"
+          }
+        }
+      ]
+    }
+  }
+]

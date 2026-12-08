@@ -58,6 +58,7 @@ export class InterfaceLevels {
     });
     this.initialized=true;this.writeMatrices();
   }
+  isAnimating(){return this.progress.some((value,i)=>value!==(this.levels[Math.floor(i/3)]>i%3?1:0));}
   update(dt:number,reduced:boolean){
     let changed=false;
     for(let ti=0;ti<15;ti++)for(let tier=0;tier<3;tier++){
