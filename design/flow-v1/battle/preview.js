@@ -221,7 +221,10 @@
       }
       var faceKey = id + '-' + activeSide;
       if (button.dataset.faceKey !== faceKey) {
-        button.innerHTML = cardFace(card, activeSide === 1); button.dataset.faceKey = faceKey; watchAssets(button);
+        button.innerHTML = cardFace(card, activeSide === 1);
+        var readout = button.querySelector('.card-readout');
+        readout.dataset.spec = card.rank ? card.rank + '级' : TYPE_NAMES[card.type];
+        button.dataset.faceKey = faceKey; watchAssets(button);
       }
       button.dataset.handIndex = String(index);
       button.classList.toggle('is-selected', selected === index);
@@ -338,6 +341,7 @@
   /* 脚锚点和立绘共用一个变换容器。先按contain的真实内容区放锚，再读变换后的点；
      镜像/起势旋转后仍以两脚最低的实际点贴地，不用旋转后整图bbox猜鞋底。 */
   function positionFightersOnGround() {
+    if (getComputedStyle(document.getElementById('game')).getPropertyValue('--phone-layout').trim()) return;
     var arena = document.querySelector('.arena'), arenaRect = arena.getBoundingClientRect();
     var arenaStyle = getComputedStyle(arena);
     var compactRow = parseFloat(arenaStyle.getPropertyValue('--ground-row-height')) || 0;

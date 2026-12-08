@@ -1,0 +1,133 @@
+/* 手机对局以当前可见视口为边界。棋盘与手牌分别占据稳定的操作区域。 */
+.is-live .game {
+  --phone-layout:1;
+  --lane-score-width:20px; --lane-gap:3px; --board-row-gap:4px; --score-offset:13px;
+  display:grid; height:100vh; height:100dvh; min-height:0;
+  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+  grid-template-rows:38px minmax(0,1fr) auto;
+  column-gap:10px; padding:0 8px 2px; align-content:stretch;
+}
+.is-live .scene-background { height:100%; opacity:.65; mask-image:none }
+.is-live .topbar { grid-area:1/1/2/-1; display:flex; justify-content:flex-end; border-bottom:1px solid #bdd0bc35 }
+.is-live .top-actions { display:flex; gap:10px; justify-content:flex-end }
+.is-live .topbar .quiet-button { min-height:34px; padding:3px 2px; font-size:12px }
+.is-live :is(.match-title,#side-toggle,.opponent-hand,.arena-ground,.ground-projections,.contact-shadows,.fighter-light,.public-rig,.bus-hud,.turn-indicator) { display:none }
+.is-live .arena {
+  position:static; grid-area:2/1; display:grid;
+  grid-template: minmax(0,1fr) 40px / minmax(0,1fr);
+  min-height:0; margin:0; padding:0;
+}
+.is-live .fighter {
+  position:absolute; z-index:11; display:block; width:76px; height:36px; top:1px; bottom:auto;
+  border-bottom:2px solid var(--warm); overflow:hidden;
+}
+.is-live .fighter-left { left:8px }
+.is-live .fighter-right { left:92px; right:auto; border-color:var(--cool) }
+.is-live .fighter .fighter-visual { left:0; top:0; height:100%; width:37px; overflow:hidden; transform:scaleX(var(--facing,1)) }
+.is-live .fighter-art { object-fit:cover; object-position:center top; width:100%; height:360%; top:0 }
+.is-live .fighter .fighter-name { inset:auto 0 6px 36px; justify-content:center; transform:none !important }
+.is-live .fighter-name span { font-size:15px; letter-spacing:0 }
+.is-live .fighter-name b { display:none }
+.is-live .battle-center {
+  grid-area:1/1; align-self:stretch; width:100%; max-width:none; min-height:0;
+  container-type:size; display:grid; align-items:center;
+}
+.is-live .board-frame { width:100%; justify-self:center }
+.is-live .board-plane { transform:none }
+.is-live .slot { aspect-ratio:auto; height:min(calc((100cqh - 26px)/3),23cqw) }
+.is-live .field-card { top:1px; width:auto; height:93%; max-width:96% }
+.is-live .lane-score { font-size:20px }
+.is-live .placement-ghost { --ghost-lift:4px }
+.is-live .placement-ghost > .card-face { width:auto; max-width:100%; aspect-ratio:5/7; margin:auto }
+.is-live .board-underbar {
+  position:absolute; bottom:-39px; right:0; height:38px; padding:0; gap:0; align-items:center;
+}
+.is-live .windup-button { min-height:36px; margin:0; padding:4px 8px; font-size:13px }
+.is-live .fighter-skills { grid-area:2/1; align-self:center; width:calc(100% - 65px); margin:0; left:auto; right:auto; position:relative }
+.is-live .fighter-skills-owner,.is-live .fighter-skill-state,.is-live .fighter-skill-kind,.is-live .fighter-skill-top svg { display:none }
+.is-live .fighter-skills-buttons { gap:5px }
+.is-live .fighter-skills .fighter-skill { display:flex; align-items:center; justify-content:center; gap:4px; padding:2px; min-height:36px }
+.is-live .fighter-skill-top { order:2 }
+.is-live .fighter-skill-name { font-size:13px; letter-spacing:0 }
+.is-live .fighter-skill-count { font-size:11px }
+.is-live .hand-dock {
+  grid-area:2/2; display:grid; grid-template-rows:auto minmax(0,1fr);
+  align-items:stretch; justify-content:stretch; min-height:0; padding:3px 0;
+  background:linear-gradient(125deg,#192723ef,#101a1aed); border-left:1px solid #8da78d66;
+}
+.is-live .phone-hand-heading { display:flex; align-items:baseline; justify-content:space-between; margin:0 12px; padding:4px 0; border-bottom:1px solid #a2b59b44 }
+.phone-hand-heading strong { font-size:15px; color:#efe8ca }
+.is-live .hand {
+  grid-row:2; min-height:0; height:100%; display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(5,minmax(0,1fr)); align-content:stretch; align-items:stretch; gap:3px; padding:3px 6px;
+  overflow:visible;
+}
+.is-live .hand .hand-card {
+  min-width:0; min-height:0; width:100%; height:100%; aspect-ratio:auto; transform:none;
+  border:1px solid #70877b82; border-radius:3px; background:linear-gradient(145deg,#283c37,#121e1c);
+}
+.is-live .hand-card:is(.is-selected,.is-swap-mark) { border:2px solid #f3c777; background:#3d3728 }
+.is-live .hand-card .card-face {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; height:100%; width:100%;
+  container-type:size; padding:1px 4px; gap:5px; filter:none;
+}
+.is-live .hand-card :is(.device-enclosure,.card-model,.card-interfaces) { display:none }
+.is-live .hand-card .card-art { position:relative; inset:auto; width:min(100cqh,58px); height:auto; justify-self:center }
+.is-live .hand-card .card-readout {
+  position:static; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 5px;
+  width:100%; height:auto; container-type:normal;
+}
+.is-live .hand-card .card-name {
+  flex:1 1 auto; font:600 15px/1.25 "Microsoft YaHei",sans-serif; color:#fff1db; white-space:normal;
+}
+.is-live .hand-card .card-readout::after { content:attr(data-spec); color:#b5c7bd; font:12px/1.35 sans-serif }
+.is-live .hand-card .card-value { order:1; font:600 13px/1.35 sans-serif; color:#f1d8a1 }
+.is-live .hand-card .power-number::before { content:'威力 ' }
+.is-live .hand-inspection-info {
+  grid-area:1/1; position:relative; inset:auto !important; width:100%; max-width:none; min-height:32px;
+  max-height:68px; padding:4px 36px 4px 8px; align-items:stretch;
+}
+.is-live .hand-dock:has(.hand-inspection-info:not([hidden])) .phone-hand-heading { display:none }
+.is-live .inspection-copy { white-space:normal; overflow:auto }
+.is-live :is(.inspector-effect,.inspector-status) { font-size:14px; line-height:1.4; white-space:normal }
+.is-live .flyline-options { flex-wrap:wrap; padding:0; gap:4px }
+.is-live .flyline-options button { min-height:28px }
+.is-live .inspector-close { top:0; right:0; height:32px; width:32px }
+.is-live .page-footer {
+  grid-area:3/1/4/-1; display:flex; align-items:center; flex-wrap:nowrap; gap:6px;
+  min-height:36px; padding:2px 0; margin:0; font-size:13px;
+}
+.is-live .live-turn { max-width:none; flex:1; line-height:1.35; font-size:13px }
+.is-live .live-counts { white-space:nowrap }
+.is-live .live-actions { flex:none; gap:4px; margin:0 }
+.is-live .live-actions button { padding:3px 8px; min-height:34px; font-size:13px }
+.is-projector .hand-dock { display:none }
+.is-projector .arena { grid-column:1/-1 }
+@media (orientation:portrait) {
+  .is-live .game { grid-template:40px minmax(0,1fr) clamp(192px,38vh,292px) auto / minmax(0,1fr) }
+  .is-live .hand-dock { grid-area:3/1; border:1px solid #8da78d66 }
+  .is-live .page-footer { grid-area:4/1 }
+  .is-live .hand { grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap:5px; padding:4px }
+  .is-live .hand-card .card-face { grid-template:minmax(0,1fr) auto / minmax(0,1fr); gap:2px; padding:3px }
+  .is-live .hand-card .card-art { width:min(calc(100cqh - 39px),100cqw,82px); align-self:center }
+  .is-live .hand-card .card-name { flex-basis:100%; text-align:center }
+  .is-live .hand-card .card-readout { justify-content:center }
+  .is-live .hand-inspection-info { max-height:76px }
+  .is-live .top-actions { gap:5px }
+  .is-live #samples-open { display:none }
+  .is-live .live-counts { display:none }
+  .is-projector .arena { grid-row:2/4 }
+}
+
+@media (orientation:landscape) {
+  .is-live .arena { grid-row:2/4 }
+  .is-live .page-footer { grid-column:2; min-height:35px; padding:2px 4px }
+  .is-live .live-counts { display:none }
+  .is-live .hand-inspection-info { max-height:72px }
+  .is-live.is-embedded .top-actions { margin-right:166px }
+}
+
+.is-live:not(.is-embedded) {
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.is-live:not(.is-embedded) .game { height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }

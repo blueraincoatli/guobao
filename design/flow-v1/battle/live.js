@@ -6,6 +6,15 @@
   var match=null,client=null,config=null,current=null,localSeat=0,concealed=true,pending=false,swap=[],epoch=0,timer=0,finishedId='',motionKey='',statusText='';
   var isRoom=!!params.get('room'),role=params.get('role')==='host'?'host':'player',embedded=window.parent!==window&&params.get('embedded')==='1';
   document.body.classList.add('is-live');
+  document.body.classList.toggle('is-embedded',embedded);
+  if(!embedded){
+    var fullButton=document.getElementById('direct-fullscreen');
+    GuobaoDisplay.bindButton(fullButton);
+  }
+  // 刷新或扫码直达牌局时，第一下点牌也是一次有效的全屏手势。
+  document.addEventListener('click',function(event){
+    if(event.isTrusted&&!event.target.closest('a,#direct-fullscreen'))GuobaoDisplay.enterPhone();
+  },{capture:true,once:true});
   if(isRoom)document.body.classList.add(role==='host'?'is-projector':'is-controller');
   var footer=document.querySelector('.page-footer'),cover=document.createElement('div'),result=document.createElement('section');
   cover.className='live-cover';cover.hidden=true;document.querySelector('.hand-dock').appendChild(cover);

@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script src="../game/mobile-display.js" defer></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="color-scheme" content="dark">
   <title>义体过保 · 地下拳赛</title>
   <link rel="stylesheet" href="style.css">
@@ -17,6 +20,7 @@
   <link rel="stylesheet" href="inspection.css">
   <link rel="stylesheet" href="character-feedback.css">
   <link rel="stylesheet" href="skill-controls.css">
+  <link rel="stylesheet" href="phone.css" media="(pointer:coarse) and (max-width:600px), (pointer:coarse) and (orientation:landscape) and (max-height:540px)">
   <script src="../data.js" defer></script>
   <script src="../card-ui.js" defer></script>
   <script src="../card-copy.js" defer></script>
@@ -40,6 +44,7 @@
       <h1 class="wordmark">义体过保<span class="wordmark-cut" aria-hidden="true"></span></h1>
       <div class="match-title"><i aria-hidden="true"></i><span>地下拳赛</span><i aria-hidden="true"></i></div>
       <nav class="top-actions" aria-label="样稿操作">
+        <button class="quiet-button" id="direct-fullscreen" type="button" hidden>全屏</button>
         <a class="quiet-button battle-help-link" href="../help.html#battle" target="_blank">帮助</a>
         <button class="quiet-button" id="background-toggle" type="button" data-background="alley" aria-pressed="false" aria-label="背景：后巷。切换至工业光场" title="当前：后巷；切换为工业光场">背景</button>
         <button class="quiet-button" id="samples-open" type="button">方向对照</button>
@@ -101,6 +106,7 @@
       <div class="selection-bar" id="selection-bar" aria-live="polite">
         <span class="idle-prompt" aria-hidden="true"></span>
       </div>
+      <div class="phone-hand-heading"><strong>手牌</strong></div>
       <div class="hand" id="hand"></div>
     </section>
 

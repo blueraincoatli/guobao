@@ -28,3 +28,4 @@
   .is-controller .top-actions{justify-self:stretch;justify-content:space-between}.is-controller .page-footer{min-height:68px}
 }
 @media(prefers-reduced-motion:reduce){.live-landed .field-card{animation:none}}
+.phone-hand-heading { display:none }

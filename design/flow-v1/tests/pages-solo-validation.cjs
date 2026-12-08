@@ -12,6 +12,26 @@ const server=http.createServer((req,res)=>{
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()) {res.writeHead(404);res.end('Not found');return;}
   res.setHeader('Content-Type',mime[path.extname(file)]||'text/plain; charset=utf-8');res.end(fs.readFileSync(file));
 });
+// 同时检查内外两层视口，防止 iframe 或手牌容器重新引入滚动。
+async function checkPhoneBattle(page, frame) {
+  assert(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));
+  const result=await frame.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect();
+    const visible=r=>r.width>0 && r.height>0 && r.left>=-1 && r.top>=-1 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1;
+    const hand=document.getElementById('hand');
+    const cards=Array.from(hand.children,n=>n.getBoundingClientRect());
+    return {
+      visible:[...cards,box('#board'),box('.page-footer')].every(visible),
+      scrolling:hand.scrollWidth>hand.clientWidth+1 || document.documentElement.scrollHeight>innerHeight+1,
+      count:cards.length,
+      rows:new Set(cards.map(r=>Math.round(r.top))).size,
+      portrait:innerHeight>innerWidth
+    };
+  });
+  assert(result.visible && !result.scrolling,JSON.stringify(result));
+  assert.equal(result.count,5);
+  if(result.portrait)assert.equal(result.rows,2);
+}
 (async()=>{
   for(const file of manifest.files){assert.equal(sha(fs.readFileSync(path.join(root,file.path))),file.sha256,file.path);assert(file.bytes<25*1024*1024);}
   assert(manifest.files.every(f=>!/(three-lab|server\.cjs|room\.html|\.env|node_modules)/.test(f.path)));
@@ -33,10 +53,12 @@ const server=http.createServer((req,res)=>{
       await page.locator('[data-eh-mode="ai"]').tap();await page.locator('[data-action="start"]:visible').first().tap();
       await page.waitForFunction(()=>document.querySelector('iframe')?.contentWindow?.GuobaoLive?.getView()?.phase==='swap');
       let frame=page.frames().find(f=>f.url().includes('/battle/index.html'));
+      if(name.startsWith('iphone'))await checkPhoneBattle(page,frame);
       await frame.locator('[data-live-action="ready"]').tap();
       await frame.waitForFunction(()=>GuobaoLive.getView().phase==='playing'&&GuobaoLive.getView().turn===0);
       const move=await frame.evaluate(()=>{const v=GuobaoLive.getView();for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(GuobaoEngine.legal(v,0,v.hand[hi],ti))return {hi,ti};});
       assert(move);await frame.locator('[data-hand-index="'+move.hi+'"]').tap();
+      if(name.startsWith('iphone'))await checkPhoneBattle(page,frame);
       if(await frame.evaluate(()=>BattlePreview.getState().pickedTile)!==move.ti)await frame.locator('[data-ti="'+move.ti+'"]').tap();
       await frame.locator('.placement-ghost > .card-face').tap();
       await frame.waitForFunction(()=>{const v=GuobaoLive.getView();return v.phase==='playing'&&v.turn===0&&v.board.some(t=>t.card?.owner===1);},null,{timeout:30000});

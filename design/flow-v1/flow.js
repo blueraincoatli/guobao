@@ -56,14 +56,14 @@
   function confirmSetup(){
     var report=validateCards(state.cards);if(!report.valid)return Promise.reject(Error(report.errors.join('；')));
     rememberSeat();
-    if(state.mode==='room')return configureRoom();
+    if(state.mode==='room'){GuobaoDisplay.enterPhone();return configureRoom();}
     if(state.mode==='pvp'&&state.setupSeat===0){selectSeat(1);return Promise.resolve('next');}
     if(state.campaign){var have=window.GuobaoCampaign.owned(window.GuobaoProfile.campaign());if(state.cards.some(function(id){return have.indexOf(id)<0;}))return Promise.reject(Error('收藏征战只能使用已解锁的卡牌'));try{window.GuobaoProfile.updateCampaign(function(c){c.slots[c.slot].cards=state.cards.slice();});}catch(e){return Promise.reject(e);}}
     var first=validateCards(state.campaign?state.cards:state.lineups[0].cards),second=state.mode==='ai'?{valid:true}:validateCards(state.lineups[1].cards);
     if(!first.valid||!second.valid){selectSeat(first.valid?1:0);return Promise.reject(Error('请先完成双方的15张牌组'));}
     state.liveConfig=buildConfig();state.result=null;go('battle');return Promise.resolve('battle');
   }
-  function go(next){if(['enter','home','setup','battle','result','challenge','collection','practice'].indexOf(next)<0)return;if(location.hash==='#'+next)render();else location.hash=next;}
+  function go(next){if(next==='battle')GuobaoDisplay.enterPhone();if(['enter','home','setup','battle','result','challenge','collection','practice'].indexOf(next)<0)return;if(location.hash==='#'+next)render();else location.hash=next;}
   function roomPlaying(){return !!room&&['swap','playing','animating'].indexOf(state.roomPhase)>=0;}
   function updateRoomControls(){
     var active=roomPlaying(),link=document.querySelector('[data-step="setup"]'),back=document.getElementById('battle-back');
@@ -108,6 +108,7 @@
       history.replaceState(null,'','#battle');route='battle';
       if(document.querySelector('.battle-route iframe')){updateRoomControls();return;}
     }
+    if(previous==='battle'&&route!=='battle')GuobaoDisplay.leaveBattle();
     if(pendingRoom&&route!=='setup'&&route!=='battle'){roomGeneration++;if(pendingRoomClient)pendingRoomClient.close();pendingRoomClient=null;pendingRoom=null;}
     var screen=document.getElementById('screen');document.body.dataset.route=route;
     document.querySelectorAll('[data-step]').forEach(function(a){if(a.dataset.step===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -128,9 +129,9 @@
         if(invalid>=0){state.setupSeat=invalid;update(clone(state.lineups[invalid]));history.replaceState(null,'','#setup');render();return;}
         state.liveConfig=config;state.activeMatchId='';state.result=null;saveResult();
       }
-      screen.innerHTML='<section class="battle-route" aria-label="真实牌局"><iframe title="义体过保 · 对局" src="'+src+'"></iframe><div class="battle-bridge"><button class="btn back-setup" type="button" id="battle-back">返回配置</button><button class="btn text" type="button" id="battle-fullscreen">全屏棋盘</button></div></section>';
+      screen.innerHTML='<section class="battle-route" aria-label="真实牌局"><iframe allowfullscreen title="义体过保 · 对局" src="'+src+'"></iframe><div class="battle-bridge"><button class="btn back-setup" type="button" id="battle-back">返回配置</button><button class="btn text" type="button" id="battle-fullscreen">全屏棋盘</button></div></section>';
       document.getElementById('battle-back').textContent=state.practice?'返回练习':'返回配置';document.getElementById('battle-back').onclick=function(){go(state.practice?'practice':'setup');};
-      document.getElementById('battle-fullscreen').onclick=function(){var frame=screen.querySelector('iframe');if(frame.requestFullscreen)frame.requestFullscreen();};
+      GuobaoDisplay.bindButton(document.getElementById('battle-fullscreen'));
       updateRoomControls();
     }else if(window.FlowPages[route])window.FlowPages[route](screen);else screen.innerHTML='<div class="screen-inner"><h1 class="page-title">义体过保</h1><p>页面正在载入。</p></div>';
     document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算',challenge:'街区征战',collection:'收藏与兑换',practice:'先打一手'}[route]);
