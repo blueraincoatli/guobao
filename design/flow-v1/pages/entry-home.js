@@ -138,7 +138,10 @@
     const actions = root.querySelector('.eh-main-actions');
     const first = document.createElement('button');
     first.className = 'btn first-lesson'; first.type = 'button';
-    first.textContent = '先打一手'; first.onclick = () => Flow.startPractice('wiring');
+    const completed=window.GuobaoProfile.masteredLessons();
+    const nextLesson=['wiring','counter','recycle'].find(id=>!completed.includes(id));
+    first.textContent=completed.length?(nextLesson?'继续练习':'重温练习'):'先打一手';
+    first.onclick=()=>nextLesson?Flow.startPractice(nextLesson):Flow.go('practice');
     const solo=actions.querySelector('[data-eh-mode="ai"]');
     if(solo)actions.prepend(solo);
     actions.prepend(first);

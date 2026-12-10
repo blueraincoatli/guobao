@@ -14,6 +14,7 @@
     "depth": 1.56,
     "metalColors": [
       "242628",
+      "8b9297",
       "2e3032",
       "2e3032",
       "2e3032",
@@ -29,15 +30,15 @@
       "2e3032",
       "2e3032",
       "2e3032",
-      "404244",
-      "404244",
-      "404244",
+      "7b8389",
+      "7b8389",
+      "7b8389",
       "414345",
       "242628",
-      "343638",
-      "555759",
+      "767b80",
+      "7c8185",
       "424446",
-      "555759"
+      "969b9e"
     ],
     "microTextures": 2,
     "serviceModules": {
@@ -77,12 +78,12 @@
     }
   },
   "diagnostics": {
-    "frame": 91,
-    "averageMs": 99.1505617977528,
-    "calls": 443,
-    "triangles": 1016757,
-    "geometries": 84,
-    "textures": 26,
+    "frame": 28,
+    "averageMs": 563.8653846153846,
+    "calls": 522,
+    "triangles": 1045235,
+    "geometries": 110,
+    "textures": 28,
     "activeParticles": 0,
     "activeEffects": 0,
     "particleCapacity": 640,

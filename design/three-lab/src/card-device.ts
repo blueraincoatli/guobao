@@ -200,7 +200,7 @@ export class CardDeviceFactory {
       c.lineWidth=1;c.strokeStyle=enemy?'#b8eaff38':'#ffe2b038';c.setLineDash([5,5]);c.strokeRect(x+1,y+1,78,78);c.setLineDash([]);
       if(extend||effect){c.fillStyle=extend&&effect?'#79c95b66':extend?'#e8ad4055':'#69d7e866';c.fillRect(x+1,y+1,78,78);c.strokeStyle=extend&&effect?'#b8ff92':extend?'#ffce77':'#93edf0';c.lineWidth=3;c.strokeRect(x+2,y+2,76,76);
         c.save();c.beginPath();c.rect(x+2,y+2,76,76);c.clip();c.lineWidth=1.5;c.strokeStyle=extend&&!effect?'#ffe4a36b':'#e5ffef9c';
-        if(extend&&!effect){for(let i=-80;i<160;i+=14){c.beginPath();c.moveTo(x+i,y+80);c.lineTo(x+i+80,y);c.stroke();}}else{for(let a=8;a<80;a+=12)for(let b=8;b<80;b+=12){c.fillStyle='#ddfff6a0';c.fillRect(x+a,y+b,2,2);}}c.restore();
+        if(extend){for(let i=-80;i<160;i+=14){c.beginPath();c.moveTo(x+i,y+80);c.lineTo(x+i+80,y);c.stroke();}}if(effect){for(let a=8;a<80;a+=12)for(let b=8;b<80;b+=12){c.fillStyle='#ddfff6a0';c.fillRect(x+a,y+b,2,2);}}c.restore();
       }
       if(row===2&&col===2){c.strokeStyle='#fff2cc';c.lineWidth=3;for(const [a,b,s,t]of[[0,0,1,1],[80,0,-1,1],[80,80,-1,-1],[0,80,1,-1]]){c.beginPath();c.moveTo(x+a+s*26,y+b+t*3);c.lineTo(x+a+s*3,y+b+t*3);c.lineTo(x+a+s*3,y+b+t*26);c.stroke();}}
     }return canvas;

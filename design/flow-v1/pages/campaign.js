@@ -10,15 +10,50 @@
     root.querySelectorAll('[data-challenge],[data-borrow]').forEach(function(b){b.onclick=function(){Flow.startChallenge(Number(b.dataset.challenge||b.dataset.borrow),b.hasAttribute('data-borrow'));};});
   };
   FlowPages.collection=function(root){
-    var notice='', filter='all';
-    function render(){var c=P.campaign(),have=C.owned(c),dust=C.balance(c),canPack=dust>=160&&have.length<Flow.data.cards.length;shell(root,'收藏与星尘','<p class="campaign-balance">星尘 '+C.balance(c)+' · 已解锁 '+have.length+'/'+Flow.data.cards.length+'</p><div class="campaign-tools"><button class="btn '+(canPack?'primary':'')+'" data-pack '+(canPack?'':'disabled')+'>'+(have.length===Flow.data.cards.length?'已集齐':dust<160?'开包 · 还差 '+(160-dust)+' 星尘':'开包 · 160星尘')+'</button><button class="btn '+(canPack?'':'primary')+'" data-challenges>去街区征战</button></div><p class="campaign-notice" role="status">'+esc(notice||'解锁一种卡后可按同名上限组牌，无需重复收集。卡包只出未拥有的牌。')+'</p><label>筛选 <select data-filter><option value="all">全部</option><option value="owned">已拥有</option><option value="missing">未拥有</option><option value="available">可兑换</option></select></label><div class="campaign-grid collection-grid">'+Flow.data.cards.filter(function(card){var own=have.includes(card.id);return filter==='all'||(filter==='owned'?own:!own&&(filter!=='available'||C.price(card)<=dust));}).map(function(card){var own=have.indexOf(card.id)>=0;return '<article class="campaign-card'+(own?'':' locked')+'">'+(Flow.threeSetup?'<img loading="lazy" decoding="async" width="360" height="504" src="three-lab/assets/setup-cards/'+encodeURIComponent(card.id)+'.webp" alt="">':'')+'<h2>'+esc(card.name)+'</h2><p>'+esc(({unit:'配件',spell:'协议',replace:'换装',summon:'禁装'})[card.type])+' · 接口 '+card.rank+' · 威力 '+card.power+'</p><p>'+esc(CardCopy.text(card))+'</p><a href="help.html#card-'+card.id+'" target="_blank">查看范围与完整规则</a><button class="btn" data-buy="'+card.id+'" '+(own||C.price(card)>dust?'disabled':'')+'>'+(own?'已解锁':'兑换 · '+C.price(card)+'星尘')+'</button></article>';}).join('')+'</div>');const select=root.querySelector('[data-filter]');select.value=filter;select.onchange=()=>{filter=select.value;render();root.querySelector('[data-filter]').focus();};
-    if(!root.querySelector('.collection-grid').children.length)root.querySelector('.collection-grid').textContent='当前没有符合条件的卡牌';
-    root.querySelector('[data-challenges]').onclick=function(){Flow.go('challenge');};root.querySelectorAll('[data-buy],[data-pack]').forEach(function(b){b.onclick=function(){try{var tx=P.updateCampaign(function(c){return C.purchase(c,Flow.data.cards,b.dataset.buy);});notice='获得 '+Flow.data.cards.find(function(x){return x.id===tx.cards[0];}).name+' · 消耗 '+(-tx.dust)+' 星尘';}catch(e){notice=e.message;}render();};});}
+    let notice='', filter='all', expanded=Flow.data.cards.find(card=>card.id===Flow.threeSetup?.rewardCard)?.id||'';
+    function cardTile(card,owned,dust){
+      const cost=C.price(card),id=esc(card.id);
+      const art=Flow.threeSetup?'<img loading="lazy" decoding="async" width="360" height="504" src="three-lab/assets/setup-cards/'+encodeURIComponent(card.id)+'.webp" alt="">':'';
+      const label=owned?'已解锁':dust>=cost?'兑换 · '+cost+' 星尘':'还差 '+(cost-dust)+' 星尘';
+      return '<article class="campaign-card'+(owned?'':' locked')+'"><details data-card="'+id+'" '+(expanded===card.id?'open':'')+'><summary>'+art+'<strong>'+esc(card.name)+'</strong></summary>'+
+        '<p>接口 '+card.rank+' · '+(card.type==='spell'?'协议':'威力 '+card.power)+'</p><p>'+esc(CardCopy.text(card))+'</p><a href="help.html#card-'+id+'" target="_blank">范围与完整规则</a>'+(owned?'<button class="btn" data-compare-owned="'+id+'">与当前牌组比较</button>':'')+'</details>'+
+        '<button class="btn" data-buy="'+id+'" '+(owned||dust<cost?'disabled':'')+'>'+label+'</button></article>';
+    }
+    function render(){
+      const c=P.campaign(),have=C.owned(c),dust=C.balance(c),complete=have.length===Flow.data.cards.length,canPack=dust>=160&&!complete;
+      const cards=Flow.data.cards.filter(card=>{
+        const owned=have.includes(card.id);
+        return filter==='all'||(filter==='owned'?owned:!owned&&(filter!=='available'||C.price(card)<=dust));
+      });
+      shell(root,'收藏与星尘','<p class="campaign-balance">星尘 '+dust+' · 已解锁 '+have.length+'/'+Flow.data.cards.length+'</p>'+
+        '<div class="campaign-tools"><button class="btn '+(canPack?'primary':'')+'" data-pack '+(canPack?'':'disabled')+'>'+(complete?'已集齐':dust<160?'开包 · 还差 '+(160-dust)+' 星尘':'开包 · 160 星尘')+'</button><button class="btn '+(canPack?'':'primary')+'" data-challenges>去街区征战</button></div>'+
+        '<p class="campaign-notice" role="status">'+esc(notice||'街区征战获得星尘，可指定兑换一张卡，也可开包获得一张未解锁的卡。')+'</p>'+
+        '<label>筛选 <select data-filter><option value="all">全部</option><option value="owned">已拥有</option><option value="missing">未拥有</option><option value="available">可兑换</option></select></label>'+
+        '<div class="campaign-grid collection-grid">'+(cards.map(card=>cardTile(card,have.includes(card.id),dust)).join('')||'当前没有符合条件的卡牌')+'</div>');
+      const select=root.querySelector('[data-filter]');
+      select.value=filter;
+      select.onchange=()=>{filter=select.value;expanded='';render();root.querySelector('[data-filter]').focus();};
+      root.querySelector('[data-challenges]').onclick=()=>Flow.go('challenge');
+      root.querySelectorAll('[data-compare-owned]').forEach(button=>button.onclick=()=>Flow.startChallenge(Flow.state.challengeIndex||0,false,button.dataset.compareOwned));
+      root.querySelectorAll('[data-card]').forEach(details=>details.ontoggle=()=>{
+        if(details.open)expanded=details.dataset.card;
+        else if(expanded===details.dataset.card)expanded='';
+      });
+      root.querySelectorAll('[data-buy],[data-pack]').forEach(button=>button.onclick=()=>{
+        try{
+          const tx=P.updateCampaign(c=>C.purchase(c,Flow.data.cards,button.dataset.buy));
+          expanded=tx.cards[0];
+          notice='获得 '+Flow.data.cards.find(card=>card.id===expanded).name+' · 使用 '+(-tx.dust)+' 星尘';
+        }catch(e){notice=e.message;}
+        render();
+        const acquired=root.querySelector('[data-card="'+expanded+'"] summary');
+        (acquired||root.querySelector('[data-filter]')).focus();
+      });
+    }
     render();
-    const reward=Flow.threeSetup?.rewardCard;
-    if(reward && Flow.data.cards.some(card=>card.id===reward)){
-      const card=root.querySelector('[data-buy="'+reward+'"]')?.closest('article');
-      if(card){card.classList.add('new-reward');card.tabIndex=-1;card.focus();card.scrollIntoView({block:'center'});}
+    if(expanded){
+      const reward=root.querySelector('[data-card][open]');
+      if(reward){reward.closest('article').classList.add('new-reward');reward.querySelector('summary').focus();reward.scrollIntoView({block:'center'});}
     }
   };
   window.CampaignSlots=function(root){

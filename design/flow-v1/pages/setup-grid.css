@@ -158,3 +158,9 @@
 .deck-builder .compare-cards .setup-card-preview{width:calc(100% - 16px);max-width:150px;margin:14px auto 16px}
 .deck-comparison footer{border-top:1px solid #526051;padding-top:10px}.deck-comparison footer button{flex:none}
 @media(max-width:600px){.deck-comparison{padding:10px}.compare-cards{gap:6px}.compare-cards article{padding:8px}.deck-comparison h3{font-size:14px}}
+
+.compare-values{width:100%;border-collapse:collapse;table-layout:fixed;color:#f3f2e7;font:15px/1.5 system-ui,sans-serif}
+.compare-values caption,.compare-values .same-value{color:#c2cabd}
+.compare-values caption{text-align:start;font-size:13px;padding-bottom:.3rem}
+.compare-values :is(th,td){text-align:start;vertical-align:top;padding:.45rem;border-bottom:1px solid #59665c;overflow-wrap:anywhere}
+.compare-values tr>:first-child{width:23%}

@@ -63,6 +63,11 @@ async function verifyProgression(browser, origin) {
     await editor.locator('[data-collection]').click();
     await editor.locator('.collection-grid').waitFor();
     assert.equal(await editor.locator('.collection-grid .campaign-card img').count(),Object.keys(engine.cards).length);
+    const firstDetails=editor.locator('.collection-grid details').first();
+    assert.equal(await firstDetails.getAttribute('open'),null);
+    await firstDetails.locator('summary').click();
+    assert(await firstDetails.locator('a').isVisible());
+    await firstDetails.locator('summary').click();
     assert(await editor.locator('[data-buy="'+campaign.rewards[0]+'"]').isDisabled());
     await editor.locator('[data-challenges]').click();
     await editor.locator('[data-borrow="3"]').click();
@@ -83,6 +88,7 @@ async function verifyProgression(browser, origin) {
     await page.goto(entry);
     await editor.locator('[data-eh-route="practice"]').click();
     for(const id of ['wiring','counter','recycle']){
+      assert.equal(await editor.locator('.campaign-card .primary').getAttribute('data-lesson'),id);
       await editor.locator('[data-lesson="'+id+'"]').click();
       await page.waitForFunction(()=>window.ThreeLab?.ready);
       const lesson=engine.create({practice:id}).view(0);
@@ -101,6 +107,8 @@ async function verifyProgression(browser, origin) {
       await page.evaluate(({hi,ti})=>{ThreeLab.select(hi);ThreeLab.pick(ti);ThreeLab.commit();},solved);
       await page.locator('#ending-edit:visible').click();
     }
+    await editor.locator('[data-lesson="recycle"]').waitFor();
+    assert.equal(await editor.getByRole('button',{name:'已掌握 · 重练'}).count(),3);
     assert.deepEqual(await ledger(),entries);
     await editor.locator('[data-practice-home]').click();
     await editor.locator('[data-record-book]').click();

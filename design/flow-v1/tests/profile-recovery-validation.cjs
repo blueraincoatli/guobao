@@ -23,3 +23,7 @@ values.set('guobao_three_lineup_1',JSON.stringify(draft));P.campaign();
 const portable=P.backup();values.clear();P.restore(portable);
 assert.deepEqual(JSON.parse(values.get('guobao_three_lineup_1')),draft);
 console.log('分支消费、重复恢复与纯 3D 备份验证通过');
+
+values.clear();assert(P.completeLesson('wiring'));assert(!P.completeLesson('unknown'));
+const practiceOnly=P.backup();values.clear();P.completeLesson('counter');P.restore(practiceOnly);P.restore(practiceOnly);
+assert.deepEqual(P.masteredLessons(),['wiring','counter']);

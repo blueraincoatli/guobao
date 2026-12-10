@@ -1,12 +1,12 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createServer}=require('../server.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createLabServer:createServer}=require('../../three-lab/tools/serve-lab.cjs');
 (async()=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),app=createServer({port:0}),address=await app.listen(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']}),page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[],checks=[];
  page.on('pageerror',error=>errors.push(String(error)));
  page.on('console',message=>{if(message.type()==='error'&&/shader|GL_INVALID|THREE\./i.test(message.text()))errors.push(message.text());});
  const settled=()=>page.waitForFunction(()=>ThreeLab.consoleAudit().faceTextureLoaded&&ThreeLab.consoleAudit().cardRects.length===(ThreeLab.getView().hand||[]).length);
  try{
-  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>ThreeLab.ready);await settled();
+  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready);await settled();
   const ports=await page.evaluate(()=>({model:ThreeLab.consoleAudit(),ranks:ThreeLab.getView().hand.map(id=>GuobaoEngine.cards[id].rank)}));
   assert(ports.ranks.includes(0));assert.equal(ports.model.servicePorts,ports.ranks.filter(rank=>rank===0).length);
   const initial=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
@@ -31,7 +31,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert(await page.locator('[data-hi="1"]').getAttribute('aria-pressed')==='true');
   checks.push('选牌宽高放大26%，模型与按钮共用实际边界');
   const stable=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
-  await page.locator('.lab-settings summary').click();await page.locator('#screen-tone').selectOption('amber');await page.locator('#screen-opacity').fill('60');await page.locator('#screen-opacity').dispatchEvent('input');await page.locator('.lab-settings summary').click();
+  await page.locator('.lab-settings summary').click();await page.locator('[aria-controls="settings-advanced"]').click();await page.locator('#screen-tone').selectOption('amber');await page.locator('#screen-opacity').fill('60');await page.locator('#screen-opacity').dispatchEvent('input');await page.locator('.lab-settings summary').click();
   await page.waitForFunction(()=>ThreeLab.consoleAudit().phosphor==='amber'&&ThreeLab.consoleAudit().screenOpacity===.6);assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),stable);await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-console-amber.png')});
   await page.locator('.lab-settings summary').click();await page.locator('#screen-tone').selectOption('green');await page.locator('#screen-opacity').fill('86');await page.locator('#screen-opacity').dispatchEvent('input');await page.locator('.lab-settings summary').click();await page.waitForFunction(()=>ThreeLab.consoleAudit().phosphor==='green');await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-console.png')});checks.push('墨绿/暖棕隔行屏与透明度切换不改规则状态');
   await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('low');await page.waitForFunction(()=>ThreeLab.consoleAudit().lowQuality);assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),stable);await page.locator('#quality').selectOption('auto');await page.locator('.lab-settings summary').click();

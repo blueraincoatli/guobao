@@ -28,6 +28,7 @@ async function verifyLoading(browser,origin){
     await page.locator('#retry-art').waitFor();
     await page.unrouteAll({behavior:'wait'});await page.locator('#retry-art').click();
     await page.locator('#retry-art').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>['guobao-card-fetch:c01','guobao-card-decode:c01','guobao-webgl-first-frame'].every(name=>performance.getEntriesByName(name,'measure').length>0));
     await page.locator('#lab-settings summary').click();
     await first.click();assert(await page.evaluate(()=>ThreeLab.pick(6)));
     await page.locator('#confirm').click();await page.locator('#ending').waitFor();

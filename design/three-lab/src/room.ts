@@ -82,7 +82,7 @@ export class RoomSession {
     byId('copy-invite').hidden = byId('invite-field').hidden = v.phase !== 'lobby' || this.player;
     if (v.phase === 'lobby') {
       const players = v.players || [];
-      const message = players.map((p,i) => (i ? '右席' : '左席') + (p.connected ? p.configured ? '已就绪' : '配置中' : '待加入')).join(' · ');
+      const message = players.map((p,i) => (i ? '右席' : '左席') + (p.connected ? ' '+p.name+' ' : '') + (p.connected ? p.configured ? '已就绪' : '配置中' : '待加入')).join(' · ');
       if (!this.player) this.show(message, v.canStart ? '开始对局' : undefined, () => this.restart());
       else if (!players[v.seat!]?.configured && !this.configuring) {
         this.configuring = true;

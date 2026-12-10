@@ -35,8 +35,21 @@ export async function prepareBattleAssets(art:Record<string,string>, refresh:()=
       if(!art[id] || images[id]!==placeholder || pending.has(id) || failed.has(id))continue;
       pending.add(id);
       const image=new Image();
+      image.decoding='async';
+      image.onload=async()=>{
+        const loaded=performance.now();
+        try{
+          await image.decode();
+          performance.measure('guobao-card-decode:'+id,{start:loaded,end:performance.now()});
+          const fetches=performance.getEntriesByName(image.src,'resource') as PerformanceResourceTiming[];
+          const timing=fetches[fetches.length-1];
+          if(timing)performance.measure('guobao-card-fetch:'+id,{start:timing.fetchStart,end:timing.responseEnd});
+          images[id]=image;
+        }catch{failed.add(id);}
+        finally{pending.delete(id);update();}
+      };
+      image.onerror=()=>{failed.add(id);pending.delete(id);update();};
       image.src=art[id];
-      image.decode().then(()=>{images[id]=image;},()=>{failed.add(id);}).finally(()=>{pending.delete(id);update();});
     }
   }
   retry.onclick=()=>{visible.forEach(id=>failed.delete(id));request(visible);};

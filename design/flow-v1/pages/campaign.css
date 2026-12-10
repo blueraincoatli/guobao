@@ -3,3 +3,8 @@
 @media(max-width:760px){.campaign-grid.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.collection-grid .campaign-card{padding:8px;min-width:0}.collection-grid .campaign-card img{max-height:120px}.collection-grid h2{font-size:16px}.collection-grid p,.collection-grid a{font:14px/1.5 system-ui,sans-serif}}
 
 .collection-grid .new-reward {outline:2px solid #d7b671;outline-offset:2px;}
+
+.collection-grid{align-items:start}.collection-grid summary{cursor:pointer;min-height:44px;padding:.5rem .25rem;color:#f5e8cb}
+.collection-grid summary strong{font:600 16px/1.5 system-ui,sans-serif}.collection-grid summary img{display:block}
+.collection-grid details[open] summary{border-bottom:1px solid #617067}.collection-grid :is(summary,button,a):focus-visible{outline:2px solid #fad59a;outline-offset:2px}
+.collection-grid button{min-height:44px}.collection-grid button:disabled{opacity:1;color:#bec4bd;background:#252e2d}

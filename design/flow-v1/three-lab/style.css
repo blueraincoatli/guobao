@@ -426,3 +426,18 @@ dialog.boot-cover {
 @media(min-width:761px) and (max-width:1400px) and (orientation:landscape){
   .lab-dock:has(.tactical-actions:not([hidden])) #hand {--tray-gap:12px;}
 }
+
+.lab-settings .settings-section{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:44px;color:#f4eed9}
+.settings-section::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.settings-section[aria-expanded=true]::after{transform:rotate(225deg)}
+.settings-section-body{padding:.2rem .55rem;border:1px solid #59655d}
+.lab-settings label:has(input[type=checkbox]){flex-direction:row-reverse}
+.lab-settings .settings-section-body[hidden]{display:none}
+.lab-settings label,.lab-status #status,.command-screen #card-effect{font:14px/1.5 system-ui,sans-serif}
+.command-screen #card-effect,.lab-status #status{color:#e6eee4}
+
+.public-projection .acting-seat{outline:2px solid currentColor}
+@media(min-width:1024px) and (orientation:landscape){
+  .public-projection #lab-phase{font:600 clamp(18px,1.8vw,32px)/1.2 system-ui,sans-serif;color:#fff2d8}
+  .public-projection .lane-number{font-weight:700}
+}

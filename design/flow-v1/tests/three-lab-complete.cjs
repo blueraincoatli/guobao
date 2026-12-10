@@ -68,6 +68,7 @@ async function playtest(browser, origin) {
     });
     assert.deepEqual(compared.map(image => image.id), [first, next]);
     assert(compared.every(image => image.width > 0 && Math.abs(image.height - image.width * 1.4) < 1));
+    assert.deepEqual(await editor.locator('.compare-values tbody th').allTextContents(),['接口需求','基础威力','布线','作用范围','功能']);
     await editor.locator('[data-compare-swap]').click();
     await local.reload();
     await editor.locator('.setup-page').waitFor();

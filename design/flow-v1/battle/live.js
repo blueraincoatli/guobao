@@ -160,6 +160,7 @@
     start(config);
   }
   function showLessonResult(view){
+    if(view.lesson.success)window.GuobaoProfile.completeLesson(view.lesson.id);
     result.hidden=false;result.innerHTML='<div class="live-result-box"><h2>'+ (view.lesson.success?'这一手，接通了':'再看一次布线')+'</h2><p>'+esc(view.lesson.success?'目标完成。':view.lesson.prompt)+'</p><button type="button" data-lesson-retry>重试这一课</button><a href="../index.html#practice" target="_parent">返回练习</a></div>';result.querySelector('[data-lesson-retry]').onclick=function(){start(config);};
   }
   function showResult(view){

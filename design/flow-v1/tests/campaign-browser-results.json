@@ -9,13 +9,20 @@
   ],
   "errors": [],
   "reward": {
-    "id": "reward:gb-mxbwixld-1",
+    "id": "reward:gb-mxh7vtw2-1",
     "reward": true,
     "npc": 2,
     "winner": 0,
     "dust": 100,
     "cards": [
       "c12"
-    ]
+    ],
+    "match": {
+      "at": 1796886661482,
+      "total": [
+        15,
+        7
+      ]
+    }
   }
 }

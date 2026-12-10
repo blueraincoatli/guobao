@@ -61,7 +61,8 @@ const canAct = () => {
 function turnLabel(v: View) {
   if (v.paused) return '等待重连';
   if (v.phase === 'swap') return '等待出阵';
-  if (room && !room.player || playMode === 'shared') return (v.turn ? '右席' : '左席') + '行动';
+  if(room && !room.player)return (v.turn?'右席':'左席')+' · '+v.names[v.turn]+'行动';
+  if (playMode === 'shared') return (v.turn ? '右席' : '左席') + '行动';
   if (v.turn === seat) return '你的回合';
   return room ? '对手回合' : '电脑回合';
 }
@@ -112,6 +113,10 @@ function paint() {
   el('tactical-actions').hidden = !!v.lesson;
   el('tactical-owner').textContent = (window.FlowData.fighters.find(f => f.id === v.fighters[seat])?.name ?? '己方') + ' · 回合操作';
   const watching = !!room && !room.player;
+  document.body.classList.toggle('public-projection',watching);
+  for(const [side,id] of ['fighter-name-left','fighter-name-right'].entries()){
+    el(id).parentElement!.classList.toggle('acting-seat',watching && v.phase==='playing' && v.turn===side && !v.paused);
+  }
   el('spectator-skills').hidden = !watching;
   el('tactical-actions').querySelector<HTMLElement>('.tactical-buttons')!.hidden = watching;
   if (watching) {
@@ -392,6 +397,7 @@ function showEnding(view: View) {
   el('ending-score').hidden=el('ending-breakdown').hidden=!!lesson;
   note.hidden=true;el('ending-collection').hidden=true;
   if(lesson){
+    if(lesson.success)window.GuobaoProfile.completeLesson(lesson.id);
     el('ending-title').textContent=lesson.title+' · '+(lesson.success?'练习完成':'再试一次');
     note.textContent=lesson.prompt;note.hidden=false;panel.hidden=false;return;
   }
@@ -478,7 +484,12 @@ function start(scenario = scenarioInput.value) {
     if(publicView().phase==='swap'){nextOpening(true);return;}
     paint(); schedule(); return;
   }
-  match = E.create(ai ? { seed: blocked?3:showHandPorts?740:731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : { practice: scenario, seed: 731 });
+  // These two authored demonstrations rely on the original draw order and six legal placements.
+  const demoDecks=(blocked||showHandPorts)?[
+    ['c01','c01','c02','c34','c03','c39','c14','c09','c04','c06','c13','c38','c24','s02','c18'],
+    ['c01','c04','c04','c03','c03','c25','c05','c05','c11','c12','c09','c06','c13','s02','s01']
+  ]:undefined;
+  match = E.create(ai ? { decks:demoDecks,seed: blocked?3:showHandPorts?740:731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : { practice: scenario, seed: 731 });
   if (ai) { match.act(0, { type: 'ready' }); match.act(1, { type: 'ready' }); }
   if (blocked) {
     // 六手真实部署耗尽左方空接口，随后由玩家接管。
@@ -539,6 +550,7 @@ async function init() {
   consoleArt=battleAssets.images;
   loadStage('构建三维棋盘',1);
   await nextPaint();
+  performance.mark('guobao-webgl-start');
   renderer = new BoardRenderer(el('viewport'), E.cards, consoleArt);
   renderer.onPick = pick; renderer.onFailure = fallback; renderer.onLayout = layoutScores;
   loadStage('装配手牌控制台',2);
@@ -571,6 +583,10 @@ async function init() {
   cover.oncancel = event => event.preventDefault();
   el('take-seat').onclick = () => { passingDevice = false; cover.close(); paint(); if(publicView().phase==='swap')showOpening(); };
   const settings=el<HTMLDetailsElement>('lab-settings'),quickSettings=el('quick-settings');
+  for(const button of settings.querySelectorAll<HTMLButtonElement>('.settings-section')){
+    const section=el(button.getAttribute('aria-controls')!);
+    button.onclick=()=>{section.hidden=!section.hidden;button.setAttribute('aria-expanded',String(!section.hidden));};
+  }
   quickSettings.onclick=()=>{settings.open=!settings.open;if(settings.open)settings.querySelector('summary')!.focus();};
   settings.ontoggle=()=>quickSettings.setAttribute('aria-expanded',String(settings.open));
   ['fighter-left','fighter-right'].forEach(id => el(id).onchange = () => {requestStart('ai');if(match)el<HTMLSelectElement>(id).value=own().fighters[id==='fighter-left'?0:1];});
@@ -627,7 +643,12 @@ async function init() {
 
   });
   matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', options);
-  diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); el('performance').textContent = '帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 250);
+  diagnosticsTimer = window.setInterval(() => { if (!el('performance').hidden) { const d = renderer.diagnostics(); const timings=performance.getEntriesByType('measure');
+    const peak=(prefix:string)=>{
+      const durations=timings.filter(t=>t.name.startsWith(prefix)).map(t=>t.duration);
+      return durations.length?Math.max(...durations).toFixed(1)+'ms':'—';
+    };
+    el('performance').textContent = '卡图最慢请求 '+peak('guobao-card-fetch:')+' · 载入后解码等待 '+peak('guobao-card-decode:')+' · 棋盘首帧提交 '+peak('guobao-webgl-first-frame')+' · 帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 250);
   window.ThreeLab = { getView: () => room ? room.view : own(), getPublicView: () => room ? room.publicView : publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), consoleAudit: () => consoleRenderer.audit(), fighterAudit: () => renderer.fighterAudit(), loseConsoleContext: () => consoleRenderer.context()?.loseContext(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5 && consoleRenderer.audit().faceTextureLoaded && (consoleRenderer.audit().glassPanes > 0 || !!room?.publicView && !room.player || !!replay); } };
   const scenario=params.get('scenario');
   window.ThreeLab.energyAudit=()=>({board:renderer.energyAudit(),console:consoleRenderer.energyAudit()});

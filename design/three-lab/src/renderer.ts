@@ -41,6 +41,8 @@ export class BoardRenderer {
   private gestureDistance = 0;
   private touchMoved = false;
   private tiles: TileNode[] = [];
+  private seatMarks!:THREE.InstancedMesh;
+  private markPose=new THREE.Object3D();
   private deviceFactory=new CardDeviceFactory();
   private roots: THREE.Object3D[] = [];
   private raycaster = new THREE.Raycaster();
@@ -164,6 +166,10 @@ export class BoardRenderer {
     this.scene.add(this.bayLighting.extendWalls(bay,BAY_DEPTH));
     this.surfaceDetails=new SurfaceDetails(this.gunmetal,shape,()=>this.invalidate(false));this.scene.add(this.surfaceDetails.group);
     const tileGeometry = this.geometry(new THREE.ExtrudeGeometry(shape, { depth: BAY_DEPTH, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .025, bevelThickness: .025 })); tileGeometry.rotateX(-Math.PI / 2);
+    const marker=this.geometry(new THREE.BufferGeometry());
+    marker.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.14,.15,0,0,0,0,.14],3));
+    this.seatMarks=new THREE.InstancedMesh(marker,this.material(new THREE.MeshBasicMaterial({color:'#fff5d8',side:THREE.DoubleSide,toneMapped:false})),15);
+    this.seatMarks.count=0;this.seatMarks.frustumCulled=false;this.scene.add(this.seatMarks);
     const rimGeometry = this.geometry(new THREE.EdgesGeometry(tileGeometry));
     const pickGeometry = this.geometry(new THREE.PlaneGeometry(1.68, 2.1)); pickGeometry.rotateX(-Math.PI / 2);
     const pickMaterial = this.material(new THREE.MeshBasicMaterial({ visible: false }));
@@ -299,7 +305,15 @@ export class BoardRenderer {
   sync(view: View, preview: Preview | null = null, legal: number[] = []) {
     this.latest = { view, preview, legal }; const board = preview?.board || view.board;
     this.sideLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?2.6*this.fxStrength:0;});this.edgeLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?1.8*this.fxStrength:0;});this.interfaceLevels.sync(view.board,this.reduced);this.bayLighting.sync(view.board);
+    this.seatMarks.count=0;
     board.forEach((tile, ti) => {
+      const actual=view.board[ti],owner=actual.card?.owner??actual.owner;
+      if(owner===0 || owner===1){
+        const left=owner===0,mark=this.markPose,p=position(ti);
+        mark.position.set(p.x+(left?-.80:.80),.085,p.z);
+        mark.rotation.y=left?0:Math.PI;mark.updateMatrix();
+        this.seatMarks.setMatrixAt(this.seatMarks.count++,mark.matrix);
+      }
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
       (node.rim.material as THREE.LineDashedMaterial).gapSize=target ? .06 : 0;
       this.lockTargets[ti] = view.board[ti].card ? 1 : 0;
@@ -326,6 +340,7 @@ export class BoardRenderer {
         }
       }else if(node.device){node.device.dispose();node.device=null;node.key='';}
     });
+    this.seatMarks.instanceMatrix.needsUpdate=true;
     this.localFeedback.sync(view,preview);
     this.invalidate();
   }
@@ -521,6 +536,9 @@ export class BoardRenderer {
     if(this.renderer.shadowMap.needsUpdate)this.shadowUpdates++;
     this.shadowDirty=false;
     this.composer.render(dt);
+    if(this.frame===0 && performance.getEntriesByName('guobao-webgl-start','mark').length){
+      performance.measure('guobao-webgl-first-frame','guobao-webgl-start');
+    }
     this.frame++;
     return this.spawn.size>0||this.pulsing.size>0||this.active>0||this.activeEffects>0||this.interfaceLevels.isAnimating()||this.localFeedback.isAnimating()||this.lockProgress.some((p,i)=>Math.abs(p-this.lockTargets[i])>.001);
   };
@@ -590,6 +608,6 @@ export class BoardRenderer {
     this.renderer.domElement.removeEventListener('pointermove', this.touchMove);
     this.renderer.domElement.removeEventListener('pointercancel', this.touchCancel);
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.atmosphere.dispose();this.bayLighting.dispose();this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.antialias.dispose(); this.composer.dispose(); this.deviceFactory.dispose(); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.atmosphere.dispose();this.bayLighting.dispose();this.seatMarks.dispose();this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.antialias.dispose(); this.composer.dispose(); this.deviceFactory.dispose(); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

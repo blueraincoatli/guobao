@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createServer}=require('../server.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createLabServer:createServer}=require('../../three-lab/tools/serve-lab.cjs');
 (async()=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),app=createServer({port:0}),address=await app.listen(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']}),page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
  page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|THREE\./i.test(m.text()))errors.push(m.text());});
@@ -7,12 +7,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready);
   const surface=await page.evaluate(()=>ThreeLab.surfaceAudit()),geometry=await page.evaluate(()=>ThreeLab.geometryAudit()),board=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
   assert(surface.depth>=1.5);assert.equal(surface.microTextures,2);
-  for(const hex of surface.metalColors){const rgb=hex.match(/../g).map(x=>parseInt(x,16));assert(Math.max(...rgb)-Math.min(...rgb)<=8,'结构金属应保持中性枪灰');}
+  // 已交付外壳 d637675 的枪灰底漆、明边、轨道与机加工接点。
+  const finishes=['242628','8b9297','2e3032','7b8389','414345','767b80','7c8185','424446','969b9e'];
+  assert.deepEqual([...new Set(surface.metalColors)].sort(),finishes.sort());
   assert.equal(surface.serviceModules.modules,15);assert.equal(surface.serviceModules.coveredTiles.length,6);assert.equal(surface.serviceModules.bareModules,9);assert(surface.serviceModules.transmission>.5);
   assert.equal(surface.markings.loaded,5);assert.equal(surface.markings.portSerials,15);assert(surface.markings.styles.includes('chinese-brush'));assert(surface.markings.wear.includes('fastener-oxidation'));
   assert(geometry.chassis.outlineSegments>20);assert(geometry.chassis.bevelSize>=.07);assert.equal(geometry.chassis.sidePods,4);assert.equal(geometry.chassis.openPerimeterLayers,2);
   assert.equal(surface.circuitAccents.coloredWireRuns,18);assert.equal(surface.circuitAccents.ledLenses,30);
-  await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('high');await page.locator('#motion').check();await page.locator('#inspect').click();await page.locator('.lab-settings summary').click();await page.waitForTimeout(180);
+  await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('high');await page.locator('#motion').check();await page.locator('[aria-controls="settings-advanced"]').click();await page.locator('#inspect').click();await page.locator('.lab-settings summary').click();await page.waitForTimeout(180);
   assert(await page.evaluate(()=>ThreeLab.diagnostics().ambientOcclusion));await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-socket-closeup.png')});
   await page.locator('.lab-settings summary').click();await page.locator('#quality').selectOption('low');assert.equal(await page.evaluate(()=>ThreeLab.diagnostics().ambientOcclusion),false);await page.locator('.lab-settings summary').click();await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-surface-low.png')});
   assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),board);
@@ -34,7 +36,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(initial.shaftFaces,8);assert.equal(initial.hasCap,false);
   assert(initial.sourceDepth < -surface.depth && initial.shaftDepth > -initial.sourceDepth && initial.fadeEnd < 0);
 
-  await page.locator('.lab-settings summary').click();await page.locator('#glow').uncheck();
+  await page.locator('.lab-settings summary').click();await page.locator('[aria-controls="settings-advanced"]').click();await page.locator('#glow').uncheck();
   assert.equal((await audit()).visibleLamps,0);assert.equal((await audit()).strength,0);
   await page.locator('#glow').check();await page.locator('#fx-strength').fill('40');await page.locator('#fx-strength').dispatchEvent('input');
   assert.equal((await audit()).strength,.4);

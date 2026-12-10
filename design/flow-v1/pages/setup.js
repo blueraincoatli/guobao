@@ -48,13 +48,13 @@
     }
     return '<span class="setup-range" aria-hidden="true">' + html + '</span>';
   }
-  function rangeText(card) {
-    function describe(points) {
+  function describeRange(points) {
       return points.length ? points.map(function (p) {
         return (p[0] < 0 ? '上' + Math.abs(p[0]) : p[0] > 0 ? '下' + p[0] : '') + (p[1] < 0 ? '左' + Math.abs(p[1]) : p[1] > 0 ? '右' + p[1] : '') || '原点';
       }).join('、') : '无';
     }
-    return '标准朝右。布线：' + describe(card.Y || []) + '；作用区：' + describe(card.R || []) + '。';
+  function rangeText(card) {
+    return '标准朝右。布线：' + describeRange(card.Y || []) + '；作用区：' + describeRange(card.R || []) + '。';
   }
   function preview(card, thumbnail) {
     if (window.Flow.threeSetup) {
@@ -87,6 +87,9 @@
     var filter = 'all', query = '', notice = '', showDeck = false;
     var selectedScope = 'pool';
     var inspectorOpen = false, pinned = null;
+    const compareOwned=flow.state.campaign && map[flow.state.compareOwned];
+    delete flow.state.compareOwned;
+    if(compareOwned){pinned=compareOwned.id;showDeck=true;notice='选择当前牌组中的一张牌，与「'+compareOwned.name+'」比较。';}
     if (!flow.state.setupDrafts) flow.update({ setupDrafts: {} });
     function draftKey() { return flow.state.setupCustom ? 'custom' : flow.state.deck; }
     function assemblyName() { return flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
@@ -130,7 +133,7 @@
     }
     function comparison() {
       var first = map[pinned], second = map[selected], ids = flow.state.cards;
-      var outgoing = ids.includes(first.id) ? first : second;
+      var outgoing = selectedScope==='deck' && ids.includes(second.id) ? second : ids.includes(first.id) ? first : second;
       var incoming = outgoing === first ? second : first;
       var proposed = ids.slice(), index = proposed.indexOf(outgoing.id);
       if (index >= 0) proposed[index] = incoming.id;
@@ -140,14 +143,22 @@
       dialog.className = 'deck-comparison';
       dialog.setAttribute('aria-label','卡牌对比');
       function column(card) {
-        return '<article><h3>'+esc(card.name)+'</h3>'+preview(card,false)+
-          '<p>'+esc(TYPE_NAMES[type(card)])+' · 接口 '+esc(card.rank)+' · 威力 '+esc(card.power)+'</p>'+
-          '<p>'+esc(CardCopy.text(card))+'</p><small>'+esc(rangeText(card))+'</small></article>';
+        return '<article><h3>'+esc(card.name)+'</h3>'+preview(card,false)+'</article>';
       }
+      function compareRow(label,left,right){
+        return '<tr'+(left===right?' class="same-value"':'')+'><th scope="row">'+label+'</th><td>'+esc(left)+'</td><td>'+esc(right)+'</td></tr>';
+      }
+      const rows=[
+        compareRow('接口需求',outgoing.rank,incoming.rank),
+        compareRow('基础威力',type(outgoing)==='spell'?'—':outgoing.power,type(incoming)==='spell'?'—':incoming.power),
+        compareRow('布线',describeRange(outgoing.Y||[]),describeRange(incoming.Y||[])),
+        compareRow('作用范围',describeRange(outgoing.R||[]),describeRange(incoming.R||[])),
+        compareRow('功能',CardCopy.text(outgoing),CardCopy.text(incoming))
+      ].join('');
       var swap = index >= 0 && report.valid;
       dialog.innerHTML = '<header><h2>卡牌对比</h2><button class="btn text" data-compare-close>返回组牌</button></header>'+
-        (index<0?'':'<p class="compare-summary">换下 '+esc(outgoing.name)+' → 换入 '+esc(incoming.name)+'<br>接口 '+outgoing.rank+' → '+incoming.rank+'　威力 '+outgoing.power+' → '+incoming.power+'</p>')+
         '<div class="compare-cards">'+column(outgoing)+column(incoming)+'</div>'+
+        '<table class="compare-values"><caption>以向右出牌为准</caption><thead><tr><td></td><th scope="col">'+(index>=0?'换下 · ':'')+esc(outgoing.name)+'</th><th scope="col">'+(index>=0?'换入 · ':'')+esc(incoming.name)+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
         (index < 0 ? '' : '<footer><p>'+ (swap ? '换下「'+esc(outgoing.name)+'」，换上「'+esc(incoming.name)+'」。' : esc(report.errors.join('，'))) +
         '</p><button class="btn primary" data-compare-swap '+(swap?'':'disabled')+'>确认替换</button></footer>');
       root.querySelector('.deck-builder').appendChild(dialog);
@@ -179,13 +190,11 @@
       var card=map[selected]||cards[0],panel=document.createElement('section');
       panel.className='setup-inspector';panel.setAttribute('aria-label','卡牌检视');
       panel.innerHTML='<header class="setup-inspector-heading"><h2>'+esc(card.name)+'</h2><button type="button" data-action="close-inspector" aria-label="收起卡牌检视">收起</button></header>'+detail(card,inspect(flow.state.cards,map));
-      if(flow.threeSetup){
-        var pin=document.createElement('button');pin.type='button';pin.className='btn compare-pin';pin.dataset.action='pin';
-        pin.textContent=pinned?'取消固定 · '+map[pinned].name:'固定这张牌作比较';
-        pin.setAttribute('aria-pressed',String(!!pinned));
-        panel.querySelector('.setup-inspector-heading').after(pin);
-        if(pinned){var hint=document.createElement('p');hint.className='compare-hint';hint.textContent='点另一张牌，查看两张牌的差异。';pin.after(hint);}
-      }
+      var pin=document.createElement('button');pin.type='button';pin.className='btn compare-pin';pin.dataset.action='pin';
+      pin.textContent=pinned?'取消固定 · '+map[pinned].name:'固定这张牌作比较';
+      pin.setAttribute('aria-pressed',String(!!pinned));
+      panel.querySelector('.setup-inspector-heading').after(pin);
+      if(pinned){var hint=document.createElement('p');hint.className='compare-hint';hint.textContent='点另一张牌，查看两张牌的差异。';pin.after(hint);}
       host.appendChild(panel);
       root.style.setProperty('--setup-inspector-height',Math.ceil(panel.getBoundingClientRect().height)+'px');
     }

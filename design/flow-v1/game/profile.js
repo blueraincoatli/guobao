@@ -21,10 +21,17 @@
     catch(e){error='本机保存失败，请导出备份。';return false;}
   }
   var threeKeys=['guobao_three_lineup_0','guobao_three_lineup_1','guobao_three_display'];
+  var lessons=['wiring','counter','recycle'];
+  function lessonKey(id){return 'guobao_practice_done_'+id;}
+  function masteredLessons(){return lessons.filter(id=>read(lessonKey(id))==='1');}
+  function completeLesson(id){
+    if(!lessons.includes(id))return false;
+    try{storage.setItem(lessonKey(id),'1');return true;}catch(e){return false;}
+  }
   function backup(){
     var raw=read(CAMPAIGN),c=parse(raw),three={};
     threeKeys.forEach(function(k){var value=parse(read(k));if(value!==null)three[k]=value;});
-    return JSON.stringify({format:'guobao-backup',version:2,exportedAt:new Date().toISOString(),profile:load(),three:three,legacyRaw:read(LEGACY),campaign:C.valid(c)?c:null,campaignRaw:raw!==null&&!C.valid(c)?raw:undefined,recoveryRaw:read(RECOVERY),migrationRaw:read('guobao_before_campaign_v1')},null,2);
+    return JSON.stringify({format:'guobao-backup',version:2,exportedAt:new Date().toISOString(),profile:load(),three:three,mastered:masteredLessons(),legacyRaw:read(LEGACY),campaign:C.valid(c)?c:null,campaignRaw:raw!==null&&!C.valid(c)?raw:undefined,recoveryRaw:read(RECOVERY),migrationRaw:read('guobao_before_campaign_v1')},null,2);
   }
   function validThree(key,draft){
     if(!draft||typeof draft!=='object')return false;
@@ -40,7 +47,9 @@
     var three=data.version===2&&data.three||{}, keys=Object.keys(three);
     if(!keys.every(k=>threeKeys.includes(k)&&validThree(k,three[k])))throw Error('3D 出阵配置无效');
     if(data.profile && (data.profile.version!==1 || validate && !validate(data.profile)))throw Error('备份中的配置或卡牌无法识别');
-    if(!data.profile && !data.campaign && !keys.length && data.campaignRaw==null)throw Error('备份中没有可恢复的档案');
+    var mastered=data.mastered===undefined?[]:data.mastered;
+    if(!Array.isArray(mastered)||!mastered.every(id=>lessons.includes(id)))throw Error('练习记录无法识别');
+    if(!data.profile && !data.campaign && !keys.length && !mastered.length && data.campaignRaw==null)throw Error('备份中没有可恢复的档案');
     if(data.campaign && (!C.valid(data.campaign)||C.balance(data.campaign)<0))throw Error('成长备份无效');
     if(data.campaignRaw!=null&&!C.valid(data.campaign))throw Error('这份备份保留的是损坏原文，请选择包含完整成长档案的有效备份');
     var oldRaw=read(LEGACY),incoming=data.legacyRaw;
@@ -63,14 +72,15 @@
       conflict=!!chooseIncoming && chooseIncoming(detail);
       return conflict;
     }):null;
-    var rollback=new Map([KEY,LEGACY,CAMPAIGN,RECOVERY,...keys].map(k=>[k,read(k)]));
+    var rollback=new Map([KEY,LEGACY,CAMPAIGN,RECOVERY,...keys,...mastered.map(lessonKey)].map(k=>[k,read(k)]));
     /* 损坏原文先单独归档，写入失败则停止恢复；不默默清空或覆盖。 */
     try{
       if((damaged||conflict)&&mergedCampaign){var recovery=parse(read(RECOVERY));if(!Array.isArray(recovery))recovery=[];recovery.push({at:new Date().toISOString(),raw:previousCampaign});storage.setItem(RECOVERY,JSON.stringify(recovery));}
+      mastered.forEach(id=>storage.setItem(lessonKey(id),'1'));
       if(incoming!=null)storage.setItem(LEGACY,incoming);if(data.profile)storage.setItem(KEY,JSON.stringify(data.profile));keys.forEach(k=>storage.setItem(k,JSON.stringify(three[k])));if(mergedCampaign)storage.setItem(CAMPAIGN,JSON.stringify(mergedCampaign));
     }
     catch(e){for(const [k,value] of rollback){try{if(value===null)storage.removeItem(k);else storage.setItem(k,value);}catch(_){}}throw Error('浏览器无法保存导入档案，请保留备份文件');}
     error='';if(mergedCampaign)campaignError='';return data.profile;
   }
-  return {load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};
+  return {masteredLessons:masteredLessons,completeLesson:completeLesson,load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};
 });
