@@ -71,7 +71,8 @@ export class Knockout {
       }
     };
     victory.ontimeupdate = () => {
-      if (victory.currentTime >= victory.duration - 1.3) this.caption.hidden = false;
+      const captionTime = victory.duration - Math.min(1.3, victory.duration / 2);
+      if (victory.currentTime >= captionTime) this.caption.hidden = false;
     };
     victory.onended = () => {
       this.caption.hidden = false;

@@ -96,7 +96,17 @@ function paint() {
   renderer.sync(publicView(), preview, legalTiles());
   paintFighters(publicView());
   layoutScores();
-  hand.innerHTML = (v.hand || []).map((cid, hi) => { const c = E.cards[cid]; return '<button class="lab-hand-card' + (hi === selected ? ' is-selected' : '') + '" data-hi="' + hi + '" aria-pressed="' + (hi === selected) + '" ' + (playable ? '' : 'disabled') + ' title="' + esc(window.CardCopy.text(c)) + '"><span class="lab-hand-art"><img src="' + esc(cardArt[cid] || paths[c.type]) + '" alt="">' + rangeMarkup(cid, hi === selected ? wire : '', seat ? -1 : 1) + '</span><strong>' + esc(c.name) + '</strong><small>接口 ' + c.rank + ' · 威力 ' + (hi === selected && wire ? c.power - 1 : c.power) + '</small></button>'; }).join('');
+  hand.innerHTML = (v.hand || []).map((cid, hi) => {
+    const card = E.cards[cid], active = hi === selected, wiring = active ? wire : '';
+    const power = wiring ? card.power - 1 : card.power;
+    const gauge = card.type === 'spell' ? 'I/O' : String(power);
+    return `<button class="lab-hand-card${active ? ' is-selected' : ''}" data-hi="${hi}" aria-pressed="${active}"
+      ${playable ? '' : 'disabled'} title="${esc(window.CardCopy.text(card))}">
+      <span class="lab-hand-art"><img src="${esc(cardArt[cid] || paths[card.type])}" alt="">${rangeMarkup(cid, wiring, seat ? -1 : 1)}</span>
+      <strong style="--name-length:${card.name.length}">${esc(card.name)}</strong>
+      <span class="hand-gauge" aria-hidden="true" style="--gauge-length:${gauge.length}">${esc(gauge)}</span>
+      <small>接口 ${card.rank} · 威力 ${power}</small></button>`;
+  }).join('');
   const cid = v.hand?.[selected]; wireInput.hidden = mode !== 'card' || !cid || !['c04', 'c08'].includes(cid);
   confirmButton.disabled = !playable || tile < 0; cancelButton.disabled = mode === 'card' && selected < 0;
   const ability = E.abilities[v.fighters[seat]];

@@ -28,7 +28,13 @@
 </dialog><section id="ending" hidden aria-labelledby="ending-title">
   <header><h2 id="ending-title"></h2><strong id="ending-score" aria-label="最终比分"></strong></header>
   <div id="ending-breakdown" class="score-breakdown"></div>
-  <p id="ending-record" aria-live="polite" hidden></p><a id="ending-collection" href="three-lab/index.html?menu=collection" hidden>查看新卡</a> <button id="ending-again">再来一局</button> <a id="ending-edit" href="three-lab/index.html?edit=solo">调整牌组</a>
+  <p id="ending-record" aria-live="polite" hidden></p>
+  <a id="ending-collection" href="three-lab/index.html?menu=collection" hidden>查看新卡</a>
+  <div class="ending-actions">
+    <button id="ending-again" type="button">再来一局</button>
+    <a id="ending-home" href="three-lab/index.html?menu=home">返回首页</a>
+    <a id="ending-edit" href="three-lab/index.html?edit=solo">调整牌组</a>
+  </div>
 </section><p id="performance" hidden></p><section id="fallback" hidden role="alert"><h1>三维画面暂不可用</h1><p id="fallback-message"></p><a id="lab-http-link" href="http://127.0.0.1:8790/three-lab/index.html" hidden>打开 3D 试打</a><button id="reload-game" hidden>重新载入</button><button id="restore-graphics">恢复图形</button><a href="index.html#home">进入正式试玩</a></section></main><dialog id="setup" aria-label="首页与赛前装配"></dialog>
 <dialog id="local-opening" class="flow-dialog" aria-label="起手置换"></dialog><dialog id="room-panel" class="flow-dialog" aria-labelledby="room-heading"><h2 id="room-heading">局域网客厅</h2>
 <p id="room-info" role="status"></p><label id="invite-field" hidden>两台手机扫码入席<span id="invite-qr"></span><input id="room-invite" readonly></label><button id="copy-invite" hidden>复制邀请地址</button>

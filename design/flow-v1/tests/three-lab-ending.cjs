@@ -17,12 +17,18 @@ async function verifyEndings(browser, origin) {
     const page = await browser.newPage({
       viewport:{width:sample.width, height:sample.height},
       reducedMotion:sample.reduced ? 'reduce' : 'no-preference',
+      isMobile:sample.name === 'phone',
+      hasTouch:sample.name === 'phone',
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin + '/three-lab/index.html?scenario=ai');
     await page.waitForFunction(() => window.ThreeLab?.ready);
-    const result = await page.evaluate(draw => {
+    const result = await page.evaluate(({draw, baici}) => {
+      if (baici) {
+        document.getElementById('fighter-left').value = 'baici';
+        document.getElementById('fighter-right').value = 'linjin';
+      }
       // 通过真实引擎行动建立终局，再走试打的正常终局渲染入口。
       const create = GuobaoEngine.create;
       GuobaoEngine.create = (...args) => {
@@ -48,7 +54,7 @@ async function verifyEndings(browser, origin) {
       ThreeLab.start('ai');
       GuobaoEngine.create = create;
       return ThreeLab.getView();
-    }, !!sample.draw);
+    }, {draw:!!sample.draw, baici:sample.name === 'phone'});
     assert.equal(result.phase, 'ended');
     const expected = result.lanes.reduce((sum, lane) => {
       if (lane[0] > lane[1]) sum[0] += lane[0];
@@ -87,6 +93,13 @@ async function verifyEndings(browser, origin) {
         if (!sample.draw) {
           await page.locator('.ko-caption').waitFor({state:'visible', timeout:12000});
           assert.equal(await page.locator('#knockout').getAttribute('data-phase'), 'films');
+          if (sample.name === 'phone') {
+            assert.equal(result.fighters[result.result.winner], 'baici');
+            const victory = page.locator('#knockout video').last();
+            assert.match(await victory.evaluate(video => video.currentSrc), /baici-victory\.mp4$/);
+            const duration = await victory.evaluate(video => video.duration);
+            assert(Math.abs(duration - 32 / 30) < 1 / 60, '白瓷的胜利片段应保留到鞋底遮脸前一帧');
+          }
           const word = page.locator('.ko-caption strong');
           assert.equal(await word.innerText(), 'WINNER');
           assert(await word.evaluate(e => parseFloat(getComputedStyle(e).letterSpacing) > 0));
@@ -100,8 +113,19 @@ async function verifyEndings(browser, origin) {
     assert.deepEqual(await page.locator('#ending-breakdown [data-total]').allTextContents(), expected.map(String));
     assert.equal(await page.locator('#ending-breakdown .score-row').count(), 3);
     assert(await page.locator('#knockout').isHidden());
-    await page.locator('#ending-again').click();
-    assert(await page.locator('#ending').isHidden());
+    const home = page.getByRole('link', {name:'返回首页', exact:true});
+    assert(await home.isVisible());
+    if (sample.name === 'phone') {
+      const bounds = await home.boundingBox();
+      assert(bounds.height >= 44 && bounds.x >= 0 && bounds.x + bounds.width <= sample.width);
+      await page.screenshot({path:path.join(os.tmpdir(), 'guobao-ending-phone.png')});
+      await home.tap();
+      await page.waitForURL('**/three-lab/index.html?menu=home');
+      await page.frameLocator('#setup iframe').locator('[data-eh-mode="ai"]').waitFor();
+    } else {
+      await page.locator('#ending-again').click();
+      assert(await page.locator('#ending').isHidden());
+    }
     assert.deepEqual(errors, []);
     console.log(sample.name + ' passed ' + expected.join('/'));
     await page.close();

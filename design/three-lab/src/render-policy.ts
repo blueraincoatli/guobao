@@ -9,7 +9,13 @@ export function renderRate(quality:string,width:number):number {
   return mobileGraphics()||lowGraphics(quality,width)?30:60;
 }
 export function pixelRatio(quality:string,width:number):number {
-  return Math.min(devicePixelRatio||1,lowGraphics(quality,width)?1:mobileGraphics()?1.5:quality==='high'?2:1.5);
+  const nativeRatio=devicePixelRatio||1;
+  if(quality==='low')return Math.min(nativeRatio,1);
+  if(mobileGraphics()){
+    const phone=Math.min(screen.width,screen.height)<=600;
+    return Math.min(nativeRatio,phone||quality==='high'?2:1.5);
+  }
+  return Math.min(nativeRatio,lowGraphics(quality,width)?1:quality==='high'?2:1.5);
 }
 
 /** 无脏数据、无动画时不保留 RAF 或定时器；动画按目标帧率唤醒。 */

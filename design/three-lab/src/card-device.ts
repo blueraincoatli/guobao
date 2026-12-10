@@ -202,8 +202,29 @@ export class CardDeviceFactory {
         c.save();c.beginPath();c.rect(x+2,y+2,76,76);c.clip();c.lineWidth=1.5;c.strokeStyle=extend&&!effect?'#ffe4a36b':'#e5ffef9c';
         if(extend){for(let i=-80;i<160;i+=14){c.beginPath();c.moveTo(x+i,y+80);c.lineTo(x+i+80,y);c.stroke();}}if(effect){for(let a=8;a<80;a+=12)for(let b=8;b<80;b+=12){c.fillStyle='#ddfff6a0';c.fillRect(x+a,y+b,2,2);}}c.restore();
       }
-      if(row===2&&col===2){c.strokeStyle='#fff2cc';c.lineWidth=3;for(const [a,b,s,t]of[[0,0,1,1],[80,0,-1,1],[80,80,-1,-1],[0,80,1,-1]]){c.beginPath();c.moveTo(x+a+s*26,y+b+t*3);c.lineTo(x+a+s*3,y+b+t*3);c.lineTo(x+a+s*3,y+b+t*26);c.stroke();}}
-    }return canvas;
+    }
+    // 中心定位徽标沿用金属仓的枪灰与暖白读数，保留徽标周围的插画。
+    const metal = c.createLinearGradient(0, 174, 0, 226);
+    metal.addColorStop(0, '#d9ceb4');
+    metal.addColorStop(.55, '#7c878a');
+    metal.addColorStop(1, '#40484a');
+    c.beginPath();
+    c.arc(200, 200, 27, 0, Math.PI * 2);
+    c.fillStyle = metal;
+    c.fill();
+    c.beginPath();
+    c.arc(200, 200, 22, 0, Math.PI * 2);
+    c.fillStyle = '#1b252a';
+    c.fill();
+    c.beginPath();
+    c.moveTo(200, 185);
+    c.lineTo(215, 200);
+    c.lineTo(200, 215);
+    c.lineTo(185, 200);
+    c.closePath();
+    c.fillStyle = '#fff2cc';
+    c.fill();
+    return canvas;
   }
   key(item:DeviceCard,low:boolean){return [item.card.id,item.power??item.card.power-(item.wire?1:0),item.wire||'',item.facing||1,item.owner??0,low,item.image.src].join('|');}
   private jointAudit():Template['joint'] {
@@ -243,7 +264,7 @@ export class CardDeviceFactory {
     ctx.font=gauge?(value.length>1?'bold 10px Arial':'bold 16px Arial'):'14px Guobao';ctx.fillStyle=gauge?'#ffdc98':'#f3eee2';ctx.fillText(value,gauge?w/2:0,h/2+.4);return canvas;
   }
   private hash(canvas:HTMLCanvasElement){let h=2166136261;for(const value of canvas.getContext('2d')!.getImageData(0,0,canvas.width,canvas.height).data)h=Math.imul(h^value,16777619);return (h>>>0).toString(16);}
-  create(item:DeviceCard,low:boolean):CardDevice {
+  create(item:DeviceCard,low:boolean,meshLabels=true):CardDevice {
     const template=this.template(item,low),root=template.root.clone(true),textures:THREE.Texture[]=[],owned:THREE.Material[]=[],power=item.power??item.card.power-(item.wire?1:0);
     if(this.clipPlanes)this.setClipping(this.clipPlanes);
     const art=this.art(item),name=this.text(item.card.name,false),score=this.text(item.card.type==='spell'?'I/O':String(power),true);
@@ -252,7 +273,11 @@ export class CardDeviceFactory {
       const material=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,clippingPlanes:this.clipPlanes});owned.push(material);
       const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);root.add(mesh);
     };
-    image(art,this.artGeometry,0,22,1.5);image(name,this.nameGeometry,6.5,-37.8,14.3);image(score,this.scoreGeometry,34,-55,15.7);
+    image(art,this.artGeometry,0,22,1.5);
+    if(meshLabels){
+      image(name,this.nameGeometry,6.5,-37.8,14.3);
+      image(score,this.scoreGeometry,34,-55,15.7);
+    }
     const audit={model:'gb-card-device-v1',size:[100,140],cardId:item.card.id,owner:item.owner??0,power,wire:item.wire||'',facing:item.facing||1,rank:item.card.rank,artHash:this.hash(art),nameHash:this.hash(name),scoreHash:this.hash(score),sourceParts:template.sourceParts,batches:root.children.length,counts:template.counts};
     const opacity=new Map<THREE.Material,number>();let faded=false,disposed=false;
     const device:CardDevice={root,key:this.key(item,low),counts:template.counts,joint:template.joint,audit,

@@ -118,7 +118,13 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 .lab-hand-art img{width:100%;height:100%;object-fit:contain;background:#18242bcc}
 .hand-range{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
 .hand-range i{border:.5px dashed #f6f2dc55}
-.hand-range .origin{border:1.5px solid #fff3cf;background:#fff1c522}
+.hand-range .origin{display:grid;place-items:center}
+.hand-range .origin::before,.hand-range .origin::after{content:"";grid-area:1/1;aspect-ratio:1}
+.hand-range .origin::before{
+  width:68%;border-radius:50%;
+  background:radial-gradient(circle closest-side,#1b252a 81%,transparent 82%),linear-gradient(#d9ceb4,#7c878a 55%,#40484a);
+}
+.hand-range .origin::after{width:38%;background:#fff2cc;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .hand-range .extend{border:1px solid #f6ce7d;background:repeating-linear-gradient(-45deg,#edbc603c 0 2px,#b8751520 2px 4px)}
 .hand-range .effect{border:1px solid #a5e8f3;background:#6fcfe450}
 .hand-range .both{border:1px solid #f9e39c;background:linear-gradient(135deg,#eeb65677 50%,#65d4ec66 50%)}
@@ -126,7 +132,11 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 #ending header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 #ending h2{font:24px Guobao,system-ui;margin:0;color:#e4d0a5}
 #ending-score{font:700 30px/1 system-ui;color:#f4d59e;white-space:nowrap;font-variant-numeric:tabular-nums}
-#ending button{display:block;width:100%;margin-top:22px;padding:12px;font-size:14px;border-color:#b49a69}
+.ending-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
+.ending-actions :is(button,a){display:grid;place-items:center;min-height:44px;padding:8px;font-size:14px;text-align:center;border:1px solid #6d7477}
+.ending-actions button{grid-column:1/-1;border-color:#b49a69}
+.ending-actions a{background:#20262b;text-decoration:none}
+.ending-actions a:hover{background:#30383e}
 #performance{position:absolute;bottom:2px;left:8px;z-index:5;color:#a8c4b8;font:10px monospace;pointer-events:none}
 #fallback{position:absolute;inset:0;z-index:20;background:#171e23;display:grid;place-content:center;padding:24px;text-align:center}
 #fallback-message{max-width:560px}
@@ -426,6 +436,24 @@ dialog.boot-cover {
 }
 @media(min-width:761px) and (max-width:1400px) and (orientation:landscape){
   .lab-dock:has(.tactical-actions:not([hidden])) #hand {--tray-gap:12px;}
+}
+
+/* 正交手牌模型宽 100、高 140。把屏幕文字贴在同一个牌名窗和圆表内。 */
+.hand-gauge{display:none}
+#hand.native-card-labels,#hand.native-card-labels .lab-hand-card{--card-width:104px}
+.native-card-labels .lab-hand-card{container-type:inline-size}
+.native-card-labels .lab-hand-card:disabled{opacity:1}
+.native-card-labels .lab-hand-card>strong,.native-card-labels .hand-gauge{
+  position:absolute;display:grid;align-content:center;opacity:1;padding:0;
+  pointer-events:none;white-space:nowrap;line-height:1;font-family:Guobao,monospace;font-weight:400;
+}
+.native-card-labels .lab-hand-card>strong{
+  left:20%;top:71%;width:73%;height:12%;text-align:left;color:#fff5e5;
+  font-size:min(16px,calc(73cqw / var(--name-length)));
+}
+.native-card-labels .hand-gauge{
+  left:76%;top:83.6%;width:16%;height:11.4%;text-align:center;color:#ffe0a1;
+  font-size:min(16px,calc(34cqw / var(--gauge-length)));
 }
 
 .lab-settings .settings-section{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:44px;color:#f4eed9}

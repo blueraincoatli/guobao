@@ -42,6 +42,7 @@ export class ConsoleRenderer {
     map:this.contactMap,color:0x000000,transparent:true,opacity:.72,depthWrite:false,clippingPlanes:this.clipPlanes
   }));
   private deviceFactory=new CardDeviceFactory();
+  private nativeLabels=mobileGraphics();
   private devices:Array<CardDevice|undefined>=[];
   private visibleDevices:Array<{device:CardDevice;unit:number}>=[];
   private observer:ResizeObserver;
@@ -110,6 +111,7 @@ export class ConsoleRenderer {
     };
     this.observer=new ResizeObserver(this.invalidate);this.observer.observe(host);
     const hand=host.querySelector<HTMLElement>('#hand')!;
+    hand.classList.toggle('native-card-labels',this.nativeLabels);
     const bank=host.querySelector<HTMLElement>('#tactical-actions')!;
     const events={signal:this.keyInput.signal};
     bank.addEventListener('pointerdown',this.startKeyPress,events);
@@ -226,7 +228,7 @@ export class ConsoleRenderer {
     const {width:w,height:h}=rect,root=new THREE.Group(),low=lowGraphics(this.options.quality,this.host.clientWidth);
     root.position.set(rect.x+w/2,-rect.y-h/2,12+(item.selected?5:0));this.group.add(root);
     const key=this.deviceFactory.key(item,low);let device=this.devices[index];
-    if(!device||device.key!==key){device?.dispose();device=this.deviceFactory.create(item,low);this.devices[index]=device;}
+    if(!device||device.key!==key){device?.dispose();device=this.deviceFactory.create(item,low,!this.nativeLabels);this.devices[index]=device;}
     device.root.scale.setScalar(w/100);root.add(device.root);this.visibleDevices.push({device,unit:w/100});
     if(low){
       const shadow=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(w*1.12,h*.43)),this.trayShadow);
