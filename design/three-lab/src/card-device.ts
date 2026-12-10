@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GunmetalMaterials } from './materials';
-import type { Card } from './types';
+import type { Card, Side } from './types';
 
-export interface DeviceCard {card:Card;image:HTMLImageElement;wire?:string;power?:number;facing?:number;}
+export interface DeviceCard {card:Card;image:HTMLImageElement;wire?:string;power?:number;facing?:number;owner?:Side;}
 const counts=()=>({cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0,inspectionWindows:0,housingLayers:0});
 type Joint={glass:THREE.Mesh;housing:THREE.Group;front:THREE.Mesh;back:THREE.Mesh};
 type Template={root:THREE.Group;counts:ReturnType<typeof counts>;joint:{clamps:number;maxAngle:number;minEngagement:number;maxClearance:number};sourceParts:number;};
@@ -186,11 +186,18 @@ export class CardDeviceFactory {
   }
   private art(item:DeviceCard){
     const canvas=document.createElement('canvas');canvas.width=canvas.height=400;const c=canvas.getContext('2d')!;
+    const enemy = item.owner === 1;
+    const background = c.createLinearGradient(0,0,0,400);
+    background.addColorStop(0, enemy ? '#24566e' : '#70502d');
+    background.addColorStop(.55, enemy ? '#183b50' : '#4a331f');
+    background.addColorStop(1, enemy ? '#112633' : '#2b2118');
+    c.globalAlpha=item.owner === undefined ? .45 : .40;
+    c.fillStyle=background;c.fillRect(0,0,400,400);
     c.globalAlpha=.95;c.drawImage(item.image,20,20,360,360);c.globalAlpha=1;
     const wire=item.wire,Y=wire?[[wire==='up'?-1:1,1]]:item.card.Y,R=item.card.R;
     for(let row=0;row<5;row++)for(let col=0;col<5;col++){
       const x=col*80,y=row*80,dr=row-2,dc=col-2,extend=Y.some(p=>p[0]===dr&&p[1]*(item.facing||1)===dc),effect=R.some(p=>p[0]===dr&&p[1]*(item.facing||1)===dc);
-      c.lineWidth=1;c.strokeStyle='#e3eadb70';c.setLineDash([5,5]);c.strokeRect(x+1,y+1,78,78);c.setLineDash([]);
+      c.lineWidth=1;c.strokeStyle=enemy?'#b8eaff38':'#ffe2b038';c.setLineDash([5,5]);c.strokeRect(x+1,y+1,78,78);c.setLineDash([]);
       if(extend||effect){c.fillStyle=extend&&effect?'#79c95b66':extend?'#e8ad4055':'#69d7e866';c.fillRect(x+1,y+1,78,78);c.strokeStyle=extend&&effect?'#b8ff92':extend?'#ffce77':'#93edf0';c.lineWidth=3;c.strokeRect(x+2,y+2,76,76);
         c.save();c.beginPath();c.rect(x+2,y+2,76,76);c.clip();c.lineWidth=1.5;c.strokeStyle=extend&&!effect?'#ffe4a36b':'#e5ffef9c';
         if(extend&&!effect){for(let i=-80;i<160;i+=14){c.beginPath();c.moveTo(x+i,y+80);c.lineTo(x+i+80,y);c.stroke();}}else{for(let a=8;a<80;a+=12)for(let b=8;b<80;b+=12){c.fillStyle='#ddfff6a0';c.fillRect(x+a,y+b,2,2);}}c.restore();
@@ -198,7 +205,7 @@ export class CardDeviceFactory {
       if(row===2&&col===2){c.strokeStyle='#fff2cc';c.lineWidth=3;for(const [a,b,s,t]of[[0,0,1,1],[80,0,-1,1],[80,80,-1,-1],[0,80,1,-1]]){c.beginPath();c.moveTo(x+a+s*26,y+b+t*3);c.lineTo(x+a+s*3,y+b+t*3);c.lineTo(x+a+s*3,y+b+t*26);c.stroke();}}
     }return canvas;
   }
-  key(item:DeviceCard,low:boolean){return [item.card.id,item.power??item.card.power-(item.wire?1:0),item.wire||'',item.facing||1,low,item.image.src].join('|');}
+  key(item:DeviceCard,low:boolean){return [item.card.id,item.power??item.card.power-(item.wire?1:0),item.wire||'',item.facing||1,item.owner??0,low,item.image.src].join('|');}
   private jointAudit():Template['joint'] {
     let minEngagement=Infinity,maxClearance=0,maxAngle=0;
     const q=new THREE.Quaternion(),g=new THREE.Box3(),front=new THREE.Box3(),back=new THREE.Box3();
@@ -246,7 +253,7 @@ export class CardDeviceFactory {
       const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);root.add(mesh);
     };
     image(art,this.artGeometry,0,22,1.5);image(name,this.nameGeometry,6.5,-37.8,14.3);image(score,this.scoreGeometry,34,-55,15.7);
-    const audit={model:'gb-card-device-v1',size:[100,140],cardId:item.card.id,power,wire:item.wire||'',facing:item.facing||1,rank:item.card.rank,artHash:this.hash(art),nameHash:this.hash(name),scoreHash:this.hash(score),sourceParts:template.sourceParts,batches:root.children.length,counts:template.counts};
+    const audit={model:'gb-card-device-v1',size:[100,140],cardId:item.card.id,owner:item.owner??0,power,wire:item.wire||'',facing:item.facing||1,rank:item.card.rank,artHash:this.hash(art),nameHash:this.hash(name),scoreHash:this.hash(score),sourceParts:template.sourceParts,batches:root.children.length,counts:template.counts};
     const opacity=new Map<THREE.Material,number>();let faded=false,disposed=false;
     const device:CardDevice={root,key:this.key(item,low),counts:template.counts,joint:template.joint,audit,
       setOpacity:value=>{if(!faded){root.traverse(node=>{if(!(node instanceof THREE.Mesh))return;const m=(node.material as THREE.Material).clone();owned.push(m);opacity.set(m,m.opacity);m.transparent=true;m.depthWrite=false;node.material=m;});faded=true;}for(const [material,base]of opacity)material.opacity=base*value;},

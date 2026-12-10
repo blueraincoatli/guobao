@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'../../..'),{chromium}=require(process.env.PLA
   const energy=()=>page.evaluate(()=>ThreeLab.energyAudit());
   const idle=()=>page.waitForFunction(()=>{const a=ThreeLab.energyAudit();return !a.board.pending&&!a.console.pending;},null,{timeout:20000});
   try{
-   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html');await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.fighterAudit().every(f=>f.status==='ready'),null,{timeout:30000});await idle();
+   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.fighterAudit().every(f=>f.status==='ready'),null,{timeout:30000});await idle();
    const initial=await energy(),publicBefore=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
    if(profile.hasTouch){assert(initial.board.mobile&&initial.board.lowQuality&&initial.console.lowQuality);assert.equal(initial.board.targetFps,30);assert.equal(initial.console.targetFps,30);assert.equal(initial.board.pixelRatio,1);assert.equal(initial.console.pixelRatio,1);assert.equal(initial.board.ambientOcclusion,false);assert.equal(initial.board.shadowSize,512);assert.equal(initial.console.shadows,false);checks.push('手机/横屏iPad自动省电画质、DPR1、30帧上限、关闭AO/手牌阴影');}
    await page.waitForTimeout(1200);const settled=await energy();assert.equal(settled.board.frames,initial.board.frames);assert.equal(settled.console.frames,initial.console.frames);assert.equal(settled.board.shadowUpdates,initial.board.shadowUpdates);checks.push('静止1.2秒棋盘/控制台零重绘、阴影零更新');

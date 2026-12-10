@@ -1,0 +1,167 @@
+{
+  "animationCount": 1,
+  "categories": [
+    {
+      "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+      "name": "Characters & Creatures",
+      "slug": "characters-creatures",
+      "uri": "https://api.sketchfab.com/v3/categories/2d643ff5ed03405b9c34ecdffff9d8d8",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/f778c3dbe6efa00a06c257762c0e27ef-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/800x450.png"
+        }
+      ]
+    }
+  ],
+  "commentCount": 1,
+  "createdAt": "2021-11-08T01:12:25.932226",
+  "embedUrl": "https://sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/embed",
+  "faceCount": 8990,
+  "isAgeRestricted": false,
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "likeCount": 41,
+  "name": "Cyberpunk Girl",
+  "publishedAt": "2021-11-08T01:21:54.282379",
+  "soundCount": 0,
+  "staffpickedAt": null,
+  "tags": [
+    {
+      "name": "cyberpunk",
+      "slug": "cyberpunk",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk"
+    },
+    {
+      "name": "cyberpunk2077",
+      "slug": "cyberpunk2077",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk2077"
+    },
+    {
+      "name": "handpainted",
+      "slug": "handpainted",
+      "uri": "https://api.sketchfab.com/v3/tags/handpainted"
+    },
+    {
+      "name": "blender",
+      "slug": "blender",
+      "uri": "https://api.sketchfab.com/v3/tags/blender"
+    },
+    {
+      "name": "blender3d",
+      "slug": "blender3d",
+      "uri": "https://api.sketchfab.com/v3/tags/blender3d"
+    }
+  ],
+  "thumbnails": {
+    "images": [
+      {
+        "uid": "8501bec930bf40e4a00afe97fc204ead",
+        "width": 64,
+        "height": 36,
+        "size": 1349,
+        "url": "https://media.sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/thumbnails/f92684feaae64c12bb7f0976f461d21f/0c6b92f3d6f44503a169c4c7dcfe870c.jpeg"
+      },
+      {
+        "uid": "85e48ed5c57349c9abf43d2ce2cd3daa",
+        "width": 256,
+        "height": 144,
+        "size": 6123,
+        "url": "https://media.sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/thumbnails/f92684feaae64c12bb7f0976f461d21f/0a3658552ccb4e7fb1a4c7caaaf1bfcf.jpeg"
+      },
+      {
+        "uid": "2768b9c9ef2843b896287081d9ea7203",
+        "width": 720,
+        "height": 405,
+        "size": 27070,
+        "url": "https://media.sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/thumbnails/f92684feaae64c12bb7f0976f461d21f/3692d4a0139045709c3e1729a963d033.jpeg"
+      },
+      {
+        "uid": "e06a066325a34c11ab17e705a2528392",
+        "width": 1024,
+        "height": 576,
+        "size": 45189,
+        "url": "https://media.sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/thumbnails/f92684feaae64c12bb7f0976f461d21f/a876dc019fcc4af0887c43336f97ee7c.jpeg"
+      },
+      {
+        "uid": "b00c84df6e584b38ac0e0a191e309e9d",
+        "width": 1920,
+        "height": 1080,
+        "size": 290076,
+        "url": "https://media.sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/thumbnails/f92684feaae64c12bb7f0976f461d21f/896cb255503a4432ad8b2e45513f45b5.jpeg"
+      }
+    ]
+  },
+  "uid": "3f04c217405a41fa831f4b09e9141eca",
+  "uri": "https://api.sketchfab.com/v3/models/3f04c217405a41fa831f4b09e9141eca",
+  "user": {
+    "uid": "a84b2d4b848d4802b5f5b981fbcb5678",
+    "username": "guigodead",
+    "displayName": "guigodead",
+    "account": "basic",
+    "profileUrl": "https://sketchfab.com/guigodead",
+    "avatar": {
+      "uid": "cee89517489444259184ab26489174ff",
+      "uri": "https://api.sketchfab.com/v3/avatars/cee89517489444259184ab26489174ff",
+      "images": [
+        {
+          "width": 100,
+          "height": 100,
+          "size": 22146,
+          "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/559d80fe64754e2fa10c3e6aa630634c.png"
+        },
+        {
+          "width": 90,
+          "height": 90,
+          "size": 18103,
+          "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/70c690b18dd243fab9875e5515ddbe9c.png"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 5614,
+          "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/2606c2a411124b139f6a1b78c2d99f74.png"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 2772,
+          "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/60c216f6a59045e48d176613474907e8.png"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/a84b2d4b848d4802b5f5b981fbcb5678"
+  },
+  "vertexCount": 4719,
+  "viewCount": 1026,
+  "viewerUrl": "https://sketchfab.com/3d-models/cyberpunk-girl-3f04c217405a41fa831f4b09e9141eca",
+  "isDownloadable": true,
+  "isProtected": false,
+  "description": "Maid in blender 2.8\n\nI recently went back to playing cyberpunk 2077",
+  "price": null,
+  "downloadCount": 147,
+  "editorUrl": "https://sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/edit",
+  "status": {
+    "warning": {},
+    "processing": "SUCCEEDED"
+  },
+  "source": "website",
+  "hasCommentsDisabled": false,
+  "updatedAt": "2022-07-19T21:29:45.569050",
+  "pbrType": null,
+  "textureCount": 8,
+  "materialCount": 4
+}

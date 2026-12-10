@@ -1,0 +1,32 @@
+{
+  "generator": "image_gen",
+  "view_convention": "Subject-relative. left profile faces image left; right profile faces image right. Load images in the order required by the workflow.",
+  "shared_prompt": "Use the supplied finalized front-view character as the ONLY identity and proportion reference. Deliver ONE individual orthographic full-body view for an accurately registered four-angle image-to-3D dataset. Imagine the camera orbiting a frozen 3D mesh. Zero camera elevation or pitch. Keep exactly the same neutral A-pose in world space: shoulders relaxed, arms diagonally down/out in the body's coronal plane, elbows almost straight, legs spaced laterally but not stepped in depth, feet forward on shared baseline, hands naturally open. Parallel projection: in strict profile both legs largely overlap, the near shoulder elbow and wrist foreshorten in the same vertical column as the torso; do not stride, turn head, bend elbows or swing arms to display them. Preserve hair, outfit seams, prosthesis placement, height, local colors, anime 3D character illustration style. Infer hidden details conservatively, no new gear, no large backpack or emblems. Place the subject centered on a 1024x1536 2:3 vertical canvas with all hair/feet inside, 95-97% of canvas height. Genuine transparent alpha everywhere outside figure, no floor, cast shadow, glow, text, labels or secondary figures.",
+  "character_prompts": {
+    "linjin": {
+      "reference": "linjin-a-pose.png",
+      "prompt": "Lin Jin, burnt-orange cropped jacket, black bob, wrapped human RIGHT hand, stitched charcoal and brass mechanical LEFT arm, black cargo joggers."
+    },
+    "baici": {
+      "reference": "baici-a-pose.png",
+      "prompt": "Baici, asymmetrical silver bob, shaved stripes on LEFT temple, longer fringe on RIGHT; TWO white ceramic prosthetic legs, black ink scratches and tan worn decal on anatomical LEFT shin only."
+    },
+    "youzhun": {
+      "reference": "youzhun-a-pose.png",
+      "prompt": "Youzhun, both the mechanical silver/brass forearm and the reinforced calf are his anatomical RIGHT. Human left forearm has pale wrap. Faded teal shoulder patches, patched cargo trousers. Small skin-tone cheek bandage is on the RIGHT cheek only (hidden in left side view, visible on the right)."
+    },
+    "lishan": {
+      "reference": "lishan-heavy-hand-a-pose.png",
+      "prompt": "Lishan, heavy-set adult boxer, exactly the approved heavy graphite mechanical LEFT arm including articulated graphite five-finger hand and broad layered shoulder, muscular human RIGHT arm with black wrist wrap. Long charcoal sleeveless vest with ivory trim."
+    }
+  },
+  "view_prompts": {
+    "back": "Exact dead BACK VIEW (180 degrees). Back of head, jacket, backs of BOTH hands and heels, no eyes, no face, no toes toward camera. Same A-shaped silhouette as the source. Anatomical LEFT on image LEFT; anatomical RIGHT on image RIGHT.",
+    "left": "Strict anatomical LEFT-SIDE PROFILE: camera sees the character's own LEFT cheek, LEFT ear, LEFT arm and LEFT leg closest to lens, face/nose and both toes point horizontally towards image LEFT. No far eye, chest front or far shoulder. In this pose their left arm projects down along the flank. Show true orthographic left elevation from head to sole.",
+    "right": "Strict anatomical RIGHT-SIDE PROFILE: camera sees the character's own RIGHT cheek, RIGHT ear, RIGHT arm and RIGHT leg closest to lens, face/nose and both toes point horizontally towards image RIGHT. No far eye, chest front or far shoulder. In this pose their right arm projects down along the flank. Show true orthographic right elevation from head to sole."
+  },
+  "linjin_left_refinements": [
+    "Surgical consistency edit on this exact full-body left profile illustration: remove the turquoise barrette from her visible temple and remove the beige bandage from her visible cheek. Replace those two small patches with plain continuous natural black hair and natural bare cheek skin. She wears those accessories on her hidden right side only. Preserve ALL other pixels as closely as possible: full body same pose, identical left-facing silhouette, black and brass left mechanical arm, orange jacket, cargo garments, full-body scale, frame, transparency. Do not add new accessories. Return the complete full-resolution PNG cutout.",
+    "Extract this single complete character exactly, retaining current left facing profile, all anatomy, outfit, mechanical arm, posture, hair with NO teal clip, clean cheek with NO bandage. Remove every pixel of the studio backdrop and its glow, make a TRANSPARENT background with empty alpha=0 all around the silhouette all the way out to every canvas edge. Clean individual character asset cutout no shadows, full 2:3 canvas, same framing and scale. No room or vignette or solid fill."
+  ]
+}

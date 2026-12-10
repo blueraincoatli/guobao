@@ -2,7 +2,7 @@
   'use strict';
   var closeActiveInspector=null;
   document.addEventListener('click',function(event){
-    if(closeActiveInspector&&window.Flow&&Flow.getRoute()==='setup'&&!event.target.closest('.setup-card-select,.setup-inspector,button,input,select,a,summary'))closeActiveInspector(false);
+    if(closeActiveInspector&&window.Flow&&Flow.getRoute()==='setup'&&!event.target.closest('.setup-card-select,.setup-inspector,.deck-comparison,button,input,select,a,summary'))closeActiveInspector(false);
   });
 
   var TYPE_NAMES = { unit: '配件', spell: '协议', replace: '换装', summon: '禁装' };
@@ -57,6 +57,13 @@
     return '标准朝右。布线：' + describe(card.Y || []) + '；作用区：' + describe(card.R || []) + '。';
   }
   function preview(card, thumbnail) {
+    if (window.Flow.threeSetup) {
+      var label = card.name + '，接口 ' + card.rank + (type(card) === 'spell' ? '，协议' : '，威力 ' + card.power);
+      return '<img class="setup-card-preview setup-device' + (thumbnail ? ' setup-thumb' : '') +
+        '" data-cid="' + esc(card.id) + '" width="360" height="504" decoding="async" ' +
+        (thumbnail ? 'loading="lazy" ' : '') + 'src="three-lab/assets/setup-cards/' + encodeURIComponent(card.id) +
+        '.webp" alt="' + esc(label) + '">';
+    }
     return '<div class="setup-card-preview type-' + type(card) + (card.rar === 'epic' ? ' is-epic' : '') + (thumbnail ? ' setup-thumb' : '') + '" data-cid="' + esc(card.id) + '">' +
       '<div class="setup-card-art"><img src="' + esc(card.art || FALLBACK_ART[type(card)] || FALLBACK_ART.unit) + '" alt="' + (thumbnail ? '' : esc(card.name) + '部件示意') + '">' + range(card) + '</div>' + window.CardUI.footer(card) + '</div>';
   }
@@ -79,7 +86,7 @@
     var selected = flow.state.cards[0] || cards[0].id;
     var filter = 'all', query = '', notice = '', showDeck = false;
     var selectedScope = 'pool';
-    var inspectorOpen = false;
+    var inspectorOpen = false, pinned = null;
     if (!flow.state.setupDrafts) flow.update({ setupDrafts: {} });
     function draftKey() { return flow.state.setupCustom ? 'custom' : flow.state.deck; }
     function assemblyName() { return flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
@@ -121,6 +128,41 @@
           '<div class="setup-quantity"><button type="button" data-action="remove" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'remove-' + esc(c.id) + '" aria-label="移除一张' + esc(c.name) + '" ' + (!number ? 'disabled' : '') + '>−</button><span aria-label="已装入' + number + '张">' + number + '<small>张</small></span><button type="button" data-action="add" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'add-' + esc(c.id) + '" aria-label="加入一张' + esc(c.name) + '" title="' + esc(reason || '加入一张') + '" ' + (reason ? 'disabled' : '') + '>+</button></div></article>';
       }).join('');
     }
+    function comparison() {
+      var first = map[pinned], second = map[selected], ids = flow.state.cards;
+      var outgoing = ids.includes(first.id) ? first : second;
+      var incoming = outgoing === first ? second : first;
+      var proposed = ids.slice(), index = proposed.indexOf(outgoing.id);
+      if (index >= 0) proposed[index] = incoming.id;
+      var report = flow.validateCards(proposed);
+      if(flow.state.campaign && !GuobaoCampaign.owned(GuobaoProfile.campaign()).includes(incoming.id)){ report={valid:false,errors:['这张卡尚未解锁']}; }
+      var dialog = document.createElement('dialog');
+      dialog.className = 'deck-comparison';
+      dialog.setAttribute('aria-label','卡牌对比');
+      function column(card) {
+        return '<article><h3>'+esc(card.name)+'</h3>'+preview(card,false)+
+          '<p>'+esc(TYPE_NAMES[type(card)])+' · 接口 '+esc(card.rank)+' · 威力 '+esc(card.power)+'</p>'+
+          '<p>'+esc(CardCopy.text(card))+'</p><small>'+esc(rangeText(card))+'</small></article>';
+      }
+      var swap = index >= 0 && report.valid;
+      dialog.innerHTML = '<header><h2>卡牌对比</h2><button class="btn text" data-compare-close>返回组牌</button></header>'+
+        '<div class="compare-cards">'+column(first)+column(second)+'</div>'+
+        (index < 0 ? '' : '<footer><p>'+ (swap ? '换下「'+esc(outgoing.name)+'」，换上「'+esc(incoming.name)+'」。' : esc(report.errors.join('，'))) +
+        '</p><button class="btn primary" data-compare-swap '+(swap?'':'disabled')+'>确认替换</button></footer>');
+      root.querySelector('.deck-builder').appendChild(dialog);
+      dialog.onclose=function(){dialog.remove();};
+      dialog.querySelector('[data-compare-close]').onclick=function(){dialog.close();};
+      var replace=dialog.querySelector('[data-compare-swap]');
+      if(replace)replace.onclick=function(){
+        if(!swap)return;
+        dialog.close();
+        flow.update({cards:proposed,setupInitialized:true});rememberDraft();
+        pinned=null;selected=incoming.id;inspectorOpen=true;
+        notice='已用'+incoming.name+'替换'+outgoing.name;
+        render('pool-inspect-'+incoming.id);
+      };
+      dialog.showModal();
+    }
     function refreshInspector() {
       var host=root.querySelector('.setup-fighter'),old=root.querySelector('.setup-inspector');
       if(old)old.remove();
@@ -136,6 +178,13 @@
       var card=map[selected]||cards[0],panel=document.createElement('section');
       panel.className='setup-inspector';panel.setAttribute('aria-label','卡牌检视');
       panel.innerHTML='<header class="setup-inspector-heading"><h2>'+esc(card.name)+'</h2><button type="button" data-action="close-inspector" aria-label="收起卡牌检视">收起</button></header>'+detail(card,inspect(flow.state.cards,map));
+      if(flow.threeSetup){
+        var pin=document.createElement('button');pin.type='button';pin.className='btn compare-pin';pin.dataset.action='pin';
+        pin.textContent=pinned?'取消固定 · '+map[pinned].name:'固定这张牌作比较';
+        pin.setAttribute('aria-pressed',String(!!pinned));
+        panel.querySelector('.setup-inspector-heading').after(pin);
+        if(pinned){var hint=document.createElement('p');hint.className='compare-hint';hint.textContent='点另一张牌，查看两张牌的差异。';pin.after(hint);}
+      }
       host.appendChild(panel);
       root.style.setProperty('--setup-inspector-height',Math.ceil(panel.getBoundingClientRect().height)+'px');
     }
@@ -155,10 +204,11 @@
       var deckScroll = oldList ? oldList.scrollTop : 0;
       var oldPool = root.querySelector('#setup-pool .setup-card-list');
       var poolScroll = oldPool ? oldPool.scrollTop : 0;
-      var seatTitle=flow.state.mode==='pvp'?'玩家'+(flow.state.setupSeat+1)+' · 赛前装配':flow.state.mode==='room'?'你的赛前装配':'赛前装配';
+      var seatTitle=flow.state.mode==='pvp'?'玩家'+(flow.state.setupSeat+1)+' · 赛前装配':flow.state.mode==='room'?(flow.threeSetup?(flow.threeSetup.playerSeat?'右席':'左席')+' · 赛前装配':'你的赛前装配'):'赛前装配';
+      if(flow.state.threeChallenge)seatTitle=(flow.state.campaign?'收藏征战':'全卡试打')+' · 对阵'+GuobaoChallenges[flow.state.challengeIndex].name;
       var startLabel=flow.state.mode==='room'?'装配就绪':flow.state.mode==='pvp'&&flow.state.setupSeat===0?'下一位配置':'确认开赛';
       root.innerHTML = '<div class="setup-page screen-inner card-grid-setup deck-builder">' +
-        '<header class="setup-header"><div><p class="eyebrow">PRE-FIGHT / 装配区</p><h1 class="page-title">'+seatTitle+'</h1>' + (flow.state.mode==='pvp'?'<nav class="setup-seat-picker" aria-label="双方配置"><button data-action="seat" data-seat="0" aria-pressed="'+(flow.state.setupSeat===0)+'">玩家一</button><button data-action="seat" data-seat="1" aria-pressed="'+(flow.state.setupSeat===1)+'">玩家二</button></nav>':'') + '</div><div class="setup-header-actions"><a class="btn text" href="help.html#decks" target="_blank">帮助</a><button class="btn text" data-action="home" data-focus="home">返回首页</button></div></header>' +
+        '<header class="setup-header"><div><p class="eyebrow">PRE-FIGHT / 装配区</p><h1 class="page-title">'+seatTitle+'</h1>' + (flow.state.mode==='pvp'?'<nav class="setup-seat-picker" aria-label="双方配置"><button data-action="seat" data-seat="0" aria-pressed="'+(flow.state.setupSeat===0)+'">玩家一</button><button data-action="seat" data-seat="1" aria-pressed="'+(flow.state.setupSeat===1)+'">玩家二</button></nav>':'') + '</div><div class="setup-header-actions"><a class="btn text" href="help.html#decks" target="_blank">帮助</a><button class="btn text" data-action="home" data-focus="home">'+(flow.state.threeChallenge?'返回街区征战':'返回首页')+'</button></div></header>' +
         '<div class="setup-layout"><section class="setup-fighter" aria-label="选择拳手"><div class="setup-section-label"><span>01 / 拳手</span><span>NO. ' + esc(fighter.number || '01') + '</span></div>' +
         '<div class="setup-fighter-stage"><div class="setup-fighter-type" aria-hidden="true">' + esc(fighter.name) + '</div><span class="setup-ground"></span><img class="setup-fighter-art" src="' + esc(fighter.art) + '" alt="' + esc(fighter.name) + '全身立绘"><div class="setup-fighter-info"><span>' + esc(fighter.tag) + '</span><h2>' + esc(fighter.name) + '</h2><p>' + esc(fighter.line) + '</p></div></div>' +
         (fighter.ability?'<p class="setup-ability"><strong>绝技 · '+esc(fighter.ability.name)+'</strong> '+esc(fighter.ability.text)+' <small>每局一次，占一回合，不抽牌。</small></p>':'')+
@@ -177,9 +227,12 @@
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
         '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
-      if(flow.state.campaign)root.querySelector('.setup-presets').hidden=true;
+      if(flow.state.campaign||flow.threeSetup)root.querySelector('.setup-presets').hidden=true;
+      if(flow.threeSetup && !flow.state.campaign){
+        var reset=root.querySelector('[data-action="reset"]');reset.hidden=false;reset.textContent='恢复入门牌组';
+      }
       if(window.CampaignSlots)window.CampaignSlots(root);
-      var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
+      var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=flow.threeSetup&&flow.state.campaign?'收藏牌组可保存到当前槽位，开赛时自动保存':flow.threeSetup?(flow.state.saveFailed?'浏览器无法保存本次编辑':'已自动保存本席牌组'):window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
       root.querySelector('#setup-pool .setup-card-list').scrollTop = poolScroll;
       refreshInspector();
       if (focusKey) {
@@ -191,7 +244,7 @@
       }
     }
     root.onclick = function (event) {
-      if (!root.querySelector('.setup-page')) return;
+      if (!root.querySelector('.setup-page') || event.target.closest('.deck-comparison')) return;
       var button = event.target.closest('button[data-action]');
       if (!button || !root.contains(button) || button.disabled) {
         if(!event.target.closest('.setup-inspector,input,select,a,summary'))closeInspector(false);
@@ -199,15 +252,18 @@
       }
       var fromInspector = !!button.closest('.setup-inspector');
       var action = button.dataset.action, id = button.dataset.id, focusKey = button.dataset.focus;
+      if(action==='pin'){pinned=pinned?null:selected;refreshInspector();return;}
       if(action==='close-inspector'){closeInspector(true);return;}
       if(action==='inspect'){
         inspectorOpen=!(inspectorOpen&&selected===id&&selectedScope===(button.dataset.scope||'pool'));
-        selected=id;selectedScope=button.dataset.scope||'pool';refreshInspector();return;
+        selected=id;selectedScope=button.dataset.scope||'pool';refreshInspector();
+        if(pinned && pinned!==selected)comparison();
+        return;
       }
       var ids = flow.state.cards.slice(), report = inspect(ids, map);
       var presetsOpen = root.querySelector('.setup-presets').open;
       notice = '';
-      if (action === 'home') { flow.go('home'); return; }
+      if (action === 'home') { flow.go(flow.state.threeChallenge?'challenge':'home'); return; }
       if (action === 'seat') { rememberDraft();flow.selectSetupSeat(Number(button.dataset.seat));return; }
       if (action === 'start') {
         if(report.valid){
@@ -235,7 +291,7 @@
       }
       if (action === 'reset') {
         if(flow.state.campaign)return;
-        flow.update({ cards: currentDeck().cards.slice(), setupInitialized: true });
+        flow.update({ cards: currentDeck().cards.slice(), setupCustom:false, setupInitialized: true });
         notice = '已恢复原始15张预组。';
       }
       if (action === 'view') showDeck = button.dataset.view === 'deck';
@@ -277,7 +333,7 @@
       filter = event.target.value;
       render('filter');
     };
-    root.onkeydown = function(event){if(event.key==='Escape'&&inspectorOpen){event.preventDefault();closeInspector(true);}};
+    root.onkeydown = function(event){if(event.key==='Escape'&&inspectorOpen&&!event.target.closest('.deck-comparison')){event.preventDefault();closeInspector(true);}};
     render();
   };
 }());

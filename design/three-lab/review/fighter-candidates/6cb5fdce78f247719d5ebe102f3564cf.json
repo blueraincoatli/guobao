@@ -1,0 +1,154 @@
+{
+  "animationCount": 1,
+  "categories": [
+    {
+      "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+      "name": "Characters & Creatures",
+      "slug": "characters-creatures",
+      "uri": "https://api.sketchfab.com/v3/categories/2d643ff5ed03405b9c34ecdffff9d8d8",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/f778c3dbe6efa00a06c257762c0e27ef-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/800x450.png"
+        }
+      ]
+    }
+  ],
+  "commentCount": 1,
+  "createdAt": "2019-06-07T03:46:29.913823",
+  "embedUrl": "https://sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/embed",
+  "faceCount": 43384,
+  "isAgeRestricted": false,
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "likeCount": 20,
+  "name": "Ava Sketchfab",
+  "publishedAt": "2019-06-07T03:53:31.648646",
+  "soundCount": 0,
+  "staffpickedAt": null,
+  "tags": [],
+  "thumbnails": {
+    "images": [
+      {
+        "uid": "222199e59f8e4d3d8d61e78b4389d0d1",
+        "width": 256,
+        "height": 144,
+        "size": 1708,
+        "url": "https://media.sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/thumbnails/17caaeb4f10a4c7bb0167709013ff84f/c44ca7e262cb4f05a2b23a9b8b0f1bf7.jpeg"
+      },
+      {
+        "uid": "0977770892d7458c9cfee4e5a667f56c",
+        "width": 64,
+        "height": 36,
+        "size": 533,
+        "url": "https://media.sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/thumbnails/17caaeb4f10a4c7bb0167709013ff84f/6b6695b13327419685f5a3f87a816600.jpeg"
+      },
+      {
+        "uid": "6507842a80d3431d83f8b570f5079224",
+        "width": 720,
+        "height": 405,
+        "size": 6826,
+        "url": "https://media.sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/thumbnails/17caaeb4f10a4c7bb0167709013ff84f/4c7c7ca11ae14daab5abd161b6eced9c.jpeg"
+      },
+      {
+        "uid": "23514b1cd1e74bcd94c0a81b7c066f1f",
+        "width": 1024,
+        "height": 576,
+        "size": 11080,
+        "url": "https://media.sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/thumbnails/17caaeb4f10a4c7bb0167709013ff84f/fbb8ec8161284d3cb965545dfce4c6b3.jpeg"
+      },
+      {
+        "uid": "00653ebf16574bf2b6a8ef3a372edec9",
+        "width": 1920,
+        "height": 1080,
+        "size": 32507,
+        "url": "https://media.sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/thumbnails/17caaeb4f10a4c7bb0167709013ff84f/82ea0273546d48119f2a4bc1b45b12f5.jpeg"
+      }
+    ]
+  },
+  "uid": "6cb5fdce78f247719d5ebe102f3564cf",
+  "uri": "https://api.sketchfab.com/v3/models/6cb5fdce78f247719d5ebe102f3564cf",
+  "user": {
+    "uid": "9072eaf104e14f18b59f81ba95004dda",
+    "username": "TylerBird",
+    "displayName": "TylerBird",
+    "account": "basic",
+    "profileUrl": "https://sketchfab.com/TylerBird",
+    "avatar": {
+      "uid": "51af6a870cce449eb75b0345feebaebb",
+      "uri": "https://api.sketchfab.com/v3/avatars/51af6a870cce449eb75b0345feebaebb",
+      "images": [
+        {
+          "width": 90,
+          "height": 90,
+          "size": 5719,
+          "url": "https://media.sketchfab.com/avatars/51af6a870cce449eb75b0345feebaebb/2ef0f894055b4bb69123b2a27fa2d379.jpeg"
+        },
+        {
+          "width": 100,
+          "height": 100,
+          "size": 6496,
+          "url": "https://media.sketchfab.com/avatars/51af6a870cce449eb75b0345feebaebb/ab11eedf96374486acb544f71a23b165.jpeg"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 1359,
+          "url": "https://media.sketchfab.com/avatars/51af6a870cce449eb75b0345feebaebb/35f6f9b6c9a14a548ce472582d8a9bb5.jpeg"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 2584,
+          "url": "https://media.sketchfab.com/avatars/51af6a870cce449eb75b0345feebaebb/a8072a51447c4d41ab177b357111b420.jpeg"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/9072eaf104e14f18b59f81ba95004dda"
+  },
+  "vertexCount": 21716,
+  "viewCount": 1319,
+  "viewerUrl": "https://sketchfab.com/3d-models/ava-sketchfab-6cb5fdce78f247719d5ebe102f3564cf",
+  "isDownloadable": true,
+  "isProtected": false,
+  "description": "Rough game concept was a hack-n-slash cyberpunk game set around an apocalypse. \u00a0My specific concept was a kind of robotic apocalypse, and my character was one of the test subjects for the bionic technology. Both arms were replaced with robotic prosthetics, and the control is the strip on her head.",
+  "price": null,
+  "downloadCount": 154,
+  "editorUrl": "https://sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/edit",
+  "status": {
+    "warning": {},
+    "processing": "SUCCEEDED"
+  },
+  "source": "website",
+  "hasCommentsDisabled": false,
+  "updatedAt": "2022-05-28T18:02:12.221110",
+  "pbrType": "metalness",
+  "textureCount": 4,
+  "materialCount": 1,
+  "verifiedAnimations": [
+    {
+      "uid": "bf0381b0e2a14c62a9f1f24da9c0f13f",
+      "name": "Take 001",
+      "url": "https://media.sketchfab.com/models/6cb5fdce78f247719d5ebe102f3564cf/95c90bed83d4448ca0fa6a9b8e79d431/animations/bf0381b0e2a14c62a9f1f24da9c0f13f.bin.gz",
+      "size": 1204,
+      "duration": 5.0,
+      "isLoop": false,
+      "isEnabled": true,
+      "createdAt": "2019-06-07T03:46:40.629387",
+      "updatedAt": "2019-10-23T15:11:18.921564"
+    }
+  ]
+}

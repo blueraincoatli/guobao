@@ -1,0 +1,209 @@
+{
+  "animationCount": 1,
+  "categories": [
+    {
+      "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+      "name": "Characters & Creatures",
+      "slug": "characters-creatures",
+      "uri": "https://api.sketchfab.com/v3/categories/2d643ff5ed03405b9c34ecdffff9d8d8",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/f778c3dbe6efa00a06c257762c0e27ef-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/800x450.png"
+        }
+      ]
+    },
+    {
+      "uid": "17d20ca7b35243d4a45171838b50704c",
+      "name": "Science & Technology",
+      "slug": "science-technology",
+      "uri": "https://api.sketchfab.com/v3/categories/17d20ca7b35243d4a45171838b50704c",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/86b1bae49e0ed3f43b2d59b26700234e-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/17d20ca7b35243d4a45171838b50704c/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/17d20ca7b35243d4a45171838b50704c/800x450.png"
+        }
+      ]
+    }
+  ],
+  "commentCount": 81,
+  "createdAt": "2019-07-03T21:08:06.426017",
+  "embedUrl": "https://sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/embed",
+  "faceCount": 24500,
+  "isAgeRestricted": false,
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "likeCount": 2724,
+  "name": "Cyberpunk character",
+  "publishedAt": "2019-07-04T21:59:13.215047",
+  "soundCount": 0,
+  "staffpickedAt": "2019-07-06T14:16:02.602234",
+  "tags": [
+    {
+      "name": "cyberpunk",
+      "slug": "cyberpunk",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk"
+    },
+    {
+      "name": "Prosthetic",
+      "slug": "prosthetic",
+      "uri": "https://api.sketchfab.com/v3/tags/prosthetic"
+    },
+    {
+      "name": "retrofuturism",
+      "slug": "retrofuturism",
+      "uri": "https://api.sketchfab.com/v3/tags/retrofuturism"
+    },
+    {
+      "name": "cyberpunk-2077",
+      "slug": "cyberpunk-2077",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk-2077"
+    },
+    {
+      "name": "cyberpunk2077",
+      "slug": "cyberpunk2077",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk2077"
+    },
+    {
+      "name": "character",
+      "slug": "character",
+      "uri": "https://api.sketchfab.com/v3/tags/character"
+    },
+    {
+      "name": "sci-fi",
+      "slug": "sci-fi",
+      "uri": "https://api.sketchfab.com/v3/tags/sci-fi"
+    }
+  ],
+  "thumbnails": {
+    "images": [
+      {
+        "uid": "4e9cae3aa54d4cd59e3eeb8ba04d499a",
+        "width": 64,
+        "height": 36,
+        "size": 832,
+        "url": "https://media.sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/thumbnails/2f0a882b00f44171be72fbb77be2ce73/da8702de45944a46948e478fdabd7c95.jpeg"
+      },
+      {
+        "uid": "5e158feed89649f0944bc71c73b77fae",
+        "width": 256,
+        "height": 144,
+        "size": 2268,
+        "url": "https://media.sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/thumbnails/2f0a882b00f44171be72fbb77be2ce73/d7f71fa432b44dc88a75fd6c40b94c9c.jpeg"
+      },
+      {
+        "uid": "6785ffe03ab94b6487b5cb7fdbe2e1f2",
+        "width": 720,
+        "height": 405,
+        "size": 10813,
+        "url": "https://media.sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/thumbnails/2f0a882b00f44171be72fbb77be2ce73/922961895f064d17a8ea301d5d92bdec.jpeg"
+      },
+      {
+        "uid": "0bef3cf8fd1e42f8afddb88a66e5362b",
+        "width": 1024,
+        "height": 576,
+        "size": 19527,
+        "url": "https://media.sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/thumbnails/2f0a882b00f44171be72fbb77be2ce73/bdee4f2a391f4f80b8dfda0a96888364.jpeg"
+      },
+      {
+        "uid": "1596607078f84678929fafcda0e290d3",
+        "width": 1920,
+        "height": 1080,
+        "size": 65487,
+        "url": "https://media.sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/thumbnails/2f0a882b00f44171be72fbb77be2ce73/617815a7273f424e8cfb42047d117621.jpeg"
+      }
+    ]
+  },
+  "uid": "019f4b3fd3c74ed0bc6c8dbe9cd50d51",
+  "uri": "https://api.sketchfab.com/v3/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51",
+  "user": {
+    "uid": "bd7fc57ea2704114b4d24b1b7ba1e4e5",
+    "username": "3d_Bob",
+    "displayName": "4d_Bob",
+    "account": "basic",
+    "profileUrl": "https://sketchfab.com/3d_Bob",
+    "avatar": {
+      "uid": "78fa317e46024a5283765aa34df5e508",
+      "uri": "https://api.sketchfab.com/v3/avatars/78fa317e46024a5283765aa34df5e508",
+      "images": [
+        {
+          "width": 100,
+          "height": 100,
+          "size": 6421,
+          "url": "https://media.sketchfab.com/avatars/78fa317e46024a5283765aa34df5e508/aec92fe9a74e499c98d759362cd7f02f.jpeg"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 2518,
+          "url": "https://media.sketchfab.com/avatars/78fa317e46024a5283765aa34df5e508/17fa177ffaa344a2b2fc8e78efd40fbb.jpeg"
+        },
+        {
+          "width": 90,
+          "height": 90,
+          "size": 5653,
+          "url": "https://media.sketchfab.com/avatars/78fa317e46024a5283765aa34df5e508/02162695bdc840faa3bcb2d418309c5e.jpeg"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 1350,
+          "url": "https://media.sketchfab.com/avatars/78fa317e46024a5283765aa34df5e508/6fde876cbded4cd48d36a76029e3aa02.jpeg"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/bd7fc57ea2704114b4d24b1b7ba1e4e5"
+  },
+  "vertexCount": 12989,
+  "viewCount": 205055,
+  "viewerUrl": "https://sketchfab.com/3d-models/cyberpunk-character-019f4b3fd3c74ed0bc6c8dbe9cd50d51",
+  "isDownloadable": true,
+  "isProtected": false,
+  "description": "A model I made for a character modeling course during my studies in Kajaani University of applied sciences. The assignment was to pick a theme and design and create a character fitting it. I decided to go for cyberpunk and here is the result.\n\nIf you wan't to use this model in your own projects there is no need to ask for my permission. Originally I made the rig for simple posing so you might need to create a better one for animations etc.",
+  "price": null,
+  "downloadCount": 64790,
+  "editorUrl": "https://sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/edit",
+  "status": {
+    "warning": {},
+    "processing": "SUCCEEDED"
+  },
+  "source": "website",
+  "hasCommentsDisabled": false,
+  "updatedAt": "2023-10-20T00:29:31.966235",
+  "pbrType": "metalness",
+  "textureCount": 14,
+  "materialCount": 4,
+  "verifiedAnimations": [
+    {
+      "uid": "fbc139e5ab9b45519890f07198c6eba6",
+      "name": "A-pose",
+      "url": "https://media.sketchfab.com/models/019f4b3fd3c74ed0bc6c8dbe9cd50d51/cce387486ecd48279908416accee251d/animations/fbc139e5ab9b45519890f07198c6eba6.bin.gz",
+      "size": 1668,
+      "duration": 0.0,
+      "isLoop": false,
+      "isEnabled": true,
+      "createdAt": "2023-02-01T13:25:28.133628",
+      "updatedAt": "2023-02-01T14:33:49.399965"
+    }
+  ]
+}

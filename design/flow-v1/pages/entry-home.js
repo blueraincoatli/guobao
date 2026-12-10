@@ -58,8 +58,13 @@
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
       '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。当前试玩仍可自由使用全部卡牌。')+'</p></div>');
     if (!dialog || !dialog.querySelectorAll) return;
+    if(Flow.threeSetup){
+      dialog.querySelector('.eh-save-actions').remove();
+      dialog.querySelector('[data-save-status]').remove();
+    }else{
     dialog.querySelector('[data-save-export]').onclick=function(){Flow.exportSave();};
     dialog.querySelector('[data-save-import]').onchange=function(event){var file=event.target.files[0];if(!file)return;Flow.importSave(file).catch(function(error){dialog.querySelector('[data-save-status]').textContent=error.message;});};
+    }
     dialog.querySelectorAll('input[name="eh-background"]').forEach(function (input) {
       input.addEventListener('change', function () {
         if (!input.checked) return;
@@ -77,6 +82,14 @@
   }
 
   function bindCommon(root) {
+    var hostLink=root.querySelector('a[href="room.html"]');
+    if(hostLink && Flow.threeSetup)hostLink.onclick=async function(event){
+      event.preventDefault();
+      if(hostLink.getAttribute('aria-busy')==='true')return;
+      hostLink.setAttribute('aria-busy','true');
+      try{await Flow.threeSetup.createRoom();}
+      catch(error){Flow.showDialog('创建客厅失败','<p>'+esc(error.message)+'</p>');hostLink.removeAttribute('aria-busy');}
+    };
     var records=root.querySelector('[data-record-book]');
     if(records)records.onclick=Flow.showRecordBook;
     root.querySelectorAll('[data-eh-mode]').forEach(function(button){button.addEventListener('click',function(){Flow.startMode(button.dataset.ehMode);});});

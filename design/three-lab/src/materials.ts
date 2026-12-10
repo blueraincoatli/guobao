@@ -6,8 +6,15 @@ export class GunmetalMaterials {
   private roughness: THREE.DataTexture;
   private normal: THREE.DataTexture;
 
-  constructor() {
-    const size = 256, height = new Float32Array(size * size), rough = new Uint8Array(size * size * 4);
+  private static pixels: {rough:Uint8Array; normals:Uint8Array}|undefined;
+  constructor(){
+    const size=256;
+    const pixels=GunmetalMaterials.pixels ??= GunmetalMaterials.generatePixels(size);
+    this.roughness=this.texture(pixels.rough,size);
+    this.normal=this.texture(pixels.normals,size);
+  }
+  private static generatePixels(size:number) {
+    const height = new Float32Array(size * size), rough = new Uint8Array(size * size * 4);
     let seed = 7319;
     const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -23,8 +30,7 @@ export class GunmetalMaterials {
       const n = new THREE.Vector3(-dx, -dy, 1).normalize();
       normals.set([Math.round(n.x * 127 + 128), Math.round(n.y * 127 + 128), Math.round(n.z * 127 + 128), 255], (y * size + x) * 4);
     }
-    this.roughness = this.texture(rough, size);
-    this.normal = this.texture(normals, size);
+    return {rough,normals};
   }
   private texture(data: Uint8Array, size: number) {
     const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);

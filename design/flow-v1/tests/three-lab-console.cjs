@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  page.on('console',message=>{if(message.type()==='error'&&/shader|GL_INVALID|THREE\./i.test(message.text()))errors.push(message.text());});
  const settled=()=>page.waitForFunction(()=>ThreeLab.consoleAudit().faceTextureLoaded&&ThreeLab.consoleAudit().cardRects.length===(ThreeLab.getView().hand||[]).length);
  try{
-  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html');await page.waitForFunction(()=>ThreeLab.ready);await settled();
+  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>ThreeLab.ready);await settled();
   const ports=await page.evaluate(()=>({model:ThreeLab.consoleAudit(),ranks:ThreeLab.getView().hand.map(id=>GuobaoEngine.cards[id].rank)}));
   assert(ports.ranks.includes(0));assert.equal(ports.model.servicePorts,ports.ranks.filter(rank=>rank===0).length);
   const initial=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));

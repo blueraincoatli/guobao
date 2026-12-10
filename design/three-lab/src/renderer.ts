@@ -1,4 +1,3 @@
-import { Fighters } from './fighters';
 import { WorkshopAtmosphere } from './workshop-atmosphere';
 import { workshopEnvironment, fighterColor } from './workshop-environment';
 import * as THREE from 'three';
@@ -31,6 +30,16 @@ export class BoardRenderer {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(36, 1, .1, 80);
+  private fitZoom = 1;
+  private portraitZoom = 1;
+  private portraitPan = new THREE.Vector2();
+  private viewportSize = new THREE.Vector2();
+  private portraitHeader = 78;
+  private touches = new Map<number, THREE.Vector2>();
+  private touchOrigin = new THREE.Vector2();
+  private gestureCenter = new THREE.Vector2();
+  private gestureDistance = 0;
+  private touchMoved = false;
   private tiles: TileNode[] = [];
   private deviceFactory=new CardDeviceFactory();
   private roots: THREE.Object3D[] = [];
@@ -73,7 +82,6 @@ export class BoardRenderer {
   private activeEffects=0;
   private hemisphere:THREE.HemisphereLight;
   private environment:THREE.WebGLRenderTarget;
-  private portraitLights=[new THREE.SpotLight('#e8edf2',18,7,.58,1,2),new THREE.SpotLight('#e8edf2',18,7,.58,1,2)];
   private edgeLights=[new THREE.PointLight(0xffffff,0,3.5,2),new THREE.PointLight(0xffffff,0,3.5,2)];
   private sideLights=[new THREE.PointLight(0xffffff,0,5,2),new THREE.PointLight(0xffffff,0,5,2)];
   private gunmetal = new GunmetalMaterials();
@@ -90,9 +98,6 @@ export class BoardRenderer {
   private bayLighting=new BayLighting();
   private localFeedback=new LocalFeedback();
   private taskLight:THREE.SpotLight;
-  private fighterFitSignature='';
-  private fighterSamples=new WeakMap<THREE.BufferGeometry,number[]>();
-  private fighters=new Fighters({onChange:()=>queueMicrotask(()=>{if(!this.composer||this.disposed)return;const signature=this.fighters.getStatuses().map(s=>s.id+':'+s.status).join('|');if(signature!==this.fighterFitSignature){this.fighterFitSignature=signature;this.resize();}})});
   private atmosphere=new WorkshopAtmosphere();
   onPick: (ti: number) => void = () => {};
   onFailure: (message: string) => void = () => {};
@@ -106,14 +111,14 @@ export class BoardRenderer {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.host.appendChild(this.renderer.domElement);
     this.impacts=new PublicEffects(cards,tile=>this.createBoardDevice(tile));this.scene.add(this.impacts.group);
     this.hemisphere=new THREE.HemisphereLight('#d5d0c6', '#211c17', .27);this.scene.add(this.hemisphere);
-    this.edgeLights.forEach((light,i)=>{light.position.set(i===0?-5.15:5.15,.42,.65);this.scene.add(light);});this.portraitLights.forEach(light=>this.scene.add(light,light.target));this.environment=workshopEnvironment(this.renderer);this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.95;this.sideLights.forEach((light,i)=>{light.position.set(i===0?-5.3:5.3,1.15,.5);this.scene.add(light);});
+    this.edgeLights.forEach((light,i)=>{light.position.set(i===0?-5.15:5.15,.42,.65);this.scene.add(light);});this.environment=workshopEnvironment(this.renderer);this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.95;this.sideLights.forEach((light,i)=>{light.position.set(i===0?-5.3:5.3,1.15,.5);this.scene.add(light);});
     this.directional = new THREE.DirectionalLight('#f4e9d5', 2.25); this.directional.position.set(-6, 7, -3.5);
     this.directional.castShadow = true; this.directional.shadow.mapSize.set(2048, 2048); this.directional.shadow.camera.left = -8; this.directional.shadow.camera.right = 8;
     this.directional.shadow.camera.top = 6; this.directional.shadow.camera.bottom = -6; this.directional.shadow.bias = -.00015; this.directional.shadow.normalBias = .018;
     this.scene.add(this.directional, this.flash, this.particles.points,this.localFeedback.group);
     const rimLight = new THREE.DirectionalLight('#9bcce3', .68); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
     const taskLight=this.taskLight=new THREE.SpotLight('#f3e4cf',26,20,.46,.85,2);taskLight.position.set(-4,6,1);taskLight.target.position.set(-2,-.3,-.4);taskLight.castShadow=true;taskLight.shadow.mapSize.set(1024,1024);taskLight.shadow.camera.near=.5;taskLight.shadow.camera.far=20;taskLight.shadow.bias=-.0003;taskLight.shadow.normalBias=.015;this.scene.add(taskLight,taskLight.target);
-    this.scene.add(this.fighters.group,this.atmosphere.group);this.fighters.setLayout({left:[-6.1,-.12,0],right:[6.1,-.12,0],height:3.8});
+    this.scene.add(this.atmosphere.group);
     this.glowTexture = this.makeGlow(); this.makeBoard();
     const floorShadow=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(18,13)),this.material(new THREE.ShadowMaterial({opacity:.28,depthWrite:false})));floorShadow.rotation.x=-Math.PI/2;floorShadow.position.set(0,-1.64,1.4);floorShadow.receiveShadow=true;this.scene.add(floorShadow);
     this.chassis=new ChassisDetails(this.gunmetal);this.scene.add(this.chassis.group);
@@ -130,6 +135,9 @@ export class BoardRenderer {
     this.outputPass = new OutputPass(); this.composer.addPass(this.outputPass);
     this.antialias=new SceneAntialias(this.renderer,this.composer);
     this.renderer.info.autoReset = false;
+    this.renderer.domElement.addEventListener('pointerdown', this.touchDown);
+    this.renderer.domElement.addEventListener('pointermove', this.touchMove);
+    this.renderer.domElement.addEventListener('pointercancel', this.touchCancel);
     this.renderer.domElement.addEventListener('pointerup', this.pointer);
     this.renderer.domElement.addEventListener('webglcontextlost', this.lost);
     this.renderer.domElement.addEventListener('webglcontextrestored', this.restored);
@@ -171,7 +179,7 @@ export class BoardRenderer {
       const rim = new THREE.LineSegments(rimGeometry, this.material(new THREE.LineBasicMaterial({ color: neutral, transparent: true, opacity: .55 }))); rim.position.copy(plate.position); this.scene.add(rim);
       const glow = new THREE.Sprite(this.material(new THREE.SpriteMaterial({ map: this.glowTexture, color: warm, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }))); glow.position.copy(p); glow.position.y = -.12; glow.scale.set(.9, .9, 1); this.scene.add(glow);
       const card=new THREE.Group();card.position.copy(p);card.position.y=.09;card.visible=false;this.scene.add(card);
-      const cover=new THREE.Mesh(coverGeometry,coverMaterial);cover.position.set(p.x,.045,p.z);cover.visible=false;cover.receiveShadow=true;cover.castShadow=true;this.scene.add(cover);
+      const cover=new THREE.Mesh(coverGeometry,this.material(coverMaterial.clone()));cover.position.set(p.x,.045,p.z);cover.visible=false;cover.receiveShadow=true;cover.castShadow=true;this.scene.add(cover);
       this.tiles.push({plate,rim,glow,card,cover,device:null,key:''});
     }
     for (let r = 0; r < 3; r++) {
@@ -285,11 +293,11 @@ export class BoardRenderer {
     });
   }
   private createBoardDevice(tile:Tile):CardDevice {
-    const card=tile.card!,meta=this.cards[card.cid],device=this.deviceFactory.create({card:meta,image:this.art[meta.id]||this.art[meta.type]||this.art.unit,power:card.power,wire:card.wire||'',facing:card.owner===1?-1:1},this.isLow());
+    const card=tile.card!,meta=this.cards[card.cid],device=this.deviceFactory.create({card:meta,image:this.art[meta.id]||this.art[meta.type]||this.art.unit,power:card.power,wire:card.wire||'',facing:card.owner===1?-1:1,owner:card.owner},this.isLow());
     device.root.rotation.x=-Math.PI/2;device.root.scale.setScalar(CARD_FACE.width/100);return device;
   }
   sync(view: View, preview: Preview | null = null, legal: number[] = []) {
-    this.fighters.setFighters(view.fighters);this.latest = { view, preview, legal }; const board = preview?.board || view.board;
+    this.latest = { view, preview, legal }; const board = preview?.board || view.board;
     this.sideLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?2.6*this.fxStrength:0;});this.edgeLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?1.8*this.fxStrength:0;});this.interfaceLevels.sync(board,this.reduced);this.bayLighting.sync(board);
     board.forEach((tile, ti) => {
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
@@ -298,6 +306,16 @@ export class BoardRenderer {
       node.glow.visible = this.glow && !tile.card && tile.pawns > 0; (node.glow.material as THREE.SpriteMaterial).color.copy(color); node.glow.userData.baseOpacity = isLegal || target ? .40 : .16; (node.glow.material as THREE.SpriteMaterial).opacity = node.glow.userData.baseOpacity;
       node.card.visible = !!tile.card;
       node.cover.visible=!!tile.card;
+      if (tile.card) {
+        // 阵营光从卡片下方的承托面透出，玻璃后的底色与边沿使用同一色系。
+        const backing = node.cover.material as THREE.MeshStandardMaterial;
+        const owner = tile.card.owner;
+        backing.color.set(owner === 0 ? '#242320' : '#20272c');
+        backing.emissive.set(owner === 0 ? '#ff9a35' : '#36baff');
+        backing.emissiveIntensity = this.glow ? .055 : 0;
+        (node.rim.material as THREE.LineBasicMaterial).color.copy(owner === 0 ? warm : cool);
+        (node.rim.material as THREE.LineBasicMaterial).opacity = target ? .65 : .34;
+      }
       if(tile.card){
         const key=[tile.card.cid,tile.card.owner,tile.card.power,tile.card.wire||'',this.isLow()].join(':');
         if(node.key!==key){node.device?.dispose();node.device=this.createBoardDevice(tile);node.card.add(node.device.root);node.key=key;}
@@ -307,7 +325,7 @@ export class BoardRenderer {
     this.invalidate();
   }
   motion(motion: Motion) {
-    this.fighters.motion(motion);this.localFeedback.motion(motion);
+    this.localFeedback.motion(motion);
     if(!this.reduced)this.impacts.emit(motion,this.isLow());
     const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
     const low = this.isLow(), base = this.reduced || !this.particlesEnabled ? 0 : Math.round((low ? 10 : 28) * this.fxStrength);
@@ -318,14 +336,15 @@ export class BoardRenderer {
       if (same && after.power !== before.power) this.particles.emit(position(ti), new THREE.Color(after.power > before.power ? '#9ff0b3' : '#c790f4'), base, seed + ti * 31, after.power > before.power);
       if (tile.owner !== motion.after.board[ti].owner || tile.pawns !== motion.after.board[ti].pawns) this.pulsing.set(ti, performance.now());
     });
+    const placementColor = motion.placement.p === 0 ? warm : cool;
     if (motion.preview.placement !== null) {
-      this.spawn.set(motion.placement.ti, performance.now()); this.particles.emit(position(motion.placement.ti), warm, base, seed + 333);
+      this.spawn.set(motion.placement.ti, performance.now()); this.particles.emit(position(motion.placement.ti), placementColor, base, seed + 333);
     }
-    if (!this.reduced) { this.flash.position.copy(position(motion.placement.ti)); this.flash.position.y = 1.4; this.flashUntil = performance.now() + 360; }
+    if (!this.reduced) { this.flash.color.copy(motion.preview.placement === null ? cool : placementColor); this.flash.position.copy(position(motion.placement.ti)); this.flash.position.y = 1.4; this.flashUntil = performance.now() + 360; }
     this.invalidate();
   }
   options(quality: string, reduced: boolean, glow: boolean) {
-    this.quality = quality; this.reduced = reduced;this.fighters.setReducedMotion(reduced); this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); this.tiles.forEach(t => t.card.position.y = .09); }
+    this.quality = quality; this.reduced = reduced; this.glow = glow; if (reduced) { this.particles.clear(); this.spawn.clear(); this.tiles.forEach(t => t.card.position.y = .09); }
     this.circuitAccents.lighting(glow,this.fxStrength);this.bayLighting.lighting(glow,this.fxStrength);
     this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
   }
@@ -344,9 +363,57 @@ export class BoardRenderer {
     this.ao.enabled=!this.isLow();
     this.antialias.resize(w,h,this.renderer.getPixelRatio(),this.isLow());
     this.ao.setSize(Math.max(1, Math.round(w * this.renderer.getPixelRatio() * .65)), Math.max(1, Math.round(h * this.renderer.getPixelRatio() * .65)));
+    if (w !== this.viewportSize.x || h !== this.viewportSize.y) {
+      for (const id of this.touches.keys()) {
+        if (this.renderer.domElement.hasPointerCapture(id)) this.renderer.domElement.releasePointerCapture(id);
+      }
+      this.touches.clear();
+      this.touchMoved = true;
+      this.portraitZoom = 1;
+      this.portraitPan.set(0,0);
+      this.viewportSize.set(w,h);
+    }
     this.camera.aspect = aspect;
     this.camera.zoom=1;
+    this.camera.clearViewOffset();
+    this.camera.up.set(0,1,0);
+    const portrait = matchMedia('(orientation:portrait)').matches;
     if (this.inspection !== null) { const p = position(this.inspection); this.camera.position.copy(p).add(new THREE.Vector3(1.2, 2.15, 3.35)); p.y = -.45; this.camera.lookAt(p); }
+    else if (portrait) {
+      // 正对棋盘平面，三路等宽。取景为上方全身角色与两侧逐路分数留出空间。
+      this.camera.up.set(0,0,-1);
+      this.camera.position.set(0,20,0);
+      this.camera.lookAt(0,0,0);
+      this.camera.updateProjectionMatrix();
+      this.camera.updateMatrixWorld();
+      const style = getComputedStyle(this.host);
+      const characterTop = parseFloat(style.getPropertyValue('--portrait-header'));
+      const characterHeight = document.querySelector<HTMLElement>('.lab-fighter')!.getBoundingClientRect().height;
+      const header = characterTop + characterHeight + 8;
+      this.host.style.setProperty("--board-content-top", header + "px");
+      const gaugeWidth = parseFloat(getComputedStyle(document.querySelector('.lab-score')!).getPropertyValue('--gauge-width'));
+      const narrowPortrait = matchMedia('(max-width:1024px)').matches;
+      const vertical = Math.max(.1, (h - header - 8) / h);
+      let zoom = Infinity;
+      // 手机按可操作的五列格与两条分数栏取景，外壳允许延伸到屏幕边缘。
+      const frameX = narrowPortrait ? 4.47 : 5.2;
+      const frameZ = narrowPortrait ? 3.42 : 3.83;
+      for (const x of [-frameX,frameX]) for (const z of [-frameZ,frameZ]) {
+        const p = new THREE.Vector3(x,.22,z).project(this.camera);
+        zoom = Math.min(zoom, (1 - 12 / w) / Math.abs(p.x), vertical / Math.abs(p.y));
+      }
+      for (const x of [-4.47,4.47]) {
+        const p = new THREE.Vector3(x,.07,0).project(this.camera);
+        zoom = Math.min(zoom, (1 - 2 * (gaugeWidth + (narrowPortrait ? 3 : 15)) / w) / Math.abs(p.x));
+      }
+      // 宽度决定棋盘大小后，让棋盘下沿靠近手牌，空余高度留给上方角色。
+      const front = new THREE.Vector3(0,.22,frameZ).project(this.camera);
+      const boardHalfHeight = Math.abs(front.y) * zoom * h / 2;
+      const boardCenter = h - (narrowPortrait ? 3 : 8) - boardHalfHeight;
+      this.fitZoom = zoom;
+      this.portraitHeader = 2 * boardCenter - h;
+      this.applyPortraitView();
+    }
     else {
       const narrow=w<850||h>w*.9;
       // 取景使用薄机架、真实舱底和两侧仪表的各自边界，不为已删除的前墙预留空间。
@@ -357,95 +424,88 @@ export class BoardRenderer {
       let distance=10;
       const header=Math.min(84,h*.2),scoreMargin=w<=760?23:48;
       for(let step=0;step<90;step++){
-        this.camera.position.set(0,distance*(narrow?.94:.76),distance*(narrow?.35:.65));this.camera.lookAt(0,-.10,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
+        this.camera.position.set(0,distance*(narrow?.95:.81),distance*(narrow?.31:.59));this.camera.lookAt(0,-.10,0);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
         const fits=bounds.every(point=>{const p=point.clone().project(this.camera);return Math.abs(p.x)<1-scoreMargin*2/w&&p.y<1-header*2/h&&p.y>-.94;});
         if(fits)break;distance*=1.015;
       }
     }
-    this.camera.zoom=this.inspection===null?.9:1;
+    if (this.inspection === null && !portrait) this.camera.zoom=.9;
     this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
-    if(this.inspection===null)this.fitFighters(w<760);
+    this.host.dataset.zoomed = String(portrait && this.inspection === null && this.portraitZoom > 1.01);
     this.onLayout();
     this.invalidate();
   }
-  private orientFighters(){
-    this.fighters.group.children.forEach((root,i)=>{
-      root.quaternion.copy(this.camera.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),i===0?.18:-.18));
-      root.children.forEach(child=>{if(child.userData.contactShadow)child.quaternion.copy(root.quaternion).invert().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2));});
-    });
-    this.fighters.group.updateMatrixWorld(true);
+  resetZoom() {
+    this.portraitZoom = 1;
+    this.portraitPan.set(0,0);
+    this.resize();
   }
-  private projectedFighter(side:number){
-    const screen=new THREE.Box2(),box=new THREE.Box3(),point=new THREE.Vector3(),screenPoint=new THREE.Vector2();
-    const actor=this.fighters.group.children[side]?.children.find(child=>!child.userData.contactShadow);
-    actor?.traverse(object=>{
-      if(!(object instanceof THREE.Mesh))return;
-      const positions=object.geometry.getAttribute('position');let indices=this.fighterSamples.get(object.geometry);
-      if(!indices){
-        const chosen=new Set<number>(),extremes=[Infinity,-Infinity,Infinity,-Infinity,Infinity,-Infinity],extremeIndices=[0,0,0,0,0,0];
-        const step=Math.max(1,Math.ceil(positions.count/256));
-        for(let i=0;i<positions.count;i++){
-          if(i%step===0)chosen.add(i);
-          const values=[positions.getX(i),positions.getY(i),positions.getZ(i)];
-          for(let a=0;a<3;a++){if(values[a]<extremes[a*2]){extremes[a*2]=values[a];extremeIndices[a*2]=i;}if(values[a]>extremes[a*2+1]){extremes[a*2+1]=values[a];extremeIndices[a*2+1]=i;}}
-        }
-        extremeIndices.forEach(index=>chosen.add(index));indices=[...chosen];this.fighterSamples.set(object.geometry,indices);
-      }
-      for(const index of indices){point.fromBufferAttribute(positions,index).applyMatrix4(object.matrixWorld);box.expandByPoint(point);point.project(this.camera);screenPoint.set(point.x,point.y);screen.expandByPoint(screenPoint);}
-    });
-    return {box,screen};
+  private applyPortraitView() {
+    const {x:w,y:h} = this.viewportSize;
+    const limit = this.portraitZoom - 1;
+    this.portraitPan.x = THREE.MathUtils.clamp(this.portraitPan.x, -w*limit/2, w*limit/2);
+    this.portraitPan.y = THREE.MathUtils.clamp(this.portraitPan.y, -(h-this.portraitHeader)*limit/2, (h-this.portraitHeader)*limit/2);
+    this.camera.zoom = this.fitZoom * this.portraitZoom;
+    this.camera.setViewOffset(w,h,-this.portraitPan.x,-this.portraitHeader/2-this.portraitPan.y,w,h);
+    this.camera.updateProjectionMatrix();
+    this.host.dataset.zoomed = String(this.portraitZoom > 1.01);
   }
-  private fitFighters(narrow:boolean){
-    if(this.fighters.getStatuses().every(state=>state.status!=='ready'))return;
-    // 固定棋盘镜头；按身体实际投影限制两侧安全框，不把接影平面算入身材。
-    const z=narrow?3.3:-.6;
-    const rectangles=narrow?[
-      new THREE.Box2(new THREE.Vector2(-.93,-.94),new THREE.Vector2(-.30,-.50)),
-      new THREE.Box2(new THREE.Vector2(.30,-.94),new THREE.Vector2(.93,-.50))
-    ]:[
-      new THREE.Box2(new THREE.Vector2(-.98,-.97),new THREE.Vector2(-.69,.26)),
-      new THREE.Box2(new THREE.Vector2(.69,-.97),new THREE.Vector2(.98,.26))
-    ];
-    const facingPlane=new THREE.Plane().setFromNormalAndCoplanarPoint(this.camera.getWorldDirection(new THREE.Vector3()),new THREE.Vector3(0,-1.4,z));
-    const plane=narrow?facingPlane:new THREE.Plane(new THREE.Vector3(0,0,1),-z);
-    const at=(p:THREE.Vector2)=>{
-      this.raycaster.setFromCamera(p,this.camera);
-      return this.raycaster.ray.intersectPlane(plane,new THREE.Vector3())??this.raycaster.ray.intersectPlane(facingPlane,new THREE.Vector3())??new THREE.Vector3(0,-1.4,z);
-    };
-    const anchors=rectangles.map(rect=>at(new THREE.Vector2(rect.getCenter(new THREE.Vector2()).x,rect.min.y)));
-    let height=3;
-    for(let step=0;step<12;step++){
-      this.fighters.setLayout({left:anchors[0].toArray() as [number,number,number],right:anchors[1].toArray() as [number,number,number],height});this.orientFighters();
-      const projected=[this.projectedFighter(0).screen,this.projectedFighter(1).screen];
-      let ratio=2;
-      projected.forEach((screen,i)=>{if(screen.isEmpty())return;const size=screen.getSize(new THREE.Vector2()),limit=rectangles[i].getSize(new THREE.Vector2());ratio=Math.min(ratio,limit.x/Math.max(.001,size.x),limit.y/Math.max(.001,size.y));});
-      if(projected.every(screen=>screen.isEmpty()))break;
-      height*=THREE.MathUtils.clamp(ratio*.985,.6,1.4);
-      projected.forEach((screen,i)=>{
-        if(screen.isEmpty())return;
-        const center=screen.getCenter(new THREE.Vector2()),wanted=rectangles[i].getCenter(new THREE.Vector2());
-        // 人物脚固定在安全框下边；横向按完整身体而非骨架锚点居中。
-        const anchorScreen=anchors[i].clone().project(this.camera);
-        anchors[i].copy(at(new THREE.Vector2(anchorScreen.x+wanted.x-center.x,anchorScreen.y+rectangles[i].min.y-screen.min.y)));
-      });
+  private touchDown = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch' || this.inspection !== null || !matchMedia('(orientation:portrait)').matches) return;
+    const point = new THREE.Vector2(event.clientX,event.clientY);
+    if (!this.touches.size) {
+      this.touchMoved = false;
+      this.touchOrigin.copy(point);
     }
-    this.fighters.setLayout({left:anchors[0].toArray() as [number,number,number],right:anchors[1].toArray() as [number,number,number],height});
-    this.orientFighters();
-    this.sideLights.forEach((light,i)=>light.position.copy(anchors[i]).add(new THREE.Vector3(i===0?.5:-.5,height*.65,.7)));
-    const towardCamera=this.camera.getWorldDirection(new THREE.Vector3()).negate(),screenRight=new THREE.Vector3(1,0,0).applyQuaternion(this.camera.quaternion),screenUp=new THREE.Vector3(0,1,0).applyQuaternion(this.camera.quaternion);
-    this.portraitLights.forEach((light,i)=>{
-      const root=this.fighters.group.children[i],chest=root.localToWorld(new THREE.Vector3(0,.76,0));
-      light.target.position.copy(chest);light.position.copy(chest).addScaledVector(towardCamera,2).addScaledVector(screenRight,i===0?-.7:.7).addScaledVector(screenUp,.55);light.visible=this.fighters.getStatuses()[i].status==='ready';
-    });
+    this.touches.set(event.pointerId, point);
+    this.renderer.domElement.setPointerCapture(event.pointerId);
+    this.measureGesture();
+    if (this.touches.size > 1) this.touchMoved = true;
+  };
+  private measureGesture() {
+    const points = [...this.touches.values()];
+    this.gestureCenter.set(0,0);
+    points.forEach(point => this.gestureCenter.add(point));
+    if (points.length) this.gestureCenter.divideScalar(points.length);
+    this.gestureDistance = points.length > 1 ? points[0].distanceTo(points[1]) : 0;
   }
+  private touchMove = (event: PointerEvent) => {
+    const point = this.touches.get(event.pointerId);
+    if (!point) return;
+    const previousCenter = this.gestureCenter.clone(), previousDistance = this.gestureDistance;
+    point.set(event.clientX,event.clientY);
+    this.measureGesture();
+    if (this.touches.size < 2 && this.portraitZoom <= 1.01) {
+      if (point.distanceTo(this.touchOrigin) > 6) this.touchMoved = true;
+      return;
+    }
+    if (!this.touchMoved && point.distanceTo(this.touchOrigin) <= 6) return;
+    this.touchMoved = true;
+    const zoom = previousDistance > 0
+      ? THREE.MathUtils.clamp(this.portraitZoom * this.gestureDistance / previousDistance, 1, 2.5)
+      : this.portraitZoom;
+    const ratio = zoom / this.portraitZoom;
+    const rect = this.host.getBoundingClientRect();
+    const origin = new THREE.Vector2(rect.left+rect.width/2,rect.top+(rect.height+this.portraitHeader)/2);
+    this.portraitPan.add(origin).sub(previousCenter).multiplyScalar(ratio).add(this.gestureCenter).sub(origin);
+    this.portraitZoom = zoom;
+    this.applyPortraitView();
+    this.onLayout();
+    this.invalidate(false);
+  };
+  private touchCancel = (event: PointerEvent) => {
+    this.touches.delete(event.pointerId);
+    this.touchMoved = true;
+    this.measureGesture();
+  };
   private tick = (now: number,dt:number) => {
-    if (this.paused || this.disposed) return false;
-    const geometryMoving=this.spawn.size>0||this.fighters.isAnimating()||this.interfaceLevels.isAnimating()||this.lockProgress.some((p,i)=>Math.abs(p-this.lockTargets[i])>.001);
+    if (this.paused || this.disposed || !this.latest) return false;
+    const geometryMoving=this.spawn.size>0||this.interfaceLevels.isAnimating()||this.lockProgress.some((p,i)=>Math.abs(p-this.lockTargets[i])>.001);
     const elapsed = this.previousTime ? now - this.previousTime : 0; this.previousTime = now;
     if (elapsed > 0) this.frames.push(elapsed); if (this.frames.length > 90) this.frames.shift();
     this.spawn.forEach((start, ti) => { const p = Math.min(1, (now - start) / 480); this.tiles[ti].card.position.y = this.reduced ? .09 : .09 + (1 - p) ** 3 * .75; if (p === 1) this.spawn.delete(ti); });
     this.pulsing.forEach((start, ti) => { const p = Math.min(1, (now - start) / 800), glow = this.tiles[ti].glow; (glow.material as THREE.SpriteMaterial).opacity = glow.userData.baseOpacity + (this.reduced ? 0 : Math.sin(p * Math.PI) * .35 * this.fxStrength); if (p === 1) this.pulsing.delete(ti); });
-    this.orientFighters();this.fighters.update(dt);this.atmosphere.update(now,this.reduced);this.updateLocks(dt);
+    this.atmosphere.update(now,this.reduced);this.updateLocks(dt);
     this.interfaceLevels.update(dt,this.reduced);
     this.localFeedback.update(now,this.reduced,this.glow,this.fxStrength);
     this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 * this.fxStrength : 0;
@@ -457,7 +517,7 @@ export class BoardRenderer {
     this.shadowDirty=false;
     this.composer.render(dt);
     this.frame++;
-    return this.spawn.size>0||this.pulsing.size>0||this.active>0||this.activeEffects>0||this.fighters.isAnimating()||this.interfaceLevels.isAnimating()||this.localFeedback.isAnimating()||this.lockProgress.some((p,i)=>Math.abs(p-this.lockTargets[i])>.001);
+    return this.spawn.size>0||this.pulsing.size>0||this.active>0||this.activeEffects>0||this.interfaceLevels.isAnimating()||this.localFeedback.isAnimating()||this.lockProgress.some((p,i)=>Math.abs(p-this.lockTargets[i])>.001);
   };
   private updateLocks(dt: number) {
     const matrix = new THREE.Matrix4();
@@ -472,6 +532,11 @@ export class BoardRenderer {
     this.locks.instanceMatrix.needsUpdate = true;this.lockEtch.instanceMatrix.needsUpdate=true;this.lockBolts.instanceMatrix.needsUpdate=true;
   }
   private pointer = (event: PointerEvent) => {
+    if (this.touches.delete(event.pointerId)) {
+      const moved = this.touchMoved;
+      this.measureGesture();
+      if (moved) return;
+    }
     if (event.button !== 0 || this.paused) return; const rect = this.renderer.domElement.getBoundingClientRect();
     this.raycaster.setFromCamera(new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1), this.camera);
     const hit = this.raycaster.intersectObjects(this.pickables, false)[0]; if (hit) this.onPick(hit.object.userData.ti);
@@ -480,10 +545,11 @@ export class BoardRenderer {
   private restored = () => { if (this.disposed) return; this.paused = document.hidden; this.previousTime = 0;this.environment.dispose();this.environment=workshopEnvironment(this.renderer);this.scene.environment=this.environment.texture; this.resize();this.scheduler.setPaused(this.paused); this.host.dispatchEvent(new Event('lab-restored')); };
   private visibility = () => { this.paused = document.hidden || this.renderer.getContext().isContextLost(); this.previousTime = 0;this.scheduler.setPaused(this.paused); };
   tileScreen(ti: number) { const p = position(ti); p.y = .07; p.project(this.camera); const rect = this.host.getBoundingClientRect(); return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }; }
-  laneScreen(row:number,side:number) {
-    const corners=this.tileCorners(row*5+(side===0?0:4)),half=this.host.clientWidth<=760?19:37;
+  laneScreen(row:number,side:number,half:number) {
+    const corners=this.tileCorners(row*5+(side===0?0:4));
     // 整个正面仪表位于棋格四角以外，不能只按中心锚点判断遮挡。
-    return {x:side===0?Math.min(...corners.map(p=>p.x))-half-9:Math.max(...corners.map(p=>p.x))+half+9,y:this.tileScreen(row*5+2).y};
+    const gap=matchMedia('(max-width:1024px) and (orientation:portrait)').matches ? 2 : 9;
+    return {x:side===0?Math.min(...corners.map(p=>p.x))-half-gap:Math.max(...corners.map(p=>p.x))+half+gap,y:this.tileScreen(row*5+2).y};
   }
   tileCorners(ti:number) {
     const center=position(ti),rect=this.host.getBoundingClientRect();
@@ -496,19 +562,29 @@ export class BoardRenderer {
   surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit(), circuitAccents:this.circuitAccents.audit() }; }
   interfaceAudit() { return this.interfaceLevels.audit(); }
   cardDeviceAudit(){return {cache:this.deviceFactory.audit(),cards:this.tiles.flatMap((node,ti)=>{if(!node.device)return [];node.card.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(node.card);return [{ti,...node.device.audit,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}}];})};}
-  fighterStatus(){return this.fighters.getStatuses();}
+  fighterStatus(){
+    const ids=this.latest?.view.fighters||['linjin','baici'];
+    return ids.map((id,side)=>{const image=document.querySelector<HTMLImageElement>(side===0?'.lab-left img':'.lab-right img');return {id,mode:'portrait',status:image?.complete&&image.naturalWidth?'ready':'loading'};});
+  }
   fighterAudit(){
-    this.orientFighters();
-    return this.fighterStatus().map((state,i)=>{const {box,screen}=this.projectedFighter(i);return {...state,worldBox:{min:box.min.toArray(),max:box.max.toArray()},screenBox:{min:screen.min.toArray(),max:screen.max.toArray()}};});
+    const viewport=this.host.getBoundingClientRect();
+    return this.fighterStatus().map((state,side)=>{
+      const image=document.querySelector<HTMLImageElement>(side===0?'.lab-left img':'.lab-right img')!,rect=image.getBoundingClientRect(),scale=Math.min(rect.width/Math.max(1,image.naturalWidth),rect.height/Math.max(1,image.naturalHeight)),w=image.naturalWidth*scale,h=image.naturalHeight*scale,x=rect.left+(rect.width-w)/2,y=rect.bottom-h;
+      return {...state,source:image.getAttribute('src'),pixelBox:{x,y,width:w,height:h},screenBox:{min:[(x-viewport.left)/viewport.width*2-1,1-(y+h-viewport.top)/viewport.height*2],max:[(x+w-viewport.left)/viewport.width*2-1,1-(y-viewport.top)/viewport.height*2]}};
+    });
   }
   feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),bayLighting:this.bayLighting.audit(),renderedCurves}; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.localFeedback.audit().markedTiles.length, crossTileLinks:0,travelingDots:0, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
+  get hasDrawn(){return this.frame>0;}
   energyAudit(){return {frames:this.frame,pending:this.scheduler.pending,targetFps:renderRate(this.quality,this.host.clientWidth),mobile:mobileGraphics(),lowQuality:this.isLow(),pixelRatio:this.renderer.getPixelRatio(),shadowUpdates:this.shadowUpdates,shadowSize:this.directional.shadow.mapSize.x,ambientOcclusion:!this.isLow(),paused:this.paused,antialias:this.antialias.audit()};}
   isContextLost(){return this.renderer.getContext().isContextLost();}
   dispose() {
     this.disposed = true; this.scheduler.dispose(); this.observer.disconnect();
+    this.renderer.domElement.removeEventListener('pointerdown', this.touchDown);
+    this.renderer.domElement.removeEventListener('pointermove', this.touchMove);
+    this.renderer.domElement.removeEventListener('pointercancel', this.touchCancel);
     this.renderer.domElement.removeEventListener('pointerup', this.pointer); this.renderer.domElement.removeEventListener('webglcontextlost', this.lost); this.renderer.domElement.removeEventListener('webglcontextrestored', this.restored); document.removeEventListener('visibilitychange', this.visibility);
-    this.fighters.dispose();this.atmosphere.dispose();this.bayLighting.dispose();this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.antialias.dispose(); this.composer.dispose(); this.deviceFactory.dispose(); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
+    this.atmosphere.dispose();this.bayLighting.dispose();this.localFeedback.dispose();this.impacts.dispose();this.environment.dispose(); this.directional.shadow.dispose(); this.taskLight.shadow.dispose(); this.interfaceLevels.dispose(); this.circuitAccents.dispose(); this.chassis.dispose(); this.surfaceDetails.dispose(); this.serviceModules.dispose(); this.gunmetal.dispose(); this.ao.dispose(); this.ao.gtaoMaterial.dispose(); this.ao.blendMaterial.dispose(); this.renderPass.dispose(); this.outputPass.dispose(); this.antialias.dispose(); this.composer.dispose(); this.deviceFactory.dispose(); this.geometries.forEach(g => g.dispose()); this.materials.forEach(m => m.dispose()); this.glowTexture.dispose(); this.particles.dispose(); this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

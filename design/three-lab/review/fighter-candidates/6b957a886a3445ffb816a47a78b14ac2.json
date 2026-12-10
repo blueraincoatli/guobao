@@ -1,0 +1,241 @@
+{
+  "animationCount": 8,
+  "categories": [
+    {
+      "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+      "name": "Characters & Creatures",
+      "slug": "characters-creatures",
+      "uri": "https://api.sketchfab.com/v3/categories/2d643ff5ed03405b9c34ecdffff9d8d8",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/f778c3dbe6efa00a06c257762c0e27ef-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/800x450.png"
+        }
+      ]
+    },
+    {
+      "uid": "d7cebaeca8604ebab1480e413404b679",
+      "name": "Electronics & Gadgets",
+      "slug": "electronics-gadgets",
+      "uri": "https://api.sketchfab.com/v3/categories/d7cebaeca8604ebab1480e413404b679",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/336c224334b7e53e277d236a8355e90a-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/d7cebaeca8604ebab1480e413404b679/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/d7cebaeca8604ebab1480e413404b679/800x450.png"
+        }
+      ]
+    }
+  ],
+  "commentCount": 2,
+  "createdAt": "2025-05-14T08:02:08.456128",
+  "embedUrl": "https://sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/embed",
+  "faceCount": 9903,
+  "isAgeRestricted": false,
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "likeCount": 24,
+  "name": "Elite Cyborg (Ultra realistic) with animations",
+  "publishedAt": "2025-05-14T08:11:53.517546",
+  "soundCount": 0,
+  "staffpickedAt": null,
+  "tags": [
+    {
+      "name": "fiction",
+      "slug": "fiction",
+      "uri": "https://api.sketchfab.com/v3/tags/fiction"
+    },
+    {
+      "name": "warrior",
+      "slug": "warrior",
+      "uri": "https://api.sketchfab.com/v3/tags/warrior"
+    },
+    {
+      "name": "fighter",
+      "slug": "fighter",
+      "uri": "https://api.sketchfab.com/v3/tags/fighter"
+    },
+    {
+      "name": "sexy",
+      "slug": "sexy",
+      "uri": "https://api.sketchfab.com/v3/tags/sexy"
+    },
+    {
+      "name": "chicken",
+      "slug": "chicken",
+      "uri": "https://api.sketchfab.com/v3/tags/chicken"
+    },
+    {
+      "name": "epic",
+      "slug": "epic",
+      "uri": "https://api.sketchfab.com/v3/tags/epic"
+    },
+    {
+      "name": "legendary",
+      "slug": "legendary",
+      "uri": "https://api.sketchfab.com/v3/tags/legendary"
+    },
+    {
+      "name": "hybrid",
+      "slug": "hybrid",
+      "uri": "https://api.sketchfab.com/v3/tags/hybrid"
+    },
+    {
+      "name": "cyborg",
+      "slug": "cyborg",
+      "uri": "https://api.sketchfab.com/v3/tags/cyborg"
+    },
+    {
+      "name": "science",
+      "slug": "science",
+      "uri": "https://api.sketchfab.com/v3/tags/science"
+    },
+    {
+      "name": "scifi",
+      "slug": "scifi",
+      "uri": "https://api.sketchfab.com/v3/tags/scifi"
+    },
+    {
+      "name": "man",
+      "slug": "man",
+      "uri": "https://api.sketchfab.com/v3/tags/man"
+    },
+    {
+      "name": "sci-fi",
+      "slug": "sci-fi",
+      "uri": "https://api.sketchfab.com/v3/tags/sci-fi"
+    },
+    {
+      "name": "futuristic",
+      "slug": "futuristic",
+      "uri": "https://api.sketchfab.com/v3/tags/futuristic"
+    },
+    {
+      "name": "male",
+      "slug": "male",
+      "uri": "https://api.sketchfab.com/v3/tags/male"
+    },
+    {
+      "name": "robot",
+      "slug": "robot",
+      "uri": "https://api.sketchfab.com/v3/tags/robot"
+    }
+  ],
+  "thumbnails": {
+    "images": [
+      {
+        "uid": "ae4f6aef2a034589a54b0b48d1c29d71",
+        "width": 64,
+        "height": 36,
+        "size": 1225,
+        "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/thumbnails/9e6aa4e296a34638ba6b765383813fcc/7e7364b421a546bb95bc69b79b361962.jpeg"
+      },
+      {
+        "uid": "cfced4c40d9f4e318ea4f3c1cdd3966e",
+        "width": 256,
+        "height": 144,
+        "size": 5505,
+        "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/thumbnails/9e6aa4e296a34638ba6b765383813fcc/81a2ed98d0984e1eaecaf17a28dfc92e.jpeg"
+      },
+      {
+        "uid": "3bf6613b853d4bf5a2a017f21050e1b6",
+        "width": 720,
+        "height": 405,
+        "size": 28353,
+        "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/thumbnails/9e6aa4e296a34638ba6b765383813fcc/e93cc278a40348bbac24eb02788c29a0.jpeg"
+      },
+      {
+        "uid": "08ced06bd9164fc48697b559b9fb6108",
+        "width": 1024,
+        "height": 576,
+        "size": 57981,
+        "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/thumbnails/9e6aa4e296a34638ba6b765383813fcc/8ce3085f965148c5972e6d5ac449a1a2.jpeg"
+      },
+      {
+        "uid": "c12e62e38f2645219193acf3f0bb2778",
+        "width": 1920,
+        "height": 1080,
+        "size": 399958,
+        "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/thumbnails/9e6aa4e296a34638ba6b765383813fcc/7e2d38e1e6f6459ab8fa9a8cae2ab375.jpeg"
+      }
+    ]
+  },
+  "uid": "6b957a886a3445ffb816a47a78b14ac2",
+  "uri": "https://api.sketchfab.com/v3/models/6b957a886a3445ffb816a47a78b14ac2",
+  "user": {
+    "uid": "724b04884d7345a4860d2be8e86844fb",
+    "username": "jungle_jim",
+    "displayName": "Jungle Jim",
+    "account": "pro",
+    "profileUrl": "https://sketchfab.com/jungle_jim",
+    "avatar": {
+      "uid": "d9a39db9e61248f0af9fc26a20205076",
+      "uri": "https://api.sketchfab.com/v3/avatars/d9a39db9e61248f0af9fc26a20205076",
+      "images": [
+        {
+          "width": 100,
+          "height": 100,
+          "size": 3785,
+          "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/aa9384f16c81472588d2f869f6971777.jpeg"
+        },
+        {
+          "width": 90,
+          "height": 90,
+          "size": 3271,
+          "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/499935ac8e7241f6bcd70949ab0980b4.jpeg"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 1507,
+          "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/e2d730013a114028a2212590727a1667.jpeg"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 1079,
+          "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/8108a373f82444628c74571b290feb34.jpeg"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/724b04884d7345a4860d2be8e86844fb"
+  },
+  "vertexCount": 4867,
+  "viewCount": 1090,
+  "viewerUrl": "https://sketchfab.com/3d-models/elite-cyborg-ultra-realistic-with-animations-6b957a886a3445ffb816a47a78b14ac2",
+  "isDownloadable": true,
+  "isProtected": false,
+  "description": "**Fear the cluck. Bow to the glory.**\n\nThe ultimate elite soldier, part machine, part poultry, all unstoppable. With hyper-advanced robotic arms that crush tanks, strong chicken legs that kick through concrete, and a devastatingly handsome human head that distracts enemies with its sheer perfection, he\u2019s the deadliest thing on two legs.\n\nHis armor? Impenetrable. His style? Flawless. His enemies? Already defeated. Whether he\u2019s scorching battlefields with wrist-mounted plasma cannons or dominating the runway with his majestic strut, Chickenator doesn\u2019t just win wars\u2014he does it with unmatched swagger.",
+  "price": null,
+  "downloadCount": 155,
+  "editorUrl": "https://sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/edit",
+  "status": {
+    "warning": {},
+    "processing": "SUCCEEDED"
+  },
+  "source": "website",
+  "hasCommentsDisabled": false,
+  "updatedAt": "2025-07-17T00:04:34.181020",
+  "pbrType": null,
+  "textureCount": 3,
+  "materialCount": 4
+}

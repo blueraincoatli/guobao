@@ -2317,6 +2317,7 @@ var qrcode = function() {
 (function(){
   'use strict';
   var main=document.getElementById('room-main'),status=document.getElementById('room-status'),client=null,room=null,network=null,base=location.origin;
+  if(!main)return;
   var names={linjin:'林烬',baici:'白瓷',youzhun:'游隼',lishan:'砾山'};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function say(text,error){status.textContent=text||'';status.classList.toggle('room-error',!!error);}

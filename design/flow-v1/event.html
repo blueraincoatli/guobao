@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>义体过保 · 局域网拳赛</title>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="room.css"><link rel="stylesheet" href="event.css">
+<script defer src="room.js"></script><script defer src="event.js"></script></head>
+<body><main class="ring">
+<header><b class="room-brand">义体过保</b><span>局域网拳赛</span></header>
+<p id="status" role="status"></p>
+<form id="entry"><h1 id="title">创建拳赛</h1>
+<p>朋友连上你的手机热点，或大家连同一个 Wi-Fi。比赛期间请保持房主应用在前台。</p>
+<label>你的称呼 <input id="name" maxlength="16" autocomplete="off" required></label>
+<label><select id="role"><option value="play">参赛</option><option value="watch">观战</option></select></label>
+<button class="btn primary" id="enter">创建赛事</button></form>
+<section id="lobby" hidden>
+<h1 id="stage"></h1><p id="lineup"></p>
+<button id="start" class="btn primary" hidden>开始单循环赛</button>
+<details id="share" hidden><summary>邀请朋友</summary>
+<label>房主的热点或 Wi-Fi 地址 <select id="addresses"></select></label>
+<label id="manual-label">局域网 IP <input id="manual" inputmode="decimal" placeholder="例如 172.20.10.1"></label>
+<div id="qr" class="room-qr"></div><a id="address"></a>
+<p>朋友先连同一个网络，再用系统相机扫码。热点下也可填写朋友手机 Wi-Fi 详情里显示的路由器或网关地址。</p></details>
+<iframe id="board" title="本场拳赛" hidden allowfullscreen></iframe>
+<details id="scores"><summary>选手与赛程</summary><div id="roster"></div><ol id="games"></ol></details>
+<a id="again" href="event.html?new=1" hidden>另开一场赛事</a>
+</section></main></body></html>

@@ -1,0 +1,90 @@
+import type { Side } from './types';
+
+export type PlayMode = 'solo' | 'shared' | 'challenge';
+export interface Encounter {npc:number; campaign:boolean}
+export interface Lineup { fighter: string; cards: string[] }
+interface Draft extends Lineup {
+  deck: string;
+  setupCustom: boolean;
+  setupInitialized: boolean;
+  setupDrafts: Record<string,string[]>;
+}
+interface Display { background:string; reducedMotion:boolean }
+const key = (side: Side) => 'guobao_three_lineup_' + side;
+function read(key:string) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
+}
+function draft(side: Side): Draft {
+  const base: Draft = {fighter:side ? 'baici' : 'linjin',cards:window.GuobaoCampaign.starter.slice(),
+    deck:'starter',setupInitialized:true,setupCustom:false,setupDrafts:{}};
+  const saved = read(key(side));
+  const knownCards = (ids:unknown): ids is string[] => Array.isArray(ids) && ids.length <= 15 &&
+    ids.every(id => typeof id === 'string' && Object.hasOwn(window.GuobaoEngine.cards,id));
+  if (!saved || !window.FlowData.fighters.some(f => f.id === saved.fighter) || !knownCards(saved.cards)) return base;
+  const drafts: Record<string,string[]> = {};
+  for (const [name,cards] of Object.entries(saved.setupDrafts || {})) {
+    if (['starter','custom'].includes(name) && knownCards(cards)) drafts[name] = cards;
+  }
+  return {...base, fighter:saved.fighter, cards:saved.cards, setupCustom:saved.setupCustom === true, setupDrafts:drafts};
+}
+export function lineup(side: Side): Lineup {
+  const saved = draft(side);
+  return {fighter:saved.fighter,cards:window.GuobaoEngine.validateDeck(saved.cards).valid ? saved.cards : window.GuobaoCampaign.starter.slice()};
+}
+async function createRoom() {
+  const response = await fetch('/api/rooms', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  const room = await response.json();
+  if (!response.ok) throw Error(room.error || '创建客厅失败');
+  sessionStorage.setItem('guobao_three_host_' + room.roomId, JSON.stringify(room));
+  location.assign('three-lab/index.html?room=' + encodeURIComponent(room.roomId) + '&role=host');
+}
+export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup) => void, playerSeat:Side = 0, prepare?:()=>void) {
+  const dialog = document.querySelector<HTMLDialogElement>('#setup')!;
+  const frame = document.createElement('iframe');
+  frame.title = roomPlayer ? (playerSeat ? '右席' : '左席') + '赛前装配' : '后巷首页与赛前装配';
+  const savedPage = history.state?.threeSetup;
+  const params = new URLSearchParams(location.search), edit=params.get('edit');
+  const menu=savedPage?.route || params.get('menu');
+  const route = roomPlayer || edit ? 'setup' : ['setup','challenge','collection','practice'].includes(menu) ? menu : 'home';
+  const mode = roomPlayer ? 'room' : (edit || savedPage?.mode) === 'shared' ? 'pvp' : 'ai';
+  const display:Display = read('guobao_three_display') || {background:'alley',reducedMotion:false};
+  const entry = {
+    mode, playerSeat, side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
+    load:draft, display, createRoom, resume:route==='setup' && !roomPlayer ? savedPage?.encounter : null,
+    remember(route:string, mode:string, side:number, encounter?:Encounter) {
+      if(route==='setup')prepare?.();
+      if (!roomPlayer) history.replaceState({...history.state,threeSetup:{route,mode:mode === 'pvp' ? 'shared' : 'solo',side,encounter}},'');
+    },
+    save(side:Side, team:Draft, settings:Display) {
+      try {
+        localStorage.setItem(key(side),JSON.stringify(team));
+        if (display.background !== settings.background || display.reducedMotion !== settings.reducedMotion) {
+          localStorage.setItem('guobao_three_display',JSON.stringify(settings));
+          Object.assign(display,settings);
+        }
+        return true;
+      } catch { return false; }
+    },
+    leave() { location.assign('three-lab/index.html'); },
+    practice(id:string) {
+      if(['recycle','counter','wiring'].includes(id))location.assign('three-lab/index.html?scenario='+id);
+    },
+    finish(mode:string, lineups:Lineup[], settings:Display, encounter?:Encounter) {
+      const teams = lineups.map(team => ({fighter:team.fighter,cards:[...team.cards]}));
+      document.querySelector<HTMLInputElement>('#motion')!.checked = settings.reducedMotion;
+      document.querySelector<HTMLSelectElement>('#background')!.value = settings.background === 'abstract' ? 'industrial' : 'alley';
+      if (roomPlayer) roomPlayer(teams[0]); else onStart(encounter ? 'challenge' : mode === 'pvp' ? 'shared' : 'solo',teams,encounter);
+      dialog.close(); frame.remove();
+      if (!roomPlayer) history.replaceState({...history.state,threeSetup:null},'');
+    }
+  };
+  Object.assign(frame,{threeSetup:entry});
+  frame.src = 'index.html?ui=three#' + route;
+  const opening=document.createElement('div');
+  opening.className='loading-curtain';
+  opening.innerHTML='<div class="loading-readout"><span role="status">正在打开'+(route==='home'?'首页':'配置页面')+'</span><progress aria-label="页面载入进度"></progress></div>';
+  frame.addEventListener('load',()=>opening.remove(),{once:true});
+  dialog.replaceChildren(frame,opening);
+  dialog.oncancel = event => event.preventDefault();
+  dialog.showModal();
+}

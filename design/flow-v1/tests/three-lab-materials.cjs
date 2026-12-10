@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),app=createServer({port:0}),address=await app.listen(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']}),page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[];
  page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|THREE\./i.test(m.text()))errors.push(m.text());});
  try{
-  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html');await page.waitForFunction(()=>window.ThreeLab?.ready);
+  await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready);
   const surface=await page.evaluate(()=>ThreeLab.surfaceAudit()),geometry=await page.evaluate(()=>ThreeLab.geometryAudit()),board=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
   assert(surface.depth>=1.5);assert.equal(surface.microTextures,2);
   for(const hex of surface.metalColors){const rgb=hex.match(/../g).map(x=>parseInt(x,16));assert(Math.max(...rgb)-Math.min(...rgb)<=8,'结构金属应保持中性枪灰');}

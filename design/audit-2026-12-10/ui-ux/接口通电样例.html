@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>前推驱动 · 接口通电动效样例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:12px;background:#111715;color:#eee9d9;font:15px/1.4 system-ui,sans-serif;color-scheme:dark}
+main{max-width:640px;margin:auto}.board{position:relative;aspect-ratio:390/300;isolation:isolate;overflow:hidden;background:#151917 url(board-ready.jpg) center/100% 100%}
+.part{position:absolute;inset:0;opacity:0;pointer-events:none;background:center/100% 100% no-repeat}
+.card{clip-path:inset(36.9% 58.6% 33.8% 22.9% round 4%)}.socket{clip-path:inset(37% 40.7% 33.8% 41.5% round 3%)}.meter{clip-path:inset(45.3% 95.2% 42.8% 0)}
+.ghost{background-image:url(board-preview.jpg)}.solid{background-image:url(board-committed.jpg)}
+.board[data-state=preview] .ghost.card{opacity:.54;transition:opacity 130ms ease-out}
+.board[data-state=preview] .ghost.socket{opacity:.55;transition:opacity 170ms ease-out 100ms}
+.gauge-lamp{position:absolute;left:.9%;top:55.1%;width:3.2%;height:.65%;background:#eac88f;opacity:0;pointer-events:none}
+.board[data-state=preview] .gauge-lamp{opacity:.75;transition:opacity 130ms ease-out 240ms}
+.board[data-state=locked] .solid.card{opacity:1;animation:seat 170ms ease-out both}
+.board[data-state=locked] .solid.socket{opacity:1;animation:energize 220ms 100ms both}
+.board[data-state=locked] .solid.meter{opacity:1;animation:energize 160ms 270ms both}
+.contact{position:absolute;left:47.65%;top:48.2%;width:4.7%;aspect-ratio:1;border-radius:50%;opacity:0;pointer-events:none}
+.board[data-state=preview] .contact{opacity:.68;border:1px dashed #f4cd8d;transition:opacity 150ms 100ms}
+.board[data-state=locked] .contact{border:2px solid #ffd58b;animation:contact 340ms 110ms ease-out both}
+.bracket{position:absolute;left:23.8%;top:37.8%;width:16%;height:27%;pointer-events:none;opacity:0;border:1px dashed #ffdc97;border-radius:5px}
+.board[data-state=preview] .bracket{opacity:.8}
+@keyframes seat{from{transform:translateY(-1.3%);opacity:.6}to{transform:none;opacity:1}}
+@keyframes energize{from{opacity:0}to{opacity:1}}
+@keyframes contact{0%{opacity:0;transform:scale(.72)}45%{opacity:.9;box-shadow:0 0 9px 2px #edab53}100%{opacity:0;transform:scale(1.32)}}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:12px}button{font:inherit;min-height:44px;padding:7px 14px;background:#25302b;border:1px solid #737d68;color:#eee9d9;cursor:pointer}button.primary{background:#dec079;border-color:#dec079;color:#191c18;font-weight:700}button:disabled{opacity:.38;cursor:default}button[hidden]{display:none}
+.hotspot{position:absolute;left:23%;top:37.5%;width:17%;height:28%;border:0;background:transparent;padding:0;min-height:0}.hotspot:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.board .part,.board .contact{animation:none!important;transition:none!important}.board[data-state=locked] .contact{opacity:0}}
+</style></head><body><main aria-label="布线练习的动效设计样例">
+<div class="board" data-state="ready" role="group" aria-label="三路棋盘，中路第二格可部署前推驱动">
+<div class="part ghost card"></div><div class="part ghost socket"></div><div class="gauge-lamp"></div>
+<div class="part solid card"></div><div class="part solid socket"></div><div class="part solid meter"></div>
+<div class="contact"></div><div class="bracket"></div>
+<button type="button" class="hotspot" aria-label="预演中路第二格"></button></div>
+<div class="controls"><button type="button" class="primary" id="advance">预演</button><button type="button" id="undo" disabled>撤回</button></div>
+<p class="sr" role="status" aria-live="polite" id="status">手牌已选定。中路威力零。</p></main>
+<script>
+const board=document.querySelector('.board');
+const advance=document.querySelector('#advance');
+const undo=document.querySelector('#undo');
+const cell=document.querySelector('.hotspot');
+function render(state){
+  board.dataset.state=state;
+  advance.textContent={ready:'预演',preview:'确认部署',locked:'重播'}[state];
+  undo.disabled=state!=='preview';
+  cell.disabled=state==='locked';
+  cell.setAttribute('aria-label',state==='preview'?'确认在中路第二格部署':'预演中路第二格');
+  document.querySelector('#status').textContent={
+    ready:'手牌已选定。中路威力零。',
+    preview:'预演中路第二格。前方空接口将接通，中路威力将变为二。可撤回。',
+    locked:'已部署。中路第三格接口已接通，中路威力二。'
+  }[state];
+}
+function step(){render({ready:'preview',preview:'locked',locked:'ready'}[board.dataset.state]);}
+advance.addEventListener('click',step);
+cell.addEventListener('click',step);
+undo.addEventListener('click',()=>render('ready'));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&board.dataset.state==='preview'){render('ready');advance.focus();}});
+</script></body></html>

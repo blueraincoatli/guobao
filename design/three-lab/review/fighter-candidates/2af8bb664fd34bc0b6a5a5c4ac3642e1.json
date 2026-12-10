@@ -1,0 +1,186 @@
+{
+  "animationCount": 2,
+  "categories": [
+    {
+      "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+      "name": "Characters & Creatures",
+      "slug": "characters-creatures",
+      "uri": "https://api.sketchfab.com/v3/categories/2d643ff5ed03405b9c34ecdffff9d8d8",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/f778c3dbe6efa00a06c257762c0e27ef-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/800x450.png"
+        }
+      ]
+    }
+  ],
+  "commentCount": 1,
+  "createdAt": "2019-08-07T19:55:34.873466",
+  "embedUrl": "https://sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/embed",
+  "faceCount": 41423,
+  "isAgeRestricted": false,
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "likeCount": 28,
+  "name": "Cyber Punk Guy",
+  "publishedAt": "2019-08-07T20:46:20.543071",
+  "soundCount": 0,
+  "staffpickedAt": null,
+  "tags": [
+    {
+      "name": "unreal",
+      "slug": "unreal",
+      "uri": "https://api.sketchfab.com/v3/tags/unreal"
+    },
+    {
+      "name": "UE4",
+      "slug": "ue4",
+      "uri": "https://api.sketchfab.com/v3/tags/ue4"
+    },
+    {
+      "name": "unity",
+      "slug": "unity",
+      "uri": "https://api.sketchfab.com/v3/tags/unity"
+    },
+    {
+      "name": "pbr",
+      "slug": "pbr",
+      "uri": "https://api.sketchfab.com/v3/tags/pbr"
+    }
+  ],
+  "thumbnails": {
+    "images": [
+      {
+        "uid": "66255076cbea405e9def4ecfb40cdbd0",
+        "width": 64,
+        "height": 36,
+        "size": 1104,
+        "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/thumbnails/b732382c410841439ced3a292ea2cc0b/8b3d661b5d7d43da9cf122b13eaf44a0.jpeg"
+      },
+      {
+        "uid": "c919e6c990814509b5c0bfffe943e57f",
+        "width": 256,
+        "height": 144,
+        "size": 6664,
+        "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/thumbnails/b732382c410841439ced3a292ea2cc0b/01d7741b11764ac9bda88f4a56a2cee5.jpeg"
+      },
+      {
+        "uid": "3bc1d89031c4496ba7fb94207e11f508",
+        "width": 720,
+        "height": 405,
+        "size": 29520,
+        "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/thumbnails/b732382c410841439ced3a292ea2cc0b/57ed8e03694e49bcaf34b75b5fb86a75.jpeg"
+      },
+      {
+        "uid": "c1b7c49ed53e46be9a356972d077b8ac",
+        "width": 1024,
+        "height": 576,
+        "size": 47395,
+        "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/thumbnails/b732382c410841439ced3a292ea2cc0b/7a93c8ed93ec44f2a6fccbd9feac17ea.jpeg"
+      },
+      {
+        "uid": "33b25aef9ed14bbf891d36a23d9730ac",
+        "width": 1920,
+        "height": 1080,
+        "size": 125684,
+        "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/thumbnails/b732382c410841439ced3a292ea2cc0b/fa1c705e710d427ebda77ce555b3ddfb.jpeg"
+      }
+    ]
+  },
+  "uid": "2af8bb664fd34bc0b6a5a5c4ac3642e1",
+  "uri": "https://api.sketchfab.com/v3/models/2af8bb664fd34bc0b6a5a5c4ac3642e1",
+  "user": {
+    "uid": "fc27d8fb44114fa8829a700c857afa2b",
+    "username": "mrvr",
+    "displayName": "MrVr",
+    "account": "basic",
+    "profileUrl": "https://sketchfab.com/mrvr",
+    "avatar": {
+      "uid": "1cab508dea7f4b50878c4827bf4d3a11",
+      "uri": "https://api.sketchfab.com/v3/avatars/1cab508dea7f4b50878c4827bf4d3a11",
+      "images": [
+        {
+          "width": 100,
+          "height": 100,
+          "size": 3103,
+          "url": "https://media.sketchfab.com/avatars/1cab508dea7f4b50878c4827bf4d3a11/d1affd0f860a47b5992151e75d095380.jpeg"
+        },
+        {
+          "width": 90,
+          "height": 90,
+          "size": 2767,
+          "url": "https://media.sketchfab.com/avatars/1cab508dea7f4b50878c4827bf4d3a11/f833feca883b40a7b7dfe947d139c12e.jpeg"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 1133,
+          "url": "https://media.sketchfab.com/avatars/1cab508dea7f4b50878c4827bf4d3a11/9addca7f5f854f6d8ab65c0a66c14032.jpeg"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 740,
+          "url": "https://media.sketchfab.com/avatars/1cab508dea7f4b50878c4827bf4d3a11/2fb098b44d6a4a88b9521dc8d9c8c939.jpeg"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/fc27d8fb44114fa8829a700c857afa2b"
+  },
+  "vertexCount": 24025,
+  "viewCount": 1347,
+  "viewerUrl": "https://sketchfab.com/3d-models/cyber-punk-guy-2af8bb664fd34bc0b6a5a5c4ac3642e1",
+  "isDownloadable": true,
+  "isProtected": false,
+  "description": "PBR, Materials VR, and mobile-ready (Android), customizations on demand please message me if you need custom changes or accessories",
+  "price": null,
+  "downloadCount": 305,
+  "editorUrl": "https://sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/edit",
+  "status": {
+    "warning": {},
+    "processing": "SUCCEEDED"
+  },
+  "source": "website",
+  "hasCommentsDisabled": false,
+  "updatedAt": "2022-07-13T11:41:38.955487",
+  "pbrType": null,
+  "textureCount": 23,
+  "materialCount": 7,
+  "verifiedAnimations": [
+    {
+      "uid": "72ea411b173a42859bc7b09a2911a5bc",
+      "name": "0_Open A_UE4",
+      "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/bf5e0ad1d09a46899bb08f6dd21b8f58/animations/72ea411b173a42859bc7b09a2911a5bc.bin.gz",
+      "size": 944,
+      "duration": 0.0,
+      "isLoop": false,
+      "isEnabled": true,
+      "createdAt": "2019-08-07T19:56:00.152104",
+      "updatedAt": "2019-10-20T10:54:18.148058"
+    },
+    {
+      "uid": "b53fae02ddc443158096e5ece7d2a856",
+      "name": "0_Open A_UE4(0)",
+      "url": "https://media.sketchfab.com/models/2af8bb664fd34bc0b6a5a5c4ac3642e1/bf5e0ad1d09a46899bb08f6dd21b8f58/animations/b53fae02ddc443158096e5ece7d2a856.bin.gz",
+      "size": 944,
+      "duration": 0.0,
+      "isLoop": false,
+      "isEnabled": true,
+      "createdAt": "2019-08-07T19:56:00.175485",
+      "updatedAt": "2019-10-20T10:54:17.989882"
+    }
+  ]
+}

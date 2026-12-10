@@ -142,3 +142,19 @@
   .setup-inspector{padding:10px;max-height:38svh;overflow-y:auto;scrollbar-width:thin;background:#15221f}
   .setup-inspector .setup-card-effect{font-size:12px}
 }
+
+.three-setup-flow .flow-progress :is([data-step="battle"],[data-step="result"]){display:none}
+.three-setup-flow .setup-device{height:auto;object-fit:contain}
+.three-setup-flow .setup-card-row.is-selected .setup-device{filter:drop-shadow(0 0 2px var(--gold))}
+.three-setup-flow .compare-pin{width:100%;margin-bottom:10px;padding:6px;font-size:12px}
+.compare-hint{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.deck-comparison{width:min(640px,calc(100% - 20px));max-height:92dvh;overflow:auto;padding:18px;color:var(--ink,#e7e7da);background:#172320;border:1px solid #859277;box-shadow:0 18px 80px #000a}
+.deck-comparison::backdrop{background:#08100dd9}
+.deck-comparison header,.deck-comparison footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.deck-comparison h2,.deck-comparison h3{margin:0;color:var(--gold);font-size:20px}
+.compare-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+.compare-cards article{min-width:0;padding:12px;background:#0e1917;border:1px solid #647562}
+.compare-cards h3{font-size:16px}.compare-cards p,.deck-comparison footer p{font-size:13px;line-height:1.6;margin:8px 0}.compare-cards small{color:#bac6b9}
+.deck-builder .compare-cards .setup-card-preview{width:calc(100% - 16px);max-width:150px;margin:14px auto 16px}
+.deck-comparison footer{border-top:1px solid #526051;padding-top:10px}.deck-comparison footer button{flex:none}
+@media(max-width:600px){.deck-comparison{padding:10px}.compare-cards{gap:6px}.compare-cards article{padding:8px}.deck-comparison h3{font-size:14px}}

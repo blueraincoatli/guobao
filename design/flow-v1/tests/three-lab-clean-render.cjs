@@ -10,7 +10,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||path.join(root,'.cache/m
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID|THREE\.|framebuffer/i.test(m.text()))errors.push(m.text());});
   const idle=()=>page.waitForFunction(()=>{const a=ThreeLab.energyAudit();return !a.board.pending&&!a.console.pending;},null,{timeout:30000});
   try{
-   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html');await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.fighterAudit().every(f=>f.status==='ready'),null,{timeout:30000});await idle();
+   await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.fighterAudit().every(f=>f.status==='ready'),null,{timeout:30000});await idle();
    const prefix=process.env.CLEAN_BASELINE?'before':'after';await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-clean-'+prefix+'-'+name+'.png'),fullPage:true});
    if(process.env.CLEAN_BASELINE){results.push({name,baseline:true});continue;}
    const audit=await page.evaluate(()=>({energy:ThreeLab.energyAudit(),covers:ThreeLab.geometryAudit().occupiedCovers,view:ThreeLab.getPublicView()}));

@@ -4,7 +4,10 @@
 
 ## 开始试玩
 
+- 3D 完整版使用 Node.js 20+。双击 `启动3D实验.cmd`，打开 [3D 出阵配置](http://127.0.0.1:8790/three-lab/index.html)。独立发行包解压后运行 `start.cmd`，也可使用 `sh start.sh`。[3D 玩法与配置说明](design/flow-v1/three-lab/README.md)
+
 - 离线：打开根目录的 `义体过保.html`。
+- 手机热点或同一 Wi-Fi 均可组局。房主安装手机端创建赛事，其他人扫码进入。每场两人出战，支持 2–6 人单循环与观战。见[手机房主安装与玩法](mobile/README.md)。
 - 客厅对战：安装 Node.js 后双击 `启动义体过保客厅.cmd`，保持窗口开启，电脑打开启动窗口给出的地址，两部同一网络的手机扫码加入。
 - 公网部署：见 [当前试玩与部署说明](design/flow-v1/README.md)。
 

@@ -9,7 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SceneAntialias } from './antialias';
 
-export interface ConsoleCard { card:Card; image:HTMLImageElement; selected:boolean; wire:string }
+export interface ConsoleCard { card:Card; image:HTMLImageElement; selected:boolean; wire:string; facing:number; owner:0|1 }
 type Box={x:number;y:number;width:number;height:number};
 type ConsoleOptions={tone:string;opacity:number;quality:string;reduced:boolean};
 
@@ -43,7 +43,10 @@ export class ConsoleRenderer {
   private cards:ConsoleCard[]=[];
   private options:ConsoleOptions={tone:'green',opacity:.86,quality:'auto',reduced:false};
   private signature='';
+  private synced=false;
   private frames=0;
+  private fasciaSettled=false;
+  presented=false;
   private lightDirty=true;
   private lightingKey='';
   private scheduler=new DemandFrames(()=>this.draw(),()=>renderRate(this.options.quality,this.host.clientWidth));
@@ -55,6 +58,9 @@ export class ConsoleRenderer {
   private state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0,inspectionWindows:0,housingLayers:0};
   private cardRects:Box[]=[];
   private displayRect:Box={x:0,y:0,width:0,height:0};
+  private keycaps: Array<{button:HTMLButtonElement; cap:THREE.Group; lamp:THREE.Mesh; y:number; travel:number}>= [];
+  private keyInput = new AbortController();
+  private keyPulse: {button:HTMLButtonElement; until:number}|null = null;
   onFailure:()=>void=()=>{};
   onRestored:()=>void=()=>{};
 
@@ -79,18 +85,25 @@ export class ConsoleRenderer {
     const fill=new THREE.DirectionalLight('#9bcce3',.45);fill.position.set(400,-80,450);this.scene.add(fill);
     this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.95;
     this.graphite.map=this.steel.map=this.machined.map=this.brushedFinish;
+    for(const finish of Object.values(this.keyFinishes))finish.map=this.brushedFinish;
     this.sideLights.forEach(light=>this.scene.add(light));
-    this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.png',()=>{this.signature='';this.invalidate();});
+    const settleFascia=()=>{this.fasciaSettled=true;this.signature='';this.invalidate();};
+    this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.png',settleFascia,undefined,settleFascia);
     this.faceMap.colorSpace=THREE.SRGBColorSpace;this.faceMap.anisotropy=4;
     this.faceMaterial=this.material(new THREE.MeshStandardMaterial({map:this.faceMap,color:'#bfc3c1',metalness:.18,roughness:.83,emissiveMap:this.faceMap,emissive:'#ffffff',emissiveIntensity:.12}));
     this.observer=new ResizeObserver(this.invalidate);this.observer.observe(host);
     const hand=host.querySelector<HTMLElement>('#hand')!;
+    const bank=host.querySelector<HTMLElement>('#tactical-actions')!;
+    const events={signal:this.keyInput.signal};
+    bank.addEventListener('pointerdown',this.startKeyPress,events);
+    bank.addEventListener('keydown',this.startKeyPress,events);
+    for(const event of ['pointerup','pointercancel','keyup','blur'])window.addEventListener(event,this.invalidate,events);
     hand.addEventListener('scroll',this.invalidate,{passive:true});
     hand.addEventListener('pointermove',this.point,{passive:true});hand.addEventListener('pointerleave',this.unpoint);
     canvas.addEventListener('webglcontextlost',this.lost);canvas.addEventListener('webglcontextrestored',this.restored);
     document.addEventListener('visibilitychange',this.visibility);this.scheduler.setPaused(document.hidden);
   }
-  sync(cards:ConsoleCard[],options:ConsoleOptions){this.cards=cards;this.options=options;this.scheduler.invalidate(options.reduced?0:360);}
+  sync(cards:ConsoleCard[],options:ConsoleOptions){this.synced=true;this.cards=cards;this.options=options;this.scheduler.invalidate(options.reduced?0:360);}
   private makeEnvironment(){return workshopEnvironment(this.renderer,true);}
   private brushedMetal(){
     const canvas=document.createElement('canvas');canvas.width=384;canvas.height=192;
@@ -109,6 +122,14 @@ export class ConsoleRenderer {
   }
   fighterLighting(ids:string[]){const key=ids.join('|')+':'+this.host.clientWidth;if(key===this.lightingKey)return;this.lightingKey=key;this.sideLights.forEach((light,i)=>{light.color.copy(fighterColor(ids[i]));light.intensity=6500;light.position.set(i===0?0:this.host.clientWidth,-70,65);});this.lightDirty=true;this.invalidate();}
   private invalidate=()=>this.scheduler.invalidate();
+  private startKeyPress=(event:Event)=>{
+    if(event instanceof KeyboardEvent && (event.repeat || ![' ','Enter'].includes(event.key)))return;
+    if(event instanceof PointerEvent && event.button!==0)return;
+    const button=(event.target as Element).closest<HTMLButtonElement>('.tactical-button');
+    if(!button || button.disabled)return;
+    this.keyPulse={button,until:performance.now()+(this.options.reduced?0:95)};
+    this.scheduler.invalidate(140);
+  };
   private point=(event:PointerEvent)=>{
     if(event.pointerType!=='mouse'||this.options.reduced||!this.renderer.shadowMap.enabled)return;
     this.pointer={x:event.clientX,y:event.clientY};this.requestLight();
@@ -143,6 +164,12 @@ export class ConsoleRenderer {
   private contact=this.material(new THREE.MeshStandardMaterial({color:'#ffd18a',metalness:.62,roughness:.28,emissive:'#b97025',emissiveIntensity:.28}));
   private enamel=this.material(new THREE.MeshStandardMaterial({color:'#10181d',metalness:.15,roughness:.38}));
   private pcb=this.material(new THREE.MeshStandardMaterial({color:'#16382c',roughness:.78,metalness:.18}));
+  private keyFinishes:Record<string,THREE.MeshStandardMaterial>={
+    ability:this.material(this.gunmetal.make('#952b25',.43,.32)),
+    reconnect:this.material(this.gunmetal.make('#276558',.5,.35)),
+    pass:this.material(this.gunmetal.make('#44494a',.63,.38))
+  };
+  private liveLamp=this.material(new THREE.MeshBasicMaterial({color:'#edce8f'}));
   private box(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material,parent:THREE.Group=this.group){
     const node=new THREE.Mesh(this.geometry(new THREE.BoxGeometry(w,h,d)),m);node.position.set(x,y,z);node.castShadow=true;node.receiveShadow=true;parent.add(node);return node;
   }
@@ -191,19 +218,95 @@ export class ConsoleRenderer {
     for(const window of windows)this.plate(window.width+3,window.height+3,2,window.x+window.width/2,-window.y-window.height/2,-5,this.black,{w:window.width-2,h:window.height-2});
   }
   private rect(node:Element,host:DOMRect):Box{const r=node.getBoundingClientRect();return{x:r.x-host.x,y:r.y-host.y,width:r.width,height:r.height};}
+  private actionBank(bank:Box,buttons:HTMLButtonElement[],host:DOMRect){
+    const x=bank.x+bank.width/2,y=-bank.y-bank.height/2;
+    const wide=bank.width>bank.height;
+    // Two concentric lips leave a visible gasket and a common dark well under the keys.
+    this.plate(bank.width+10,bank.height+4,3,x,y,5,this.graphite);
+    this.plate(bank.width+8,bank.height+2,2,x,y,8,this.steel,{w:bank.width-4,h:bank.height-8});
+    for(const side of [-1,1]){
+      const bx=x+side*(bank.width/2+1);
+      for(const end of [-1,1]){
+        const by=y+end*(bank.height/2-(wide?11:16));
+        this.plate(6,wide?10:15,1,bx,by,10,this.machined);
+        this.bolt(bx,by,12,this.group,2);
+      }
+    }
+    for(const button of buttons){
+      const rect=this.rect(button,host);
+      if(!rect.width || !rect.height)continue;
+      const cx=rect.x+rect.width/2,cy=-rect.y-rect.height/2;
+      const w=rect.width-7,h=rect.height-7;
+      this.plate(w+5,h+5,2,cx,cy,8,this.black);
+      const cap=new THREE.Group();
+      cap.position.set(cx,cy,11);
+      cap.rotation.x=button.id==='pass'?.06:.13;
+      this.group.add(cap);
+      // A tapered skirt and sloped cap shoulders expose their side walls in the front camera.
+      this.plate(w,h-2,3,0,-1,0,this.graphite,undefined,cap);
+      const crown=this.geometry(new THREE.ExtrudeGeometry(this.shape(w-9,h-11,Math.min(6,w*.075)),
+        {depth:2.2,bevelEnabled:true,bevelSize:3.6,bevelThickness:2.7,bevelSegments:2,steps:1}));
+      const pos=crown.getAttribute('position'),uv=crown.getAttribute('uv');
+      for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/w+.5,pos.getY(i)/h+.5);
+      const shell=new THREE.Mesh(crown,this.keyFinishes[button.id]);
+      shell.position.set(0,1,2);
+      shell.castShadow=shell.receiveShadow=true;
+      cap.add(shell);
+      // The exposed heel catches the same workshop light as the hand-card couplers.
+      this.box(w*.49,1.3,.7,0,-h/2+2.1,4.1,this.steel,cap);
+      if(button.id==='reconnect'){
+        for(const side of [-1,1]){
+          for(const offset of [-4,0,4]){
+            const rib=this.box(1.5,3.6,1.3,side*w*.28+offset,h/2-6,7,this.graphite,cap);
+            rib.rotation.z=-.5;
+          }
+        }
+      }
+      if(button.id==='ability'){
+        // Raised guards flank the rocker without covering its moving face.
+        for(const side of [-1,1]){
+          const guardX=cx+side*w/2;
+          this.plate(2.8,13,2.4,guardX,cy+5,17,this.machined);
+          this.box(1.3,7,.8,guardX,cy+5,20,this.graphite);
+        }
+      }
+      const lamp=this.box(Math.min(15,w*.22),1.5,.7,0,-h/2+4.8,7.4,this.liveLamp,cap);
+      this.keycaps.push({button,cap,lamp,y:cy,travel:NaN});
+    }
+  }
+  private updateKeycaps(){
+    let changed=false;
+    for(const key of this.keycaps){
+      const button=key.button;
+      const held=!button.disabled && (button.matches(':active') ||
+        (this.keyPulse?.button===button && performance.now()<this.keyPulse.until));
+      const travel=held?1:button.getAttribute('aria-pressed')==='true'?.65:0;
+      const material=button.disabled?this.black:this.liveLamp;
+      if(key.travel===travel && key.lamp.material===material)continue;
+      key.travel=travel;key.lamp.material=material;
+      key.cap.position.z=(button.id==='ability'?13:button.id==='pass'?9.5:11)-travel*3;
+      key.cap.rotation.x=(button.id==='pass'?.06:.13)-travel*.13;
+      key.cap.position.y=key.y-travel*1.5;
+      button.style.setProperty('--legend-travel',travel*1.5+'px');
+      changed=true;
+    }
+    return changed;
+  }
   private clear(){
+    this.keycaps=[];
     this.visibleDevices=[];
     this.group.clear();this.geometries.forEach(g=>g.dispose());this.geometries=[];
     this.textures.forEach(t=>t.dispose());this.textures=[];this.temporaryMaterials.forEach(m=>m.dispose());this.temporaryMaterials=[];
     this.state={cards:0,ordinaryPorts:0,servicePorts:0,ribbonRuns:0,bolts:0,glassPanes:0,inspectionWindows:0,housingLayers:0};this.selectedLight.intensity=0;
   }
   private draw(){
-    if(this.disposed||this.renderer.getContext().isContextLost())return;
+    if(!this.synced||this.disposed||this.renderer.getContext().isContextLost())return;
     const r=this.host.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),hand=this.host.querySelector('#hand')!;
     const rects=[...hand.querySelectorAll('.lab-hand-card')].map(e=>this.rect(e,r)),left=this.rect(this.host.querySelector('.hand-bay')!,r),right=this.rect(this.host.querySelector('.command-bay')!,r),display=this.rect(this.host.querySelector('.command-screen')!,r);
     const controlsState=[...this.host.querySelectorAll<HTMLButtonElement>('.lab-controls button,.lab-controls select')].map(node=>[node.id,node.hidden,node.disabled,this.rect(node,r)]);
-    const signature=JSON.stringify({w,h,rects,left,right,display,controlsState,cards:this.cards.map(c=>[c.card.id,c.selected,c.wire]),options:this.options});
-    if(signature===this.signature){if(this.updateLight()||this.lightDirty)this.render(false);return;}this.signature=signature;
+    const bank=this.rect(this.host.querySelector('#tactical-actions')!,r);
+    const signature=JSON.stringify({w,h,rects,left,right,display,bank,controlsState,cards:this.cards.map(c=>[c.card.id,c.selected,c.wire,c.owner]),options:this.options});
+    if(signature===this.signature){const moved=this.updateKeycaps();if(this.updateLight()||this.lightDirty||moved)this.render(moved);return;}this.signature=signature;
     const low=lowGraphics(this.options.quality,w);
     this.renderer.setPixelRatio(pixelRatio(this.options.quality,w));this.renderer.setSize(w,h,false);this.renderer.shadowMap.enabled=!low;
     this.antialias.resize(w,h,this.renderer.getPixelRatio(),low);
@@ -220,13 +323,19 @@ export class ConsoleRenderer {
     else this.fascia({x:0,y:0,width:w,height:h},[tray,monitor],[0,1]);
     this.plate(tray.width,tray.height,2,tray.x+tray.width/2,-tray.y-tray.height/2,-5,this.black);
     this.screen(monitor.width,monitor.height,monitor.x+monitor.width/2,-monitor.y-monitor.height/2,4);
+    if(bank.width>0 && bank.height>0){
+      this.actionBank(bank,Array.from(this.host.querySelectorAll<HTMLButtonElement>('.tactical-button')),r);
+      this.updateKeycaps();
+    }
     this.host.querySelectorAll<HTMLButtonElement>('.lab-controls button,.lab-controls select').forEach(node=>{if(node.hidden)return;const b=this.rect(node,r);this.plate(b.width-2,b.height-2,3,b.x+b.width/2,-b.y-b.height/2,7,node.disabled?this.black:this.metal);});
     // 局部裁切平面与滚动托盘共用边界，窄屏第五张牌由原生横向滚动访问。
-    const handBox=hand.getBoundingClientRect();this.clipPlanes[0].constant=-(handBox.left-r.left-12);this.clipPlanes[1].constant=handBox.right-r.left+1;this.deviceFactory.setClipping(this.clipPlanes);
+    const handBox=hand.getBoundingClientRect();
+    const sideAllowance=matchMedia('(max-width:1024px) and (orientation:portrait)').matches ? 0 : 12;
+    this.clipPlanes[0].constant=-(handBox.left-r.left-sideAllowance);this.clipPlanes[1].constant=handBox.right-r.left;this.deviceFactory.setClipping(this.clipPlanes);
     this.cards.forEach((card,i)=>{const rect=rects[i];if(rect&&rect.x+rect.width>hand.getBoundingClientRect().left-r.left&&rect.x<hand.getBoundingClientRect().right-r.left)this.handCard(card,rect,i);});
     this.updateLight();this.render(true);
   }
-  private render(shadows:boolean){this.renderer.info.reset();this.renderer.shadowMap.needsUpdate=shadows;this.composer.render();this.lightDirty=false;this.frames++;}
+  private render(shadows:boolean){this.renderer.info.reset();this.renderer.shadowMap.needsUpdate=shadows;this.composer.render();this.presented=this.fasciaSettled;this.lightDirty=false;this.frames++;}
   private jointAudit(){
     let clamps=0,maxAngle=0,minEngagement=Infinity,maxClearance=0;
     for(const {device,unit}of this.visibleDevices){const joint=device.joint;clamps+=joint.clamps;maxAngle=Math.max(maxAngle,joint.maxAngle);minEngagement=Math.min(minEngagement,joint.minEngagement*unit);maxClearance=Math.max(maxClearance,joint.maxClearance*unit);}
@@ -238,5 +347,5 @@ export class ConsoleRenderer {
   private visibility=()=>{this.lightDirty=true;this.scheduler.setPaused(document.hidden||this.renderer.getContext().isContextLost());};
   private lost=(event:Event)=>{event.preventDefault();this.scheduler.setPaused(true);this.onFailure();};
   private restored=()=>{this.environment.dispose();this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.signature='';this.scheduler.setPaused(document.hidden);this.onRestored();};
-  dispose(){this.disposed=true;this.scheduler.dispose();this.observer.disconnect();document.removeEventListener('visibilitychange',this.visibility);const hand=this.host.querySelector<HTMLElement>('#hand')!;hand.removeEventListener('scroll',this.invalidate);hand.removeEventListener('pointermove',this.point);hand.removeEventListener('pointerleave',this.unpoint);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.deviceFactory.dispose();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.shadowLight.shadow.dispose();this.brushedFinish.dispose();this.environment.dispose();this.renderPass.dispose();this.outputPass.dispose();this.antialias.dispose();this.composer.dispose();this.renderer.dispose();canvas.remove();}
+  dispose(){this.keyInput.abort();this.disposed=true;this.scheduler.dispose();this.observer.disconnect();document.removeEventListener('visibilitychange',this.visibility);const hand=this.host.querySelector<HTMLElement>('#hand')!;hand.removeEventListener('scroll',this.invalidate);hand.removeEventListener('pointermove',this.point);hand.removeEventListener('pointerleave',this.unpoint);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.deviceFactory.dispose();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.shadowLight.shadow.dispose();this.brushedFinish.dispose();this.environment.dispose();this.renderPass.dispose();this.outputPass.dispose();this.antialias.dispose();this.composer.dispose();this.renderer.dispose();canvas.remove();}
 }

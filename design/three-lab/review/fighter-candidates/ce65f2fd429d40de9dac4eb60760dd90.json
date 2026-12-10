@@ -1,0 +1,251 @@
+{
+  "animationCount": 2,
+  "categories": [
+    {
+      "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+      "name": "Characters & Creatures",
+      "slug": "characters-creatures",
+      "uri": "https://api.sketchfab.com/v3/categories/2d643ff5ed03405b9c34ecdffff9d8d8",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/f778c3dbe6efa00a06c257762c0e27ef-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/2d643ff5ed03405b9c34ecdffff9d8d8/800x450.png"
+        }
+      ]
+    },
+    {
+      "uid": "17d20ca7b35243d4a45171838b50704c",
+      "name": "Science & Technology",
+      "slug": "science-technology",
+      "uri": "https://api.sketchfab.com/v3/categories/17d20ca7b35243d4a45171838b50704c",
+      "icon": "https://static.sketchfab.com/static/builds/web/dist/static/assets/images/icons/categories/86b1bae49e0ed3f43b2d59b26700234e-v2.svg",
+      "thumbnails": [
+        {
+          "width": "512",
+          "height": "288",
+          "url": "https://static.sketchfab.com/categories/17d20ca7b35243d4a45171838b50704c/512x288.png"
+        },
+        {
+          "width": "800",
+          "height": "450",
+          "url": "https://static.sketchfab.com/categories/17d20ca7b35243d4a45171838b50704c/800x450.png"
+        }
+      ]
+    }
+  ],
+  "commentCount": 5,
+  "createdAt": "2024-03-01T08:29:55.780535",
+  "embedUrl": "https://sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/embed",
+  "faceCount": 131698,
+  "isAgeRestricted": false,
+  "license": {
+    "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+    "label": "CC Attribution",
+    "fullName": "Creative Commons Attribution",
+    "requirements": "Author must be credited. Commercial use is allowed.",
+    "url": "http://creativecommons.org/licenses/by/4.0/",
+    "slug": "by"
+  },
+  "likeCount": 609,
+  "name": "10000 Followers! Milestone - Shade of Neo-Tokyo",
+  "publishedAt": "2024-03-01T09:27:44.900404",
+  "soundCount": 0,
+  "staffpickedAt": null,
+  "tags": [
+    {
+      "name": "mechanic",
+      "slug": "mechanic",
+      "uri": "https://api.sketchfab.com/v3/tags/mechanic"
+    },
+    {
+      "name": "japan",
+      "slug": "japan",
+      "uri": "https://api.sketchfab.com/v3/tags/japan"
+    },
+    {
+      "name": "soldier",
+      "slug": "soldier",
+      "uri": "https://api.sketchfab.com/v3/tags/soldier"
+    },
+    {
+      "name": "samurai",
+      "slug": "samurai",
+      "uri": "https://api.sketchfab.com/v3/tags/samurai"
+    },
+    {
+      "name": "sf",
+      "slug": "sf",
+      "uri": "https://api.sketchfab.com/v3/tags/sf"
+    },
+    {
+      "name": "cyberpunk",
+      "slug": "cyberpunk",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk"
+    },
+    {
+      "name": "helm",
+      "slug": "helm",
+      "uri": "https://api.sketchfab.com/v3/tags/helm"
+    },
+    {
+      "name": "mecha",
+      "slug": "mecha",
+      "uri": "https://api.sketchfab.com/v3/tags/mecha"
+    },
+    {
+      "name": "cyborg",
+      "slug": "cyborg",
+      "uri": "https://api.sketchfab.com/v3/tags/cyborg"
+    },
+    {
+      "name": "milestone",
+      "slug": "milestone",
+      "uri": "https://api.sketchfab.com/v3/tags/milestone"
+    },
+    {
+      "name": "Detective",
+      "slug": "detective",
+      "uri": "https://api.sketchfab.com/v3/tags/detective"
+    },
+    {
+      "name": "sci-fi-character",
+      "slug": "sci-fi-character",
+      "uri": "https://api.sketchfab.com/v3/tags/sci-fi-character"
+    },
+    {
+      "name": "cyberpunk-cyborg",
+      "slug": "cyberpunk-cyborg",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk-cyborg"
+    },
+    {
+      "name": "cyberpunk-2077",
+      "slug": "cyberpunk-2077",
+      "uri": "https://api.sketchfab.com/v3/tags/cyberpunk-2077"
+    },
+    {
+      "name": "character",
+      "slug": "character",
+      "uri": "https://api.sketchfab.com/v3/tags/character"
+    },
+    {
+      "name": "sci-fi",
+      "slug": "sci-fi",
+      "uri": "https://api.sketchfab.com/v3/tags/sci-fi"
+    },
+    {
+      "name": "gameasset",
+      "slug": "gameasset",
+      "uri": "https://api.sketchfab.com/v3/tags/gameasset"
+    },
+    {
+      "name": "japanese",
+      "slug": "japanese",
+      "uri": "https://api.sketchfab.com/v3/tags/japanese"
+    }
+  ],
+  "thumbnails": {
+    "images": [
+      {
+        "uid": "857de03f91654eceba76fdd30db366dc",
+        "width": 64,
+        "height": 36,
+        "size": 1204,
+        "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/thumbnails/af1b650df0b34046ae7840d8450f7c6b/76f0a546c12f47ec937de3877177b690.jpeg"
+      },
+      {
+        "uid": "d2fab2f3a0484a279573d56443632f3b",
+        "width": 256,
+        "height": 144,
+        "size": 6108,
+        "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/thumbnails/af1b650df0b34046ae7840d8450f7c6b/def7ea695cf94df6ac592b0d468e0974.jpeg"
+      },
+      {
+        "uid": "379e1c70347345c4a8f15fe922c32f4b",
+        "width": 720,
+        "height": 405,
+        "size": 30638,
+        "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/thumbnails/af1b650df0b34046ae7840d8450f7c6b/6a31447d929142d2950e884a6b509d03.jpeg"
+      },
+      {
+        "uid": "57c7f9391eb54e539626280caf36643d",
+        "width": 1024,
+        "height": 576,
+        "size": 51720,
+        "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/thumbnails/af1b650df0b34046ae7840d8450f7c6b/ba13d3656faa48e299aad527709c8b8c.jpeg"
+      },
+      {
+        "uid": "f0b6f340b6a1438b81bfd1dee73d994b",
+        "width": 1920,
+        "height": 1080,
+        "size": 152305,
+        "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/thumbnails/af1b650df0b34046ae7840d8450f7c6b/b9d9452971964892b65fd6f44753c362.jpeg"
+      }
+    ]
+  },
+  "uid": "ce65f2fd429d40de9dac4eb60760dd90",
+  "uri": "https://api.sketchfab.com/v3/models/ce65f2fd429d40de9dac4eb60760dd90",
+  "user": {
+    "uid": "579a9de1b12f49fb970aac2283e04d7a",
+    "username": "moondonghwa",
+    "displayName": "Moon dong hwa",
+    "account": "basic",
+    "profileUrl": "https://sketchfab.com/moondonghwa",
+    "avatar": {
+      "uid": "cab4feae662a4dcd85266fc4e7c55d5b",
+      "uri": "https://api.sketchfab.com/v3/avatars/cab4feae662a4dcd85266fc4e7c55d5b",
+      "images": [
+        {
+          "width": 100,
+          "height": 100,
+          "size": 4549,
+          "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/2a05f1399fe645be8fe388db201b2294.png"
+        },
+        {
+          "width": 90,
+          "height": 90,
+          "size": 3984,
+          "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/903fa4792129411192ed37de86be0453.png"
+        },
+        {
+          "width": 48,
+          "height": 48,
+          "size": 1690,
+          "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/c52adb3d8c4e44c8b6b9b1e6f9f76e99.png"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "size": 975,
+          "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/27c442f0d2c14653a4fd3460d62cb53f.png"
+        }
+      ]
+    },
+    "uri": "https://api.sketchfab.com/v3/users/579a9de1b12f49fb970aac2283e04d7a"
+  },
+  "vertexCount": 68554,
+  "viewCount": 20967,
+  "viewerUrl": "https://sketchfab.com/3d-models/10000-followers-milestone-shade-of-neo-tokyo-ce65f2fd429d40de9dac4eb60760dd90",
+  "isDownloadable": true,
+  "isProtected": false,
+  "description": "Thank you for all Followers! ~ I have prepared a small gift for you\n\nShade of TOKYO \n\nHe is making a name for himself as a dark detective in Neo-Tokyo.\n\nFREE",
+  "price": null,
+  "downloadCount": 2242,
+  "editorUrl": "https://sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/edit",
+  "status": {
+    "warning": {},
+    "processing": "SUCCEEDED"
+  },
+  "source": "website",
+  "hasCommentsDisabled": false,
+  "updatedAt": "2024-03-07T03:44:10.643154",
+  "pbrType": "metalness",
+  "textureCount": 22,
+  "materialCount": 7
+}

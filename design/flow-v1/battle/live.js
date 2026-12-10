@@ -4,7 +4,7 @@
   var params=new URLSearchParams(location.search);if(params.get('demo')==='1')return;
   var api=window.BattlePreview,engine=window.GuobaoEngine,game=document.getElementById('game');
   var match=null,client=null,config=null,current=null,localSeat=0,concealed=true,pending=false,swap=[],epoch=0,timer=0,finishedId='',motionKey='',statusText='';
-  var isRoom=!!params.get('room'),role=params.get('role')==='host'?'host':'player',embedded=window.parent!==window&&params.get('embedded')==='1';
+  var isRoom=!!params.get('room'),viewer=params.get('role')==='viewer',role=viewer||params.get('role')==='host'?'host':'player',embedded=window.parent!==window&&params.get('embedded')==='1';
   document.body.classList.add('is-live');
   document.body.classList.toggle('is-embedded',embedded);
   if(!embedded){
@@ -75,7 +75,7 @@
     var buttons='';
     if(phase==='swap'&&control())buttons='<button type="button" data-live-action="swap" '+(!swap.length?'disabled':'')+'>置换'+(swap.length||'')+'张</button><button type="button" data-live-action="ready">确认出阵</button>';
     if(phase==='playing'&&control()&&!current.lesson)buttons=(picking||reconnecting?'<button type="button" data-live-action="cancel-ability">取消'+(reconnecting?'接入':'绝技')+'</button>':'')+'<button type="button" data-live-action="pass">轮空</button>';
-    if(phase==='lobby'&&role==='host'&&current.canStart)buttons='<button type="button" data-live-action="start">开始对局</button>';
+    if(phase==='lobby'&&role==='host'&&!viewer&&current.canStart)buttons='<button type="button" data-live-action="start">开始对局</button>';
     footer.innerHTML='<span class="live-turn" role="status">'+esc(text)+'</span><span class="live-counts">'+(p>=0?'牌库 '+current.deckCounts[p]+' · 手牌 '+current.handCounts[p]:'')+'</span><div class="live-actions">'+buttons+'</div>';
     footer.querySelectorAll('[data-live-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.liveAction;if(action==='cancel-ability'){api.clearSelection();return;}if(action==='start'){client.send({type:'start'});return;}if(action==='pass'&&!confirm('确认本回合轮空？双方连续轮空将结束对局。'))return;perform(action==='swap'?{type:'swap',indices:swap.slice()}:{type:action});};});
     var skillSeat=p>=0?p:current.turn,fighter=(current.fighters||[])[skillSeat],ability=engine.abilities[fighter],spent=(current.abilitySpent||[])[skillSeat];
@@ -167,13 +167,13 @@
     var score=view.result,names=view.names||['玩家一','玩家二'];
     if(!isRoom&&embedded&&finishedId!==view.id){finishedId=view.id;window.parent.postMessage({type:'guobao-live-result',result:score,matchId:view.id,fighters:view.fighters,names:names},'*');return;}
     var title=score.winner<0?'平局':names[score.winner]+'获胜';
-    result.innerHTML='<div class="live-result-box"><h2>'+esc(title)+'</h2><strong>'+score.total[0]+' : '+score.total[1]+'</strong><div class="live-result-lanes">'+score.lanes.map(function(l,i){return '<p>第'+(i+1)+'路　'+l[0]+' : '+l[1]+'</p>';}).join('')+'</div>'+(!isRoom||role==='host'?'<button type="button" class="live-again">再来一局</button>':'<p>等待房主开始下一局</p>')+'<a href="../index.html">返回首页</a></div>';
+    result.innerHTML='<div class="live-result-box"><h2>'+esc(title)+'</h2><strong>'+score.total[0]+' : '+score.total[1]+'</strong><div class="live-result-lanes">'+score.lanes.map(function(l,i){return '<p>第'+(i+1)+'路　'+l[0]+' : '+l[1]+'</p>';}).join('')+'</div>'+(view.tournament?'<p>比分将计入赛程</p>':(!isRoom||role==='host'?'<button type="button" class="live-again">再来一局</button>':'<p>等待房主开始下一局</p>')+'<a href="../index.html">返回首页</a>')+'</div>';
     result.hidden=false;
     var again=result.querySelector('.live-again');if(again)again.onclick=function(){if(isRoom)client.send({type:'start'});else start(config);};
   }
   function connectRoom(){
     if(!window.GuobaoRoom){notify('连接组件未就绪，请刷新');return;}
-    concealed=false;client=window.GuobaoRoom.connect({roomId:params.get('room'),role:role,token:params.get('token'),joinCode:params.get('code')});
+    concealed=false;client=window.GuobaoRoom.connect({roomId:params.get('room'),role:viewer?'viewer':role,token:params.get('token'),joinCode:params.get('code')});
     function state(message){display(message.view,message.motion);}
     client.onjoined(function(message){statusText='';pending=false;state(message);});client.onstate(state);
     client.onerror(function(error){pending=false;notify(error.message||String(error));});

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mobileGraphics } from './render-policy';
 
 /** 工坊反射源采用线性HDR；每个WebGL上下文独立烘焙。世界上方为Y，镜头前方为+Z。 */
 export function workshopEnvironment(renderer:THREE.WebGLRenderer, consoleView=false){
@@ -15,7 +16,7 @@ export function workshopEnvironment(renderer:THREE.WebGLRenderer, consoleView=fa
   panel(3,1,5,2,3,new THREE.Color(.36,.4,.43));
   // 控制台采用屏幕坐标Y向上、Z朝观者，对应棋盘世界的仰视投影。
   if(consoleView)room.rotation.x=.72;
-  const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromScene(room,.055,.1,40);
+  const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromScene(room,.055,.1,40,{size:mobileGraphics()?128:256});
   pmrem.dispose();geometry.dispose();materials.forEach(m=>m.dispose());return target;
 }
 export function fighterColor(id:string){

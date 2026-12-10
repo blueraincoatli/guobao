@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《义体过保》UI/UX 与风格审美评审</title>
+<style>
+:root{color-scheme:light;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#222620;background:#f6f3ec}
+*{box-sizing:border-box}body{margin:0}main{max-width:1136px;margin:auto;padding:48px clamp(18px,5vw,72px) 72px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(30px,5vw,55px);line-height:1.16;letter-spacing:-.045em;max-width:18em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.32;margin:0 0 18px}h3{font-size:18px;margin:22px 0 6px}
+p,li,dd{line-height:1.78;font-size:16px}p+p{margin-top:9px}section{border-top:1px solid #c4c7b9;padding:30px 0 12px;margin-top:28px}
+.by{font-size:13px;color:#555e51;margin:14px 0 22px}.lead{font-size:20px;max-width:45em}.note{color:#535c50;font-size:14px;margin-top:12px}
+nav{display:flex;flex-wrap:wrap;gap:10px 24px;margin:25px 0 8px}a{color:#405842;text-underline-offset:3px}a:focus-visible{outline:3px solid #81641c;outline-offset:3px}
+.pair,.gallery,.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0 14px}
+figure{min-width:0}.photo{display:block;background:#dedfd5;text-align:center;padding:12px}.photo img{display:block;max-width:100%;height:auto;margin:auto}
+.phone img{width:min(100%,270px)}figcaption{line-height:1.6;font-size:14px;margin-top:7px;color:#454e42}figcaption strong{color:#20271f}
+.wide{margin:18px 0 8px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery .phone img{width:min(100%,210px)}
+.swatches{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.swatches div{border-top:9px solid var(--sw);padding-top:8px;font-size:14px;line-height:1.6}
+.swatches b{display:block}.check{border-left:3px solid #b48e42;padding:4px 0 4px 14px;margin:14px 0;font-size:15px}
+ol,ul{padding-left:1.4em;margin:10px 0}li+li{margin-top:7px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;line-height:1.65}
+th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #d1d2c8}th{background:#e7e8de}tbody th{min-width:6em;font-weight:650}
+@media(max-width:660px){main{padding-top:24px}.gallery{grid-template-columns:1fr}.gallery .photo{padding:8px}.pair{gap:8px}.photo{padding:4px}.swatches{grid-template-columns:1fr 1fr}th,td{padding:8px 5px}p,li{font-size:15px}}
+@media print{main{max-width:none;padding:0}nav{display:none}figure,table tr,.check{break-inside:avoid}.photo{padding:3px}.phone img{max-height:90mm;width:auto}}
+</style></head><body><main>
+<header><h1>《义体过保》<br>UI/UX 与风格审美评审</h1>
+<p class="by">2026 年 12 月 10 日 · 以 3D 完整版为主，对照 2D 训练与最终控制台参考</p>
+<p class="lead"><strong>最该保住的是那副“能插进机器里的手牌”。</strong> 左侧插座、透明屏、独立牌名窗和右下圆表，把接口需求、装备和威力做成了可辨认的物件。最该调整的是玩家视线的去向：选模式时找到能玩的入口，选牌时读清代价，预演时看懂这一手改变了什么。</p>
+<nav aria-label="报告目录"><a href="#home">首页对照</a><a href="#board">预演对照</a><a href="#style">美术与排版</a><a href="#flow">组牌到结算</a><a href="#test">整改与验收</a></nav></header>
+
+<section id="home"><h2>首页：让拳手吸引人，让主按钮带人上场</h2>
+<p>首页最有气质的是橙色拳手立绘、发暗的后巷和大字标题。桌面左右构图给角色与菜单各自留出了空间。1440×900 首屏中角色脚部和左下姓名牌被截在视口边缘；再往右看，四个不同用途的入口几乎排成等宽的按钮墙。建议桌面按可用高度收拢菜单间距、略上提角色姓名牌，保留立绘的体量与留白。<a href="desktop-home.png">查看桌面首屏</a></p>
+<div class="pair">
+<figure><a class="photo phone" href="home-before.png"><img src="home-before.png" width="390" height="844" alt="当前手机首页，三设备客厅是金色大按钮，单人对战只露出上沿"></a><figcaption><strong>当前 · 390×844。</strong> 拳手区高 355 像素。「单人对战」从 y=812 开始，「先打一手」从 y=964 开始。</figcaption></figure>
+<figure><a class="photo phone" href="home-proposal.png"><img src="home-proposal.png" width="390" height="844" alt="建议稿保留全身拳手，将先打一手放在中部，其下并列单人对战和三设备客厅"></a><figcaption><strong>首次访问建议稿。</strong> 拳手区高 245 像素，完整保留角色姿态。「先打一手」从 y=441 开始；单人和客厅同时可见，从 y=539 开始。</figcaption></figure>
+</div>
+<p>这版建议稿检验“新玩家能否更快找到第一手”。金色按钮可以直达「布线争入口」第一课，熟悉规则的玩家仍能一步进单人或客厅。再次访问时优先呈现上次模式。为聚会设置的房主入口继续突出建房。建议稿里的改序与文案在浏览器临时完成，直接进第一课是后续交互建议。</p>
+</section>
+
+<section id="board"><h2>让前方插座亲自告诉玩家，它通电了</h2>
+<p>把「前推驱动」放进中路第二格时，玩家的目光原本就在牌上。先让牌座下沉，然后让紧邻的空接口从暗处亮起，最后让同一路的仪表跳数。每个变化都发生在它所属的物件上。玩家可以留在棋盘上看完整个动作。</p>
+<iframe src="接口通电样例.html" title="前推驱动交互动效样例，可预演、撤回和确认" style="display:block;width:100%;max-width:600px;height:auto;aspect-ratio:1.04;margin:20px auto 8px;border:0;background:#111715"></iframe>
+<p class="note"><a href="接口通电样例.html">单独打开动效样例</a> · <a href="lesson-before.png">对照当前游戏画面</a>。样例裁取同一局面的选牌、预演和真实提交三帧，交互用于评估反馈顺序。游戏内的运行时实现仍待制作。</p>
+<ul><li><strong>预演与撤回。</strong> 牌呈半透明虚影，轮廓呈虚线，前方插座隐约可见，路分表下的小灯响应。表上仍是当前威力。撤回会一起收起虚影和插座，玩家可以放心试另一格。</li>
+<li><strong>确认与落稳。</strong> 虚影变实并向下卡入，约 0.1 秒后前方触点出现一次局部电光，留下一枚常亮插座。同一路威力表随后从 0 跳到 2。新插座和新读数持续可见，即使错过通电瞬间也能辨认结果。</li>
+<li><strong>让材质对应事件。</strong> 接通用电，夺取接口用旧灯熄灭再点亮新席位颜色，拆核才用碎屑或一小股短烟。烟从被拆的舱口冒出，避开相邻牌面。普通布线的能量留在触点内部，保住棋格间距和读数。</li></ul>
+<p>减少动态时直接呈现每一阶段的形态。读屏器可按相同的状态变化播报，完整牌效仍可主动查看。画面上的战斗反馈本身承担因果说明。</p>
+<p class="check">触控另行处理。此前在 390 像素宽的正常战局实测，绝技、应急接入和轮空的高度均为 44 CSS 像素；确认和起势为 28，牌效为 24。建议为常用小控件划出互不重叠的 44 像素热区。直接二次点格确认继续保留。</p>
+</section>
+
+<section id="style"><h2>美术与排版：让材质讲世界，让读数讲规则</h2>
+<figure class="wide"><a class="photo" href="../desktop.png"><img src="../desktop.png" width="1440" height="900" alt="桌面战斗全景，两侧拳手、中央机械棋盘和底部装甲控制台"></a><figcaption>中段五列棋盘、两侧全身拳手和下方红灰色装甲已经形成辨识度。控制台外壳、左右分区、相机取景按已确认版本处理。<a href="../../three-lab/references/FINAL-CONSOLE-DESIGN.png">查看指定的最终控制台参考</a></figcaption></figure>
+<h3>控制视觉密度</h3><p>当前空舱也有齿口、线束、亮边和金属反光。桌面上这些细节让机器可信，缩到手机后，空舱边沿和已占格的外框会争夺注意力。建议在中性空格降低细碎高光和铭文对比；合法格保留角标，选中格用完整轮廓，受影响格短亮后回落。把最清楚的三处留给插座等级、牌名和威力表。用同一中盘截图转灰阶、缩到手机宽度，检查是否仍能指认这三种状态。</p>
+<h3>给颜色分工，给状态第二种线索</h3>
+<div class="swatches">
+<div style="--sw:#e5c36e"><b>菜单金色</b>用于当前最值得执行的一项动作。资源不足时收起金色实底。</div>
+<div style="--sw:#e99c5b"><b>席位暖橙</b>与对面的青色成对使用。配合位置、席位名和接口造型标所有权。</div>
+<div style="--sw:#7ed9df"><b>席位青色</b>作用范围也用冷色时，保留网纹或形状区别，让色弱玩家读出含义。</div>
+<div style="--sw:#719b78"><b>磷光绿</b>适合状态、铭文与待机屏。长句使用更亮的中性正文，关键变化再着色。</div>
+</div>
+<p>暗红检修盖是设备材质，技能按钮的红色则容易被读作危险或优先。可以保留按钮固有漆色，用灯带亮灭、清晰的「已选」与剩余次数标动作状态。这样不会为了突出技能，把背景也一起提亮。</p>
+<h3>把长句从仪表字体中解放出来</h3><p>像素字、点阵数码和英文编号适合标题、分值、设备铭牌。牌效、教学句、状态原因建议使用清晰的中文无衬线，手机正文先以 14–16 CSS 像素、1.45–1.6 倍行高试排；在真实深色底图上测正文对比度，普通文字以 4.5:1 为验收目标。圆表数字和卡名需要抗住玻璃高光；美术小字可以留在物件上，关键规则另有清晰文本。顶部品牌字和战术正文可承担不同阅读距离。</p>
+<h3>让反馈发生在被改变的地方</h3><p>普通布线先亮新接口，再在同一路的分数窗短暂显示差值；减益在受击卡原位显示变化；拆核才给拳手较强的动作和局部亮度。这样反馈的强弱跟战术意义一致。减少动态模式固定呈现结果标记，避免玩家必须追着动画理解。2D 练习里「布线：前1」和邻格高亮已经提供了很好的简洁范例。<a href="practice-2d.png">查看 2D 练习预演</a></p>
+</section>
+
+<section id="flow"><h2>组牌到结算：让每个页面回答一个决定</h2>
+<div class="gallery">
+<figure><a class="photo phone" href="../setup.png"><img src="../setup.png" width="390" height="844" alt="手机装配页的角色、牌组数量、开赛与牌库入口"></a><figcaption><strong>装配。</strong> 顶部已经能确认拳手、15/15 与开赛。新手可直接出战，熟手才需要进入完整牌库。</figcaption></figure>
+<figure><a class="photo phone" href="../../flow-v1/screenshots/three-deck-compare-phone.png"><img src="../../flow-v1/screenshots/three-deck-compare-phone.png" alt="手机双卡对比，同类型与接口等级重复出现，长牌效分行不齐"></a><figcaption><strong>卡牌对比。</strong> 当前图和牌名很清楚，差异藏在两段长度不等的说明里。</figcaption></figure>
+<figure><a class="photo phone" href="collection-phone.png"><img src="collection-phone.png" width="390" height="844" alt="新档收藏页显示零星尘、开包需一百六十星尘，首屏展示一张已解锁卡"></a><figcaption><strong>收藏。</strong> 新档显示 0 星尘、已解锁 11/48；主按钮仍为 160 星尘开包。</figcaption></figure>
+</div>
+<ul>
+<li><strong>组牌与比较。</strong> 对比头部直接标「换下」「换入」。把接口需求、基础威力、布线、作用分成对齐的行。以图中两牌为例，玩家首先需要读到「威力 2 → 1」「向前布线 → 强化上下友方空接口」，再决定是否展开完整规则。“相同接口需求”可以降一级。确认行保持「换下 A，换入 B」以防方向误读。</li>
+<li><strong>收藏与星尘。</strong> 实测 0 星尘时点击金色开包按钮才收到「星尘不足，还需 160」。建议把差额直接放在价格旁，主操作给「去街区征战」；可购买时再点亮开包。手机首屏只够展示一张完整卡，建议提供「已拥有 / 未拥有 / 可兑换」筛选和紧凑卡格，选中后展开规则。以“找到下一张能兑换的卡”检验浏览效率。</li>
+<li><strong>练习列表。</strong> 三课各有明确目标，但三枚相同的金色「直接开始」让前置知识显得等价。首次突出布线课，后两项保留入口和战术目标。完成后显示已掌握项，返回时把视线引到下一课。<a href="practice-phone.png">查看练习列表</a></li>
+<li><strong>场景设置。</strong> 手机测试菜单高约 725 像素，一次呈现 18 个可见输入、按钮或链接。画质、动作试播、重开当前局面和三个离开方向挤在一列。高频层只放画质、减少动态和亮度；机械光效与性能移入高级项，动作试播与训练局面放到练习入口，重开单独处理。开关左右对齐，统一把标签放在开关同一侧。<a href="settings-phone.png">查看手机设置</a></li>
+<li><strong>客厅与同屏。</strong> 公共屏优先显示两席姓名、谁还在配置、由谁开始。手机只强调本席下一步；交接遮罩继续保持一条指令、一个按钮。投影端用可扫二维码与短文字呈现邀请；用最远座位检查回合归属和三路比分的可读性。</li>
+</ul>
+<figure class="wide"><a class="photo" href="ending-desktop.png"><img src="ending-desktop.png" width="1440" height="900" alt="结算实例，林烬中下路各赢一分，白瓷凭上路四分以四比二取胜"></a><figcaption><strong>结算可以教会玩家输赢的原因。</strong> 本局白瓷上路拿 4 分，林烬中、下路各拿 1 分。正好说明赢两条路仍可能输。截图为测试局面，分数来自实际规则结算。</figcaption></figure>
+<p>标题可直接写「白瓷胜出」。逐路结算时，白瓷上路仪表亮起、她的总分跳到 4；随后林烬的中、下路各亮一次，她的总分先到 1 再到 2。最后保留逐路明细，突出最终比分，玩家可以回看决定胜负的那一路。自由赛突出「再来一局」，征战首胜可提供「查看新卡」。</p>
+</section>
+
+<section id="test"><h2>先做哪几件，怎样知道改对了</h2>
+<table><thead><tr><th>顺序</th><th>交付</th><th>验收方式</th></tr></thead><tbody>
+<tr><th>第一批</th><td>首次首页按钮排序、预演与确认的视觉差异、星尘不足状态。</td><td>邀请 5 位新玩家静音试玩，不给战术提示。目标是至少 4 人能在 30 秒内进入第一课，预演时能指出将接通的格子并知道还可撤回，确认后能找到已接通的接口和变化的路分表。再隔一个回合换一张布线牌，观察能否自行找到下一步落点。0 星尘时能找到下一步。</td></tr>
+<tr><th>第二批</th><td>分层字号、合法格与受影响格标识、触控热区、对比表。</td><td>在 320 与 390 宽的触屏上连续执行选牌、换格、取消、确认；另用键盘完成同一手。灰阶下辨出己方接口、落点与预演结果。记录误触、漏读和回看次数。</td></tr>
+<tr><th>第三批</th><td>收藏筛选、设置分组、结算胜因、投影端席位提示。</td><td>分别给出找卡、调整画质、解释输因和回到本席四项任务。记录每项需要的操作次数和第一处停顿。电视用真实观看距离验收。</td></tr>
+</tbody></table>
+<p class="note">以上为设计评审与待验证目标。手机重点截图来自 Chrome 390×844 视口，桌面重点截图为 1440×900。首页建议稿在临时浏览器会话制作，棋盘反馈以独立交互样例呈现。真人盲测、色弱用户和实体投影验证尚待进行。</p></section>
+</main></body></html>

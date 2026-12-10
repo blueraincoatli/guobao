@@ -1,0 +1,9 @@
+Industrial Workshop Foundry HDRI and Metal Plate 02 by Poly Haven, CC0.
+https://polyhaven.com/a/industrial_workshop_foundry
+https://polyhaven.com/a/metal_plate_02
+Metal009 by ambientCG, CC0.
+https://ambientcg.com/view?id=Metal009
+
+foundry-radiance.png stores the graded HDR panorama and two strip reflectors as log2(1 + radiance * 32) / 16.
+service-bay.jpg is a resized copy of the game's existing service-bay.png workshop background.
+enclosure.png and machining.png pack derived reflectance variation, roughness and surface relief in RGB.

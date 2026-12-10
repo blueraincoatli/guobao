@@ -1,0 +1,757 @@
+[
+  {
+    "uid": "9c284506f1e247348acd0de4151974d6",
+    "name": "LowPoly Anime Character CyberStyle",
+    "description": "CyberVoinMale low poly character\n\n![](https://i.postimg.cc/N06FBMZb/PrevF1.png)",
+    "animationCount": 2,
+    "faceCount": 57927,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/lowpoly-anime-character-cyberstyle-9c284506f1e247348acd0de4151974d6",
+    "user": {
+      "uid": "bb15d75a80f54b6e966d3114128565a9",
+      "username": "1799danly",
+      "displayName": "DanlyVostok",
+      "account": "pro",
+      "profileUrl": "https://sketchfab.com/1799danly",
+      "avatar": {
+        "uid": "735eb998e5214a79a6918e9a94422dfb",
+        "uri": "https://api.sketchfab.com/v3/avatars/735eb998e5214a79a6918e9a94422dfb",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 3429,
+            "url": "https://media.sketchfab.com/avatars/735eb998e5214a79a6918e9a94422dfb/19b577f9711642b6812e81712c5f2c03.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 2955,
+            "url": "https://media.sketchfab.com/avatars/735eb998e5214a79a6918e9a94422dfb/4e73bbcc0fbc4322866857837c616350.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1435,
+            "url": "https://media.sketchfab.com/avatars/735eb998e5214a79a6918e9a94422dfb/ec9bd654f11f466eafd82d6805d3ba1e.jpeg"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 1052,
+            "url": "https://media.sketchfab.com/avatars/735eb998e5214a79a6918e9a94422dfb/f976f7bf829b4f4aba571a3200607195.jpeg"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/bb15d75a80f54b6e966d3114128565a9"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "c6398f0df4424a508ac52ff6a6a7c99e",
+          "name": "Armature|Action",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/c6398f0df4424a508ac52ff6a6a7c99e.bin.gz",
+          "size": 51528,
+          "duration": 1.167,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.706716",
+          "updatedAt": "2025-09-30T19:00:19.706732"
+        },
+        {
+          "uid": "5d4d8142440541929cb688726252482c",
+          "name": "Armature|Armature.001|Armature|ArmatureAction.001",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/5d4d8142440541929cb688726252482c.bin.gz",
+          "size": 260,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.710702",
+          "updatedAt": "2025-09-30T19:00:19.710716"
+        },
+        {
+          "uid": "baaffd9dc3834bdb9a5fbe63aa5b074e",
+          "name": "Armature|Armature.001|Armature|Armature|mixamo.com|Layer0",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/baaffd9dc3834bdb9a5fbe63aa5b074e.bin.gz",
+          "size": 312,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.713984",
+          "updatedAt": "2025-09-30T19:00:19.713996"
+        },
+        {
+          "uid": "9f6166d10ffa4477a444c33be79e430d",
+          "name": "Armature|Armature.001|Armature|BodyDan1|Take 001|BaseLayer",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/9f6166d10ffa4477a444c33be79e430d.bin.gz",
+          "size": 512,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.717224",
+          "updatedAt": "2025-09-30T19:00:19.717236"
+        },
+        {
+          "uid": "848928a24e1e4a39b67e1326dde5a480",
+          "name": "Armature|Armature.001|Armature|Idle",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/848928a24e1e4a39b67e1326dde5a480.bin.gz",
+          "size": 57160,
+          "duration": 6.633,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.720668",
+          "updatedAt": "2025-09-30T19:00:19.720678"
+        },
+        {
+          "uid": "f1b0745f53e547b9b727c9aa8f2e8c76",
+          "name": "Armature|Armature.001|mixamo.com|Layer0",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/f1b0745f53e547b9b727c9aa8f2e8c76.bin.gz",
+          "size": 45768,
+          "duration": 1.167,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.724923",
+          "updatedAt": "2025-09-30T19:00:19.724933"
+        },
+        {
+          "uid": "3b04b7a2cb2c4fbd8fb178d55e7c2336",
+          "name": "Armature|Armature|mixamo.com|Layer0",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/3b04b7a2cb2c4fbd8fb178d55e7c2336.bin.gz",
+          "size": 32,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.728339",
+          "updatedAt": "2025-09-30T19:00:19.728349"
+        },
+        {
+          "uid": "0fbbf87d540e4cdf84bdcb81f0e9120c",
+          "name": "Armature|BodyDan1|Take 001|BaseLayer",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/0fbbf87d540e4cdf84bdcb81f0e9120c.bin.gz",
+          "size": 312,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": false,
+          "createdAt": "2025-09-30T19:00:19.731619",
+          "updatedAt": "2025-09-30T19:00:19.731629"
+        },
+        {
+          "uid": "96927011dae944c0ad2373dc68b90b48",
+          "name": "Armature|Idle",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/96927011dae944c0ad2373dc68b90b48.bin.gz",
+          "size": 556060,
+          "duration": 6.633,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2025-09-30T19:00:19.734737",
+          "updatedAt": "2025-09-30T19:00:19.734750"
+        },
+        {
+          "uid": "ef52839c38cf4961a5ca540dce133479",
+          "name": "Armature|Walk",
+          "url": "https://media.sketchfab.com/models/9c284506f1e247348acd0de4151974d6/86be617ffecb475d815cadea4752d53c/animations/ef52839c38cf4961a5ca540dce133479.bin.gz",
+          "size": 560852,
+          "duration": 5.967,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2025-09-30T19:00:19.738415",
+          "updatedAt": "2025-09-30T19:00:19.738425"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "b7201c11c0ba494ca4ef158884ce4a05",
+    "name": "Cyberpunk Assassin Girl Free Rigged",
+    "description": "oakie i made a rig for it through rigify, i think it has a good weights and + smg. Sooo do something with it :3",
+    "animationCount": 1,
+    "faceCount": 18025,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/cyberpunk-assassin-girl-free-rigged-b7201c11c0ba494ca4ef158884ce4a05",
+    "user": {
+      "uid": "f7a865846701473189df838bd3636503",
+      "username": "Ilya.Anchouz.Danilov",
+      "displayName": "Ilya.Anchouz.Danilov",
+      "account": "basic",
+      "profileUrl": "https://sketchfab.com/Ilya.Anchouz.Danilov",
+      "avatar": {
+        "uid": "61e92a7d58dd4a44852202de4c1f1cb8",
+        "uri": "https://api.sketchfab.com/v3/avatars/61e92a7d58dd4a44852202de4c1f1cb8",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 3252,
+            "url": "https://media.sketchfab.com/avatars/61e92a7d58dd4a44852202de4c1f1cb8/9262cc688c5444a6a04d96cbf70f6bc2.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 2894,
+            "url": "https://media.sketchfab.com/avatars/61e92a7d58dd4a44852202de4c1f1cb8/3f2d7b5621d445478a2848aecafc796d.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1387,
+            "url": "https://media.sketchfab.com/avatars/61e92a7d58dd4a44852202de4c1f1cb8/ef6f9b81abd646c0975f52fd382b8e5b.jpeg"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 1023,
+            "url": "https://media.sketchfab.com/avatars/61e92a7d58dd4a44852202de4c1f1cb8/6b13ca7dbad445c593070752282d48a0.jpeg"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/f7a865846701473189df838bd3636503"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "3e52c5463ddd48cc9437d9003f84906a",
+          "name": "rig|rigAction",
+          "url": "https://media.sketchfab.com/models/b7201c11c0ba494ca4ef158884ce4a05/b365a4bdacfb4324884abe53cc6eea4c/animations/3e52c5463ddd48cc9437d9003f84906a.bin.gz",
+          "size": 76,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2023-08-19T10:32:16.152861",
+          "updatedAt": "2023-08-19T10:32:16.152876"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "6b957a886a3445ffb816a47a78b14ac2",
+    "name": "Elite Cyborg (Ultra realistic) with animations",
+    "description": "**Fear the cluck. Bow to the glory.**\n\nThe ultimate elite soldier, part machine, part poultry, all unstoppable. With hyper-advanced robotic arms that crush tanks, strong chicken legs that kick through concrete, and a devastatingly handsome human head that distracts enemies with its sheer perfection, he\u2019s the deadliest thing on two legs.\n\nHis armor? Impenetrable. His style? Flawless. His enemies? Already defeated. Whether he\u2019s scorching battlefields with wrist-mounted plasma cannons or dominating the runway with his majestic strut, Chickenator doesn\u2019t just win wars\u2014he does it with unmatched swagger.",
+    "animationCount": 8,
+    "faceCount": 9903,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/elite-cyborg-ultra-realistic-with-animations-6b957a886a3445ffb816a47a78b14ac2",
+    "user": {
+      "uid": "724b04884d7345a4860d2be8e86844fb",
+      "username": "jungle_jim",
+      "displayName": "Jungle Jim",
+      "account": "pro",
+      "profileUrl": "https://sketchfab.com/jungle_jim",
+      "avatar": {
+        "uid": "d9a39db9e61248f0af9fc26a20205076",
+        "uri": "https://api.sketchfab.com/v3/avatars/d9a39db9e61248f0af9fc26a20205076",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 3785,
+            "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/aa9384f16c81472588d2f869f6971777.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 3271,
+            "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/499935ac8e7241f6bcd70949ab0980b4.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1507,
+            "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/e2d730013a114028a2212590727a1667.jpeg"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 1079,
+            "url": "https://media.sketchfab.com/avatars/d9a39db9e61248f0af9fc26a20205076/8108a373f82444628c74571b290feb34.jpeg"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/724b04884d7345a4860d2be8e86844fb"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "d7cc498d6a154e5ea4dead63655014b0",
+          "name": "Taunt3",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/d7cc498d6a154e5ea4dead63655014b0.bin.gz",
+          "size": 1440516,
+          "duration": 3.0,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.336935",
+          "updatedAt": "2025-07-17T00:04:33.020447"
+        },
+        {
+          "uid": "ee43d2c86b4e4bf88fb48e4197c79a35",
+          "name": "Combo2",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/ee43d2c86b4e4bf88fb48e4197c79a35.bin.gz",
+          "size": 1427584,
+          "duration": 3.0,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.333369",
+          "updatedAt": "2025-07-17T00:04:32.990572"
+        },
+        {
+          "uid": "7e61799632514632a82ce52fb3dfabfa",
+          "name": "Taunt2",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/7e61799632514632a82ce52fb3dfabfa.bin.gz",
+          "size": 1435760,
+          "duration": 3.0,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.340478",
+          "updatedAt": "2025-07-17T00:04:32.991690"
+        },
+        {
+          "uid": "43b7e77ec515478a9ccbcca046f2d55a",
+          "name": "Taunt1",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/43b7e77ec515478a9ccbcca046f2d55a.bin.gz",
+          "size": 1679004,
+          "duration": 3.467,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.352724",
+          "updatedAt": "2025-07-17T00:04:33.043393"
+        },
+        {
+          "uid": "7c4bb0484d1f4ccdab0527abf73ee09d",
+          "name": "Walk Happy loop Copy",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/7c4bb0484d1f4ccdab0527abf73ee09d.bin.gz",
+          "size": 553056,
+          "duration": 1.183,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.329000",
+          "updatedAt": "2025-07-17T00:04:32.986625"
+        },
+        {
+          "uid": "b492a75f288440dcbc2ef8716e4c3033",
+          "name": "Combo1",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/b492a75f288440dcbc2ef8716e4c3033.bin.gz",
+          "size": 1550136,
+          "duration": 3.267,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.348287",
+          "updatedAt": "2025-07-17T00:04:33.031261"
+        },
+        {
+          "uid": "0bd7a1e43d564586af55e8ee15b51f54",
+          "name": "Ballet 8",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/0bd7a1e43d564586af55e8ee15b51f54.bin.gz",
+          "size": 17298892,
+          "duration": 37.183,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.344146",
+          "updatedAt": "2025-07-17T00:04:32.995022"
+        },
+        {
+          "uid": "8680e679ecb9457ea5a4ccf8f21e29ed",
+          "name": "MELEE COMBO 1",
+          "url": "https://media.sketchfab.com/models/6b957a886a3445ffb816a47a78b14ac2/3107cdc344b2474bb33dafe8df0b5c98/animations/8680e679ecb9457ea5a4ccf8f21e29ed.bin.gz",
+          "size": 1550136,
+          "duration": 3.267,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-05-14T08:04:09.356578",
+          "updatedAt": "2025-07-17T00:04:32.982443"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "3f04c217405a41fa831f4b09e9141eca",
+    "name": "Cyberpunk Girl",
+    "description": "Maid in blender 2.8\n\nI recently went back to playing cyberpunk 2077",
+    "animationCount": 1,
+    "faceCount": 8990,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/cyberpunk-girl-3f04c217405a41fa831f4b09e9141eca",
+    "user": {
+      "uid": "a84b2d4b848d4802b5f5b981fbcb5678",
+      "username": "guigodead",
+      "displayName": "guigodead",
+      "account": "basic",
+      "profileUrl": "https://sketchfab.com/guigodead",
+      "avatar": {
+        "uid": "cee89517489444259184ab26489174ff",
+        "uri": "https://api.sketchfab.com/v3/avatars/cee89517489444259184ab26489174ff",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 22146,
+            "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/559d80fe64754e2fa10c3e6aa630634c.png"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 18103,
+            "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/70c690b18dd243fab9875e5515ddbe9c.png"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 5614,
+            "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/2606c2a411124b139f6a1b78c2d99f74.png"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 2772,
+            "url": "https://media.sketchfab.com/avatars/cee89517489444259184ab26489174ff/60c216f6a59045e48d176613474907e8.png"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/a84b2d4b848d4802b5f5b981fbcb5678"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "faa65c18bb4d4152a45c4b12caf66b46",
+          "name": "ModeloBaseFeminino_Esqueleto|Idle",
+          "url": "https://media.sketchfab.com/models/3f04c217405a41fa831f4b09e9141eca/1f442903277c479893b1d3055d34cc85/animations/faa65c18bb4d4152a45c4b12caf66b46.bin.gz",
+          "size": 552,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2021-11-08T01:12:46.646343",
+          "updatedAt": "2021-11-08T01:12:46.646368"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "46640796f0dd4fbab5eba5262d542e25",
+    "name": "Cyber Girl",
+    "description": "Cyber Girl\n\nIf you\u2019d like to order a similar model:\nhttps://x.com/RotmillDev\nhttps://www.patreon.com/c/RotmillDev",
+    "animationCount": 1,
+    "faceCount": 26152,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/cyber-girl-46640796f0dd4fbab5eba5262d542e25",
+    "user": {
+      "uid": "d095b585d1ce49d88ca369f5b6c0704f",
+      "username": "Rotmill",
+      "displayName": "Rotmill",
+      "account": "basic",
+      "profileUrl": "https://sketchfab.com/Rotmill",
+      "avatar": {
+        "uid": "5e8bbfe828a54c3191a68c07096d1ab3",
+        "uri": "https://api.sketchfab.com/v3/avatars/5e8bbfe828a54c3191a68c07096d1ab3",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 4775,
+            "url": "https://media.sketchfab.com/avatars/5e8bbfe828a54c3191a68c07096d1ab3/c06c8470b92a42a7a10af5f977e65d0e.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 4094,
+            "url": "https://media.sketchfab.com/avatars/5e8bbfe828a54c3191a68c07096d1ab3/bbc419149d2642548a64582a05b413e1.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1458,
+            "url": "https://media.sketchfab.com/avatars/5e8bbfe828a54c3191a68c07096d1ab3/ca3fd829acf147d080790782f5d53ab0.jpeg"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 878,
+            "url": "https://media.sketchfab.com/avatars/5e8bbfe828a54c3191a68c07096d1ab3/69a7e69d36674d6790acc1a59d738229.jpeg"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/d095b585d1ce49d88ca369f5b6c0704f"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "a6b9a6a0325a4a009ba9639d1ba6c335",
+          "name": "Idle2",
+          "url": "https://media.sketchfab.com/models/46640796f0dd4fbab5eba5262d542e25/5816c26a26bb45b0b784ca5569da0942/animations/a6b9a6a0325a4a009ba9639d1ba6c335.bin.gz",
+          "size": 809200,
+          "duration": 10.125,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2024-01-28T18:08:06.189751",
+          "updatedAt": "2024-01-28T18:43:36.336638"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "aeec41f7d33647d1bb1d3079db51b5cc",
+    "name": "Cyberpunk girl Low-poly 3D model",
+    "description": "Cyberpunk girl Low-poly 3D model from [Desire FX](https://desirefx.me/3d_models/cyberpunk-girl-low-poly-3d-model-2/)\nJust fixed and rigged by me using Blender and Mixamo. Real owner of this model is [Kok](https://desirefx.me/author/kok2022/)",
+    "animationCount": 1,
+    "faceCount": 39027,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/cyberpunk-girl-low-poly-3d-model-aeec41f7d33647d1bb1d3079db51b5cc",
+    "user": {
+      "uid": "428462e3cf2243b7b296ba3d324a2bab",
+      "username": "qsardor57913",
+      "displayName": "Q.SARDOR",
+      "account": "basic",
+      "profileUrl": "https://sketchfab.com/qsardor57913",
+      "avatar": {
+        "uid": "6e4011c764984d34ae72bf4fe8e095a9",
+        "uri": "https://api.sketchfab.com/v3/avatars/6e4011c764984d34ae72bf4fe8e095a9",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 4383,
+            "url": "https://media.sketchfab.com/avatars/6e4011c764984d34ae72bf4fe8e095a9/e01439df09954e4890badc55e8080f8b.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 3760,
+            "url": "https://media.sketchfab.com/avatars/6e4011c764984d34ae72bf4fe8e095a9/1ee2ab6e92ee443ab0ac2ad18d1083a1.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1618,
+            "url": "https://media.sketchfab.com/avatars/6e4011c764984d34ae72bf4fe8e095a9/3f5b11fed12e4def851341f1e9779efa.jpeg"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 1107,
+            "url": "https://media.sketchfab.com/avatars/6e4011c764984d34ae72bf4fe8e095a9/7ac97e3124ea402b959f67350a2a1e4b.jpeg"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/428462e3cf2243b7b296ba3d324a2bab"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "2c05099b435c4b70af4184a1616bd4d9",
+          "name": "idle",
+          "url": "https://media.sketchfab.com/models/aeec41f7d33647d1bb1d3079db51b5cc/ab30f13d4b5c433bbd56c48fd9fca3bd/animations/2c05099b435c4b70af4184a1616bd4d9.bin.gz",
+          "size": 1372908,
+          "duration": 16.633,
+          "isLoop": true,
+          "isEnabled": true,
+          "createdAt": "2025-08-01T10:34:17.713469",
+          "updatedAt": "2025-08-01T10:39:04.503305"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "d97c9947fb184904a58dd637f86d0a88",
+    "name": "Cyberpunk Character Animated",
+    "description": "I obtained the animations from Mixamo and combined the animations in 3DS MAX.\nThe model, clothes and bionic arm was created by me using ZBrush, Marvellous Designer 5 and 3DS MAX",
+    "animationCount": 1,
+    "faceCount": 202094,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/cyberpunk-character-animated-d97c9947fb184904a58dd637f86d0a88",
+    "user": {
+      "uid": "902e6c3c86ea4fc88fea75399cf88d74",
+      "username": "Buzz.fk",
+      "displayName": "David Libreros",
+      "account": "basic",
+      "profileUrl": "https://sketchfab.com/Buzz.fk",
+      "avatar": {
+        "uid": "26453c2a64b94d1696eba1b8c15f52eb",
+        "uri": "https://api.sketchfab.com/v3/avatars/26453c2a64b94d1696eba1b8c15f52eb",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 2579,
+            "url": "https://media.sketchfab.com/avatars/26453c2a64b94d1696eba1b8c15f52eb/c88c4ccaff4a45ecb52e8fda8b60d862.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 2261,
+            "url": "https://media.sketchfab.com/avatars/26453c2a64b94d1696eba1b8c15f52eb/55ee5b93a0e34f2ba0f6069a02c8c5d3.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1003,
+            "url": "https://media.sketchfab.com/avatars/26453c2a64b94d1696eba1b8c15f52eb/8f89485ece34459996ef102fb9e84616.jpeg"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 676,
+            "url": "https://media.sketchfab.com/avatars/26453c2a64b94d1696eba1b8c15f52eb/8efdb8afc0cb46a3b832ab599b58ed2b.jpeg"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/902e6c3c86ea4fc88fea75399cf88d74"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "bca35a2ddc7147aa890c205e67c098c7",
+          "name": "Take 001",
+          "url": "https://media.sketchfab.com/models/d97c9947fb184904a58dd637f86d0a88/f6e7e17ea0ff4c768e63ea606f34ea0a/animations/bca35a2ddc7147aa890c205e67c098c7.bin.gz",
+          "size": 169576,
+          "duration": 3.333,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2019-03-09T23:29:32.754740",
+          "updatedAt": "2019-10-22T22:32:30.873594"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "ce65f2fd429d40de9dac4eb60760dd90",
+    "name": "10000 Followers! Milestone - Shade of Neo-Tokyo",
+    "description": "Thank you for all Followers! ~ I have prepared a small gift for you\n\nShade of TOKYO \n\nHe is making a name for himself as a dark detective in Neo-Tokyo.\n\nFREE",
+    "animationCount": 2,
+    "faceCount": 131698,
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "viewerUrl": "https://sketchfab.com/3d-models/10000-followers-milestone-shade-of-neo-tokyo-ce65f2fd429d40de9dac4eb60760dd90",
+    "user": {
+      "uid": "579a9de1b12f49fb970aac2283e04d7a",
+      "username": "moondonghwa",
+      "displayName": "Moon dong hwa",
+      "account": "basic",
+      "profileUrl": "https://sketchfab.com/moondonghwa",
+      "avatar": {
+        "uid": "cab4feae662a4dcd85266fc4e7c55d5b",
+        "uri": "https://api.sketchfab.com/v3/avatars/cab4feae662a4dcd85266fc4e7c55d5b",
+        "images": [
+          {
+            "width": 100,
+            "height": 100,
+            "size": 4549,
+            "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/2a05f1399fe645be8fe388db201b2294.png"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 3984,
+            "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/903fa4792129411192ed37de86be0453.png"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1690,
+            "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/c52adb3d8c4e44c8b6b9b1e6f9f76e99.png"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 975,
+            "url": "https://media.sketchfab.com/avatars/cab4feae662a4dcd85266fc4e7c55d5b/27c442f0d2c14653a4fd3460d62cb53f.png"
+          }
+        ]
+      },
+      "uri": "https://api.sketchfab.com/v3/users/579a9de1b12f49fb970aac2283e04d7a"
+    },
+    "isDownloadable": true,
+    "animationDetailStatus": 200,
+    "animationDetails": {
+      "results": [
+        {
+          "uid": "524f726e7d3043fb81b34fdc5e459c88",
+          "name": "Armature.001|mixamo.com|Layer0",
+          "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/b2dc0ab5bc3441f497af6da6c0926c11/animations/524f726e7d3043fb81b34fdc5e459c88.bin.gz",
+          "size": 261084,
+          "duration": 10.0,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2024-03-02T06:59:28.632678",
+          "updatedAt": "2024-03-02T06:59:28.632691"
+        },
+        {
+          "uid": "fa43898392de41c597140d70d43decd3",
+          "name": "ArmatureAction",
+          "url": "https://media.sketchfab.com/models/ce65f2fd429d40de9dac4eb60760dd90/b2dc0ab5bc3441f497af6da6c0926c11/animations/fa43898392de41c597140d70d43decd3.bin.gz",
+          "size": 40,
+          "duration": 0.0,
+          "isLoop": false,
+          "isEnabled": true,
+          "createdAt": "2024-03-02T06:59:28.637055",
+          "updatedAt": "2024-03-02T06:59:28.637067"
+        }
+      ]
+    }
+  }
+]
