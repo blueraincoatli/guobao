@@ -1301,12 +1301,12 @@ var DECKS=[
       "c14",
       "c09",
       "c04",
-      "c06",
+      "c04",
       "c13",
       "c38",
-      "c24",
-      "s02",
-      "c18"
+      "c08",
+      "c25",
+      "c19"
     ]
   },
   {
@@ -1994,7 +1994,7 @@ function lessonOutcome(state,id){
     config = config || {};
     var chosen = config.decks || [DECKS[0].cards,DECKS[1].cards];
     if (!Array.isArray(chosen) || chosen.length !== 2 || !chosen.every(function(ids) { return validateDeck(ids).valid; })) throw Error('两副牌组都必须是合法的15张');
-    var id = 'gb-' + Date.now().toString(36) + '-' + (++serial), random = seeded(config.seed == null ? Date.now() + serial : config.seed), instance = 0;
+    var id = (typeof config.matchId==='string' && /^gb-[a-z0-9-]{1,80}$/.test(config.matchId) ? config.matchId : null) || 'gb-' + Date.now().toString(36) + '-' + (++serial), random = seeded(config.seed == null ? Date.now() + serial : config.seed), instance = 0;
     function shuffle(ids) { var a = ids.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     var presentationSeed=Math.floor(seeded('visual:'+(config.seed==null?id:config.seed))()*4294967296);
     var piles = chosen.map(shuffle);

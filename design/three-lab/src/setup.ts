@@ -1,5 +1,7 @@
+import {readSolo} from './solo-save';
 import type { Side } from './types';
 
+export const reviewHand=[false,false];
 export type PlayMode = 'solo' | 'shared' | 'challenge';
 export interface Encounter {npc:number; campaign:boolean}
 export interface Lineup { fighter: string; cards: string[] }
@@ -38,7 +40,7 @@ async function createRoom() {
   sessionStorage.setItem('guobao_three_host_' + room.roomId, JSON.stringify(room));
   location.assign('three-lab/index.html?room=' + encodeURIComponent(room.roomId) + '&role=host');
 }
-export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup) => void, playerSeat:Side = 0, prepare?:()=>void) {
+export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup) => void, playerSeat:Side = 0) {
   const dialog = document.querySelector<HTMLDialogElement>('#setup')!;
   const frame = document.createElement('iframe');
   frame.title = roomPlayer ? (playerSeat ? '右席' : '左席') + '赛前装配' : '后巷首页与赛前装配';
@@ -49,10 +51,9 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   const mode = roomPlayer ? 'room' : (edit || savedPage?.mode) === 'shared' ? 'pvp' : 'ai';
   const display:Display = read('guobao_three_display') || {background:'alley',reducedMotion:false};
   const entry = {
-    mode, playerSeat, side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
+    mode, playerSeat, reviewHand, rewardCard:params.get('card'), canContinue:!!readSolo(), continueGame:()=>location.assign('three-lab/index.html?continue=1'), side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
     load:draft, display, createRoom, resume:route==='setup' && !roomPlayer ? savedPage?.encounter : null,
     remember(route:string, mode:string, side:number, encounter?:Encounter) {
-      if(route==='setup')prepare?.();
       if (!roomPlayer) history.replaceState({...history.state,threeSetup:{route,mode:mode === 'pvp' ? 'shared' : 'solo',side,encounter}},'');
     },
     save(side:Side, team:Draft, settings:Display) {

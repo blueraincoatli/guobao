@@ -30,9 +30,9 @@ async function verifyProgression(browser, origin) {
     // Fix the shuffle only. Both players still use the production rules, and all actions enter the live board.
     await page.evaluate(() => {
       const create = GuobaoEngine.create;
-      GuobaoEngine.create = config => create({...config,seed:3});
+      GuobaoEngine.create = config => create({...config,seed:1});
     });
-    const shadow = engine.create({seed:3,fighters:['linjin',roster[0].fighter],decks:[campaign.starter,roster[0].deck]});
+    const shadow = engine.create({seed:1,fighters:['linjin',roster[0].fighter],decks:[campaign.starter,roster[0].deck]});
     shadow.act(0,{type:'ready'}); shadow.act(1,{type:'ready'});
     await editor.locator('[data-action="start"]:visible').first().click();
     await page.waitForFunction(() => window.ThreeLab?.ready);
@@ -61,7 +61,8 @@ async function verifyProgression(browser, origin) {
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('guobao_three_lineup_0')).cards[0]),'c09');
     await page.locator('#ending-edit').click();
     await editor.locator('[data-collection]').click();
-    assert.equal(await editor.locator('.campaign-card img').count(),Object.keys(engine.cards).length);
+    await editor.locator('.collection-grid').waitFor();
+    assert.equal(await editor.locator('.collection-grid .campaign-card img').count(),Object.keys(engine.cards).length);
     assert(await editor.locator('[data-buy="'+campaign.rewards[0]+'"]').isDisabled());
     await editor.locator('[data-challenges]').click();
     await editor.locator('[data-borrow="3"]').click();

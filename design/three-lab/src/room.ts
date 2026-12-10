@@ -1,7 +1,9 @@
 import type { Action, Motion, RoomClient, View } from './types';
+import { openingControls } from './opening';
 import { setup } from './setup';
 
 const byId = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
+declare function qrcode(version:number, level:string):{addData(data:string):void;make():void;createSvgTag(options:object):string};
 export class RoomSession {
   view?: View;
   publicView?: View;
@@ -48,7 +50,14 @@ export class RoomSession {
       } else if (['localhost','127.0.0.1'].includes(url.hostname) && network.addresses?.length) url.hostname = network.addresses.find((ip:string) => ip.startsWith('192.168.')) || network.addresses[0];
     } catch { /* 仍显示当前地址。 */ }
     url.search = new URLSearchParams({room,role:'player',code}).toString(); url.hash = '';
-    byId<HTMLInputElement>('room-invite').value = url.href;
+    const input=byId<HTMLInputElement>('room-invite');
+    input.value=url.href;
+    const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
+    byId('invite-qr').innerHTML=qr.createSvgTag({cellSize:4,margin:16,scalable:true});
+    byId('copy-invite').onclick=async()=>{
+      try {await navigator.clipboard.writeText(url.href);this.info.textContent='邀请地址已复制';}
+      catch {input.focus();input.select();this.info.textContent=document.execCommand('copy')?'邀请地址已复制':'已选中邀请地址，可长按复制';}
+    };
   }
   get player() { return this.view?.seat === 0 || this.view?.seat === 1; }
   get connected() { return this.client.status === 'connected' && !this.view?.paused && !this.pending; }
@@ -69,7 +78,8 @@ export class RoomSession {
   private update() {
     const v = this.view;
     if (!v) return;
-    byId('invite-field').hidden = v.phase !== 'lobby' || this.player;
+    this.panel.querySelector('fieldset')?.remove();
+    byId('copy-invite').hidden = byId('invite-field').hidden = v.phase !== 'lobby' || this.player;
     if (v.phase === 'lobby') {
       const players = v.players || [];
       const message = players.map((p,i) => (i ? '右席' : '左席') + (p.connected ? p.configured ? '已就绪' : '配置中' : '待加入')).join(' · ');
@@ -86,6 +96,7 @@ export class RoomSession {
     } else if (v.paused) this.show('有设备暂时离线，重连后继续对局');
     else if (v.phase === 'swap') {
       const ready = this.player && !v.swapDone?.[v.seat!] && !this.pending;
+      if(ready)this.button.before(openingControls(v,action=>{if(this.send(action))this.update();}));
       this.show('双方确认出阵后开始行动', ready ? '确认出阵' : undefined, () => { this.send({type:'ready'}); this.update(); });
     } else this.panel.close();
   }

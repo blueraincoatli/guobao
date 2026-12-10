@@ -9,3 +9,17 @@ for(const raw of ['{broken','null','false','0','','{"version":99}']){
 }
 const old=values.get('guobao_profile_v1');values.set('guobao_campaign_v1','{quota-case');const locked=factory({...storage,setItem(k,v){if(k==='guobao_campaign_recovery_v1')throw Error('quota');storage.setItem(k,v);}});assert.throws(()=>locked.restore(good));assert.equal(values.get('guobao_campaign_v1'),'{quota-case');assert.equal(values.get('guobao_profile_v1'),old);
 console.log(JSON.stringify({passed:true,checks:['六类损坏原文不覆盖','成长错误不被配置保存清除','导出保留损坏原文','拒绝将损坏导出当有效档案','有效备份恢复并归档原文','归档失败拒绝覆盖']}));
+
+values.clear();P.restore(good);
+P.updateCampaign(c=>C.purchase(c,Object.values(require('../game/engine.js').cards),'c30'));const branchA=P.backup();
+values.clear();P.restore(good);P.updateCampaign(c=>C.purchase(c,Object.values(require('../game/engine.js').cards),'c31'));
+const branchB=JSON.stringify(P.campaign());
+assert.throws(()=>P.restore(branchA),/消费冲突/);assert.equal(JSON.stringify(P.campaign()),branchB);
+P.restore(branchA,null,()=>true);P.restore(branchA);
+assert.equal(C.balance(P.campaign()),0);assert(C.owned(P.campaign()).includes('c30'));assert(!C.owned(P.campaign()).includes('c31'));
+assert.equal(JSON.parse(values.get('guobao_campaign_recovery_v1')).at(-1).raw,branchB);
+values.clear();const draft={fighter:'baici',cards:C.starter,setupDrafts:{}};
+values.set('guobao_three_lineup_1',JSON.stringify(draft));P.campaign();
+const portable=P.backup();values.clear();P.restore(portable);
+assert.deepEqual(JSON.parse(values.get('guobao_three_lineup_1')),draft);
+console.log('分支消费、重复恢复与纯 3D 备份验证通过');

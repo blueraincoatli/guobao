@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 (async()=>{
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),app=createServer({port:0}),a=await app.listen(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']}),page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[],checks=[];page.on('pageerror',e=>errors.push(String(e)));page.on('dialog',d=>d.accept());
  try{
-  await page.goto('http://127.0.0.1:'+a.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>ThreeLab.ready);await page.locator('.lab-settings summary').click();
+  await page.goto('http://127.0.0.1:'+a.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready);await page.locator('.lab-settings summary').click();
   for(const id of ['flyline','ability','enhance','debuff','corebreak','protocol','replace']){
    await page.locator('#scenario').selectOption('replay:'+id);await page.waitForTimeout(450);assert((await page.locator('#status').innerText()).includes('公开动作回放'));assert.equal(await page.locator('[data-hi]').count(),0);assert(await page.locator('#confirm').isDisabled());assert(!/"(?:hand|hands|decks|debugState)"\s*:/.test(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()))));
    if(id==='corebreak'){await page.locator('.lab-settings summary').click();await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-corebreak.png'),fullPage:true});await page.locator('.lab-settings summary').click();}

@@ -36,8 +36,7 @@ public class RingActivity extends Activity {
             ready.delete();
             new Thread(() -> {
                 try {
-                    File game = new File(getFilesDir(), "game");
-                    unpack(game);
+                    File game = gameDirectory();
                     System.loadLibrary("node");
                     System.loadLibrary("ring");
                     launch(new File(game,"host.cjs").getPath(),ready.getPath(),addresses.getPath());
@@ -46,6 +45,17 @@ public class RingActivity extends Activity {
             }, "game-host").start();
         }
         waitForRoom(0);
+    }
+
+    private File gameDirectory() throws Exception {
+        long version = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+        File root = new File(getFilesDir(), "game-" + version);
+        if (new File(root, "host.cjs").isFile()) return root;
+        File staging = Files.createTempDirectory(getFilesDir().toPath(), "game-install-").toFile();
+        unpack(staging);
+        if (!new File(staging, "host.cjs").isFile() || !staging.renameTo(root))
+            throw new IOException("游戏资源安装失败");
+        return root;
     }
 
     private void unpack(File root) throws IOException {

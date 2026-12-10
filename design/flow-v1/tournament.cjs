@@ -10,7 +10,12 @@ function schedule(ids) {
   for (let round = 1; round < ring.length; round++) {
     for (let i = 0; i < ring.length / 2; i++) {
       const pair = [ring[i], ring[ring.length - 1 - i]];
-      if (pair.every(Boolean)) games.push({ pair: round % 2 ? pair : pair.reverse(), round });
+      if (pair.every(Boolean)) {
+        // Orient pairs on an odd cycle. Removing the bye leaves an even field within one start per player.
+        const size = ids.length % 2 ? ids.length : ids.length + 1;
+        const distance = (ids.indexOf(pair[1]) - ids.indexOf(pair[0]) + size) % size;
+        games.push({ pair: distance <= (size - 1) / 2 ? pair : pair.reverse(), round });
+      }
     }
     ring.splice(1, 0, ring.pop());
   }
@@ -30,6 +35,7 @@ function tournaments(openMatch, removeMatch) {
       event.room = null;
       event.index++;
     }
+    while (event.games[event.index]?.result) event.index++;
     if (event.index < event.games.length) {
       const ids = event.games[event.index].pair;
       event.room = openMatch(ids.map(id => event.members.find(member => member.id === id).name));
@@ -72,6 +78,24 @@ function tournaments(openMatch, removeMatch) {
         event.index = 0;
       }
     }
+    if (action === 'withdraw') {
+      if (data.key !== event.owner) throw Error('请由房主确认退赛');
+      const member = event.members.find(item => item.id === data.member && item.playing);
+      if (!member || event.index === null) throw Error('请选择本届赛事的选手');
+      // Preserve a real result if the current game ended before the host submitted the withdrawal.
+      advance(event);
+      member.withdrawn = true;
+      for (const game of event.games.slice(event.index)) {
+        const seat = game.pair.indexOf(member.id);
+        if (seat < 0 || (game.result && !game.withdrawn)) continue;
+        game.withdrawn = game.pair.filter(id => event.members.find(m => m.id === id).withdrawn);
+        game.result = {winner:game.withdrawn.length === 2 ? -1 : 1 - seat, total:[0,0]};
+      }
+      if (event.games[event.index]?.withdrawn && event.room) {
+        removeMatch(event.room);
+        event.room = null;
+      }
+    }
     advance(event);
     event.updated = Date.now();
     const game = event.games[event.index], room = event.room;
@@ -82,7 +106,7 @@ function tournaments(openMatch, removeMatch) {
         { room: room.id, seat, resume: room.players[seat].resumeToken, configured: room.players[seat].configured };
     }
     return { id: event.id, owner: data.key === event.owner, index: event.index, match,
-      members: event.members.map(({ id, name, playing }) => ({ id, name, playing })), games: event.games };
+      members: event.members.map(({ id, name, playing, withdrawn }) => ({ id, name, playing, withdrawn:!!withdrawn })), games: event.games };
   }
   function sweep(now) {
     for (const [id, event] of events) if (now - event.updated > 12 * 3600000) {

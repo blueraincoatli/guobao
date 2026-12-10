@@ -58,13 +58,8 @@
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
       '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。当前试玩仍可自由使用全部卡牌。')+'</p></div>');
     if (!dialog || !dialog.querySelectorAll) return;
-    if(Flow.threeSetup){
-      dialog.querySelector('.eh-save-actions').remove();
-      dialog.querySelector('[data-save-status]').remove();
-    }else{
     dialog.querySelector('[data-save-export]').onclick=function(){Flow.exportSave();};
     dialog.querySelector('[data-save-import]').onchange=function(event){var file=event.target.files[0];if(!file)return;Flow.importSave(file).catch(function(error){dialog.querySelector('[data-save-status]').textContent=error.message;});};
-    }
     dialog.querySelectorAll('input[name="eh-background"]').forEach(function (input) {
       input.addEventListener('change', function () {
         if (!input.checked) return;
@@ -140,6 +135,30 @@
       '<div class="eh-secondary-actions"><button class="btn text" data-record-book>我的战绩册</button><span aria-hidden="true">/</span><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
       '</div>' +
       '<div class="eh-home-bottom"><span>义体过保之后，照样上场。</span><span class="eyebrow">NO WARRANTY. ALL FIGHT.</span></div></section>';
+    const actions = root.querySelector('.eh-main-actions');
+    const first = document.createElement('button');
+    first.className = 'btn first-lesson'; first.type = 'button';
+    first.textContent = '先打一手'; first.onclick = () => Flow.startPractice('wiring');
+    const solo=actions.querySelector('[data-eh-mode="ai"]');
+    if(solo)actions.prepend(solo);
+    actions.prepend(first);
+    const practice = actions.querySelector('[data-eh-route="practice"]');
+    practice.textContent = '三个短练习';
+    let last = '';
+    try { last = localStorage.getItem('guobao_last_mode') || ''; } catch (_) {}
+    const choice = [...actions.children].find(n => (n.dataset.ehMode || n.dataset.ehRoute || n.getAttribute('href')) === last);
+    const primary = choice || first;
+    actions.prepend(primary);
+    primary.classList.add('home-primary');
+    actions.addEventListener('click',e => {
+      const n=e.target.closest('button,a');
+      if(n)try {localStorage.setItem('guobao_last_mode',n.dataset.ehMode || n.dataset.ehRoute || n.getAttribute('href') || 'wiring');} catch (_) {}
+    });
+    if(Flow.threeSetup?.canContinue){
+      const resume=document.createElement('button');resume.className='btn home-primary';
+      resume.textContent='继续上局';resume.onclick=Flow.threeSetup.continueGame;
+      primary.classList.remove('home-primary');actions.prepend(resume);
+    }
     bindCommon(root);
   };
 }());

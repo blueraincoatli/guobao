@@ -61,7 +61,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 .lab-controls #confirm{color:#f2dfb4}
 .lab-controls button:not(:disabled):hover{background:#d3dec711}
 .hand-bay{position:relative;min-width:0;padding:44px 24px 18px;z-index:1}
-.dock-caption{position:absolute;left:24px;right:24px;top:18px;height:14px;max-width:610px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#b2bebc;letter-spacing:2px}
+
 #hand-count{font:12px Doto,monospace;letter-spacing:1px;color:#d9b288}
 .command-bay{position:relative;min-width:0;padding:44px 22px 18px;display:flex;flex-direction:column;gap:8px;z-index:1}
 .command-heading{display:flex;gap:12px;align-items:center;min-height:28px}
@@ -84,7 +84,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
   padding:7px;isolation:isolate;color:#ece6d8
 }
 .lab-dock:has(.tactical-actions:not([hidden])) #hand{margin-right:calc(var(--action-bank-width) + var(--bank-gap) - 15px)}
-.lab-dock:has(.tactical-actions:not([hidden])) .dock-caption{right:calc(var(--action-bank-width) + var(--bank-gap) + 8px)}
+
 @media(min-width:761px) and (max-width:1400px) and (orientation:landscape){
   .lab-dock:has(.tactical-actions:not([hidden])) #hand{gap:12px}
 }
@@ -141,7 +141,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 @keyframes avatar-hit{25%{translate:var(--recoil,-5px) 0;filter:sepia(.5)}}
 @keyframes avatar-core{35%{translate:0 5px;filter:grayscale(.6) brightness(.6)}}
 @media(max-width:1150px){.hand-bay{padding-left:20px;padding-right:20px}.command-bay{padding-right:18px;padding-left:18px}.command-heading{gap:6px}#selected-stats{font-size:10px}#selected-name{font-size:17px}.lab-controls{gap:4px}.lab-controls button,.lab-controls select{padding:5px 8px}.lab-fighter,.fighter-name{display:none}}
-@media(min-width:761px) and (max-width:1000px) and (orientation:portrait){:root{--dock-height:340px}.lab-dock{grid-template-columns:1fr}.hand-bay{padding:25px 30px 0}.command-bay{padding:10px 30px 25px}.lab-dock:before{background-size:200% 100%;background-position:left center}.dock-caption{max-width:none}}
+@media(min-width:761px) and (max-width:1000px) and (orientation:portrait){:root{--dock-height:340px}.lab-dock{grid-template-columns:1fr}.hand-bay{padding:25px 30px 0}.command-bay{padding:10px 30px 25px}.lab-dock:before{background-size:200% 100%;background-position:left center}}
 @media(max-width:1000px) and (orientation:portrait){.lab-fighter{display:none}}
 @media(max-width:760px){
  :root{--dock-height:356px;--card-width:82px}
@@ -151,7 +151,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
  .lab-score{--gauge-width:38px;--gauge-height:45px}.lane-value{padding:3px 4px 6px}.lane-value:before{inset:4px 3px 8px}.lane-number{font-size:23px}.lane-indicator{left:13px;width:12px;bottom:4px}.lane-value:after{display:none}.lane-delta{font-size:8px;letter-spacing:-.3px}.lane-value:has(.lane-delta:not([hidden])) .lane-number{font-size:18px}.score-spines path{stroke-width:5}
  .lab-dock{width:calc(100% - 12px);grid-template-columns:1fr;grid-template-rows:minmax(166px,auto) auto;filter:none}
  .lab-dock:before{display:none}
- .hand-bay{padding:34px 18px 14px}.dock-caption{left:18px;right:18px;top:16px;font-size:9px;letter-spacing:1px}
+ .hand-bay{padding:34px 18px 14px}
  .command-bay{padding:6px 16px 20px;gap:7px}.command-heading{gap:7px;flex-wrap:wrap}#selected-name{font-size:18px}#selected-stats{font-size:10px}
  .lab-status{min-height:27px}#status{font-size:11px;line-height:1.4}.lab-controls{justify-content:flex-start;gap:4px}.lab-controls button,.lab-controls select{font-size:11px;min-height:31px;padding:4px 7px}
  #wire{max-width:125px}#card-effect{min-height:32px;font-size:13px;line-height:1.5}.command-screen{min-height:122px;padding:9px 10px}
@@ -310,7 +310,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
   .lane-delta{font:8px/1.1 system-ui;white-space:normal;text-align:center}.lane-indicator{bottom:2px;left:4px;width:9px}
   .score-spines path{stroke-width:2px}
   .lab-dock{--card-width:clamp(70px,21vw,98px);min-height:0;width:calc(100% - 10px);grid-template-columns:1fr;grid-template-rows:auto auto}
-  .hand-bay{min-width:0;padding:25px 20px 11px}.dock-caption{top:7px;left:20px;right:20px}
+  .hand-bay{min-width:0;padding:25px 20px 11px}
   #hand{display:flex;flex-wrap:nowrap;gap:15px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:5px 4px 6px;overscroll-behavior-x:contain;scrollbar-color:#887f6b #171a1a;scrollbar-width:thin}
   #hand .lab-hand-card,#hand .lab-hand-card.is-selected{width:var(--card-width);height:calc(var(--card-width)*1.4);flex:0 0 var(--card-width);overflow:hidden}
   #hand .lab-hand-card.is-selected{outline:1px solid #f6c989;outline-offset:1px}
@@ -327,7 +327,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 /* On stacked consoles the bank is the upper lip of the readout, below the hand tray. */
 @media(max-width:760px),(orientation:portrait) and (max-width:1024px){
   .lab-dock:has(.tactical-actions:not([hidden])) #hand{margin-right:0}
-  .lab-dock:has(.tactical-actions:not([hidden])) .dock-caption{right:20px}
+
   .tactical-actions{position:relative;inset:auto;transform:none;align-self:flex-end;width:max-content;max-width:100%;padding:4px 5px 3px 10px;margin:0 0 -3px}
   .tactical-buttons{grid-template-columns:minmax(68px,1fr) minmax(78px,1.1fr) minmax(52px,.75fr);gap:3px}
   .tactical-buttons .tactical-button{font-size:15px}
@@ -336,7 +336,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 @media(max-width:760px) and (orientation:portrait) and (max-height:700px){
   #viewport{--portrait-header:39px;--stance-height:clamp(64px,12dvh,84px);height:calc(var(--portrait-header) + var(--stance-height) + (100vw - 40px) * .78 + 16px)}
   .lab-dock{--card-width:clamp(62px,19vw,74px)}
-  .hand-bay{padding:20px 19px 8px}.dock-caption{top:4px}
+  .hand-bay{padding:20px 19px 8px}
   .command-bay{padding-block:5px;gap:3px}
 }
 @media(min-width:761px) and (max-width:1024px) and (orientation:portrait){
@@ -345,7 +345,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 }
 @media(min-width:761px) and (max-width:1024px) and (orientation:portrait) and (max-height:1100px){
   .lab-dock{--card-width:80px}
-  .hand-bay{padding-block:18px 6px}.dock-caption{top:3px}
+  .hand-bay{padding-block:18px 6px}
 }
 
 dialog.boot-cover {
@@ -391,3 +391,38 @@ dialog.boot-cover {
 .loading-readout small{color:#b9c69d;font:12px/1.8 monospace}
 .loading-readout progress{grid-column:1/-1;width:100%;height:6px;accent-color:#bfca91}
 .boot-loading{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);color:#e4e8db;pointer-events:none}
+
+#invite-qr {display:block;width:min(170px,40vw);background:white;margin:.6rem auto;}
+#invite-qr svg {display:block;width:100%;height:auto;}
+.lane-value.projected .lane-indicator {box-shadow:0 0 7px currentColor;outline:1px dashed currentColor;}
+#confirm:not(:disabled) {color:#231709;background:#f7ca79;box-shadow:0 0 8px #eaa85488;}
+
+.reader-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+#board-cursor {position:fixed;width:25px;height:25px;border:2px dashed #fff0c2;transform:translate(-50%,-50%);z-index:8;pointer-events:none;}
+.flow-dialog fieldset {display:grid;gap:.4rem;margin:1rem 0;}
+.flow-dialog fieldset label {display:flex;align-items:center;gap:.5rem;min-height:32px;}
+@media(max-width:760px) and (orientation:portrait){
+  .lab-controls button,#toggle-effect {min-height:44px;min-width:44px;}
+}
+
+.lane-value.settled .lane-number {animation:gauge-settle .28s ease-out;}
+@keyframes gauge-settle {from{filter:brightness(1.9)}to{filter:brightness(1)}}
+#card-effect,.lab-status,.flow-dialog fieldset {font-family:system-ui,sans-serif;}
+#card-effect {line-height:1.5;color:#eeeede;}
+.lab-settings fieldset {margin:.4rem 0;padding:.4rem;border:1px solid #465048;}
+.lab-settings legend {color:#dab981;padding:0 .35rem;}
+@media(prefers-reduced-motion:reduce){.lane-value.settled .lane-number{animation:none;}}
+
+.lab-settings[open] {position:fixed;inset:48px 12px auto auto;box-sizing:border-box;width:min(308px,calc(100vw - 24px));max-height:calc(100dvh - 64px);overscroll-behavior:contain;}
+.lab-settings[open]>summary {position:sticky;top:0;z-index:1;}
+
+#toggle-effect::before {content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);}
+#toggle-effect[aria-expanded=true]::before {transform:translateY(2px) rotate(225deg);}
+
+@media(min-width:761px) and (orientation:landscape){
+  #hand {container-type:inline-size;--tray-gap:20px;}
+  .lab-hand-card {--card-width:min(clamp(96px,7.2vw,112px),calc((100cqw - 4 * var(--tray-gap) - 1px) / 5.26));}
+}
+@media(min-width:761px) and (max-width:1400px) and (orientation:landscape){
+  .lab-dock:has(.tactical-actions:not([hidden])) #hand {--tray-gap:12px;}
+}

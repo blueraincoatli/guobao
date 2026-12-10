@@ -7,13 +7,13 @@
   function copy(v){return JSON.parse(JSON.stringify(v));}
   function unique(a){return Array.from(new Set(a));}
   function id(x){return typeof x==='string'&&/^(c\d\d|s\d\d|r\d\d|u\d\d)$/.test(x);}
-  function valid(c){return !!c&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&new Set(c.transactions.map(function(t){return t&&t.id;})).size===c.transactions.length&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(t.match===undefined||validMatch(t))&&(!t.reward||Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&[-1,0,1].indexOf(t.winner)>=0);});}
+  function valid(c){return !!c&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&new Set(c.transactions.map(function(t){return t&&t.id;})).size===c.transactions.length&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(t.match===undefined||validMatch(t))&&(!t.reward||Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&[-1,0,1].indexOf(t.winner)>=0);})&&Number.isSafeInteger(balance(c))&&balance(c)>=0;}
   function migrate(old){
     old=old||{};var slots=[];
     for(var i=0;i<6;i++){var s=(old.decks||[])[i];slots.push({name:String(s&&s.name||'牌组'+(i+1)).slice(0,24),cards:((s&&s.cards)||(i===0?(old.deck||STARTER):[])).filter(id).slice(0,15)});}
     return {version:1,baseDust:Math.max(0,Math.floor(Number(old.dust)||0)),owned:unique((Array.isArray(old.owned)?old.owned:STARTER).filter(id)),baseWins:copy(old.wins||{}),baseFirst:copy(old.firstWin||{}),slot:Math.max(0,Math.min(5,Number(old.deckSlot)||0)),slots:slots,transactions:[]};
   }
-  function merge(local,incoming){
+  function merge(local,incoming,onConflict){
     if(!valid(incoming))throw Error('成长备份无效');if(!local)return copy(incoming);
     var result=copy(incoming),seen=new Set(local.transactions.map(function(t){return t.id;}));
     result.transactions=copy(local.transactions).concat(incoming.transactions.filter(function(t){return !seen.has(t.id);}));
@@ -24,6 +24,10 @@
     });
     result.baseDust=Math.max(local.baseDust,incoming.baseDust);result.owned=unique(local.owned.concat(incoming.owned));
     ['baseWins','baseFirst'].forEach(function(key){Object.keys(local[key]).forEach(function(k){result[key][k]=Math.max(Number(local[key][k])||0,Number(result[key][k])||0);});});
+    if(!valid(result)){
+      if(onConflict && onConflict(local,incoming))return copy(incoming);
+      throw Error('两份成长档案消费冲突，已保留本机档案。');
+    }
     return result;
   }
   function balance(c){return c.baseDust+c.transactions.reduce(function(sum,t){return sum+t.dust;},0);}

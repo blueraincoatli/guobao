@@ -217,7 +217,7 @@ function createServer(options = {}) {
       const port=server.address().port,addresses=options.addresses?options.addresses():localAddresses();
       return json(res,200,{port,addresses,urls:addresses.map(ip=>'http://'+ip+':'+port+'/room.html'),localUrl:'http://127.0.0.1:'+port+'/room.html',publicUrl:publicOrigin?publicOrigin+'/room.html':null});
     }
-    const eventRoute = /^\/api\/events\/(create|join|state|start)$/.exec(url.pathname);
+    const eventRoute = /^\/api\/events\/(create|join|state|start|withdraw)$/.exec(url.pathname);
     if (eventRoute && req.method === 'POST') {
       if (!sameOrigin(req) || !(req.headers['content-type'] || '').startsWith('application/json')) return json(res,403,{error:'请从赛事页面操作'});
       if (options.phoneHost && eventRoute[1] === 'create' && !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) return json(res,403,{error:'请在房主手机上创建赛事'});

@@ -305,7 +305,7 @@ export class ConsoleRenderer {
     const rects=[...hand.querySelectorAll('.lab-hand-card')].map(e=>this.rect(e,r)),left=this.rect(this.host.querySelector('.hand-bay')!,r),right=this.rect(this.host.querySelector('.command-bay')!,r),display=this.rect(this.host.querySelector('.command-screen')!,r);
     const controlsState=[...this.host.querySelectorAll<HTMLButtonElement>('.lab-controls button,.lab-controls select')].map(node=>[node.id,node.hidden,node.disabled,this.rect(node,r)]);
     const bank=this.rect(this.host.querySelector('#tactical-actions')!,r);
-    const signature=JSON.stringify({w,h,rects,left,right,display,bank,controlsState,cards:this.cards.map(c=>[c.card.id,c.selected,c.wire,c.owner]),options:this.options});
+    const signature=JSON.stringify({w,h,rects,left,right,display,bank,controlsState,cards:this.cards.map(c=>[c.card.id,c.selected,c.wire,c.owner,c.image.src]),options:this.options});
     if(signature===this.signature){const moved=this.updateKeycaps();if(this.updateLight()||this.lightDirty||moved)this.render(moved);return;}this.signature=signature;
     const low=lowGraphics(this.options.quality,w);
     this.renderer.setPixelRatio(pixelRatio(this.options.quality,w));this.renderer.setSize(w,h,false);this.renderer.shadowMap.enabled=!low;

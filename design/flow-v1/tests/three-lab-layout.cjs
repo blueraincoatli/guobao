@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createServer}=require('../server.cjs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createLabServer:createServer}=require('../../three-lab/tools/serve-lab.cjs');
 // 凸多边形分离轴：确认仪表外框与真实投影棋格没有任何面积交叠。
 function overlaps(a,b){
  for(const polygon of [a,b])for(let i=0;i<polygon.length;i++){
@@ -8,9 +8,9 @@ function overlaps(a,b){
  }return true;
 }
 (async()=>{
- const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),app=createServer({port:0}),a=await app.listen(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']}),page=await browser.newPage(),errors=[],results=[];page.on('pageerror',e=>errors.push(String(e)));
+ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),app=createServer({port:0}),a=await app.listen(),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']}),page=await browser.newPage(),errors=[],results=[];page.on('dialog',d=>d.accept());page.on('pageerror',e=>errors.push(String(e)));
  try{
-  await page.setViewportSize({width:1440,height:960});await page.goto('http://127.0.0.1:'+a.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>ThreeLab.ready);const original=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
+  await page.setViewportSize({width:1440,height:960});await page.goto('http://127.0.0.1:'+a.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready);const original=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
   for(const [width,height]of [[1920,1080],[1440,900],[1024,768],[768,1024],[390,844],[320,780]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(70);
    const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,viewport:document.querySelector('#viewport').getBoundingClientRect().toJSON(),headerBottom:document.querySelector('.lab-top').getBoundingClientRect().bottom,dock:document.querySelector('.lab-dock').getBoundingClientRect().toJSON(),points:Array.from({length:15},(_,i)=>ThreeLab.tileScreen(i)),corners:Array.from({length:15},(_,i)=>ThreeLab.tileCorners(i)),scores:[...document.querySelectorAll('.lane-value')].map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};})}));
@@ -27,8 +27,8 @@ function overlaps(a,b){
   assert(Math.abs(currentSpan-referenceSpan)<=referenceSpan*.015,'桌面默认取景超出一个相机步进，实测 '+currentSpan);
   const geometry=await page.evaluate(()=>ThreeLab.geometryAudit());assert(geometry.chassis.shellDepth<=.15);assert.equal(await page.evaluate(()=>ThreeLab.surfaceAudit().markings.frontPanels),0);assert.equal(geometry.depth,1.56);
   await page.locator('[data-hi="0"]').click();await page.evaluate(()=>ThreeLab.pick(6));
-  const preview=await page.evaluate(()=>({lanes:ThreeLab.getPreview().lanes,base:ThreeLab.getView().lanes,scores:[...document.querySelectorAll('.lane-value')].map(e=>({row:+e.dataset.row,side:+e.dataset.side,value:+e.dataset.value,base:+e.dataset.base,text:e.querySelector('.lane-number').textContent,deltaHidden:e.querySelector('.lane-delta').hidden}))}));
-  for(const score of preview.scores){assert.equal(score.value,preview.lanes[score.row][score.side]);assert.equal(score.base,preview.base[score.row][score.side]);assert.equal(score.text,String(score.value));assert.equal(score.deltaHidden,score.value===score.base);}
+  const preview=await page.evaluate(()=>({lanes:ThreeLab.getPreview().lanes,base:ThreeLab.getView().lanes,scores:[...document.querySelectorAll('.lane-value')].map(e=>({row:+e.dataset.row,side:+e.dataset.side,value:+e.dataset.value,base:+e.dataset.base,text:e.querySelector('.lane-number').textContent,projected:e.classList.contains('projected')}))}));
+  for(const score of preview.scores){assert.equal(score.value,preview.lanes[score.row][score.side]);assert.equal(score.base,preview.base[score.row][score.side]);assert.equal(score.text,String(score.base));assert.equal(score.projected,score.value!==score.base);}
   await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-layout-preview.png'),fullPage:true});
   await page.locator('#cancel').click();assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),original);
   await page.evaluate(()=>{ThreeLab.start('ai');ThreeLab.select(0);});
@@ -36,7 +36,7 @@ function overlaps(a,b){
    await page.setViewportSize({width,height});await page.waitForTimeout(70);
    const dock=await page.evaluate(()=>{const rect=id=>document.getElementById(id).getBoundingClientRect().toJSON(),cards=[...document.querySelectorAll('.lab-hand-card')].map(e=>e.getBoundingClientRect().toJSON());return {cards,hand:rect('hand'),description:rect('card-effect'),controls:document.querySelector('.lab-controls').getBoundingClientRect().toJSON(),effect:document.getElementById('card-effect').textContent,expected:CardCopy.text(GuobaoEngine.cards[ThreeLab.getView().hand[0]]),cardRatio:cards[0].width/cards[0].height};});
    assert.equal(dock.cards.length,5);assert(Math.abs(dock.cardRatio-5/7)<.001);assert.equal(dock.effect,dock.expected);assert(dock.description.bottom<=dock.controls.top,'右侧牌效不能与操作按钮交叠');assert(dock.description.x>=0&&dock.description.right<=width,'功能区不能横向出屏');
-   if(width>height)assert(dock.cards.every(r=>r.left>=dock.hand.left&&r.right<=dock.hand.right),'桌面五牌应完整排列在左侧托盘');
+   if(width>height)assert(dock.cards.every(r=>r.left>=dock.hand.left&&r.right<=dock.hand.right),'桌面五牌应完整排列在左侧托盘 '+JSON.stringify({width,tray:dock.hand,cards:dock.cards.map(c=>[c.left,c.right])}));
   }
   await page.setViewportSize({width:1440,height:960});await page.locator('#quick-settings').click();assert(await page.locator('.lab-settings').evaluate(e=>e.open));await page.locator('#quick-settings[aria-expanded="true"]').waitFor();await page.locator('.lab-settings summary').click();
   await page.setViewportSize({width:1440,height:960});await page.locator('.lab-settings summary').click();await page.locator('#background').selectOption('industrial');await page.locator('#quality').selectOption('high');await page.locator('#particles').uncheck();await page.locator('#scenario').selectOption('replay:corebreak');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>ThreeLab.diagnostics().activeParticles),0);await page.locator('.lab-settings summary').click();

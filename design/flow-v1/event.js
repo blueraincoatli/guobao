@@ -67,13 +67,17 @@
     }
     if (finished) el('scores').open = true;
     const scores = JSON.stringify([members,next.games]);
+    el('withdraw').hidden = !next.owner || next.index === null || finished;
     if (scores !== lastScores) {
+      const select = el('withdraw-player'), previous = select.value;
+      select.replaceChildren(...members.filter(m => m.playing && !m.withdrawn).map(m => new Option(m.name, m.id)));
+      if ([...select.options].some(o => o.value === previous)) select.value = previous;
       lastScores = scores; const points = new Map(members.filter(m => m.playing).map(m => [m.id,0]));
       const rows = next.games.map(g => {
         const li = document.createElement('li'); let label = g.pair.map(name).join(' 对 ');
         if (g.result) {
-          label += '　' + g.result.total.join(' : ');
-          g.pair.forEach((id,i) => points.set(id,points.get(id)+(g.result.winner === -1 ? 1 : g.result.winner === i ? 3 : 0)));
+          label += g.withdrawn ? '　' + g.withdrawn.map(name).join('、') + '弃权' : '　' + g.result.total.join(' : ');
+          g.pair.forEach((id,i) => points.set(id,points.get(id)+(g.withdrawn?.length === 2 ? 0 : g.result.winner === -1 ? 1 : g.result.winner === i ? 3 : 0)));
         }
         li.textContent = label; return li;
       });
@@ -114,6 +118,10 @@
     finally { busy = false; el('enter').disabled = false; clearTimeout(timer); if (state) timer = setTimeout(refresh,1600); }
   }
   el('entry').onsubmit = e => { e.preventDefault(); mutate(eventId ? 'join' : 'create',{name:el('name').value,playing:el('role').value==='play'}); };
+  el('withdraw-confirm').onclick = () => {
+    const select = el('withdraw-player');
+    if (select.value && confirm('确认 '+select.selectedOptions[0].text+' 退出本届比赛？剩余场次将按弃权记分。')) mutate('withdraw',{member:select.value});
+  };
   el('start').onclick = () => mutate('start');
   el('addresses').onchange = invitation; el('manual').oninput = invitation;
   if (eventId) {

@@ -15,34 +15,30 @@ export function nextPaint(){
   return new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
 }
 
-export function prepareBattleAssets(art:Record<string,string>){
-  const images=new Map<string,HTMLImageElement>();
-  const urls=[...new Set(Object.values(art))];
-  let fontsReady=false;
-  let pending:Promise<Record<string,HTMLImageElement>>|undefined;
-  function progress(){
-    const done=images.size+Number(fontsReady), total=urls.length+1;
-    loadStage('准备卡面与字体',done/total,done+' / '+total);
+export async function prepareBattleAssets(art:Record<string,string>, refresh:()=>void) {
+  const placeholder=new Image();
+  placeholder.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#1e2727"/><path d="M18 42h30v22h32v22h30" fill="none" stroke="#947e55" stroke-width="4"/></svg>');
+  await Promise.all([placeholder.decode(),document.fonts.load('18px Guobao').catch(()=>[]),document.fonts.load('20px Doto').catch(()=>[])]);
+  performance.mark('guobao-battle-fonts');
+  const images=Object.fromEntries(Object.keys(art).map(id=>[id,placeholder]));
+  const pending=new Set<string>(), failed=new Set<string>();
+  let frame=0, visible:string[]=[];
+  const retry=document.querySelector<HTMLButtonElement>('#retry-art')!;
+  function update(){
+    retry.hidden=!visible.some(id=>failed.has(id));
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh();});
   }
-  return () => {
-    if(!pending){
-      progress();
-      const tasks=urls.filter(url=>!images.has(url)).map(async url=>{
-        const img=new Image();
-        img.crossOrigin='anonymous';
-        img.src=url;
-        try{await img.decode();}catch{throw Error('卡面载入失败，请重试：'+url);}
-        images.set(url,img);progress();
-      });
-      if(!fontsReady)tasks.push(Promise.all([document.fonts.load('18px Guobao'),document.fonts.load('20px Doto')]).then(()=>{
-        fontsReady=true;progress();
-      }));
-      pending=Promise.allSettled(tasks).then(results=>{
-        const failed=results.find(r=>r.status==='rejected');
-        if(failed?.status==='rejected'){pending=undefined;throw failed.reason;}
-        return Object.fromEntries(Object.entries(art).map(([id,url])=>[id,images.get(url)!]));
-      });
+  function request(ids:string[]){
+    visible=[...new Set(ids)];
+    retry.hidden=!visible.some(id=>failed.has(id));
+    for(const id of visible){
+      if(!art[id] || images[id]!==placeholder || pending.has(id) || failed.has(id))continue;
+      pending.add(id);
+      const image=new Image();
+      image.src=art[id];
+      image.decode().then(()=>{images[id]=image;},()=>{failed.add(id);}).finally(()=>{pending.delete(id);update();});
     }
-    return pending;
-  };
+  }
+  retry.onclick=()=>{visible.forEach(id=>failed.delete(id));request(visible);};
+  return {images,request};
 }

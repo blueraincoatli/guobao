@@ -176,7 +176,7 @@ export class BoardRenderer {
       const p = position(ti), plate = new THREE.Mesh(tileGeometry, this.material(this.gunmetal.make('#2e3032', .77)));
       plate.position.copy(p); plate.position.y = -BAY_DEPTH; plate.castShadow = plate.receiveShadow = true; plate.userData.ti = ti; this.scene.add(plate);
       const pick = new THREE.Mesh(pickGeometry, pickMaterial); pick.position.copy(p); pick.position.y = .07; pick.userData.ti = ti; this.scene.add(pick); this.pickables.push(pick);
-      const rim = new THREE.LineSegments(rimGeometry, this.material(new THREE.LineBasicMaterial({ color: neutral, transparent: true, opacity: .55 }))); rim.position.copy(plate.position); this.scene.add(rim);
+      const rim = new THREE.LineSegments(rimGeometry, this.material(new THREE.LineDashedMaterial({ color: neutral, transparent: true, opacity: .55, dashSize:.10, gapSize:0 }))); if(ti===0)rim.computeLineDistances(); rim.position.copy(plate.position); this.scene.add(rim);
       const glow = new THREE.Sprite(this.material(new THREE.SpriteMaterial({ map: this.glowTexture, color: warm, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }))); glow.position.copy(p); glow.position.y = -.12; glow.scale.set(.9, .9, 1); this.scene.add(glow);
       const card=new THREE.Group();card.position.copy(p);card.position.y=.09;card.visible=false;this.scene.add(card);
       const cover=new THREE.Mesh(coverGeometry,this.material(coverMaterial.clone()));cover.position.set(p.x,.045,p.z);cover.visible=false;cover.receiveShadow=true;cover.castShadow=true;this.scene.add(cover);
@@ -298,14 +298,15 @@ export class BoardRenderer {
   }
   sync(view: View, preview: Preview | null = null, legal: number[] = []) {
     this.latest = { view, preview, legal }; const board = preview?.board || view.board;
-    this.sideLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?2.6*this.fxStrength:0;});this.edgeLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?1.8*this.fxStrength:0;});this.interfaceLevels.sync(board,this.reduced);this.bayLighting.sync(board);
+    this.sideLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?2.6*this.fxStrength:0;});this.edgeLights.forEach((light,i)=>{light.color.copy(fighterColor(view.fighters[i]));light.intensity=this.glow?1.8*this.fxStrength:0;});this.interfaceLevels.sync(view.board,this.reduced);this.bayLighting.sync(view.board);
     board.forEach((tile, ti) => {
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
+      (node.rim.material as THREE.LineDashedMaterial).gapSize=target ? .06 : 0;
       this.lockTargets[ti] = view.board[ti].card ? 1 : 0;
       (node.rim.material as THREE.LineBasicMaterial).color.copy(isLegal || target ? warm : neutral); (node.rim.material as THREE.LineBasicMaterial).opacity = target ? .65 : isLegal ? .4 : .035;
       node.glow.visible = this.glow && !tile.card && tile.pawns > 0; (node.glow.material as THREE.SpriteMaterial).color.copy(color); node.glow.userData.baseOpacity = isLegal || target ? .40 : .16; (node.glow.material as THREE.SpriteMaterial).opacity = node.glow.userData.baseOpacity;
       node.card.visible = !!tile.card;
-      node.cover.visible=!!tile.card;
+      node.cover.visible=!!tile.card && !target;
       if (tile.card) {
         // 阵营光从卡片下方的承托面透出，玻璃后的底色与边沿使用同一色系。
         const backing = node.cover.material as THREE.MeshStandardMaterial;
@@ -317,8 +318,12 @@ export class BoardRenderer {
         (node.rim.material as THREE.LineBasicMaterial).opacity = target ? .65 : .34;
       }
       if(tile.card){
-        const key=[tile.card.cid,tile.card.owner,tile.card.power,tile.card.wire||'',this.isLow()].join(':');
-        if(node.key!==key){node.device?.dispose();node.device=this.createBoardDevice(tile);node.card.add(node.device.root);node.key=key;}
+        const key=[tile.card.cid,tile.card.owner,tile.card.power,tile.card.wire||'',this.isLow(),this.art[tile.card.cid]?.src,target?'preview':'solid'].join(':');
+        if(node.key!==key){
+          node.device?.dispose();node.device=this.createBoardDevice(tile);
+          if(target)node.device.setOpacity(.42);
+          node.card.add(node.device.root);node.key=key;
+        }
       }else if(node.device){node.device.dispose();node.device=null;node.key='';}
     });
     this.localFeedback.sync(view,preview);
@@ -504,7 +509,7 @@ export class BoardRenderer {
     const elapsed = this.previousTime ? now - this.previousTime : 0; this.previousTime = now;
     if (elapsed > 0) this.frames.push(elapsed); if (this.frames.length > 90) this.frames.shift();
     this.spawn.forEach((start, ti) => { const p = Math.min(1, (now - start) / 480); this.tiles[ti].card.position.y = this.reduced ? .09 : .09 + (1 - p) ** 3 * .75; if (p === 1) this.spawn.delete(ti); });
-    this.pulsing.forEach((start, ti) => { const p = Math.min(1, (now - start) / 800), glow = this.tiles[ti].glow; (glow.material as THREE.SpriteMaterial).opacity = glow.userData.baseOpacity + (this.reduced ? 0 : Math.sin(p * Math.PI) * .35 * this.fxStrength); if (p === 1) this.pulsing.delete(ti); });
+    this.pulsing.forEach((start, ti) => { const p = Math.min(1, Math.max(0,now - start - 180) / 540), glow = this.tiles[ti].glow; (glow.material as THREE.SpriteMaterial).opacity = glow.userData.baseOpacity + (this.reduced ? 0 : Math.sin(p * Math.PI) * .35 * this.fxStrength); if (p === 1) this.pulsing.delete(ti); });
     this.atmosphere.update(now,this.reduced);this.updateLocks(dt);
     this.interfaceLevels.update(dt,this.reduced);
     this.localFeedback.update(now,this.reduced,this.glow,this.fxStrength);

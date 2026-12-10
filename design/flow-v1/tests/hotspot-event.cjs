@@ -10,9 +10,26 @@ const identity = () => randomBytes(24).toString('hex');
 async function test(origin) {
   for (let size=2;size<=6;size++) {
     const games=schedule(Array.from({length:size},(_,i)=>String(i+1)));
+    for(let i=1;i<=size;i++){
+      const first=games.filter(g=>g.pair[0]===String(i)).length;
+      assert(Math.abs(2*first-(size-1))<=1);
+    }
     assert.equal(games.length,size*(size-1)/2);
     assert.equal(new Set(games.map(g=>g.pair.slice().sort().join(','))).size,games.length);
   }
+  const mock=require('../tournament.cjs').tournaments(()=>({
+    id:identity(),players:[{},{}],match:{view:()=>({phase:'playing'})}
+  }),()=>{});
+  const ownerKey=identity(),host=mock.dispatch('create',{key:ownerKey,name:'房主',playing:false});
+  const request=(action,data={})=>mock.dispatch(action,{key:ownerKey,id:host.id,...data});
+  for(let i=0;i<4;i++)request('join',{key:identity(),playing:true,name:'选手'+i});
+  const active=request('start'),nonPlaying=active.members.find(m=>m.playing&&!active.games[0].pair.includes(m.id));
+  const partial=request('withdraw',{member:nonPlaying.id});
+  assert.equal(partial.match.room,active.match.room);
+  assert.equal(partial.games.filter(g=>g.withdrawn).length,3);
+  const withdrawn=request('withdraw',{member:active.games[0].pair[0]});
+  assert(withdrawn.index>0);assert.equal(withdrawn.games[0].result.winner,1);
+  assert.equal(withdrawn.games.find(g=>g.withdrawn?.length===2).result.winner,-1);
   const keys=Array.from({length:7},identity);
   let id;
   async function post(action,key,extra={}) {

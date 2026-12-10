@@ -20,11 +20,28 @@
     try{storage.setItem(KEY,JSON.stringify(Object.assign({},value,{version:1,savedAt:new Date().toISOString()})));error='';return true;}
     catch(e){error='本机保存失败，请导出备份。';return false;}
   }
-  function backup(){var raw=read(CAMPAIGN),c=parse(raw);return JSON.stringify({format:'guobao-backup',version:1,exportedAt:new Date().toISOString(),profile:load(),legacyRaw:read(LEGACY),campaign:C.valid(c)?c:null,campaignRaw:raw!==null&&!C.valid(c)?raw:undefined,recoveryRaw:read(RECOVERY),migrationRaw:read('guobao_before_campaign_v1')},null,2);}
-  function restore(raw,validate){
+  var threeKeys=['guobao_three_lineup_0','guobao_three_lineup_1','guobao_three_display'];
+  function backup(){
+    var raw=read(CAMPAIGN),c=parse(raw),three={};
+    threeKeys.forEach(function(k){var value=parse(read(k));if(value!==null)three[k]=value;});
+    return JSON.stringify({format:'guobao-backup',version:2,exportedAt:new Date().toISOString(),profile:load(),three:three,legacyRaw:read(LEGACY),campaign:C.valid(c)?c:null,campaignRaw:raw!==null&&!C.valid(c)?raw:undefined,recoveryRaw:read(RECOVERY),migrationRaw:read('guobao_before_campaign_v1')},null,2);
+  }
+  function validThree(key,draft){
+    if(!draft||typeof draft!=='object')return false;
+    if(key===threeKeys[2])return ['abstract','alley'].includes(draft.background)&&typeof draft.reducedMotion==='boolean';
+    var engine=typeof module==='object'&&module.exports?require('./engine.js'):globalThis.GuobaoEngine;
+    var ids=function(cards){return Array.isArray(cards)&&cards.length<=15&&cards.every(id=>typeof id==='string'&&Object.hasOwn(engine.cards,id));};
+    return ['linjin','baici','youzhun','lishan'].includes(draft.fighter)&&ids(draft.cards)&&
+      (!draft.setupDrafts||Object.entries(draft.setupDrafts).every(([name,cards])=>['starter','custom'].includes(name)&&ids(cards)));
+  }
+  function restore(raw,validate,chooseIncoming){
     var data=parse(raw);
-    if(!data||data.format!=='guobao-backup'||data.version!==1||!data.profile||data.profile.version!==1)throw Error('不是有效的义体过保备份');
-    if(validate&&!validate(data.profile))throw Error('备份中的配置或卡牌无法识别');
+    if(!data||data.format!=='guobao-backup'||![1,2].includes(data.version))throw Error('不是有效的义体过保备份');
+    var three=data.version===2&&data.three||{}, keys=Object.keys(three);
+    if(!keys.every(k=>threeKeys.includes(k)&&validThree(k,three[k])))throw Error('3D 出阵配置无效');
+    if(data.profile && (data.profile.version!==1 || validate && !validate(data.profile)))throw Error('备份中的配置或卡牌无法识别');
+    if(!data.profile && !data.campaign && !keys.length && data.campaignRaw==null)throw Error('备份中没有可恢复的档案');
+    if(data.campaign && (!C.valid(data.campaign)||C.balance(data.campaign)<0))throw Error('成长备份无效');
     if(data.campaignRaw!=null&&!C.valid(data.campaign))throw Error('这份备份保留的是损坏原文，请选择包含完整成长档案的有效备份');
     var oldRaw=read(LEGACY),incoming=data.legacyRaw;
     if(incoming!=null){var old=parse(oldRaw),next=parse(incoming);if(!next||!Array.isArray(next.owned))throw Error('收藏备份无效');
@@ -40,13 +57,19 @@
     var previous=read(KEY),previousCampaign=read(CAMPAIGN),localCampaign=parse(previousCampaign);
     var damaged=previousCampaign!==null&&!C.valid(localCampaign);
     var base=damaged?null:(localCampaign||C.migrate(parse(oldRaw)));
-    var mergedCampaign=data.campaign?C.merge(base,data.campaign):(incoming!=null?C.merge(base,C.migrate(parse(incoming))):null);
+    var conflict=false, candidate=data.campaign || (incoming!=null?C.migrate(parse(incoming)):null);
+    var mergedCampaign=candidate?C.merge(base,candidate,function(local,other){
+      var detail='两份档案的消费发生冲突。本机 '+C.balance(local)+' 星尘、'+C.owned(local).length+' 种卡；备份 '+C.balance(other)+' 星尘、'+C.owned(other).length+' 种卡。';
+      conflict=!!chooseIncoming && chooseIncoming(detail);
+      return conflict;
+    }):null;
+    var rollback=new Map([KEY,LEGACY,CAMPAIGN,RECOVERY,...keys].map(k=>[k,read(k)]));
     /* 损坏原文先单独归档，写入失败则停止恢复；不默默清空或覆盖。 */
     try{
-      if(damaged&&mergedCampaign){var recovery=parse(read(RECOVERY));if(!Array.isArray(recovery))recovery=[];recovery.push({at:new Date().toISOString(),raw:previousCampaign});storage.setItem(RECOVERY,JSON.stringify(recovery));}
-      if(incoming!=null)storage.setItem(LEGACY,incoming);storage.setItem(KEY,JSON.stringify(data.profile));if(mergedCampaign)storage.setItem(CAMPAIGN,JSON.stringify(mergedCampaign));
+      if((damaged||conflict)&&mergedCampaign){var recovery=parse(read(RECOVERY));if(!Array.isArray(recovery))recovery=[];recovery.push({at:new Date().toISOString(),raw:previousCampaign});storage.setItem(RECOVERY,JSON.stringify(recovery));}
+      if(incoming!=null)storage.setItem(LEGACY,incoming);if(data.profile)storage.setItem(KEY,JSON.stringify(data.profile));keys.forEach(k=>storage.setItem(k,JSON.stringify(three[k])));if(mergedCampaign)storage.setItem(CAMPAIGN,JSON.stringify(mergedCampaign));
     }
-    catch(e){try{if(previousCampaign==null)storage.removeItem(CAMPAIGN);else storage.setItem(CAMPAIGN,previousCampaign);if(oldRaw==null)storage.removeItem(LEGACY);else storage.setItem(LEGACY,oldRaw);if(previous==null)storage.removeItem(KEY);else storage.setItem(KEY,previous);}catch(_){}throw Error('浏览器无法保存导入档案，请保留备份文件');}
+    catch(e){for(const [k,value] of rollback){try{if(value===null)storage.removeItem(k);else storage.setItem(k,value);}catch(_){}}throw Error('浏览器无法保存导入档案，请保留备份文件');}
     error='';if(mergedCampaign)campaignError='';return data.profile;
   }
   return {load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};

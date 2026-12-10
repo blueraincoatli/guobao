@@ -91,3 +91,25 @@
 @media(max-width:360px){.eh-enter{min-height:750px;padding-top:28px}.eh-title{font-size:18vw}.eh-manifesto{font-size:21px}.eh-enter-art{top:190px;left:6%;right:-14%;bottom:125px}.eh-figure-enter{height:420px}.eh-entry-actions{margin-top:303px}.eh-enter-name{bottom:177px}.eh-edition{font-size:7px;letter-spacing:.07em}.eh-home-art{height:325px}.eh-figure-home{width:232px}.eh-home-menu h1{font-size:29px;letter-spacing:.02em}.eh-kicker{letter-spacing:.08em}.eh-home-menu .eh-kicker{font-size:8px;gap:8px}.eh-current-loadout p{font-size:12px;gap:8px}.eh-main-actions>.btn{padding-left:17px;padding-right:17px}.eh-setting-scenes{gap:10px}.eh-scene-thumb{height:82px}.eh-range-key{gap:12px}}
 @media(prefers-reduced-motion:reduce){.eh-scene *{transition:none!important;animation:none!important}}
 .eh-main-actions>.btn.text{min-height:36px;padding:6px 0;border:0;background:none;font-size:12px;color:#c1c9b6}
+
+.eh-main-actions>.btn{min-height:44px}
+.eh-main-actions>.eh-fight-button:not(.home-primary){background:#17201c;color:#dedfcf;border:1px solid #67715f;font-size:16px}
+.eh-main-actions>.home-primary{background:#e5c36e;color:#192019;font-size:21px;font-weight:800;border:1px solid #e5c36e;padding:10px 16px;text-align:left}
+@media(max-width:760px){
+  .eh-home .eh-home-art{height:clamp(168px,29svh,245px);min-height:0}
+  .eh-home .eh-figure-home{height:100%;width:auto;aspect-ratio:2/3}
+  .eh-home .eh-fighter-caption{bottom:6px}
+  .eh-home .eh-home-menu h1{font-size:29px;line-height:1.17;margin:5px 0 9px}
+  .eh-home .eh-home-menu .eh-kicker,.eh-home .eh-home-quote{margin:0 0 6px}
+  .eh-home .eh-current-loadout{padding:7px 0;margin:0 0 10px}
+  .eh-home .eh-current-loadout>.eyebrow{display:none}
+  .eh-home .eh-current-loadout p{margin:0}
+  .eh-home .eh-main-actions{gap:6px}
+  .eh-home .eh-main-actions>.btn{min-height:44px;padding:6px 14px}
+  .eh-main-actions small{display:none}
+}
+
+@media(min-width:761px) and (max-height:920px){
+  .eh-home .eh-main-actions {gap:5px;}
+  .eh-home .eh-fighter-caption {bottom:9%;}
+}

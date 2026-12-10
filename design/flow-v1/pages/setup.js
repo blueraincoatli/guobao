@@ -146,7 +146,8 @@
       }
       var swap = index >= 0 && report.valid;
       dialog.innerHTML = '<header><h2>卡牌对比</h2><button class="btn text" data-compare-close>返回组牌</button></header>'+
-        '<div class="compare-cards">'+column(first)+column(second)+'</div>'+
+        (index<0?'':'<p class="compare-summary">换下 '+esc(outgoing.name)+' → 换入 '+esc(incoming.name)+'<br>接口 '+outgoing.rank+' → '+incoming.rank+'　威力 '+outgoing.power+' → '+incoming.power+'</p>')+
+        '<div class="compare-cards">'+column(outgoing)+column(incoming)+'</div>'+
         (index < 0 ? '' : '<footer><p>'+ (swap ? '换下「'+esc(outgoing.name)+'」，换上「'+esc(incoming.name)+'」。' : esc(report.errors.join('，'))) +
         '</p><button class="btn primary" data-compare-swap '+(swap?'':'disabled')+'>确认替换</button></footer>');
       root.querySelector('.deck-builder').appendChild(dialog);
@@ -228,6 +229,13 @@
         '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
       if(flow.state.campaign||flow.threeSetup)root.querySelector('.setup-presets').hidden=true;
+      if(flow.threeSetup && flow.state.mode!=='room'){
+        var seat=flow.state.mode==='pvp'?flow.state.setupSeat:0;
+        var label=document.createElement('label'),review=document.createElement('input');
+        review.type='checkbox';review.checked=flow.threeSetup.reviewHand[seat];
+        review.onchange=()=>{flow.threeSetup.reviewHand[seat]=review.checked;};
+        label.append(review,' 开赛前查看并置换起手');root.querySelector('.setup-header').after(label);
+      }
       if(flow.threeSetup && !flow.state.campaign){
         var reset=root.querySelector('[data-action="reset"]');reset.hidden=false;reset.textContent='恢复入门牌组';
       }
