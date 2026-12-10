@@ -164,3 +164,89 @@
 .compare-values caption{text-align:start;font-size:13px;padding-bottom:.3rem}
 .compare-values :is(th,td){text-align:start;vertical-align:top;padding:.45rem;border-bottom:1px solid #59665c;overflow-wrap:anywhere}
 .compare-values tr>:first-child{width:23%}
+
+/* 牌库的浅槽与装配仓使用同一左上侧光，阴影留在滚动区内沿。 */
+.three-setup-flow .setup-assembly .setup-card-list {
+  background:linear-gradient(115deg,#272d30,#1c272a 62%,#182326);
+  border:1px solid;
+  border-color:#101519 #47565a #596669 #11181b;
+  box-shadow:inset 4px 5px 9px #03070a85,0 1px 0 #a0bbbf35;
+}
+.three-setup-flow .deck-builder .setup-equipped {
+  background:linear-gradient(118deg,#3e4141 0%,#263035 8%,#182227 63%,#27363b);
+  border-color:#626865 #486168 #11181c #645d52;
+  box-shadow:inset 1px 1px 0 #b6a38855,inset -1px 0 #71b6c45c,0 7px 14px #0007;
+}
+.three-setup-flow .deck-builder .setup-equipped .setup-card-list {
+  background:linear-gradient(125deg,#12191c,#1a2529 75%,#203035);
+  border:2px solid;
+  border-color:#0b1013 #465a61 #57646a #111619;
+  box-shadow:inset 7px 10px 14px -3px #020609df,inset -1px -1px #74959a38;
+}
+.three-setup-flow :is(.setup-card-list,.compare-cards) .setup-device {
+  filter:drop-shadow(2px 3px 2px #02060990);
+}
+.three-setup-flow .setup-card-list .is-selected .setup-device {
+  filter:var(--card-edge-light,) drop-shadow(0 0 2px var(--gold)) drop-shadow(2px 3px 2px #02060990);
+}
+
+@media(max-width:760px){
+  .three-setup-flow .deck-builder .setup-equipped {
+    background:
+      radial-gradient(ellipse 78% 145px at 0 0,#79522e94,transparent),
+      linear-gradient(90deg,#1c292c,#0e2029 46%,#143745 96%,#204955);
+    border-color:#a68053 #477e8c #11252e #544631;
+    box-shadow:inset 0 1px #efbe7950,inset -1px 0 #64c8db70,0 7px 14px #0007;
+  }
+  .three-setup-flow .deck-builder .setup-equipped .setup-card-list {
+    background:linear-gradient(95deg,#071318,#0c212a 64%,#10303c);
+    border-color:#040c10 #3e7280 #335762 #101718;
+    box-shadow:inset 6px 10px 14px -3px #01070ad9,inset -1px -1px #5aa2ab45;
+  }
+  .three-setup-flow .setup-equipped .setup-device {
+    --card-edge-light:saturate(1.14) url("#loadout-card-rim");
+  }
+  .three-setup-flow .setup-assembly .setup-device {
+    --card-edge-light:saturate(1.08) url("#library-card-rim");
+  }
+  .three-setup-flow :where(.setup-equipped,.setup-assembly) .setup-card-list .setup-device {
+    filter:var(--card-edge-light) drop-shadow(2px 3px 2px #01080ac9);
+  }
+}
+
+/* 倒角键帽只占触控面中央，整枚原生按钮都可以点击。 */
+.three-setup-flow .setup-card-select .setup-card-meta {display:none}
+.three-setup-flow .deck-builder .setup-card-row .setup-quantity {
+  position:relative;isolation:isolate;align-self:center;
+  display:grid;grid-template-columns:1fr 22px 1fr;gap:0;align-items:center;
+  width:min(112px,100%);min-height:44px;padding:0;margin:0;
+  border:0;background:transparent;
+}
+.three-setup-flow .setup-quantity::before {
+  content:"";position:absolute;z-index:-1;inset:11px 5px;
+  background:linear-gradient(110deg,#716452,#28383c 30%,#0c151a 68%,#49626b);
+  clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+  box-shadow:inset 0 1px #8e999477,inset 0 -2px #080e12;
+}
+.three-setup-flow .deck-builder .setup-quantity button {
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  width:100%;min-width:44px;height:44px;margin:0;padding:0;
+  background:transparent;border:0;color:#c6eced;font:600 16px/1 system-ui,sans-serif;
+  touch-action:manipulation;
+}
+.three-setup-flow .setup-quantity button::before {
+  content:"";position:absolute;inset:12px 6px;z-index:-1;
+  clip-path:polygon(4px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 4px);
+  background:linear-gradient(#46565a,#26353a 48%,#1b292e 51%,#192327);
+  box-shadow:inset 0 1px #98b7b6,inset 0 -2px #0c1317;
+}
+.three-setup-flow .setup-quantity button[data-action=remove] {color:#f5c496}
+.three-setup-flow .setup-quantity button:disabled {opacity:1;color:#68777b;cursor:default}
+.three-setup-flow .setup-quantity button:disabled::before {background:#1b262a;box-shadow:inset 0 1px #344449}
+.three-setup-flow .setup-quantity button:enabled:active::before {transform:translateY(1px);background:#17272d}
+.three-setup-flow .setup-quantity button:focus-visible {outline:2px solid #efc87d;outline-offset:-2px}
+.three-setup-flow .deck-builder .setup-card-row .setup-quantity > span {
+  background:#0c171a;box-shadow:inset 0 1px 3px #020608;
+  color:#f3cf94;font:600 14px/19px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;
+}
+.three-setup-flow .setup-quantity small {display:none}

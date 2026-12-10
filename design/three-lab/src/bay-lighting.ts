@@ -35,6 +35,7 @@ const illuminateBay=`
 
 export class BayLighting {
   private colors={value:Array.from({length:15},()=>new THREE.Color(0))};
+  private matte={value:new Float32Array(15)};
   private strength={value:.7};
   private active=0;
   private shaftMaterial=new THREE.MeshStandardMaterial({color:'#17191b',metalness:.55,roughness:.82});
@@ -64,7 +65,7 @@ export class BayLighting {
         metals.add(node.material);
     });
     for(const metal of metals)metal.onBeforeCompile=shader=>{
-      shader.uniforms.bayColors=this.colors;shader.uniforms.bayStrength=this.strength;
+      shader.uniforms.bayColors=this.colors;shader.uniforms.bayStrength=this.strength;shader.uniforms.bayMatte=this.matte;
       shader.vertexShader='varying vec3 bayWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`
         #include <project_vertex>
         vec4 bayPosition=vec4(transformed,1.0);
@@ -73,7 +74,17 @@ export class BayLighting {
         #endif
         bayWorld=(modelMatrix*bayPosition).xyz;
       `);
-      shader.fragmentShader='uniform vec3 bayColors[15];\nuniform float bayStrength;\nvarying vec3 bayWorld;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n'+illuminateBay);
+      shader.fragmentShader='uniform vec3 bayColors[15];\nuniform float bayMatte[15];\nuniform float bayStrength;\nvarying vec3 bayWorld;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n'+illuminateBay+`
+        if(abs(cell.x)<=2.0 && abs(cell.y)<=1.0 && abs(localXZ.x)<.84 && abs(localXZ.y)<1.05){
+          float gloss=mix(1.0,.45,bayMatte[bayIndex]);
+          reflectedLight.directSpecular*=gloss;
+          reflectedLight.indirectSpecular*=gloss;
+          // 格口以下能看到的环境逐渐收窄，直接照进舱内的检修光仍然可见。
+          float skyAccess=mix(.43,1.0,smoothstep(-1.45,-.10,bayWorld.y));
+          reflectedLight.indirectDiffuse*=skyAccess;
+          reflectedLight.indirectSpecular*=skyAccess;
+        }
+      `);
       if(metal===this.shaftMaterial){
         // 从格口观察延伸段，棋盘外部看不到悬在框架下方的井壁。
         shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
@@ -97,6 +108,7 @@ export class BayLighting {
       else{color.copy(tile.owner===0?warm:cool);this.active++;}
     });
   }
+  dimNeutral(index:number,dim:boolean){this.matte.value[index]=dim?1:0;}
   lighting(enabled:boolean,strength:number){
     this.strength.value=enabled?strength:0;
   }
@@ -105,7 +117,7 @@ export class BayLighting {
     const normals=geometry?.getAttribute('normal');
     let hasCap=false;
     if(normals)for(let i=0;i<normals.count;i++)if(Math.abs(normals.getY(i))>.01){hasCap=true;break;}
-    return {colors:this.colors.value.map(color=>color.getHex()),strength:this.strength.value,
+    return {colors:this.colors.value.map(color=>color.getHex()),strength:this.strength.value,matteTiles:Array.from(this.matte.value).flatMap((v,i)=>v?[i]:[]),
       visibleLamps:this.strength.value>0?this.active:0,shaftDepth,sourceDepth,fadeEnd,
       shaftFaces:(geometry?.index?.count??0)/6,hasCap};
   }

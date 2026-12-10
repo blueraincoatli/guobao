@@ -357,6 +357,8 @@ export function bootTerminal(renderer:T.WebGLRenderer,lookdev:BootLook) {
       });
       lifts.forEach(update=>update());
       lightChase(t);
+      // 最后一枚模块锁定后，让左侧检修灯的暖光停在铜件上。
+      taskLight.intensity=7+14*smooth(t,lockTimes[3],5.65);
       screen.uniforms.time.value=t;screen.uniforms.fault.value=fault;
       camera.aspect=width/height;
       path.getPointAt(progress,camera.position);

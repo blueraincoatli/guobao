@@ -112,14 +112,14 @@ export class BoardRenderer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.2;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; this.renderer.shadowMap.autoUpdate = false; this.host.appendChild(this.renderer.domElement);
     this.impacts=new PublicEffects(cards,tile=>this.createBoardDevice(tile));this.scene.add(this.impacts.group);
-    this.hemisphere=new THREE.HemisphereLight('#d5d0c6', '#211c17', .27);this.scene.add(this.hemisphere);
+    this.hemisphere=new THREE.HemisphereLight('#9bb6eb', '#342039', .38);this.scene.add(this.hemisphere);
     this.edgeLights.forEach((light,i)=>{light.position.set(i===0?-5.15:5.15,.42,.65);this.scene.add(light);});this.environment=workshopEnvironment(this.renderer);this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.95;this.sideLights.forEach((light,i)=>{light.position.set(i===0?-5.3:5.3,1.15,.5);this.scene.add(light);});
-    this.directional = new THREE.DirectionalLight('#f4e9d5', 2.25); this.directional.position.set(-6, 7, -3.5);
+    this.directional = new THREE.DirectionalLight('#ffc392', 2.15); this.directional.position.set(-7, 5, -3.5);
     this.directional.castShadow = true; this.directional.shadow.mapSize.set(2048, 2048); this.directional.shadow.camera.left = -8; this.directional.shadow.camera.right = 8;
     this.directional.shadow.camera.top = 6; this.directional.shadow.camera.bottom = -6; this.directional.shadow.bias = -.00015; this.directional.shadow.normalBias = .018;
     this.scene.add(this.directional, this.flash, this.particles.points,this.localFeedback.group);
-    const rimLight = new THREE.DirectionalLight('#9bcce3', .68); rimLight.position.set(5, 3, -4); this.scene.add(rimLight);
-    const taskLight=this.taskLight=new THREE.SpotLight('#f3e4cf',26,20,.46,.85,2);taskLight.position.set(-4,6,1);taskLight.target.position.set(-2,-.3,-.4);taskLight.castShadow=true;taskLight.shadow.mapSize.set(1024,1024);taskLight.shadow.camera.near=.5;taskLight.shadow.camera.far=20;taskLight.shadow.bias=-.0003;taskLight.shadow.normalBias=.015;this.scene.add(taskLight,taskLight.target);
+    const rimLight = new THREE.DirectionalLight('#20d9ff', 2.45); rimLight.position.set(5, 2.4, -3); this.scene.add(rimLight);
+    const taskLight=this.taskLight=new THREE.SpotLight('#ffce9b',62,18,.68,.88,2);taskLight.position.set(-4.8,3.1,-3.7);taskLight.target.position.set(-2.3,-.45,-1.1);taskLight.castShadow=true;taskLight.shadow.mapSize.set(1024,1024);taskLight.shadow.camera.near=.5;taskLight.shadow.camera.far=18;taskLight.shadow.bias=-.0003;taskLight.shadow.normalBias=.015;this.scene.add(taskLight,taskLight.target);
     this.scene.add(this.atmosphere.group);
     this.glowTexture = this.makeGlow(); this.makeBoard();
     const floorShadow=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(18,13)),this.material(new THREE.ShadowMaterial({opacity:.28,depthWrite:false})));floorShadow.rotation.x=-Math.PI/2;floorShadow.position.set(0,-1.64,1.4);floorShadow.receiveShadow=true;this.scene.add(floorShadow);
@@ -315,6 +315,8 @@ export class BoardRenderer {
         this.seatMarks.setMatrixAt(this.seatMarks.count++,mark.matrix);
       }
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
+      const dim = !tile.card && tile.owner < 0 && !isLegal && !target;
+      this.bayLighting.dimNeutral(ti,dim);this.surfaceDetails.dimNeutral(ti,dim);
       (node.rim.material as THREE.LineDashedMaterial).gapSize=target ? .06 : 0;
       this.lockTargets[ti] = view.board[ti].card ? 1 : 0;
       (node.rim.material as THREE.LineBasicMaterial).color.copy(isLegal || target ? warm : neutral); (node.rim.material as THREE.LineBasicMaterial).opacity = target ? .65 : isLegal ? .4 : .035;
@@ -346,7 +348,7 @@ export class BoardRenderer {
   }
   motion(motion: Motion) {
     this.localFeedback.motion(motion);
-    if(!this.reduced)this.impacts.emit(motion,this.isLow());
+    if(!this.reduced)this.impacts.emit(motion,this.isLow(),this.particlesEnabled);
     const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
     const low = this.isLow(), base = this.reduced || !this.particlesEnabled ? 0 : Math.round((low ? 10 : 28) * this.fxStrength);
     motion.before.board.forEach((tile, ti) => {
@@ -369,7 +371,12 @@ export class BoardRenderer {
     this.resize(); if (this.latest) this.sync(this.latest.view, this.latest.preview, this.latest.legal);
   }
   lighting(exposure: number, strength: number, particles: boolean) { this.renderer.toneMappingExposure = exposure; this.fxStrength = strength; this.particlesEnabled = particles;this.atmosphere.options(this.isLow(),this.reduced,this.glow&&particles); this.circuitAccents.lighting(this.glow,strength);this.bayLighting.lighting(this.glow,strength); if (!particles) this.particles.clear();this.invalidate(false); }
-  lightPreset(preset:string){const cool=preset==='industrial';this.directional.color.set(cool?'#edf0ef':'#f4e9d5');this.hemisphere.color.set('#d5d0c6');this.hemisphere.groundColor.set('#211c17');this.scene.environmentIntensity=cool?.88:.95;this.invalidate(false);}
+  lightPreset(preset:string){
+    const industrial=preset==='industrial';
+    this.directional.color.set(industrial?'#d3dcff':'#ffc392');
+    this.scene.environmentIntensity=industrial?.9:.95;
+    this.invalidate(false);
+  }
   reset() { this.localFeedback.reset(); this.interfaceLevels.reset(); this.particles.clear();this.impacts.reset(); this.spawn.clear(); this.pulsing.clear(); this.flashUntil = 0; this.frames = []; this.lockProgress.fill(0); this.tiles.forEach(t => t.card.position.y = .09);this.invalidate(); }
   inspect(ti: number | null) { this.inspection = ti; this.resize(); }
   private invalidate(shadows=true){this.shadowDirty ||= shadows;this.scheduler.invalidate();}
@@ -529,7 +536,7 @@ export class BoardRenderer {
     this.interfaceLevels.update(dt,this.reduced);
     this.localFeedback.update(now,this.reduced,this.glow,this.fxStrength);
     this.flash.intensity = this.glow && !this.reduced ? Math.max(0, (this.flashUntil - now) / 360) * 12 * this.fxStrength : 0;
-    this.active = this.particles.update(this.reduced ? 10 : dt);this.activeEffects=this.impacts.update(now,this.reduced,this.glow,this.fxStrength);
+    this.active = this.particles.update(this.reduced ? 10 : dt);this.activeEffects=this.impacts.update(now,this.reduced,this.glow,this.fxStrength,this.particlesEnabled);
     this.renderer.info.reset();
     // 静态材质/灯光反馈复用阴影图；只在物体、接口或镜头变化时更新。
     this.renderer.shadowMap.needsUpdate = this.shadowDirty||geometryMoving;
@@ -596,7 +603,7 @@ export class BoardRenderer {
       return {...state,source:image.getAttribute('src'),pixelBox:{x,y,width:w,height:h},screenBox:{min:[(x-viewport.left)/viewport.width*2-1,1-(y+h-viewport.top)/viewport.height*2],max:[(x+w-viewport.left)/viewport.width*2-1,1-(y-viewport.top)/viewport.height*2]}};
     });
   }
-  feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),bayLighting:this.bayLighting.audit(),renderedCurves}; }
+  feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),smokeTiles:this.impacts.smokeTiles(),bayLighting:this.bayLighting.audit(),renderedCurves}; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.localFeedback.audit().markedTiles.length, crossTileLinks:0,travelingDots:0, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
   get hasDrawn(){return this.frame>0;}

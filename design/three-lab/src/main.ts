@@ -217,8 +217,8 @@ function layoutScores() {
     const facing = figure.querySelector('img')!.style.getPropertyValue('--facing') !== '-1';
     const inward = (side===0)===facing ? outline.right : outline.left;
     const outward = (side===0)===facing ? outline.left : outline.right;
-    const profile = isReduced() ? Array(12).fill(1/3) as number[] : inward;
-    const outerReach = isReduced() ? 1/3 : Math.max(...outward);
+    // 静态立绘与待机姿势共用站姿轮廓；透明画布边缘无需给仪表让位。
+    const outerReach = Math.max(...outward);
     const edges = anchors[side].map(([x,y]) => ({
       edge: (side === 0 ? x : rect.width-x) - halfWidth - 4,
       top: y-halfHeight,
@@ -226,14 +226,14 @@ function layoutScores() {
     }));
     const maxCenter = (height:number) => Math.min(...edges.map(({edge,top,bottom}) => {
       let reach = 0;
-      profile.forEach((width,band) => {
-        const low = band/profile.length, high = band===profile.length-1 ? 1.04 : (band+1)/profile.length;
+      inward.forEach((width,band) => {
+        const low = band/inward.length, high = band===inward.length-1 ? 1.04 : (band+1)/inward.length;
         if (floor-high*height < bottom && floor-low*height > top) reach = Math.max(reach,width);
       });
       return reach ? edge-reach*height : rect.width;
     }));
     // 双方使用共同的目标比例；宽肩、窄腰、抬手等轮廓分别按实际高度避让。
-    const targetReach = isReduced() ? 1/3 : .22;
+    const targetReach = .22;
     let heightLimit = Math.min(box.height, ...edges.map(({edge,bottom}) =>
       Math.max((edge-8)/(2*targetReach), (floor-bottom-4)/1.04)));
     while (heightLimit > 1 && outerReach*heightLimit+8 > maxCenter(heightLimit)) heightLimit--;

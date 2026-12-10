@@ -13,8 +13,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.locator('[data-hi="0"]').click();await page.evaluate(()=>ThreeLab.pick(6));assert(await page.evaluate(()=>!!ThreeLab.getPreview()));assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),initial);await page.locator('#cancel').click();checks.push('3D手牌仍用原生按钮选取，预演/取消不改真实盘面');
   await page.evaluate(()=>ThreeLab.start('ai'));await settled();
   const baseline=await page.evaluate(()=>({console:ThreeLab.consoleAudit(),expected:ThreeLab.getView().hand.map(id=>GuobaoEngine.cards[id].rank)}));
-  assert.equal(baseline.console.backend,'three-mesh');assert.equal(baseline.console.cards,5);assert.equal(baseline.console.ordinaryPorts,baseline.expected.reduce((a,b)=>a+b,0));assert.equal(baseline.console.servicePorts,baseline.expected.filter(x=>x===0).length);assert.equal(baseline.console.ribbonRuns,15);assert.equal(baseline.console.glassPanes,6);assert.equal(baseline.console.handGlassMetalFrames,0);assert.equal(baseline.console.handGlassIOR,1.46);assert.equal(baseline.console.inspectionWindows,5);assert.equal(baseline.console.housingLayers,20);assert(baseline.console.finalFasciaPreserved);assert(baseline.console.deviceModels.every(d=>d.model==='gb-card-device-v1'&&d.sourceParts>40&&d.batches<d.sourceParts));assert(Math.abs(baseline.console.cardRects[0].y-baseline.console.displayRect.y)<.1);assert.equal(await page.locator('.console-canvas').count(),1);
+  assert.equal(baseline.console.backend,'three-mesh');assert.equal(baseline.console.cards,5);assert.equal(baseline.console.ordinaryPorts,baseline.expected.reduce((a,b)=>a+b,0));assert.equal(baseline.console.servicePorts,baseline.expected.filter(x=>x===0).length);assert.equal(baseline.console.ribbonRuns,15);assert.equal(baseline.console.glassPanes,6);assert.equal(baseline.console.handGlassMetalFrames,0);assert.equal(baseline.console.handGlassIOR,1.46);assert.equal(baseline.console.inspectionWindows,5);assert.equal(baseline.console.housingLayers,20);assert(baseline.console.finalFasciaPreserved);assert(baseline.console.deviceModels.every(d=>d.model==='gb-card-device-v1'&&d.sourceParts>40&&d.batches<d.sourceParts));assert.equal(await page.locator('.console-canvas').count(),1);
   checks.push('无框玻璃、分层仓体、实体插座/排线、独立牌名窗与分数表，桌面五牌完整显示');
+  const assertCentered=()=>page.locator('#hand').evaluate(hand=>{
+    const center=hand.getBoundingClientRect().top+hand.clientHeight/2;
+    return Array.from(hand.children).every(card=>Math.abs(card.getBoundingClientRect().top+card.getBoundingClientRect().height/2-center)<1);
+  });
+  assert(await assertCentered(),'手牌应与仓口垂直居中');
   const card=await page.locator('[data-hi="0"]').boundingBox();
   await page.mouse.move(card.x+card.width*.85,card.y+card.height*.75);
   await page.waitForFunction(()=>ThreeLab.consoleAudit().inspectionLight>0);
@@ -29,7 +34,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.locator('[data-hi="1"]').click();
   await page.waitForFunction(()=>{const r=ThreeLab.consoleAudit().cardRects;return r[1].width/r[0].width>1.25&&r[1].height/r[0].height>1.25;});
   assert(await page.locator('[data-hi="1"]').getAttribute('aria-pressed')==='true');
-  checks.push('选牌宽高放大26%，模型与按钮共用实际边界');
+  assert(await assertCentered(),'选牌放大后仍应居中');
+  checks.push('选牌宽高放大26%，手牌在仓口居中，模型与按钮共用实际边界');
   const stable=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView()));
   await page.locator('.lab-settings summary').click();await page.locator('[aria-controls="settings-advanced"]').click();await page.locator('#screen-tone').selectOption('amber');await page.locator('#screen-opacity').fill('60');await page.locator('#screen-opacity').dispatchEvent('input');await page.locator('.lab-settings summary').click();
   await page.waitForFunction(()=>ThreeLab.consoleAudit().phosphor==='amber'&&ThreeLab.consoleAudit().screenOpacity===.6);assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),stable);await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-console-amber.png')});

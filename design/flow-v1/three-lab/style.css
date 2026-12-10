@@ -60,7 +60,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 .lab-controls button,.lab-controls select,.lab-controls #confirm,.lab-controls #cancel{background:transparent;border-color:transparent;box-shadow:none}
 .lab-controls #confirm{color:#f2dfb4}
 .lab-controls button:not(:disabled):hover{background:#d3dec711}
-.hand-bay{position:relative;min-width:0;padding:44px 24px 18px;z-index:1}
+.hand-bay{position:relative;min-width:0;padding:37px 24px 28px;z-index:1;display:grid;grid-template-rows:minmax(0,1fr)}
 
 #hand-count{font:12px Doto,monospace;letter-spacing:1px;color:#d9b288}
 .command-bay{position:relative;min-width:0;padding:44px 22px 18px;display:flex;flex-direction:column;gap:8px;z-index:1}
@@ -105,7 +105,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 .windup-help[open]{flex-basis:100%}
 .windup-help p{margin:3px 0 8px;padding:10px;border:1px solid #697c77;background:#101c20;font:12px/1.7 system-ui;color:#dde6df}
 #card-effect{min-height:36px;line-height:1.6;margin:0;font:14px/1.5 Guobao,monospace;color:var(--screen-ink)}
-#hand{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:20px;padding:0 0 2px;max-width:100%;overflow-x:auto;scroll-padding:14px}
+#hand{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:20px;contain:size;min-height:calc(var(--card-width)*1.4);max-width:100%;overflow-x:auto;overflow-y:hidden;scroll-padding:14px}
 .lab-hand-card{position:relative;width:var(--card-width);height:calc(var(--card-width)*1.4);flex:0 0 var(--card-width);padding:0;background:none;border:0;display:flex;flex-direction:column;align-items:stretch;box-shadow:none;overflow:visible}
 .lab-hand-card:after{display:none}
 .lab-hand-card strong{font:14px Guobao,serif;white-space:nowrap;text-align:center;padding:3px 0 1px;color:#ece4d1}
@@ -178,7 +178,8 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 }
 @media(max-width:760px){.fighter-name .avatar-rig{display:none}}
 /* 只压实工坊背景的背光层次，灯芯保留亮部；不影响WebGL与HUD。 */
-.lab-world{filter:contrast(1.13) brightness(.98) saturate(.96)}
+.lab-world{filter:contrast(1.08) saturate(1.15);isolation:isolate}
+.lab-world::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(114deg,transparent 56%,#12c6f49c 91%);mix-blend-mode:color}
 .fighter-move-layer{position:absolute;inset:0;container-type:size;pointer-events:none}
 .fighter-move-layer i{position:absolute;left:50%;bottom:0;aspect-ratio:1;background-size:700% 600%;background-repeat:no-repeat}
 .lab-fighter[data-fighter=linjin]>img,.lab-fighter[data-fighter=linjin]>.fighter-move-layer{scale:.88;transform-origin:50% 100%}
@@ -311,7 +312,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
   .score-spines path{stroke-width:2px}
   .lab-dock{--card-width:clamp(70px,21vw,98px);min-height:0;width:calc(100% - 10px);grid-template-columns:1fr;grid-template-rows:auto auto}
   .hand-bay{min-width:0;padding:25px 20px 11px}
-  #hand{display:flex;flex-wrap:nowrap;gap:15px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:5px 4px 6px;overscroll-behavior-x:contain;scrollbar-color:#887f6b #171a1a;scrollbar-width:thin}
+  #hand{display:flex;flex-wrap:nowrap;gap:15px;align-items:center;min-height:calc(var(--card-width)*1.4 + 10px);overflow-x:auto;overflow-y:hidden;padding:5px 4px;overscroll-behavior-x:contain;scrollbar-color:#887f6b #171a1a;scrollbar-width:thin}
   #hand .lab-hand-card,#hand .lab-hand-card.is-selected{width:var(--card-width);height:calc(var(--card-width)*1.4);flex:0 0 var(--card-width);overflow:hidden}
   #hand .lab-hand-card.is-selected{outline:1px solid #f6c989;outline-offset:1px}
   .command-bay{min-width:0;padding:9px 16px 12px;gap:5px}

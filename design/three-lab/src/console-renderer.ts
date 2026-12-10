@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { workshopEnvironment, fighterColor } from './workshop-environment';
+import { workshopEnvironment, fighterColor, lightHandCards } from './workshop-environment';
 import { GunmetalMaterials } from './materials';
 import type { Card } from './types';
 import { CardDeviceFactory, type CardDevice } from './card-device';
@@ -11,6 +11,7 @@ import { SceneAntialias } from './antialias';
 
 export interface ConsoleCard { card:Card; image:HTMLImageElement; selected:boolean; wire:string; facing:number; owner:0|1 }
 type Box={x:number;y:number;width:number;height:number};
+const trayFloorZ=-18;
 type ConsoleOptions={tone:string;opacity:number;quality:string;reduced:boolean};
 
 /** 本席手牌专用视图。不接收对手私牌、牌库、规则对象或档案；像素锚点与DOM输入层共用。 */
@@ -35,7 +36,11 @@ export class ConsoleRenderer {
   private faceMap:THREE.Texture;
   private faceMaterial:THREE.MeshStandardMaterial;
   private shadowLight:THREE.DirectionalLight;
-  private clipPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),0),new THREE.Plane(new THREE.Vector3(-1,0,0),0)];
+  private clipPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),0),new THREE.Plane(new THREE.Vector3(-1,0,0),0),new THREE.Plane(new THREE.Vector3(0,1,0),0)];
+  private contactMap=this.makeContactMap();
+  private trayShadow=this.material(new THREE.MeshBasicMaterial({
+    map:this.contactMap,color:0x000000,transparent:true,opacity:.72,depthWrite:false,clippingPlanes:this.clipPlanes
+  }));
   private deviceFactory=new CardDeviceFactory();
   private devices:Array<CardDevice|undefined>=[];
   private visibleDevices:Array<{device:CardDevice;unit:number}>=[];
@@ -78,11 +83,9 @@ export class ConsoleRenderer {
     this.outputPass=new OutputPass();this.composer.addPass(this.outputPass);
     this.antialias=new SceneAntialias(this.renderer,this.composer);
     const canvas=this.renderer.domElement;canvas.className='console-canvas';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
-    this.scene.add(this.group,this.selectedLight,this.inspectionLight,new THREE.HemisphereLight('#d5d0c6','#211c17',.27));
-    const light=this.shadowLight=new THREE.DirectionalLight('#ffdfad',2.25);light.position.set(-460,540,640);light.castShadow=true;
+    this.scene.add(this.group,this.selectedLight,this.inspectionLight);
+    const light=this.shadowLight=lightHandCards(this.scene);light.castShadow=true;
     light.shadow.mapSize.set(1024,512);light.shadow.camera.left=-900;light.shadow.camera.right=900;light.shadow.camera.top=350;light.shadow.camera.bottom=-350;light.shadow.camera.far=1600;light.shadow.normalBias=.25;
-    this.scene.add(light);
-    const fill=new THREE.DirectionalLight('#9bcce3',.45);fill.position.set(400,-80,450);this.scene.add(fill);
     this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.95;
     this.graphite.map=this.steel.map=this.machined.map=this.brushedFinish;
     for(const finish of Object.values(this.keyFinishes))finish.map=this.brushedFinish;
@@ -90,7 +93,21 @@ export class ConsoleRenderer {
     const settleFascia=()=>{this.fasciaSettled=true;this.signature='';this.invalidate();};
     this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.png',settleFascia,undefined,settleFascia);
     this.faceMap.colorSpace=THREE.SRGBColorSpace;this.faceMap.anisotropy=4;
-    this.faceMaterial=this.material(new THREE.MeshStandardMaterial({map:this.faceMap,color:'#bfc3c1',metalness:.18,roughness:.83,emissiveMap:this.faceMap,emissive:'#ffffff',emissiveIntensity:.12}));
+    this.faceMaterial=this.material(this.gunmetal.make('#e0e6e8',.62,.32));
+    this.faceMaterial.map=this.faceMap;
+    this.selectionStrip.clippingPlanes=this.clipPlanes;
+    // 正交镜头下以仓底局部坐标计算内壁遮光，窄屏关闭投影贴图时仍有半影。
+    this.trayFinish.onBeforeCompile=shader=>{
+      shader.uniforms.trayHalfSize={value:this.trayHalfSize};
+      shader.vertexShader='varying vec2 floorPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloorPoint=position.xy;');
+      shader.fragmentShader='uniform vec2 trayHalfSize;\nvarying vec2 floorPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec2 wallDistance=vec2(trayHalfSize.x+floorPoint.x,trayHalfSize.y-floorPoint.y);
+        float leftShade=smoothstep(2.0,24.0,wallDistance.x);
+        float topShade=smoothstep(2.0,19.0,wallDistance.y);
+        outgoingLight*=mix(.25,1.0,leftShade)*mix(.23,1.0,topShade);
+        #include <opaque_fragment>
+      `);
+    };
     this.observer=new ResizeObserver(this.invalidate);this.observer.observe(host);
     const hand=host.querySelector<HTMLElement>('#hand')!;
     const bank=host.querySelector<HTMLElement>('#tactical-actions')!;
@@ -105,6 +122,13 @@ export class ConsoleRenderer {
   }
   sync(cards:ConsoleCard[],options:ConsoleOptions){this.synced=true;this.cards=cards;this.options=options;this.scheduler.invalidate(options.reduced?0:360);}
   private makeEnvironment(){return workshopEnvironment(this.renderer,true);}
+  private makeContactMap(){
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=56;
+    const ctx=canvas.getContext('2d')!;
+    ctx.shadowColor='#000';ctx.shadowBlur=7;
+    ctx.beginPath();ctx.roundRect(10,9,108,38,8);ctx.fill();
+    return new THREE.CanvasTexture(canvas);
+  }
   private brushedMetal(){
     const canvas=document.createElement('canvas');canvas.width=384;canvas.height=192;
     const ctx=canvas.getContext('2d')!;
@@ -156,6 +180,8 @@ export class ConsoleRenderer {
   private metal=this.material(this.gunmetal.make('#343b3e',.74));
   private edge=this.material(this.gunmetal.make('#596368',.67));
   private black=this.material(new THREE.MeshStandardMaterial({color:'#0d1316',roughness:.9,metalness:.25}));
+  private trayFinish=this.material(this.gunmetal.make('#283642',.68,.23));
+  private trayHalfSize=new THREE.Vector2();
   private wire=this.material(new THREE.MeshStandardMaterial({color:'#24292d',roughness:.67,metalness:.1}));
   private graphite=this.material(this.gunmetal.make('#252c32',.66,.12));
   private machined=this.material(this.gunmetal.make('#909ba4',.35,.91));
@@ -202,6 +228,10 @@ export class ConsoleRenderer {
     const key=this.deviceFactory.key(item,low);let device=this.devices[index];
     if(!device||device.key!==key){device?.dispose();device=this.deviceFactory.create(item,low);this.devices[index]=device;}
     device.root.scale.setScalar(w/100);root.add(device.root);this.visibleDevices.push({device,unit:w/100});
+    if(low){
+      const shadow=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(w*1.12,h*.43)),this.trayShadow);
+      shadow.position.set(root.position.x+w*.025,root.position.y-h*.34,trayFloorZ+.15);this.group.add(shadow);
+    }
     for(const key of Object.keys(this.state) as Array<keyof typeof this.state>)this.state[key]+=device.counts[key];
     if(item.selected){this.box(w*.42,2,1,0,-h/2-2,0,this.selectionStrip,root);this.selectedLight.position.set(root.position.x,root.position.y,65);this.selectedLight.intensity=1800;}
   }
@@ -213,7 +243,7 @@ export class ConsoleRenderer {
     const geometry=this.geometry(new THREE.ExtrudeGeometry(s,{depth:6,steps:1,bevelEnabled:true,bevelSize:1.2,bevelThickness:.8,bevelSegments:3}));
     const position=geometry.getAttribute('position'),uv=geometry.getAttribute('uv');
     for(let i=0;i<position.count;i++)uv.setXY(i,uvRange[0]+(position.getX(i)-rect.x)/w*(uvRange[1]-uvRange[0]),1-(-position.getY(i)-rect.y)/h);
-    const shell=new THREE.Mesh(geometry,this.faceMaterial);shell.position.z=-3;shell.castShadow=shell.receiveShadow=true;this.group.add(shell);
+    const shell=new THREE.Mesh(geometry,[this.faceMaterial,this.machined]);shell.position.z=-3;shell.castShadow=shell.receiveShadow=true;this.group.add(shell);
     // 薄实体边沿承接侧向光；表面仍使用用户指定的装甲材质，不再重绘为银色矩形。
     for(const window of windows)this.plate(window.width+3,window.height+3,2,window.x+window.width/2,-window.y-window.height/2,-5,this.black,{w:window.width-2,h:window.height-2});
   }
@@ -315,13 +345,15 @@ export class ConsoleRenderer {
     this.devices.forEach((device,i)=>{if(device&&(!this.cards[i]||device.key!==this.deviceFactory.key(this.cards[i],low))){device.dispose();this.devices[i]=undefined;}});
     const stack=right.y>left.y+left.height*.5,controls=this.rect(this.host.querySelector('.lab-controls')!,r);
     const handArea=this.rect(hand,r);
-    const trayTop=Math.min(left.y+37,handArea.y-3);
-    const trayBottom=Math.min(left.y+left.height-8,Math.max(left.y+left.height-28,handArea.y+handArea.height+4));
-    const tray={x:left.x+17,y:trayTop,width:(stack?left.width-35:Math.min(left.width-35,w*.565-17)),height:trayBottom-trayTop};
+    const tray={x:left.x+17,y:handArea.y,width:(stack?left.width-35:Math.min(left.width-35,w*.565-17)),height:Math.max(1,hand.clientHeight)};
     const monitor={x:display.x-4,y:display.y-4,width:display.width+8,height:Math.max(display.y+display.height,controls.y+controls.height)-display.y+8};
     if(stack){this.fascia(left,[tray],[0,.58]);this.fascia(right,[monitor],[.62,1]);}
     else this.fascia({x:0,y:0,width:w,height:h},[tray,monitor],[0,1]);
-    this.plate(tray.width,tray.height,2,tray.x+tray.width/2,-tray.y-tray.height/2,-5,this.black);
+    const cx=tray.x+tray.width/2,cy=-tray.y-tray.height/2;
+    this.plate(tray.width+3,tray.height+3,13,cx,cy,trayFloorZ,this.graphite,{w:tray.width-5,h:Math.max(1,tray.height-5)});
+    this.trayHalfSize.set(tray.width/2,tray.height/2);
+    const floor=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(tray.width,tray.height)),this.trayFinish);
+    floor.position.set(cx,cy,trayFloorZ);floor.receiveShadow=true;this.group.add(floor);
     this.screen(monitor.width,monitor.height,monitor.x+monitor.width/2,-monitor.y-monitor.height/2,4);
     if(bank.width>0 && bank.height>0){
       this.actionBank(bank,Array.from(this.host.querySelectorAll<HTMLButtonElement>('.tactical-button')),r);
@@ -331,7 +363,9 @@ export class ConsoleRenderer {
     // 局部裁切平面与滚动托盘共用边界，窄屏第五张牌由原生横向滚动访问。
     const handBox=hand.getBoundingClientRect();
     const sideAllowance=matchMedia('(max-width:1024px) and (orientation:portrait)').matches ? 0 : 12;
-    this.clipPlanes[0].constant=-(handBox.left-r.left-sideAllowance);this.clipPlanes[1].constant=handBox.right-r.left;this.deviceFactory.setClipping(this.clipPlanes);
+    this.clipPlanes[0].constant=-(handBox.left-r.left-sideAllowance);this.clipPlanes[1].constant=handBox.right-r.left;
+    this.clipPlanes[2].constant=tray.y+tray.height-2.5;
+    this.deviceFactory.setClipping(this.clipPlanes);
     this.cards.forEach((card,i)=>{const rect=rects[i];if(rect&&rect.x+rect.width>hand.getBoundingClientRect().left-r.left&&rect.x<hand.getBoundingClientRect().right-r.left)this.handCard(card,rect,i);});
     this.updateLight();this.render(true);
   }
@@ -347,5 +381,5 @@ export class ConsoleRenderer {
   private visibility=()=>{this.lightDirty=true;this.scheduler.setPaused(document.hidden||this.renderer.getContext().isContextLost());};
   private lost=(event:Event)=>{event.preventDefault();this.scheduler.setPaused(true);this.onFailure();};
   private restored=()=>{this.environment.dispose();this.environment=this.makeEnvironment();this.scene.environment=this.environment.texture;this.signature='';this.scheduler.setPaused(document.hidden);this.onRestored();};
-  dispose(){this.keyInput.abort();this.disposed=true;this.scheduler.dispose();this.observer.disconnect();document.removeEventListener('visibilitychange',this.visibility);const hand=this.host.querySelector<HTMLElement>('#hand')!;hand.removeEventListener('scroll',this.invalidate);hand.removeEventListener('pointermove',this.point);hand.removeEventListener('pointerleave',this.unpoint);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.deviceFactory.dispose();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.shadowLight.shadow.dispose();this.brushedFinish.dispose();this.environment.dispose();this.renderPass.dispose();this.outputPass.dispose();this.antialias.dispose();this.composer.dispose();this.renderer.dispose();canvas.remove();}
+  dispose(){this.keyInput.abort();this.disposed=true;this.scheduler.dispose();this.observer.disconnect();document.removeEventListener('visibilitychange',this.visibility);const hand=this.host.querySelector<HTMLElement>('#hand')!;hand.removeEventListener('scroll',this.invalidate);hand.removeEventListener('pointermove',this.point);hand.removeEventListener('pointerleave',this.unpoint);const canvas=this.renderer.domElement;canvas.removeEventListener('webglcontextlost',this.lost);canvas.removeEventListener('webglcontextrestored',this.restored);this.clear();this.deviceFactory.dispose();this.materials.forEach(m=>m.dispose());this.gunmetal.dispose();this.faceMap.dispose();this.contactMap.dispose();this.shadowLight.shadow.dispose();this.brushedFinish.dispose();this.environment.dispose();this.renderPass.dispose();this.outputPass.dispose();this.antialias.dispose();this.composer.dispose();this.renderer.dispose();canvas.remove();}
 }

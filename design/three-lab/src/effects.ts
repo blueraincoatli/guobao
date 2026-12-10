@@ -49,11 +49,26 @@ const pulseFragment = `
 /** 公开事件的有限对象池：动作结束后回收，不积累旧模型。 */
 export class PublicEffects {
   readonly group=new THREE.Group();
+  private smoke: Array<{sprite:THREE.Sprite;start:number;tile:number}>=[];
+  private smokeCursor=0;
+  private vapor:THREE.CanvasTexture;
   private pulses:Pulse[]=[];
   private plates:Plate[]=[];
   private pulseGeometry=new THREE.PlaneGeometry(1.82,2.28).rotateX(-Math.PI/2);
   private pulseCursor=0;private plateCursor=0;
   constructor(private cards:Record<string,Card>,private createDevice:(tile:Tile)=>CardDevice){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+    const ctx=canvas.getContext('2d')!;
+    for(const [x,y,r] of [[24,37,22],[40,34,21],[31,21,17],[36,46,15]]){
+      const fog=ctx.createRadialGradient(x,y,0,x,y,r);
+      fog.addColorStop(0,'rgba(219,212,199,.80)');fog.addColorStop(.5,'rgba(180,180,174,.55)');fog.addColorStop(1,'rgba(156,160,159,0)');
+      ctx.fillStyle=fog;ctx.fillRect(0,0,64,64);
+    }
+    this.vapor=new THREE.CanvasTexture(canvas);this.vapor.colorSpace=THREE.SRGBColorSpace;
+    for(let i=0;i<6;i++){
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:this.vapor,transparent:true,depthWrite:false}));
+      sprite.visible=false;sprite.renderOrder=6;this.group.add(sprite);this.smoke.push({sprite,start:0,tile:0});
+    }
     for(let i=0;i<12;i++){
       const material=new THREE.ShaderMaterial({
         uniforms:{tint:{value:new THREE.Color()},progress:{value:0},strength:{value:0},impact:{value:0},inward:{value:0}},
@@ -78,19 +93,35 @@ export class PublicEffects {
     pulse.mesh.position.copy(at(ti,.32));
     pulse.mesh.visible=true;
   }
-  emit(motion:Motion,low:boolean){
+  emit(motion:Motion,low:boolean,particles:boolean){
     motion.before.board.forEach((tile,ti)=>{
       const old=tile.card,next=motion.after.board[ti].card,same=old&&next&&old.instance===next.instance;
       if(old&&!same){
         const plate=this.plates[this.plateCursor++%(low?2:8)];plate.device?.dispose();plate.device=this.createDevice(tile);plate.mesh.add(plate.device.root);plate.origin.copy(at(ti,.14));plate.mesh.position.copy(plate.origin);plate.mesh.rotation.set(0,0,0);plate.mesh.scale.setScalar(1);plate.mesh.visible=true;plate.start=performance.now();plate.side=old.owner===0?-1:1;
         const core=['grow','deathGrow'].includes(this.cards[old.cid].eff?.type||'');this.pulse(ti,core?'#ff633c':'#ed8254',core?'core':'remove');
+        if(core && particles){
+          const puff=this.smoke[this.smokeCursor++%this.smoke.length];
+          puff.tile=ti;puff.start=performance.now();puff.sprite.position.copy(at(ti,.18));
+          puff.sprite.material.opacity=0;puff.sprite.visible=true;
+        }
       }
       if(same&&old.power!==next.power){const color=next.power>old.power?'#9aefab':'#c391ff';this.pulse(ti,color,'power');}
     });
     this.pulse(motion.placement.ti,motion.preview.placement===null||motion.placement.p===1?'#83d8ed':'#ffb356','install');
   }
-  update(now:number,reduced:boolean,enabled:boolean,strength:number){
+  update(now:number,reduced:boolean,enabled:boolean,strength:number,particles:boolean){
     let active=0;
+    for(const puff of this.smoke){
+      if(!puff.sprite.visible)continue;
+      const t=Math.max(0,(now-puff.start)/620),sprite=puff.sprite;
+      if(t>=1||reduced||!particles||strength<=0){sprite.visible=false;continue;}
+      const drift=puff.tile%2===0?1:-1;
+      sprite.position.set((puff.tile%5-2)*1.82+drift*.13*t,.18+.62*t,(Math.floor(puff.tile/5)-1)*2.28);
+      sprite.scale.set(.27+.47*t,.32+.60*t,1);
+      sprite.material.rotation=drift*(.28*t-.1);
+      sprite.material.opacity=Math.min(t/.12,1)*(1-t)**1.4*.82*strength;
+      active++;
+    }
     for(const pulse of this.pulses){
       if(!pulse.mesh.visible)continue;
       const progress=Math.max(0,(now-pulse.start)/pulse.duration);
@@ -102,6 +133,7 @@ export class PublicEffects {
     for(const plate of this.plates){if(!plate.mesh.visible)continue;const p=(now-plate.start)/560;if(p>=1||reduced){plate.mesh.visible=false;plate.device?.dispose();plate.device=null;continue;}plate.mesh.position.y=.14+Math.sin(p*Math.PI/2)*.75;plate.mesh.position.x=plate.origin.x+plate.side*p*.08;plate.mesh.rotation.x=-p*.5;plate.mesh.rotation.z=plate.side*p*.1;plate.device?.setOpacity((1-p)*.8);plate.mesh.scale.setScalar(1-p*.18);active++;}
     return active;
   }
-  reset(){for(const pulse of this.pulses)pulse.mesh.visible=false;for(const p of this.plates){p.mesh.visible=false;p.device?.dispose();p.device=null;}}
-  dispose(){this.reset();this.pulseGeometry.dispose();this.pulses.forEach(pulse=>pulse.mesh.material.dispose());}
+  smokeTiles(){return this.smoke.filter(puff=>puff.sprite.visible).map(puff=>puff.tile);}
+  reset(){for(const puff of this.smoke)puff.sprite.visible=false;for(const pulse of this.pulses)pulse.mesh.visible=false;for(const p of this.plates){p.mesh.visible=false;p.device?.dispose();p.device=null;}}
+  dispose(){this.reset();this.vapor.dispose();this.smoke.forEach(puff=>puff.sprite.material.dispose());this.pulseGeometry.dispose();this.pulses.forEach(pulse=>pulse.mesh.material.dispose());}
 }

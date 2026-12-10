@@ -17,11 +17,20 @@ export class ChassisDetails {
   constructor(gunmetal:GunmetalMaterials) {
     const geometry=<T extends THREE.BufferGeometry>(g:T)=>{this.geometries.push(g);return g;};
     const material=<T extends THREE.Material>(m:T)=>{this.materials.push(m);return m;};
-    const graphite=material(gunmetal.make('#202224',.82)),edge=material(gunmetal.make('#303234',.72));
+    const graphite=material(gunmetal.make('#293544',.50,.54)),edge=material(gunmetal.make('#667586',.34,.87));
     const skirt=new THREE.Mesh(geometry(new THREE.ExtrudeGeometry(chassisShape(),{depth:.08,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.035,bevelThickness:.035}).rotateX(-Math.PI/2)),edge);
     skirt.scale.set(1.006,1,1.006);skirt.position.y=-.27;skirt.castShadow=skirt.receiveShadow=true;this.group.add(skirt);
     const trim=new THREE.Mesh(geometry(new THREE.ExtrudeGeometry(chassisShape(),{depth:.035,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.023,bevelThickness:.015}).rotateX(-Math.PI/2)),graphite);
     trim.position.y=.015;trim.castShadow=trim.receiveShadow=true;this.group.add(trim);
+    // 灯槽装在外围装配梁上，避开棋格、接口和阵营指示灯。
+    const housing=geometry(new THREE.BoxGeometry(1,.034,.105));
+    const lens=geometry(new THREE.BoxGeometry(1,.018,.043));
+    for(const [x,z,length,color] of [[-2.8,-3.59,1.9,0xff427c],[3.05,3.59,1.22,0x51e7ff]] as const){
+      const socket=new THREE.Mesh(housing,edge);socket.scale.x=length+.12;socket.position.set(x,.079,z);
+      const diffuser=new THREE.Mesh(lens,material(new THREE.MeshBasicMaterial({color,toneMapped:false})));
+      diffuser.scale.x=length;diffuser.position.set(x,.103,z);
+      this.group.add(socket,diffuser);
+    }
     const bevelBox=(w:number,h:number,d:number)=>{
       const s=new THREE.Shape(),b=Math.min(w,d)*.22;s.moveTo(-w/2+b,-d/2);s.lineTo(w/2-b,-d/2);s.lineTo(w/2,-d/2+b);s.lineTo(w/2,d/2-b);s.lineTo(w/2-b,d/2);s.lineTo(-w/2+b,d/2);s.lineTo(-w/2,d/2-b);s.lineTo(-w/2,-d/2+b);s.closePath();
       return new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:3,steps:1}).rotateX(-Math.PI/2).translate(0,-h/2,0);

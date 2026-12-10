@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CardDeviceFactory } from '../src/card-device';
 import { CARD_ART } from '../src/card-art';
-import { workshopEnvironment } from '../src/workshop-environment';
+import { workshopEnvironment, lightHandCards } from '../src/workshop-environment';
 
 export function createStudio() {
   const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true});
@@ -16,11 +16,7 @@ export function createStudio() {
   const camera = new THREE.OrthographicCamera(-57,57,79.8,-79.8,.1,1000);
   camera.position.set(-47,24,400);
   camera.lookAt(0,0,0);
-  const key = new THREE.DirectionalLight('#ffdfad',2.25);
-  key.position.set(-460,540,640);
-  const fill = new THREE.DirectionalLight('#9bcce3',.45);
-  fill.position.set(400,-80,450);
-  scene.add(key,fill,new THREE.HemisphereLight('#d5d0c6','#211c17',.27));
+  lightHandCards(scene);
   const factory = new CardDeviceFactory();
   return {
     async render(id:string) {

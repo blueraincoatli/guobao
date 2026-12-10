@@ -115,5 +115,19 @@
 }
 
 .eh-settings .sound-level{display:flex;align-items:center;gap:.65em;padding-block:.5em}
+
+.three-setup-flow .eh-home::before {
+  background:linear-gradient(90deg,#090d0b26,#090d0b32 32%,#0d181be0 68%,#102328c2),
+    linear-gradient(0deg,#090d0bf0,transparent 30%,#090d0b16 80%,#090d0b80);
+}
+.three-setup-flow .eh-home-menu::before {
+  content:"";position:absolute;inset:-12px -12px -12px 8px;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,#12191b22,#0b1519bb 75%,#192b30ce);
+  border-right:2px solid;
+  border-image:linear-gradient(180deg,transparent 8%,#547880 28%,#83c0cb 36%,#334a51 47%,transparent 84%) 1;
+}
+@media(max-width:760px){
+  .three-setup-flow .eh-home-menu::before{inset:-4px -6px -5px}
+}
 .eh-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
 .eh-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}

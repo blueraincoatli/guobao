@@ -36,6 +36,32 @@
   <link rel="stylesheet" href="pages/campaign.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="loadout-card-rim" color-interpolation-filters="sRGB">
+        <feOffset in="SourceAlpha" dx=".8" dy="1" result="lowerRight"/>
+        <feComposite in="SourceAlpha" in2="lowerRight" operator="arithmetic" k2="1" k3="-1" result="warmEdge"/>
+        <feFlood flood-color="#ffdda4" flood-opacity=".85"/>
+        <feComposite in2="warmEdge" operator="in" result="warmLight"/>
+        <feOffset in="SourceAlpha" dx="-1.1" result="left"/>
+        <feComposite in="SourceAlpha" in2="left" operator="arithmetic" k2="1" k3="-1" result="coolEdge"/>
+        <feFlood flood-color="#96ebfa" flood-opacity=".78"/>
+        <feComposite in2="coolEdge" operator="in" result="coolLight"/>
+        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="warmLight"/><feMergeNode in="coolLight"/></feMerge>
+      </filter>
+      <filter id="library-card-rim" color-interpolation-filters="sRGB">
+        <feOffset in="SourceAlpha" dx=".55" dy=".7" result="lowerRight"/>
+        <feComposite in="SourceAlpha" in2="lowerRight" operator="arithmetic" k2="1" k3="-1" result="warmEdge"/>
+        <feFlood flood-color="#ffdda4" flood-opacity=".68"/>
+        <feComposite in2="warmEdge" operator="in" result="warmLight"/>
+        <feOffset in="SourceAlpha" dx="-.85" result="left"/>
+        <feComposite in="SourceAlpha" in2="left" operator="arithmetic" k2="1" k3="-1" result="coolEdge"/>
+        <feFlood flood-color="#96ebfa" flood-opacity=".62"/>
+        <feComposite in2="coolEdge" operator="in" result="coolLight"/>
+        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="warmLight"/><feMergeNode in="coolLight"/></feMerge>
+      </filter>
+    </defs>
+  </svg>
   <header class="flow-header">
     <a class="wordmark" href="#enter" aria-label="义体过保，返回进入画面">义体过保</a>
     <span class="header-caption">地下拳赛 <i></i> WARRANTY VOID</span>
