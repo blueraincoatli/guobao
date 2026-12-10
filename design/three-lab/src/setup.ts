@@ -40,7 +40,7 @@ async function createRoom() {
   sessionStorage.setItem('guobao_three_host_' + room.roomId, JSON.stringify(room));
   location.assign('three-lab/index.html?room=' + encodeURIComponent(room.roomId) + '&role=host');
 }
-export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup) => void, playerSeat:Side = 0) {
+export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup) => void, playerSeat:Side = 0, openAfter=Promise.resolve()) {
   const dialog = document.querySelector<HTMLDialogElement>('#setup')!;
   const frame = document.createElement('iframe');
   frame.title = roomPlayer ? (playerSeat ? '右席' : '左席') + '赛前装配' : '后巷首页与赛前装配';
@@ -88,5 +88,6 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   frame.addEventListener('load',()=>opening.remove(),{once:true});
   dialog.replaceChildren(frame,opening);
   dialog.oncancel = event => event.preventDefault();
-  dialog.showModal();
+  // 首页可在开场播放时载入，键盘与触摸焦点在开场结束后再交给它。
+  void openAfter.then(()=>dialog.showModal());
 }

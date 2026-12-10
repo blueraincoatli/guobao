@@ -539,12 +539,12 @@ async function init() {
     if(resume){initialMode=resume.mode;teams=resume.teams;encounter=resume.encounter;}
   }
   if (!initialMode && !params.has('scenario') && !params.has('bay') && !params.has('room')) {
-    if (!params.has('edit') && !params.has('menu') && !history.state?.threeSetup?.route) {
-      await showBootCover(params.get('intro') === '1');
-    }
-    initialMode = await new Promise<PlayMode>(resolve => setup((mode, selectedTeams, selectedEncounter) => { encounter=selectedEncounter; teams = selectedTeams; resolve(mode); }, undefined, 0));
+    const playIntro=!params.has('edit') && !params.has('menu') && !history.state?.threeSetup?.route;
+    const intro=playIntro ? showBootCover(params.get('intro') === '1') : Promise.resolve();
+    initialMode = await new Promise<PlayMode>(resolve => setup((mode, selectedTeams, selectedEncounter) => { encounter=selectedEncounter; teams = selectedTeams; resolve(mode); }, undefined, 0, intro));
   }
   performance.mark('guobao-battle-start');
+  el('lab').hidden=false;
   battleAssets=await prepareBattleAssets(cardArt,()=>{
     if(!renderer || !match && !room?.publicView && !replayView)return;
     renderer.sync(publicView(),preview,legalTiles());

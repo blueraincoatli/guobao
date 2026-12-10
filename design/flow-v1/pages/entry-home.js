@@ -8,7 +8,7 @@
   }
 
   function currentFighter() {
-    return Flow.fighter() || { id: 'linjin', name: '林烬', art: 'assets/fighter-player.png', tag: '余烬未熄', line: '保修期结束，才轮到我上场。', number: '01' };
+    return Flow.fighter() || { id: 'linjin', name: '林烬', art: 'assets/fighter-player.webp', tag: '余烬未熄', line: '保修期结束，才轮到我上场。', number: '01' };
   }
 
   function visual(fighter, variant) {

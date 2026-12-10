@@ -4,7 +4,7 @@ window.FlowData = {
     {
       "id": "linjin",
       "name": "林烬",
-      "art": "assets/fighter-player.png",
+      "art": "assets/fighter-player.webp",
       "tag": "灰烬未冷",
       "line": "保修早过了。还能打。",
       "number": "01",
@@ -16,7 +16,7 @@ window.FlowData = {
     {
       "id": "baici",
       "name": "白瓷",
-      "art": "assets/fighter-baici.png",
+      "art": "assets/fighter-baici.webp",
       "tag": "瓷面裂痕",
       "line": "裂了，再接上。",
       "number": "02",
@@ -28,7 +28,7 @@ window.FlowData = {
     {
       "id": "youzhun",
       "name": "游隼",
-      "art": "assets/fighter-male-agile.png",
+      "art": "assets/fighter-male-agile.webp",
       "tag": "极速掠袭",
       "line": "他们只看见我的残影。",
       "number": "03",
@@ -40,7 +40,7 @@ window.FlowData = {
     {
       "id": "lishan",
       "name": "砾山",
-      "art": "assets/fighter-male-heavy.png",
+      "art": "assets/fighter-male-heavy.webp",
       "tag": "重装压境",
       "line": "旧零件，也有硬骨头。",
       "number": "04",

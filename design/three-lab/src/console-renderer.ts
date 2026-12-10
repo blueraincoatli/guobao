@@ -91,7 +91,7 @@ export class ConsoleRenderer {
     for(const finish of Object.values(this.keyFinishes))finish.map=this.brushedFinish;
     this.sideLights.forEach(light=>this.scene.add(light));
     const settleFascia=()=>{this.fasciaSettled=true;this.signature='';this.invalidate();};
-    this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.png',settleFascia,undefined,settleFascia);
+    this.faceMap=new THREE.TextureLoader().load('three-lab/assets/console-fascia.webp',settleFascia,undefined,settleFascia);
     this.faceMap.colorSpace=THREE.SRGBColorSpace;this.faceMap.anisotropy=4;
     this.faceMaterial=this.material(this.gunmetal.make('#e0e6e8',.62,.32));
     this.faceMaterial.map=this.faceMap;

@@ -8,7 +8,12 @@ export function loadStage(title:string, value:number, detail='') {
   count.textContent=detail;
   bar.value=value;
 }
-export function finishLoading(){panel.hidden=true;document.getElementById('lab')!.inert=false;}
+export function finishLoading(){
+  panel.hidden=true;
+  const lab=document.getElementById('lab')!;
+  lab.hidden=false;
+  lab.inert=false;
+}
 
 // Give the browser a paint between synchronous WebGL constructors.
 export function nextPaint(){

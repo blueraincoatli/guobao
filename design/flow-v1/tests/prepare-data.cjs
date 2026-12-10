@@ -67,10 +67,10 @@ const deckCopy = [
 ];
 const decks = ctx.STYLE_DECKS.map((d,i) => ({...d,name:deckCopy[i][0],title:deckCopy[i][1],desc:deckCopy[i][2].replaceAll('威力','威力').replaceAll('技能范围','作用区').replaceAll('扩展','布线')}));
 const fighters = [
- {id:'linjin',name:'林烬',art:'assets/fighter-player.png',tag:'灰烬未冷',line:'保修早过了。还能打。',number:'01'},
- {id:'baici',name:'白瓷',art:'assets/fighter-baici.png',tag:'瓷面裂痕',line:'裂了，再接上。',number:'02'},
- {id:'youzhun',name:'游隼',art:'assets/fighter-male-agile.png',tag:'极速掠袭',line:'他们只看见我的残影。',number:'03'},
- {id:'lishan',name:'砾山',art:'assets/fighter-male-heavy.png',tag:'重装压境',line:'旧零件，也有硬骨头。',number:'04'}
+ {id:'linjin',name:'林烬',art:'assets/fighter-player.webp',tag:'灰烬未冷',line:'保修早过了。还能打。',number:'01'},
+ {id:'baici',name:'白瓷',art:'assets/fighter-baici.webp',tag:'瓷面裂痕',line:'裂了，再接上。',number:'02'},
+ {id:'youzhun',name:'游隼',art:'assets/fighter-male-agile.webp',tag:'极速掠袭',line:'他们只看见我的残影。',number:'03'},
+ {id:'lishan',name:'砾山',art:'assets/fighter-male-heavy.webp',tag:'重装压境',line:'旧零件，也有硬骨头。',number:'04'}
 ];
 const invariantFields = ['id','rank','power','rar','Y','R','eff'];
 cards.forEach((card,i) => {
