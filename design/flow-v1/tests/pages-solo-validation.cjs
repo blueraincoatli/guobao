@@ -2,13 +2,15 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
 const http=require('node:http'), crypto=require('node:crypto');
 const workspace=path.resolve(__dirname,'../../..');
-const {webkit,devices}=require(process.env.PLAYWRIGHT_MODULE||path.join(workspace,'.cache/mobile-qa/node_modules/playwright'));
+const {chromium,webkit,devices}=require(process.env.PLAYWRIGHT_MODULE||path.join(workspace,'.cache/mobile-qa/node_modules/playwright'));
+const {check3DEntry}=require('./pages-3d-entry.cjs');
 const release=JSON.parse(fs.readFileSync(path.join(workspace,'dist/pages-solo-LATEST.json')));
 const root=release.directory, manifest=JSON.parse(fs.readFileSync(path.join(root,'MANIFEST.json')));
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.ttf':'font/ttf','.json':'application/json'};
 const server=http.createServer((req,res)=>{
-  const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://local').pathname));
+  const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname);
+  const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()) {res.writeHead(404);res.end('Not found');return;}
   res.setHeader('Content-Type',mime[path.extname(file)]||'text/plain; charset=utf-8');res.end(fs.readFileSync(file));
 });
@@ -43,19 +45,21 @@ async function checkPhoneBattle(page, frame) {
 }
 (async()=>{
   for(const file of manifest.files){assert.equal(sha(fs.readFileSync(path.join(root,file.path))),file.sha256,file.path);assert(file.bytes<25*1024*1024);}
-  assert(manifest.files.every(f=>!/(three-lab|server\.cjs|room\.html|\.env|node_modules)/.test(f.path)));
+  assert(manifest.files.every(f=>!/(server\.cjs|room\.html|\.env|node_modules)/.test(f.path)));
   for(const file of ['game/engine.js','game/profile.js','game/campaign.js','battle/live.js'])assert.equal(fs.readFileSync(path.join(root,file),'utf8'),fs.readFileSync(path.join(workspace,'design/flow-v1',file),'utf8').replace(/\r\n?/g,'\n'),file);
   assert.equal(sha(fs.readFileSync(release.archive)),release.sha256);
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
   for(const file of manifest.files.filter(f=>/\.(html|js|css|png|webp|woff2?|ttf)$/.test(f.path))){const response=await fetch(base+'/'+file.path);assert.equal(response.status,200,file.path);assert.equal(sha(Buffer.from(await response.arrayBuffer())),file.sha256,file.path);}
+  const gpuBrowser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--enable-unsafe-swiftshader']});
+  try{await check3DEntry(gpuBrowser,base);}finally{await gpuBrowser.close();}
   const browser=await webkit.launch({headless:true}), results=[];
   try{
     for(const [name,device] of [['iphone-portrait',devices['iPhone 13']],['iphone-landscape',devices['iPhone 13 landscape']],['ipad-portrait',devices['iPad (gen 7)']]]){
       const context=await browser.newContext({...device,acceptDownloads:true}), page=await context.newPage(), errors=[], badResponses=[], sockets=[];
       page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=400)badResponses.push(r.status()+' '+r.url());});page.on('websocket',ws=>sockets.push(ws.url()));
       page.setDefaultTimeout(20000);
-      await page.goto(base+'/index.html#home');
+      await page.goto(base+'/solo-2d.html#home');
       assert.equal(await page.locator('a[href="room.html"]').count(),0);
       assert.equal(await page.locator('[data-eh-mode="ai"]').count(),1);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -72,7 +76,7 @@ async function checkPhoneBattle(page, frame) {
       await frame.locator('.placement-ghost > .card-face').tap();
       await frame.waitForFunction(()=>{const v=GuobaoLive.getView();return v.phase==='playing'&&v.turn===0&&v.board.some(t=>t.card?.owner===1);},null,{timeout:30000});
       await page.screenshot({path:path.join(workspace,'dist','pages-'+name+'-battle.png'),fullPage:true});
-      await page.goto(base+'/index.html#home');await page.locator('[data-eh-route="practice"]').tap();await page.locator('[data-lesson="wiring"]').tap();
+      await page.goto(base+'/solo-2d.html#home');await page.locator('[data-eh-route="practice"]').tap();await page.locator('[data-lesson="wiring"]').tap();
       await page.waitForFunction(()=>document.querySelector('iframe')?.contentWindow?.GuobaoLive?.getView()?.lesson);
       frame=page.frames().find(f=>f.url().includes('/battle/index.html'));
       const hi=await frame.evaluate(()=>GuobaoLive.getView().hand.indexOf('c01'));
@@ -80,11 +84,11 @@ async function checkPhoneBattle(page, frame) {
       if(await frame.evaluate(()=>BattlePreview.getState().pickedTile)!==6)await frame.locator('[data-ti="6"]').tap();
       await frame.locator('.placement-ghost > .card-face').tap();await frame.waitForFunction(()=>GuobaoLive.getView().lesson.completed);
       assert(await frame.evaluate(()=>GuobaoLive.getView().lesson.success));
-      await page.goto(base+'/index.html#home');await page.locator('[data-eh-route="challenge"]').tap();await page.locator('[data-challenge="0"]').tap();
+      await page.goto(base+'/solo-2d.html#home');await page.locator('[data-eh-route="challenge"]').tap();await page.locator('[data-challenge="0"]').tap();
       await page.locator('[data-slot-name]').fill('孩子试玩');await page.locator('[data-slot-save]').tap();
       assert.equal(await page.locator('[data-slot-status]').innerText(),'已保存');await page.reload();
       assert.equal(await page.evaluate(()=>GuobaoProfile.campaign().slots[GuobaoProfile.campaign().slot].name),'孩子试玩');
-      await page.goto(base+'/index.html#home');await page.locator('[data-eh-settings]').tap();
+      await page.goto(base+'/solo-2d.html#home');await page.locator('[data-eh-settings]').tap();
       const downloadPromise=page.waitForEvent('download');await page.locator('[data-save-export]').tap();
       const download=await downloadPromise, backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
       assert.equal(backup.format,'guobao-backup');assert(backup.campaign.slots.some(s=>s.name==='孩子试玩'));

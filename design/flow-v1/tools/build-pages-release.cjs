@@ -49,6 +49,19 @@ function buildPagesRelease() {
     if (/^room\./.test(file.path)) continue;
     files.set(file.path,fs.readFileSync(path.join(full.directory,file.path)));
   }
+  // 发布已构建的 3D 场景及其运行时资源，保留相对于游戏根目录的路径。
+  function addSceneTree(dir) {
+    for (const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})) {
+      const name=dir+'/'+entry.name;
+      if (entry.isDirectory()) addSceneTree(name);
+      else if (entry.isFile() && (/\.(?:html|css|js|png|jpe?g|webp|mp4|json|bin|txt)$/i.test(name) ||
+               entry.name==='README.md' || entry.name.startsWith('LICENSE'))) {
+        files.set(name,fs.readFileSync(path.join(root,name)));
+      }
+    }
+  }
+  addSceneTree('three-lab');
+  files.set('room.js',fs.readFileSync(path.join(root,'room.js')));
   let home=files.get('pages/entry-home.js').toString();
   home=replaceOnce(home,
     '<a class="btn primary eh-fight-button" href="room.html"><span><small>LIVING ROOM</small>三设备客厅</span><b aria-hidden="true">→</b></a>',
@@ -60,11 +73,15 @@ function buildPagesRelease() {
   files.set('pages/entry-home.js',Buffer.from(home));
   let index=files.get('index.html').toString();
   index=index.replace('<small>真实对局试玩</small>','<small>单人试玩 · '+source.version.replace('candidate-','').toUpperCase()+'</small>');
-  files.set('index.html',Buffer.from(index));
+  files.set('solo-2d.html',Buffer.from(index));
+  const scene=replaceOnce(files.get('three-lab/index.html').toString(), 'id="setup"', 'id="setup" data-menu-page="solo-2d.html"')
+    .replaceAll('href="index.html#home"','href="solo-2d.html#home"');
+  files.set('three-lab/index.html',Buffer.from(scene));
+  files.set('index.html',Buffer.from(replaceOnce(scene,'<base href="../">','<base href="./">')));
   files.set('START-HERE.txt',fs.readFileSync(path.join(root,'PAGES-TESTING.md')));
   files.set('_headers',Buffer.from('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Cache-Control: no-cache\n'));
   files.set('404.html',Buffer.from('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面未找到</title><body><h1>页面未找到</h1><p>当前为单人试玩版。</p><a href="/index.html#home">返回义体过保首页</a></body></html>\n'));
-  const manifest={format:'guobao-pages-solo-v1',version:source.version,sourceRevision:source.sourceRevision,
+  const manifest={format:'guobao-pages-solo-3d-v1',version:source.version,sourceRevision:source.sourceRevision,
     sourceDirty:source.sourceDirty,multiplayer:false,offlineCache:false,
     files:[...files.keys()].sort().map(name=>({path:name,bytes:files.get(name).length,sha256:sha(files.get(name))}))};
   files.set('MANIFEST.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'));

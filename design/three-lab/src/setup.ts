@@ -80,7 +80,8 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
     }
   };
   Object.assign(frame,{threeSetup:entry});
-  frame.src = 'index.html?ui=three#' + route;
+  const menuPage = dialog.dataset.menuPage || 'index.html';
+  frame.src = menuPage + '?ui=three#' + route;
   const opening=document.createElement('div');
   opening.className='loading-curtain';
   opening.innerHTML='<div class="loading-readout"><span role="status">正在打开'+(route==='home'?'首页':'配置页面')+'</span><progress aria-label="页面载入进度"></progress></div>';
