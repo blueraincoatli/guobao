@@ -113,3 +113,7 @@
   .eh-home .eh-main-actions {gap:5px;}
   .eh-home .eh-fighter-caption {bottom:9%;}
 }
+
+.eh-settings .sound-level{display:flex;align-items:center;gap:.65em;padding-block:.5em}
+.eh-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
+.eh-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}

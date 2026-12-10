@@ -40,7 +40,10 @@ export class ScoreCount {
       if (!await this.step(650)) return false;
       const lane = view.lanes[index], previous = sum.slice();
       const winner = lane[0] === lane[1] ? -1 : lane[0] > lane[1] ? 0 : 1;
-      if (winner >= 0) sum[winner] += lane[winner];
+      if (winner >= 0) {
+        sum[winner] += lane[winner];
+        window.GuobaoSound.play('up');
+      }
       row.classList.add('is-banked');
       if (!await this.step(600, progress => {
         totals.forEach((total, side) => {

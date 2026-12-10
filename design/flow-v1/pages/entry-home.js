@@ -54,10 +54,12 @@
       '<label><input type="radio" name="eh-background" value="abstract"' + (Flow.state.background === 'abstract' ? ' checked' : '') + '><span class="eh-scene-thumb eh-scene-abstract"></span><span>工业光场</span></label>' +
       '</div></fieldset>' +
       '<label class="eh-motion-setting"><span><strong>减少动态</strong><small>减少界面中的非必要过渡</small></span><input type="checkbox" name="eh-reduced-motion"' + (Flow.state.reducedMotion ? ' checked' : '') + '></label>' +
+      '<label class="sound-level">音效音量<input type="range" min="0" max="100" step="5" data-sound-volume><output></output></label>' +
       '<p class="muted eh-dialog-note">角色、双方牌组、组牌草稿和设置会自动保存在本机浏览器。</p>' +
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
       '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。当前试玩仍可自由使用全部卡牌。')+'</p></div>');
     if (!dialog || !dialog.querySelectorAll) return;
+    window.GuobaoSound.syncControls();
     dialog.querySelector('[data-save-export]').onclick=function(){Flow.exportSave();};
     dialog.querySelector('[data-save-import]').onchange=function(event){var file=event.target.files[0];if(!file)return;Flow.importSave(file).catch(function(error){dialog.querySelector('[data-save-status]').textContent=error.message;});};
     dialog.querySelectorAll('input[name="eh-background"]').forEach(function (input) {

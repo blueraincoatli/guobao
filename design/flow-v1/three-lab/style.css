@@ -441,3 +441,7 @@ dialog.boot-cover {
   .public-projection #lab-phase{font:600 clamp(18px,1.8vw,32px)/1.2 system-ui,sans-serif;color:#fff2d8}
   .public-projection .lane-number{font-weight:700}
 }
+
+.lab-settings .sound-level{display:flex;align-items:center;gap:.65em;padding-block:.5em}
+.lab-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
+.lab-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}

@@ -111,7 +111,7 @@
     if(isRoom)concealed=false;
     api.setLiveView(view,controller);paintControls();if(window.CharacterFeedback)window.CharacterFeedback.sync(view,motion);
     var key=view.id+':'+view.revision;
-    if(motion&&motionKey!==key){motionKey=key;if(window.BattleEffects)window.BattleEffects.playMotion(motion);var landed=document.querySelector('[data-ti="'+motion.placement.ti+'"]'),landEpoch=epoch;landed.classList.add('live-landed');landed.dataset.landToken=key;setTimeout(function(){if(epoch===landEpoch&&landed.dataset.landToken===key){landed.classList.remove('live-landed');delete landed.dataset.landToken;}},450);}
+    if(motion&&motionKey!==key){motionKey=key;window.GuobaoSound.motion(motion);if(window.BattleEffects)window.BattleEffects.playMotion(motion);var landed=document.querySelector('[data-ti="'+motion.placement.ti+'"]'),landEpoch=epoch;landed.classList.add('live-landed');landed.dataset.landToken=key;setTimeout(function(){if(epoch===landEpoch&&landed.dataset.landToken===key){landed.classList.remove('live-landed');delete landed.dataset.landToken;}},450);}
     if(motion&&motion.placement.ability){var actor=motion.placement.p,figure=document.getElementById(actor===0?'fighter-left':'fighter-right'),abilityEpoch=epoch;figure.classList.add('live-ability-active');footer.querySelector('.live-turn').textContent=(view.names||[])[actor]+' · '+engine.abilities[motion.placement.ability].name;setTimeout(function(){if(epoch===abilityEpoch)figure.classList.remove('live-ability-active');},1250);}
     if(view.phase==='ended'&&view.lesson)showLessonResult(view);
     else if(view.phase==='ended'){if(window.CharacterFeedback)window.CharacterFeedback.finish(view,function(){showResult(view);});else showResult(view);}

@@ -169,6 +169,7 @@
         if(!swap)return;
         dialog.close();
         flow.update({cards:proposed,setupInitialized:true});rememberDraft();
+        window.GuobaoSound.play('socket');
         pinned=null;selected=incoming.id;inspectorOpen=true;
         notice='已用'+incoming.name+'替换'+outgoing.name;
         render('pool-inspect-'+incoming.id);
@@ -315,11 +316,13 @@
       if (action === 'add' && map[id] && !addReason(map[id], report)) {
         ids.push(id); selected = id;
         flow.update({ cards: ids, setupInitialized: true });
+        window.GuobaoSound.play('socket');
         notice = '已加入' + map[id].name + '。';
       }
       if (action === 'remove' && ids.indexOf(id) >= 0) {
         ids.splice(ids.indexOf(id), 1);
         flow.update({ cards: ids, setupInitialized: true });
+        window.GuobaoSound.play('release');
         notice = '已移除一张' + (map[id] ? map[id].name : id) + '。';
         if (!ids.includes(id) && focusKey && focusKey.indexOf('deck-') === 0) focusKey = ids.length ? 'deck-inspect-' + ids[0] : 'new';
       }

@@ -41,7 +41,8 @@ export class Knockout {
     if (winner >= 0) {
       this.videos.forEach((video, index) => {
         video.hidden = index !== 0;
-        video.muted = false;
+        video.volume = window.GuobaoSound.volume / 100;
+        video.muted = !window.GuobaoSound.volume;
         video.onerror = mediaError;
         const role = index === 0 ? 'defeat' : 'victory';
         video.src = 'three-lab/assets/knockout/' + fighters[index === 0 ? 1-winner : winner] + '-' + role + '.mp4';

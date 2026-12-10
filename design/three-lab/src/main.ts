@@ -26,6 +26,7 @@ let consoleArt:Record<string,HTMLImageElement>={};
 let inspecting = false, keyboardTile = -1;
 let scoreMotion:Motion|null=null, scoreTimer=0;
 function playMotion(motion:Motion){
+  window.GuobaoSound.motion(motion, isReduced() ? .10 : .31);
   renderer.motion(motion);characterMotion(motion);
   clearTimeout(scoreTimer);scoreMotion=isReduced()?null:motion;
   if(scoreMotion)scoreTimer=window.setTimeout(()=>{
@@ -338,6 +339,7 @@ function commit() {
 }
 function select(hi: number) {
   if (!canAct() || !Number.isInteger(hi) || hi < 0 || hi >= own().hand!.length) return false;
+  window.GuobaoSound.play('tick');
   resetSelection(); selected = hi; paint();
   const button=hand.querySelector<HTMLElement>('.is-selected');
   if(button){
@@ -436,6 +438,7 @@ function inspectBay(ti:number|null){
   el('inspect').textContent=inspecting?'返回全盘':'近看接口';
 }
 function clearScene() {
+  window.GuobaoSound.reset();
   clearTimeout(scoreTimer);scoreMotion=null;
   knockout.cancel();
   if(inspecting)inspectBay(null);
