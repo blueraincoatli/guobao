@@ -1,7 +1,7 @@
 import {readSolo} from './solo-save';
 import type { Side } from './types';
 
-export const reviewHand=[false,false];
+export const reviewHand=[true,true];
 export type PlayMode = 'solo' | 'shared' | 'challenge';
 export interface Encounter {npc:number; campaign:boolean}
 export interface Lineup { fighter: string; cards: string[] }
@@ -10,6 +10,9 @@ interface Draft extends Lineup {
   setupCustom: boolean;
   setupInitialized: boolean;
   setupDrafts: Record<string,string[]>;
+  namedDecks: Array<{name:string;cards:string[]}|null>;
+  activeDeck: number | null;
+  soloOpponent: string;
 }
 interface Display { background:string; reducedMotion:boolean }
 const key = (side: Side) => 'guobao_three_lineup_' + side;
@@ -18,7 +21,7 @@ function read(key:string) {
 }
 function draft(side: Side): Draft {
   const base: Draft = {fighter:side ? 'baici' : 'linjin',cards:window.GuobaoCampaign.starter.slice(),
-    deck:'starter',setupInitialized:true,setupCustom:false,setupDrafts:{}};
+    deck:'starter',setupInitialized:true,setupCustom:false,setupDrafts:{},namedDecks:Array(6).fill(null),activeDeck:null,soloOpponent:'baici'};
   const saved = read(key(side));
   const knownCards = (ids:unknown): ids is string[] => Array.isArray(ids) && ids.length <= 15 &&
     ids.every(id => typeof id === 'string' && Object.hasOwn(window.GuobaoEngine.cards,id));
@@ -27,7 +30,13 @@ function draft(side: Side): Draft {
   for (const [name,cards] of Object.entries(saved.setupDrafts || {})) {
     if (['starter','custom'].includes(name) && knownCards(cards)) drafts[name] = cards;
   }
-  return {...base, fighter:saved.fighter, cards:saved.cards, setupCustom:saved.setupCustom === true, setupDrafts:drafts};
+  const namedDecks=base.namedDecks.map((_,i)=>{
+    const slot=saved.namedDecks?.[i];
+    return slot && typeof slot.name==='string' && knownCards(slot.cards) ? {name:slot.name.slice(0,24),cards:slot.cards} : null;
+  });
+  const activeDeck=Number.isInteger(saved.activeDeck) && namedDecks[saved.activeDeck] ? saved.activeDeck : null;
+  const soloOpponent=window.FlowData.fighters.some(f=>f.id===saved.soloOpponent)?saved.soloOpponent:base.soloOpponent;
+  return {...base, fighter:saved.fighter, cards:saved.cards, setupCustom:saved.setupCustom === true, setupDrafts:drafts,namedDecks,activeDeck,soloOpponent};
 }
 export function lineup(side: Side): Lineup {
   const saved = draft(side);
@@ -84,7 +93,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   frame.src = menuPage + '?ui=three#' + route;
   const opening=document.createElement('div');
   opening.className='loading-curtain';
-  opening.innerHTML='<div class="loading-readout"><span role="status">正在打开'+(route==='home'?'首页':'配置页面')+'</span><progress aria-label="页面载入进度"></progress></div>';
+  opening.innerHTML='<div class="loading-readout"><progress aria-label="页面载入进度"></progress></div>';
   frame.addEventListener('load',()=>opening.remove(),{once:true});
   dialog.replaceChildren(frame,opening);
   dialog.oncancel = event => event.preventDefault();

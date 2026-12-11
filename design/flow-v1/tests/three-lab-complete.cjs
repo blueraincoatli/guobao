@@ -78,9 +78,9 @@ async function playtest(browser, origin) {
     assert(await editor.locator('#setup-equipped img.setup-device[data-cid="c09"]').isVisible());
     await editor.locator('[data-action="reset"]').click();
     assert.deepEqual(await local.evaluate(()=>JSON.parse(localStorage.getItem('guobao_three_lineup_0')).cards),await local.evaluate(()=>GuobaoCampaign.starter));
-    await editor.getByLabel('开赛前查看并置换起手').check();await confirm(local);
-    await local.locator('#local-opening input').first().check();
-    await local.getByRole('button',{name:'置换所选'}).click();
+    await confirm(local);
+    await local.locator('#local-opening .opening-card').first().click();
+    await local.locator('#local-opening .opening-swap').click();
     await local.getByRole('button',{name:'确认出阵'}).click();
     await playing(local);
     assert.equal((await view(local)).hand.length,5);
@@ -134,10 +134,10 @@ async function playtest(browser, origin) {
     await editor.locator('[data-eh-mode="pvp"]').click();
     await confirm(local);
     await editor.locator('[data-action="fighter"][data-id="lishan"]').click();
-    await editor.getByLabel('开赛前查看并置换起手').check();await confirm(local);
+    await confirm(local);
     await local.locator('#handover[open]').waitFor();assert.equal(await local.locator('[data-hi]').count(),0);
     await local.locator('#take-seat').click();await local.getByRole('button',{name:'确认出阵'}).click();
-    await local.locator('#take-seat').click();await playing(local);
+    await local.locator('#take-seat').click();await local.getByRole('button',{name:'确认出阵'}).click();await local.locator('#take-seat').click();await playing(local);
     await deploy(local); await local.locator('#handover[open]').waitFor();
     assert.equal(await local.locator('[data-hi]').count(),0);
     await local.locator('#take-seat').click();
@@ -148,7 +148,7 @@ async function playtest(browser, origin) {
     await local.locator('#ending').waitFor();
     const result=(await view(local)).result;
     assert.equal(await local.locator('#ending-score').innerText(),result.total.join(' : '));
-    await local.locator('#ending-again').click();await local.locator('#take-seat').click();await local.getByRole('button',{name:'确认出阵'}).click();await local.locator('#take-seat').click();await playing(local);
+    await local.locator('#ending-again').click();await local.locator('#take-seat').click();await local.getByRole('button',{name:'确认出阵'}).click();await local.locator('#take-seat').click();await local.getByRole('button',{name:'确认出阵'}).click();await local.locator('#take-seat').click();await playing(local);
     assert.equal((await view(local)).fighters[1],'lishan');
     await local.close();
     console.log('配置保存、恢复、320px 首屏、单人实局、双人交接、逐路统计和原模式再战通过');
@@ -168,8 +168,8 @@ async function playtest(browser, origin) {
       assert.equal((await view(p)).seat,i);
     }
     await host.locator('#room-action').click();
-    await players[0].locator('#room-panel input[type=checkbox]').first().check();
-    await players[0].getByRole('button',{name:'置换所选'}).click();
+    await players[0].locator('#room-panel .opening-card').first().click();
+    await players[0].locator('#room-panel .opening-swap').click();
     assert.equal(await host.locator('#room-panel input[type=checkbox]').count(),0);
     assert.equal(await host.locator('#invite-qr svg').count(),1);
     for(const p of players) await p.locator('#room-action').click();

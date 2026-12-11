@@ -1,6 +1,8 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const secret = () => crypto.randomBytes(18).toString('hex');
 
 // 一轮同时只开一张棋盘。轮转法让连续出场的次数尽量少，奇数人时轮空。
@@ -22,23 +24,72 @@ function schedule(ids) {
   return games;
 }
 
+// 只保存普通数据。套接字、计时器和生成的视图均留在内存中。
+function eventStore(directory, packRoom) {
+  const file = id => path.join(directory, id + '.json');
+  return {
+    load() {
+      if (!fs.existsSync(directory)) return [];
+      const entries = [];
+      for (const name of fs.readdirSync(directory).filter(name => /^[a-f0-9]{36}\.json$/.test(name))) {
+        try {
+          const {version,event} = JSON.parse(fs.readFileSync(path.join(directory,name),'utf8'));
+          if (version !== 1 || name !== event.id + '.json') throw Error('格式不匹配');
+          entries.push(event);
+        } catch (error) { console.error('无法读取赛事存档，已保留原文件', name, error.message); }
+      }
+      return entries;
+    },
+    save(event) {
+      fs.mkdirSync(directory,{recursive:true,mode:0o700});
+      const target = file(event.id), temp = target + '.tmp';
+      const data = JSON.stringify({version:1,event:{...event,room:event.room && packRoom(event.room)}});
+      const fd = fs.openSync(temp,'w',0o600);
+      try { fs.writeFileSync(fd,data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      // Windows 文件扫描可能短暂占用目标。最多额外等待 56 毫秒，期间保留上一份存档。
+      for (let delay = 8; ; delay *= 2) {
+        try { fs.renameSync(temp,target); break; }
+        catch (error) {
+          if (process.platform !== 'win32' || delay > 32 || !['EPERM','EACCES','EBUSY'].includes(error.code)) throw error;
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,delay);
+        }
+      }
+    },
+    remove(id) { fs.rmSync(file(id), {force:true}); }
+  };
+}
+
 function tournaments(openMatch, removeMatch) {
   const events = new Map();
-  function advance(event) {
+  let store;
+  function attach(savedStore) {
+    store = savedStore;
+    for (const record of store.load()) {
+      try {
+        const room = record.room && openMatch(record.room.players.map(p=>p.name), record.id, record.room);
+        events.set(record.id,{...record,room});
+      } catch (error) { console.error('无法恢复赛事，已保留原存档',record.id,error.message); }
+    }
+  }
+  function checkpoint(room) {
+    const event = events.get(room.eventId);
+    if (event && event.room === room) store?.save(event);
+  }
+  function advance(event, retired) {
     if (event.index === null || event.index >= event.games.length) return;
     const game = event.games[event.index];
     if (event.room) {
       const board = event.room.match?.view(-1);
       if (board?.phase !== 'ended') return;
       game.result = { total: board.result.total, winner: board.result.winner };
-      removeMatch(event.room);
+      retired.push(event.room);
       event.room = null;
       event.index++;
     }
     while (event.games[event.index]?.result) event.index++;
     if (event.index < event.games.length) {
       const ids = event.games[event.index].pair;
-      event.room = openMatch(ids.map(id => event.members.find(member => member.id === id).name));
+      event.room = openMatch(ids.map(id => event.members.find(member => member.id === id).name),event.id);
     }
   }
   function dispatch(action, data) {
@@ -50,10 +101,13 @@ function tournaments(openMatch, removeMatch) {
       if (!event) {
         if (events.size >= 100) throw Error('房间已满');
         event = { id: secret(), owner: data.key, members: [], games: [], index: null, room: null, updated: Date.now() };
-        events.set(event.id, event);
       }
     }
     if (!event) throw Error('赛事已关闭，请向房主要新的二维码');
+    const previous = events.get(event.id), retired = [];
+    const finishedGame = event.room?.match?.view(-1).phase === 'ended';
+    const changing = action !== 'state' || finishedGame;
+    if (changing) event = {...event,members:event.members.map(member=>({...member})),games:event.games.map(game=>({...game}))};
     let me = event.members.find(member => member.key === data.key);
     if (action === 'create' || action === 'join') {
       if (!me) {
@@ -83,7 +137,7 @@ function tournaments(openMatch, removeMatch) {
       const member = event.members.find(item => item.id === data.member && item.playing);
       if (!member || event.index === null) throw Error('请选择本届赛事的选手');
       // Preserve a real result if the current game ended before the host submitted the withdrawal.
-      advance(event);
+      advance(event, retired);
       member.withdrawn = true;
       for (const game of event.games.slice(event.index)) {
         const seat = game.pair.indexOf(member.id);
@@ -92,11 +146,23 @@ function tournaments(openMatch, removeMatch) {
         game.result = {winner:game.withdrawn.length === 2 ? -1 : 1 - seat, total:[0,0]};
       }
       if (event.games[event.index]?.withdrawn && event.room) {
-        removeMatch(event.room);
+        retired.push(event.room);
         event.room = null;
       }
     }
-    advance(event);
+    if (changing) advance(event, retired);
+    const refreshStamp = Date.now() - (event.savedAt || event.updated) > 600000;
+    if (changing || refreshStamp) {
+      const now = Date.now();
+      try { store?.save({...event,updated:now,savedAt:now}); }
+      catch (error) {
+        for (const room of [...retired,event.room]) if (room && room !== previous?.room) removeMatch(room);
+        throw Error('赛事进度保存失败，请检查房主设备的存储空间后重试');
+      }
+      event.savedAt = now;
+      events.set(event.id,event);
+      retired.forEach(removeMatch);
+    }
     event.updated = Date.now();
     const game = event.games[event.index], room = event.room;
     let match = null;
@@ -109,11 +175,11 @@ function tournaments(openMatch, removeMatch) {
       members: event.members.map(({ id, name, playing, withdrawn }) => ({ id, name, playing, withdrawn:!!withdrawn })), games: event.games };
   }
   function sweep(now) {
-    for (const [id, event] of events) if (now - event.updated > 12 * 3600000) {
-      if (event.room) removeMatch(event.room);
+    for (const [id, event] of events) if (!event.room && now - event.updated > 12 * 3600000) {
+      try { store?.remove(id); } catch { continue; }
       events.delete(id);
     }
   }
-  return { dispatch, sweep };
+  return { dispatch, sweep, attach, checkpoint };
 }
-module.exports = { tournaments, schedule };
+module.exports = { tournaments, schedule, eventStore };

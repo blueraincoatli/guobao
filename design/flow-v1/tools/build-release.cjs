@@ -30,5 +30,5 @@ function buildRelease(){
  const archivePath=path.join(dist,'guobao-candidate.tar.gz');fs.writeFileSync(archivePath,archive);fs.writeFileSync(archivePath+'.sha256',fingerprint+'  guobao-candidate.tar.gz\n');
  const result={archive:archivePath,directory,sha256:fingerprint,bytes:archive.length,fileCount:files.size,sourceRevision:revision,sourceDirty:dirty};fs.writeFileSync(path.join(dist,'LATEST.json'),JSON.stringify(result,null,2)+'\n');return result;
 }
-module.exports={buildRelease};
+module.exports={buildRelease,collectFiles};
 if(require.main===module)console.log(JSON.stringify(process.argv.includes('--list')?Array.from(collectFiles().keys()):buildRelease(),null,2));

@@ -24,9 +24,10 @@ function createServer(options = {}) {
   const rooms = new Map(), clients = new Set();
   const animationMs = options.animationMs == null ? 1300 : options.animationMs;
   let server;
-  function newRoom() {
-    let id;
-    do { id = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(id));
+  function newRoom(savedId) {
+    let id = savedId;
+    if (!id) do { id = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(id));
+    if (rooms.has(id)) throw Error('赛事房间编号重复');
     const room = {id,hostToken:token(),joinCode:String(crypto.randomInt(100000,1000000)),players:[null,null],hosts:new Set(),match:null,revision:0,updated:Date.now(),finishTimer:null,remaining:null};
     rooms.set(room.id,room);
     return room;
@@ -34,10 +35,47 @@ function createServer(options = {}) {
   function newSeat(name, seat) {
     return {name,fighter:FIGHTERS[seat],cards:null,configured:false,resumeToken:token(),conn:null,seen:new Set()};
   }
-  const events = require('./tournament.cjs').tournaments(names => {
-    const room = newRoom();
-    room.viewerToken = token();
+  function packRoom(room) {
+    return {id:room.id,viewerToken:room.viewerToken,revision:room.revision,
+      players:room.players.map(({name,fighter,cards,configured,resumeToken,seen}) =>
+        ({name,fighter,cards,configured,resumeToken,seen:[...seen]})),
+      journal:room.journal && {...room.journal,actions:room.journal.actions.slice()},
+      phase:room.match?.view(-1).phase};
+  }
+  function restoreRoom(room, saved) {
+    room.revision=saved.revision;
+    saved.players.forEach((player,i) => Object.assign(room.players[i],player,{seen:new Set(player.seen)}));
+    room.journal=saved.journal;
+    room.match=null;
+    if (!saved.journal) return;
+    const {config,actions} = saved.journal;
+    const match = engine.create(config);
+    for (const [seat,action] of actions) {
+      if (match.view(-1).phase==='animating') match.finish();
+      if (!match.act(seat,action).ok) throw Error('行动记录无法重放');
+    }
+    if (saved.phase!=='animating' && match.view(-1).phase==='animating') match.finish();
+    if (match.view(-1).phase!==saved.phase) throw Error('对局阶段不匹配');
+    room.match=match;
+  }
+  function saveRoom(room, before) {
+    if (!before) return;
+    try { events.checkpoint(room); }
+    catch (err) {
+      restoreRoom(room,before);
+      throw Error('当前一手未能保存，请检查房主设备的存储空间后重试');
+    }
+  }
+  const {tournaments,eventStore} = require('./tournament.cjs');
+  const events = tournaments((names,eventId,saved) => {
+    const room = newRoom(saved?.id);
+    room.eventId = eventId;
+    room.viewerToken = saved?.viewerToken || token();
     room.players = names.map(newSeat);
+    if (saved) {
+      try { restoreRoom(room,saved); }
+      catch (err) { rooms.delete(room.id);throw err; }
+    }
     return room;
   }, room => {
     stopFinish(room);
@@ -47,7 +85,9 @@ function createServer(options = {}) {
   function paused(room) { return !!room.match && ((!room.viewerToken && !room.hosts.size) || room.players.some(p => !p || !p.conn)); }
   function startMatch(room) {
     stopFinish(room);room.remaining=null;
-    room.match=engine.create({decks:room.players.map(p=>p.cards.slice()),fighters:room.players.map(p=>p.fighter),names:room.players.map(p=>p.name),...(options.seed!=null?{seed:options.seed}:{})});
+    const config={decks:room.players.map(p=>p.cards.slice()),fighters:room.players.map(p=>p.fighter),names:room.players.map(p=>p.name),seed:options.seed??crypto.randomBytes(4).readUInt32LE()};
+    room.match=engine.create(config);
+    if (room.eventId) room.journal={config:{...config,matchId:room.match.view(-1).id},actions:[]};
   }
   function startEventMatch(room) {
     if (room.viewerToken && !room.match && room.players.every(p => p.configured && p.conn)) startMatch(room);
@@ -93,7 +133,10 @@ function createServer(options = {}) {
     room.finishTimer=setTimeout(() => {
       room.finishTimer=null;room.remaining=null;
       if(room.match!==current || paused(room))return;
-      current.finish();broadcast(room);
+      const before=room.eventId && packRoom(room);
+      current.finish();
+      try { saveRoom(room,before); } catch { room.remaining=2000;resumeFinish(room);return; }
+      broadcast(room);
     },delay);
   }
   function detach(client) {
@@ -135,7 +178,10 @@ function createServer(options = {}) {
     } else return error(client,'请选择投影端或玩家');
     client.room=room;clearTimeout(client.joinTimer);room.updated=Date.now();
     write(client,{type:'joined',roomId:room.id,role:client.role,seat:client.seat,...(client.seat>=0?{resumeToken:room.players[client.seat].resumeToken}:{}),view:viewFor(room,client.seat),players:publicPlayers(room)});
-    startEventMatch(room);broadcast(room);resumeFinish(room);
+    if (room.eventId && !room.match && room.players.every(p=>p.configured && p.conn)) {
+      const before=packRoom(room);startEventMatch(room);saveRoom(room,before);
+    }
+    broadcast(room);resumeFinish(room);
   }
   function receive(client,m) {
     if(!m || typeof m!=='object' || Array.isArray(m))return error(client,'消息格式不正确');
@@ -143,14 +189,16 @@ function createServer(options = {}) {
     const room=client.room;if(!room)return error(client,'请先加入房间');room.updated=Date.now();
     if(m.type==='configure') {
       if(client.seat<0)return error(client,'请在玩家手机上配置');
-      if(room.match && room.match.view(-1).phase!=='ended')return error(client,'对局已经开始');
+      if(room.match && (room.eventId || room.match.view(-1).phase!=='ended'))return error(client,'对局已经开始');
       if(!FIGHTERS.includes(m.fighter))return error(client,'请选择一位拳手');
       const report=engine.validateDeck(m.cards);
       if(!report || !report.valid)return error(client,(report && report.errors && report.errors.join('；'))||'牌组需要合法的15张牌');
+      const before=room.eventId && packRoom(room);
       const p=room.players[client.seat];p.cards=m.cards.slice();p.fighter=m.fighter;p.configured=true;
       if(!room.viewerToken && typeof m.name==='string' && m.name.trim())p.name=m.name.trim().slice(0,24);
       room.revision++;
-      write(client,{type:'configured',seat:client.seat,player:publicPlayers(room)[client.seat]});startEventMatch(room);broadcast(room);return;
+      startEventMatch(room);saveRoom(room,before);
+      write(client,{type:'configured',seat:client.seat,player:publicPlayers(room)[client.seat]});broadcast(room);return;
     }
     if(m.type==='start') {
       if(client.role!=='host')return error(client,'由投影端开始对局');
@@ -169,10 +217,20 @@ function createServer(options = {}) {
       if(m.matchId && m.matchId!==room.match.view(-1).id)return error(client,'这是上一局的操作，请刷新牌局',m.actionId);
       if(!Number.isInteger(m.revision)||m.revision!==room.match.view(-1).revision)return error(client,'牌局已变化，请按当前画面重新操作',m.actionId);
       if(!m.action || !['swap','ready','place','pass','windup','ability','reconnect'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
+      const before=room.eventId && packRoom(room);
       let result;
       try{result=room.match.act(client.seat,m.action,m.revision);}catch(e){return error(client,'本次操作无法执行',m.actionId);}
       if(!result || !result.ok)return error(client,result && result.error || '本次操作无法执行',m.actionId);
       p.seen.add(m.actionId);if(p.seen.size>256)p.seen.delete(p.seen.values().next().value);
+      if (room.journal) {
+        const {type,hi,ti,wire,indices}=m.action;
+        const action={type};
+        if (type==='swap') action.indices=indices;
+        if (type==='place') Object.assign(action,{hi,ti,wire});
+        if (['windup','ability','reconnect'].includes(type)) action.ti=ti;
+        room.journal.actions.push([client.seat,action]);
+        try {saveRoom(room,before);} catch (err) {return error(client,err.message,m.actionId);}
+      }
       write(client,{type:'ack',actionId:m.actionId,revision:room.match.view(-1).revision});
       broadcast(room,result.motion);if(room.match.view(-1).phase==='animating'){room.remaining=animationMs;resumeFinish(room);}return;
     }
@@ -282,9 +340,24 @@ function createServer(options = {}) {
   const heartbeat=setInterval(()=>{
     events.sweep(Date.now());
     clients.forEach(c=>{if(!c.alive){c.socket.destroy();detach(c);return;}c.alive=false;try{c.socket.write(Buffer.from([0x89,0]));}catch(_){detach(c);}});
-    for(const [id,room]of rooms)if(!room.hosts.size&&room.players.every(p=>!p||!p.conn)&&Date.now()-room.updated>12*60*60*1000){stopFinish(room);rooms.delete(id);}
+    for(const [id,room]of rooms)if(!room.eventId&&!room.hosts.size&&room.players.every(p=>!p||!p.conn)&&Date.now()-room.updated>12*60*60*1000){stopFinish(room);rooms.delete(id);}
   },20000);heartbeat.unref();
-  function listen(port=options.port==null?Number(process.env.PORT)||8787:options.port,host=options.host||process.env.HOST||'0.0.0.0') {return new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,()=>{server.removeListener('error',reject);resolve(server.address());});});}
+  function listen(port=options.port==null?Number(process.env.PORT)||8787:options.port,host=options.host||process.env.HOST||'0.0.0.0') {
+    return new Promise((resolve,reject)=>{
+      server.once('error',reject);
+      server.listen(port,host,()=>{
+        server.removeListener('error',reject);
+        try {
+          const directory=path.resolve(options.eventDirectory || process.env.GUOBAO_EVENT_DIR || path.join(os.homedir(),'.guobao','events-'+server.address().port));
+          const rel=path.relative(ROOT,directory);
+          if (!rel || (!path.isAbsolute(rel) && rel!=='..' && !rel.startsWith('..'+path.sep))) throw Error('赛事存档目录须位于网页目录之外');
+          events.attach(eventStore(directory,packRoom));
+          events.sweep(Date.now());
+          resolve(server.address());
+        } catch (err) {server.close(()=>reject(err));}
+      });
+    });
+  }
   function close(){clearInterval(heartbeat);rooms.forEach(stopFinish);clients.forEach(c=>{detach(c);c.socket.destroy();});return new Promise(resolve=>server.close(resolve));}
   return {server,listen,close,rooms};
 }

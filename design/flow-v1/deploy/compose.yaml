@@ -3,7 +3,10 @@ services:
     build: .
     environment:
       PORT: "8787"
+      GUOBAO_EVENT_DIR: /home/node/tournaments
       PUBLIC_ORIGIN: "https://${DOMAIN:?请在.env中填写域名}"
+    volumes:
+      - tournaments:/home/node/tournaments
     restart: unless-stopped
   caddy:
     image: caddy:2-alpine
@@ -22,5 +25,6 @@ services:
         condition: service_healthy
     restart: unless-stopped
 volumes:
+  tournaments:
   caddy_data:
   caddy_config:

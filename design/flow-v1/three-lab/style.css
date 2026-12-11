@@ -398,9 +398,8 @@ dialog.boot-cover {
 .boot-cover button:focus-visible { outline: 2px solid #dbec93; outline-offset: 3px; }
 
 .loading-curtain{position:fixed;inset:0;z-index:24;display:grid;place-items:center;background:#101719;color:#dedbca}
-.loading-readout{display:grid;grid-template-columns:1fr auto;gap:12px;width:min(270px,75vw);font:15px/1.5 system-ui,sans-serif}
-.loading-readout small{color:#b9c69d;font:12px/1.8 monospace}
-.loading-readout progress{grid-column:1/-1;width:100%;height:6px;accent-color:#bfca91}
+.loading-readout{width:min(270px,75vw)}
+.loading-readout progress{width:100%;height:6px;accent-color:#bfca91}
 .boot-loading{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);color:#e4e8db;pointer-events:none}
 
 #invite-qr {display:block;width:min(170px,40vw);background:white;margin:.6rem auto;}
@@ -474,3 +473,25 @@ dialog.boot-cover {
 .lab-settings .sound-level{display:flex;align-items:center;gap:.65em;padding-block:.5em}
 .lab-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
 .lab-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 起手卡面直接多选，与装配区共用卡面。 */
+#local-opening,.flow-dialog:has(.opening-cards){width:min(920px,calc(100% - 24px));padding:clamp(12px,2vw,24px)}
+.flow-dialog fieldset.opening-cards{border:0;padding:0;margin:0 0 14px;display:block;font-family:system-ui,sans-serif}
+.opening-cards legend{font-size:22px;color:var(--warm);font-weight:700}
+.opening-cards p{font-size:12px;color:#aebfbe;margin:6px 0 16px}
+.opening-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.opening-hand .opening-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 3px;border:1px solid #536467;background:#101a1e;box-shadow:none;color:#ced8d7}
+.opening-card img{display:block;width:100%;height:auto;max-height:43dvh;object-fit:contain}
+.opening-card strong{font-size:12px;font-weight:500}
+.opening-card .opening-mark{font-size:11px;display:block;padding:4px;color:#9fb2ae}
+.opening-hand .opening-card[aria-pressed=true]{border:2px solid #efc181;background:#5a3c29;transform:translateY(-5px)}
+.opening-card[aria-pressed=true] .opening-mark{color:#ffda9f;font-weight:700}
+.opening-cards .opening-swap{display:block;min-height:42px;margin:16px auto 0;background:#cfa268;color:#182126;font-weight:700}
+.tactical-buttons .tactical-button:disabled{color:#7d878a;text-shadow:none;filter:grayscale(1)}
+.tactical-buttons .tactical-button:disabled::before,.tactical-buttons .tactical-button:disabled::after{filter:grayscale(1);opacity:.45}
+@media(max-width:600px){
+  .opening-hand{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opening-card img{max-height:24dvh}
+  .opening-hand .opening-card{padding:3px 1px}
+  .opening-card strong{font-size:10px}.opening-card .opening-mark{font-size:10px;padding:2px}
+}

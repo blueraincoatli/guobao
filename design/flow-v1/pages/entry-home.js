@@ -34,7 +34,7 @@
 
   function showRules() {
     Flow.showDialog('街区规则',
-      '<div class="eh-rules">' + '<p><a href="help.html#battle" target="_blank">打开完整帮助 →</a></p>' +
+      '<div class="eh-rules">' + '<p><a href="help.html#battle" target="_blank">打开完整帮助 →</a></p><button class="btn" data-review-lessons>重温新手练习</button>' +
       '<p class="eyebrow">STREET RULES / 01</p>' +
       '<p class="eh-dialog-lead">用十五张牌，在三条路上争出高下。</p>' +
       '<ol><li><strong>找到接口</strong><span>硬件底座上的1—3个通电插座表示接口等级；达到配件需求，即可装入。</span></li>' +
@@ -43,6 +43,7 @@
       '<div class="eh-range-key"><span><i class="eh-key-origin"></i>装配原点</span><span><i class="eh-key-expand"></i>布线范围</span><span><i class="eh-key-skill"></i>作用区</span></div>' +
       '<p class="muted eh-dialog-note">三设备客厅模式：两位玩家各用手机查看手牌，电脑连接投影，仅显示公共棋盘。</p>' +
       '</div>');
+    document.querySelector('[data-review-lessons]').onclick=function(){document.getElementById('flow-dialog').close();Flow.go('practice');};
   }
 
   function showSettings(root) {
@@ -80,7 +81,11 @@
 
   function bindCommon(root) {
     var hostLink=root.querySelector('a[href="room.html"]');
-    if(hostLink && Flow.threeSetup)hostLink.onclick=async function(event){
+    if(hostLink && hostLink.dataset.localRoom==='launcher')hostLink.onclick=function(event){
+      event.preventDefault();
+      Flow.showDialog('三设备客厅','<p>电脑显示公共棋盘，两位玩家各用一部手机扫码加入，查看自己的手牌。</p><p>请先在电脑启动《义体过保》本地版，让电脑与两部手机连接同一 Wi-Fi，再打开本机客厅创建房间。</p><a class="btn primary" href="http://127.0.0.1:8790/three-lab/index.html" target="_top">打开本机客厅版</a>');
+    };
+    else if(hostLink && Flow.threeSetup)hostLink.onclick=async function(event){
       event.preventDefault();
       if(hostLink.getAttribute('aria-busy')==='true')return;
       hostLink.setAttribute('aria-busy','true');
@@ -128,41 +133,31 @@
       '<div class="eh-home-menu"><p class="eyebrow eh-kicker"><span class="eh-live-mark"></span>后巷公开赛 · 随时上场</p>' +
       '<h1 id="eh-home-title">今晚，<br>打出你的路。</h1>' +
       '<p class="eh-home-quote">' + esc(fighter.line || '下一场，轮到你。') + '</p>' +
-      '<div class="eh-current-loadout"><span class="eyebrow">READY TO FIGHT</span><p><strong>' + esc(fighter.name) + '</strong><span class="eh-loadout-slash">/</span>' + esc(deck.name || deck.title) + '<span class="eh-deck-count">' + cardCount + ' 张</span></p></div>' +
-      '<div class="eh-main-actions"><a class="btn primary eh-fight-button" href="room.html"><span><small>LIVING ROOM</small>三设备客厅</span><b aria-hidden="true">→</b></a>' +
+      '<div class="eh-current-loadout"><div class="eh-loadout-heading"><span>选择拳手 · ' + esc(fighter.name) + '</span><button class="btn text" data-eh-route="setup">装配牌组 → <span class="eh-deck-count">' + cardCount + ' 张</span></button></div><div class="eh-fighter-picker" aria-label="选择拳手">' + Flow.data.fighters.map(function(f){return '<button type="button" data-home-fighter="'+esc(f.id)+'" aria-pressed="'+(f.id===fighter.id)+'"><img src="'+esc(f.art)+'" alt=""><span>'+esc(f.name)+'</span></button>';}).join('') + '</div></div>' +
+      '<div class="eh-main-actions"><a class="btn eh-online-button" href="https://play.heedvice.com/online.html" target="_top" data-online-match><span><small>ONLINE MATCH</small>在线双人对战</span><b aria-hidden="true">→</b></a>' +
+      '<a class="btn primary eh-fight-button" href="room.html" data-local-room><span><small>LIVING ROOM</small>三设备客厅</span><b aria-hidden="true">→</b></a>' +
       '<button class="btn eh-deck-button" data-eh-mode="pvp"><span><small>TWO PLAYERS</small>电脑同屏双人</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
-      '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button><button class="btn text" data-eh-route="practice">先打一手 · 三个短练习</button><button class="btn text" data-eh-route="collection">收藏与兑换</button>' +
-      '<button class="btn text" data-eh-route="setup">调整人物与牌组</button></div>' +
-      '<div class="eh-secondary-actions"><button class="btn text" data-record-book>我的战绩册</button><span aria-hidden="true">/</span><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
+      '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button></div>' +
+      '<div class="eh-personal-actions"><button class="btn eh-record-button" data-record-book>我的战绩册 <span aria-hidden="true">→</span></button><button class="btn" data-eh-route="collection">收藏与兑换</button></div>' +
+      '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
       '</div>' +
       '<div class="eh-home-bottom"><span>义体过保之后，照样上场。</span><span class="eyebrow">NO WARRANTY. ALL FIGHT.</span></div></section>';
     const actions = root.querySelector('.eh-main-actions');
-    const first = document.createElement('button');
-    first.className = 'btn first-lesson'; first.type = 'button';
     const completed=window.GuobaoProfile.masteredLessons();
     const nextLesson=['wiring','counter','recycle'].find(id=>!completed.includes(id));
-    first.textContent=completed.length?(nextLesson?'继续练习':'重温练习'):'先打一手';
-    first.onclick=()=>nextLesson?Flow.startPractice(nextLesson):Flow.go('practice');
-    const solo=actions.querySelector('[data-eh-mode="ai"]');
-    if(solo)actions.prepend(solo);
-    actions.prepend(first);
-    const practice = actions.querySelector('[data-eh-route="practice"]');
-    practice.textContent = '三个短练习';
-    let last = '';
-    try { last = localStorage.getItem('guobao_last_mode') || ''; } catch (_) {}
-    const choice = [...actions.children].find(n => (n.dataset.ehMode || n.dataset.ehRoute || n.getAttribute('href')) === last);
-    const primary = choice || first;
-    actions.prepend(primary);
-    primary.classList.add('home-primary');
-    actions.addEventListener('click',e => {
-      const n=e.target.closest('button,a');
-      if(n)try {localStorage.setItem('guobao_last_mode',n.dataset.ehMode || n.dataset.ehRoute || n.getAttribute('href') || 'wiring');} catch (_) {}
-    });
+    if(nextLesson){
+      const first=document.createElement('button');first.type='button';first.className='btn first-lesson';
+      first.innerHTML='<span><small>新手任务 · '+completed.length+'/3</small>'+(completed.length?'继续新手任务':'先打一手')+'</span><b aria-hidden="true">→</b>';
+      first.onclick=()=>Flow.startPractice(nextLesson);actions.before(first);
+    }
+    root.querySelectorAll('[data-home-fighter]').forEach(button=>{button.onclick=()=>{
+      Flow.update({fighter:button.dataset.homeFighter});Flow.rememberSeat();FlowPages.home(root);
+    };});
     if(Flow.threeSetup?.canContinue){
       const resume=document.createElement('button');resume.className='btn home-primary';
       resume.textContent='继续上局';resume.onclick=Flow.threeSetup.continueGame;
-      primary.classList.remove('home-primary');actions.prepend(resume);
+      actions.before(resume);
     }
     bindCommon(root);
   };

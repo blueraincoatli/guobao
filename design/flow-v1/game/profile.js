@@ -39,7 +39,10 @@
     var engine=typeof module==='object'&&module.exports?require('./engine.js'):globalThis.GuobaoEngine;
     var ids=function(cards){return Array.isArray(cards)&&cards.length<=15&&cards.every(id=>typeof id==='string'&&Object.hasOwn(engine.cards,id));};
     return ['linjin','baici','youzhun','lishan'].includes(draft.fighter)&&ids(draft.cards)&&
-      (!draft.setupDrafts||Object.entries(draft.setupDrafts).every(([name,cards])=>['starter','custom'].includes(name)&&ids(cards)));
+      (!draft.setupDrafts||Object.entries(draft.setupDrafts).every(([name,cards])=>['starter','custom'].includes(name)&&ids(cards)))&&
+      (!draft.namedDecks||Array.isArray(draft.namedDecks)&&draft.namedDecks.length===6&&draft.namedDecks.every(slot=>slot===null||slot&&typeof slot.name==='string'&&slot.name.length<=24&&ids(slot.cards)))&&
+      (draft.activeDeck==null||Number.isInteger(draft.activeDeck)&&draft.activeDeck>=0&&draft.activeDeck<6)&&
+      (draft.soloOpponent===undefined||['linjin','baici','youzhun','lishan'].includes(draft.soloOpponent));
   }
   function restore(raw,validate,chooseIncoming){
     var data=parse(raw);

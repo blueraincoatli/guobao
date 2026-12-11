@@ -17,7 +17,10 @@
       if(stopped)return;
       if(location.protocol!=='http:'&&location.protocol!=='https:'){setStatus('error');emit('error',{type:'error',message:'请通过电脑上的客厅启动地址打开'});return;}
       joined=null;client.joined=null;setStatus(attempt?'reconnecting':'connecting');
-      socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+      var socketUrl=new URL('/ws',location.href);
+      socketUrl.protocol=location.protocol==='https:'?'wss:':'ws:';
+      socketUrl.searchParams.set('room',options.roomId);
+      socket=new WebSocket(socketUrl.href);
       socket.onopen=function(){socket.send(JSON.stringify({type:'join',roomId:options.roomId,role:options.role||'player',token:options.token,joinCode:options.joinCode||options.code,resumeToken:resume||undefined}));};
       socket.onmessage=function(event){
         var message;try{message=JSON.parse(event.data);}catch(_){return;}

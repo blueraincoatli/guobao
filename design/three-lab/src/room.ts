@@ -92,7 +92,7 @@ export class RoomSession {
           this.client.send({type:'configure', fighter:team.fighter, cards:team.cards});
           this.show('正在提交出阵配置');
         }, v.seat as 0|1);
-      } else if (!this.configuring) this.show(message + ' · 等待投影端开局');
+      } else if (!this.configuring) this.show(message + (v.online ? ' · 双方装配就绪后自动开赛' : ' · 等待投影端开局'));
     } else if (v.paused) this.show('有设备暂时离线，重连后继续对局');
     else if (v.phase === 'swap') {
       const ready = this.player && !v.swapDone?.[v.seat!] && !this.pending;

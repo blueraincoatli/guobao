@@ -1,0 +1,23 @@
+{
+  "name": "guobao-rooms",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "play.heedvice.com", "custom_domain": true }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "build": {
+    "command": "node build-assets.cjs"
+  },
+  "assets": {
+    "directory": "../../../dist/cloudflare-rooms-assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/", "/index.html", "/battle/index.html", "/room.html", "/ws", "/api/*", "/healthz"]
+  }
+}

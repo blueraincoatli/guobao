@@ -4,6 +4,8 @@
 
 ## 开始试玩
 
+- [互联网 3D 双人试玩](https://play.heedvice.com/)从 3D 首页选择「在线双人对战」，再创建房间、分享邀请链接。两人在各自的浏览器组牌，装配就绪后自动开始 3D 对局。房间服务运行在 Cloudflare Workers 免费档，玩家可以用原标签页刷新重连。
+
 - 3D 完整版使用 Node.js 20+。双击 `启动3D实验.cmd`，打开 [3D 出阵配置](http://127.0.0.1:8790/three-lab/index.html)。独立发行包解压后运行 `start.cmd`，也可使用 `sh start.sh`。[3D 玩法与配置说明](design/flow-v1/three-lab/README.md)
 
 - 离线：打开根目录的 `义体过保.html`。

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="same-origin">
+  <title>义体过保 · 3D 双人房间</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/online.css">
+  <script src="/online.js" defer></script>
+<script defer src="/game/screen-glitch.js"></script></head>
+<body>
+  <header class="flow-header"><a href="/three-lab/index.html" class="wordmark">义体过保</a></header>
+  <main>
+    <section id="create-panel">
+      <h1>3D 在线双人对战</h1>
+      <p>开一个房间，把邀请链接发给对手。两人分别组牌，装配就绪后自动开赛。</p>
+      <button type="button" class="btn primary" id="create" disabled>创建双人房间</button>
+    </section>
+    <section id="invite-panel" hidden>
+      <h1 tabindex="-1" id="invite-title">房间已创建</h1>
+      <label for="invite-url">把邀请链接发给对手，再进入自己的席位。</label>
+      <input type="url" id="invite-url" readonly autocomplete="off" spellcheck="false">
+      <div class="actions">
+        <button type="button" class="btn" id="copy">复制邀请链接</button>
+        <button type="button" class="btn" id="share" hidden>分享链接</button>
+      </div>
+      <a class="btn primary" id="enter">进入我的席位</a>
+    </section>
+    <p id="notice" role="status"></p>
+  </main>
+</body>
+</html>

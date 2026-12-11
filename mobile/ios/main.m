@@ -20,7 +20,9 @@
     _status.textAlignment = NSTextAlignmentCenter;
     _status.text = @"正在启动本机拳赛服务…";
     [self.view addSubview:_status];
-    _ready = [NSTemporaryDirectory() stringByAppendingPathComponent:@"ring-listening"];
+    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;
+    [NSFileManager.defaultManager createDirectoryAtPath:support withIntermediateDirectories:YES attributes:nil error:nil];
+    _ready = [support stringByAppendingPathComponent:@"ring-listening"];
     [[NSFileManager defaultManager] removeItemAtPath:_ready error:nil];
     NSString *script = [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"game/host.cjs"];
     NSString *ready = _ready;

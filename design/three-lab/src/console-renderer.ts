@@ -197,6 +197,7 @@ export class ConsoleRenderer {
     reconnect:this.material(this.gunmetal.make('#276558',.5,.35)),
     pass:this.material(this.gunmetal.make('#44494a',.63,.38))
   };
+  private disabledKey=this.material(this.gunmetal.make('#41494c',.68,.18));
   private liveLamp=this.material(new THREE.MeshBasicMaterial({color:'#edce8f'}));
   private box(w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material,parent:THREE.Group=this.group){
     const node=new THREE.Mesh(this.geometry(new THREE.BoxGeometry(w,h,d)),m);node.position.set(x,y,z);node.castShadow=true;node.receiveShadow=true;parent.add(node);return node;
@@ -280,7 +281,7 @@ export class ConsoleRenderer {
         {depth:2.2,bevelEnabled:true,bevelSize:3.6,bevelThickness:2.7,bevelSegments:2,steps:1}));
       const pos=crown.getAttribute('position'),uv=crown.getAttribute('uv');
       for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/w+.5,pos.getY(i)/h+.5);
-      const shell=new THREE.Mesh(crown,this.keyFinishes[button.id]);
+      const shell=new THREE.Mesh(crown,button.disabled?this.disabledKey:this.keyFinishes[button.id]);
       shell.position.set(0,1,2);
       shell.castShadow=shell.receiveShadow=true;
       cap.add(shell);

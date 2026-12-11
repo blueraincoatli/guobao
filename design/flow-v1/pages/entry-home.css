@@ -126,8 +126,63 @@
   border-right:2px solid;
   border-image:linear-gradient(180deg,transparent 8%,#547880 28%,#83c0cb 36%,#334a51 47%,transparent 84%) 1;
 }
+
+/* 首页保持稳定的模式层级，角色与个人记录直接可见。 */
+.eh-home .eh-home-menu{max-width:540px}
+.eh-home .eh-home-menu .eh-kicker{margin-bottom:10px}
+.eh-home .eh-home-menu h1{font-size:clamp(30px,3vw,48px);margin-bottom:8px}
+.eh-home .eh-home-quote{margin-bottom:12px}
+.eh-home .eh-current-loadout{margin:0 0 12px;padding:8px 0;border-block:1px solid #69735a66}
+.eh-loadout-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.eh-loadout-heading .btn.text{min-height:32px;padding:4px 0;font-size:11px;color:var(--cool)}
+.eh-fighter-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.eh-fighter-picker button{height:66px;position:relative;overflow:hidden;background:#192321;border:1px solid #66705a;color:#c4cebc;padding:0}
+.eh-fighter-picker img{position:absolute;width:110px;max-width:none;height:165px;object-fit:contain;left:50%;top:-6px;transform:translateX(-50%)}
+.eh-fighter-picker span{position:absolute;inset:auto 0 0;padding:3px;background:#091411d9;font-size:11px}
+.eh-fighter-picker [aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.eh-home .eh-main-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.eh-home .eh-main-actions>.btn{min-height:58px;padding:8px 12px;font-size:14px;gap:8px;justify-content:space-between;background:#17201c;color:#dedfcf;border:1px solid #67715f}
+.eh-home .eh-main-actions small{font-size:8px;margin-bottom:3px}
+.eh-home .eh-main-actions>.eh-online-button{grid-column:1/-1;background:#343c2b;border-color:#b2a16a;color:#f1dfa9;min-height:48px}
+.eh-home .first-lesson{width:100%;min-height:48px;justify-content:space-between;margin-bottom:8px;background:#413c24;border-color:#b6a264;color:#f2dfa6;font-size:15px}
+.eh-home .first-lesson small{display:block;font-size:10px;color:#c0b48b}
+.eh-personal-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:10px}
+.eh-personal-actions .btn{min-height:44px;padding:6px 10px;font-size:12px}
+.eh-personal-actions .eh-record-button{color:var(--gold);border-color:#b9a366;background:#3a352566;justify-content:space-between}
+.eh-home .eh-secondary-actions{margin-top:3px}
+.eh-home .eh-secondary-actions .btn.text{min-height:32px;padding:4px 0}
+body[data-route=home] .flow-footer{display:none}
+body[data-route=home] #screen{min-height:0}
+@media(min-width:761px){
+  .eh-home{height:calc(100dvh - 56px);min-height:0;padding:20px 6% 38px}
+  .eh-home .eh-home-art{min-height:0;overflow:hidden}
+  .eh-home .eh-figure-home{height:100%;max-height:650px;width:auto;aspect-ratio:2/3}
+  .eh-home .eh-home-bottom{bottom:10px}
+}
+@media(max-width:760px){
+  .eh-home{min-height:calc(100dvh - 56px);padding:0 6% 16px}
+  .eh-home .eh-home-art{height:clamp(100px,20dvh,180px);margin:0}
+  .eh-home .eh-home-menu h1{font-size:26px;margin:3px 0 5px}
+  .eh-home .eh-home-quote{margin-bottom:6px}
+  .eh-home .eh-home-bottom{display:none}
+  .eh-home .eh-current-loadout{margin-bottom:8px;padding:4px 0}
+  .eh-home .eh-fighter-picker button{height:54px}
+  .eh-home .eh-main-actions>.btn{min-height:44px;font-size:12px}
+  .eh-home .eh-personal-actions{margin-top:8px}
+}
+@media(min-width:761px) and (max-height:700px){
+  .eh-home .eh-home-menu h1{font-size:30px;line-height:1.15}
+  .eh-home .eh-home-menu .eh-kicker,.eh-home .eh-home-quote{display:none}
+  .eh-home .eh-main-actions>.btn{min-height:48px}
+  .eh-home .eh-fighter-picker button{height:54px}
+}
 @media(max-width:760px){
   .three-setup-flow .eh-home-menu::before{inset:-4px -6px -5px}
 }
 .eh-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
 .eh-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px) and (max-height:700px){
+  .eh-home .eh-home-art{height:72px}
+  .eh-home .eh-home-quote,.eh-home .eh-home-menu>.eh-kicker{display:none}
+  .eh-home .eh-home-menu h1{font-size:23px}
+}

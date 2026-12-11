@@ -1,0 +1,104 @@
+html.signal-damaged,
+html.signal-damaged dialog:modal {
+  filter: var(--signal-vision);
+}
+.screen-glitch {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  overflow: hidden;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: transparent;
+  contain: strict;
+}
+.screen-glitch[hidden] { display: none !important; }
+.screen-glitch::backdrop { background: transparent; pointer-events: none; }
+.screen-glitch::before,
+.screen-glitch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  animation: signal-failure var(--signal-duration) linear both;
+}
+.screen-glitch::before {
+  background: linear-gradient(107deg, transparent 12%, #00131c2e 37%, transparent 42%, #29051224 78%, transparent 83%);
+  mix-blend-mode: multiply;
+}
+.screen-glitch::after {
+  background: radial-gradient(ellipse at 50% 45%, transparent 24%, #430c302e 62%, #970d4080 100%),
+    linear-gradient(110deg, #bc123820, transparent 45%, #00b3c426);
+}
+.screen-glitch-field {
+  position: absolute;
+  inset: -20px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(.8px) contrast(1.2) saturate(1.5);
+  backdrop-filter: blur(.8px) contrast(1.2) saturate(1.5);
+  transform: translateX(var(--signal-drift, 0px));
+  animation: signal-failure var(--signal-duration) linear both;
+}
+.screen-glitch-band {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: contrast(1.25) saturate(1.4);
+  backdrop-filter: contrast(1.25) saturate(1.4);
+  background: linear-gradient(90deg, transparent 0 9%, #072f3c38 9% 27%, transparent 27% 31%, #0005 31% 63%, transparent 63% 82%, #07344230 82%);
+  border-top: 1px solid #67e5de94;
+  border-bottom: 1px solid #f04a7070;
+  box-shadow: 0 4px 0 #7ee4dd38, 0 -3px 0 #e96c7530;
+  animation: signal-tear var(--signal-duration) steps(1, end) var(--signal-tear-delay, 0ms) both;
+}
+.screen-glitch-band:nth-child(2n) { animation-direction: reverse; }
+.screen-glitch[data-kind="blocks"]::before,
+.screen-glitch[data-kind="blocks"]::after,
+.screen-glitch[data-kind="blocks"] .screen-glitch-field { visibility: hidden; }
+.screen-glitch[data-kind="blocks"] .screen-glitch-band {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--signal-block-color);
+  border: 0;
+  box-shadow: none;
+  animation: signal-block var(--signal-duration) steps(1, end) both;
+}
+.screen-glitch[data-kind="smear"]::after {
+  background: radial-gradient(ellipse at 42% 50%, transparent 30%, #390b4166 80%, #5d133b99);
+}
+.screen-glitch[data-kind="split"] .screen-glitch-band { border-color: transparent; }
+@keyframes signal-tear {
+  0% { transform: translateX(0); opacity: 0; }
+  8%, 29%, 51% { transform: translateX(var(--signal-shift)); opacity: var(--signal-tear-opacity, .85); }
+  18%, 40%, 62% { transform: translateX(calc(var(--signal-shift) * -.7)); opacity: .25; }
+  73% { transform: translateX(var(--signal-shift)); opacity: var(--signal-tear-opacity, .85); }
+  87% { transform: translateX(0); opacity: .15; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+@keyframes signal-failure {
+  0% { opacity: 0; }
+  10% { opacity: .85; }
+  25% { opacity: .3; }
+  43% { opacity: .95; }
+  58% { opacity: .4; }
+  73% { opacity: .8; }
+  89% { opacity: .25; }
+  100% { opacity: 0; }
+}
+@keyframes signal-block {
+  0% { opacity: 0; transform: translateX(0); }
+  8%, 38%, 66% { opacity: 1; transform: translateX(var(--signal-shift)); }
+  23%, 51%, 82% { opacity: 1; transform: translateX(calc(var(--signal-shift) * -.5)); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-glitch { display: none !important; }
+}

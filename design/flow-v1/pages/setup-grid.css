@@ -250,3 +250,71 @@
   color:#f3cf94;font:600 14px/19px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;
 }
 .three-setup-flow .setup-quantity small {display:none}
+
+/* 装配页以视口分配高度，仅牌库和当前牌组内部滚动。 */
+.setup-range-legend .origin{position:relative;background:#1b252a;border:1px solid #aeb7b3;border-radius:50%;box-shadow:none}
+.setup-range-legend .origin::after{content:"";position:absolute;inset:3px;background:#fff2cc;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.setup-saved-decks{display:grid;grid-template-columns:1fr auto;gap:6px;margin:6px 0 10px}
+.setup-saved-decks label{grid-column:1/-1;font-size:11px;color:var(--cool)}
+.setup-saved-decks select{min-width:0;width:100%;background:#17282a;color:var(--ink);border:1px solid #617276;padding:5px;font-size:12px}
+.setup-saved-decks .btn{min-height:34px;padding:5px 8px;font-size:11px}
+.setup-save-form{display:grid;gap:14px}.setup-save-form label{display:grid;gap:6px}
+.setup-save-form :is(input,select){min-width:0;width:100%;min-height:40px;background:#162622;color:var(--ink);border:1px solid #74816b;padding:6px}
+.setup-save-form p{font-size:12px;color:var(--muted)}
+@media(min-width:761px){
+  .three-setup-flow[data-route=setup]{height:100dvh;overflow:hidden}
+  .three-setup-flow[data-route=setup] .flow-footer{display:none}
+  .three-setup-flow[data-route=setup] #screen{height:calc(100dvh - 56px);min-height:0}
+  .three-setup-flow .deck-builder.card-grid-setup{height:100%;padding:14px 22px;display:flex;flex-direction:column;min-height:0}
+  .three-setup-flow .deck-builder .setup-header{flex:none;margin:0 0 12px;align-items:center}
+  .three-setup-flow .deck-builder .setup-header .eyebrow{font-size:9px;margin:0}
+  .three-setup-flow .deck-builder .page-title{font-size:28px;margin:4px 0 0}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-layout{flex:1;min-height:0;grid-template-columns:clamp(220px,20vw,300px) minmax(0,1fr) clamp(270px,25vw,350px);grid-template-rows:minmax(0,1fr);gap:14px;align-items:stretch}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-fighter{grid-column:1;grid-row:1;position:relative;top:auto;display:block;min-height:0;overflow:auto;scrollbar-width:thin}
+  .three-setup-flow .deck-builder .setup-fighter>.setup-section-label{display:flex}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-fighter-stage{height:clamp(150px,34dvh,320px);width:100%}
+  .three-setup-flow .deck-builder .setup-fighter-info p{display:block}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-fighter-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+  .three-setup-flow .deck-builder .setup-fighter-option{height:60px;min-width:0}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-assembly{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0}
+  .three-setup-flow .deck-builder .setup-equipped{grid-column:3;grid-row:1;position:relative;top:auto;display:flex;flex-direction:column;min-height:0;padding:12px}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-card-list{flex:1;height:0;min-height:0;max-height:none;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px 6px;padding:10px 6px;align-content:start}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-equipped .setup-card-list{flex:1;height:0;min-height:0;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 6px;padding:8px 4px}
+  .three-setup-flow .deck-builder .setup-library-title{margin:5px 0;display:block}
+  .three-setup-flow .deck-builder .setup-library-title h2{font-size:19px}
+  .three-setup-flow .deck-builder .setup-pool-tools{display:grid;grid-template-columns:minmax(90px,160px) 105px;justify-content:end;gap:6px;margin:0}
+  .three-setup-flow .deck-builder .setup-pool-tools :is(input,select){min-height:30px;padding:4px 6px;font-size:11px}
+  .three-setup-flow .deck-builder .setup-gallery-heading{margin:4px 0}
+  .three-setup-flow .deck-builder .setup-grid-legend{padding-bottom:4px;margin-bottom:4px}
+  .three-setup-flow .deck-builder .setup-equipped-heading{margin:6px 0}
+  .three-setup-flow .deck-builder .setup-equipped-heading h2{margin:0;font-size:16px}
+  .three-setup-flow .deck-builder .setup-equipped-heading>strong{font-size:27px}
+  .three-setup-flow .deck-builder .setup-equipped-tools{margin-bottom:4px}
+  .three-setup-flow .deck-builder .setup-equipped-tools button{min-height:28px;font-size:10px}
+  .three-setup-flow .deck-builder .setup-equipped-footer{flex:none;margin-top:4px}
+  .three-setup-flow .deck-builder .setup-deck-stats{margin:4px 0}
+  .three-setup-flow .deck-builder .setup-status{min-height:18px}
+  .three-setup-flow .deck-builder .setup-start{min-height:40px!important;margin-top:4px}
+  .three-setup-flow .deck-builder .setup-help-link{min-height:26px}
+  .three-setup-flow .deck-builder .setup-save-status{font-size:10px;margin:2px 0}
+  .three-setup-flow .deck-builder .setup-inspector{max-height:100%;overflow:auto;padding:10px}
+  .three-setup-flow .setup-inspector .setup-detail{display:block!important}
+  .three-setup-flow .setup-inspector .setup-card-preview{width:min(100%,210px)!important;max-width:210px;margin:0 auto 8px!important}
+  .three-setup-flow .setup-inspector-heading{margin-bottom:5px}
+  .three-setup-flow .compare-pin{margin-bottom:4px;min-height:32px}
+  .three-setup-flow .setup-inspector .setup-card-effect{font-size:12px;margin:7px 0;line-height:1.55}
+}
+@media(min-width:761px){
+  .three-setup-flow .deck-builder.card-grid-setup .setup-card-list{grid-auto-rows:max-content}
+  .three-setup-flow .deck-builder .setup-card-row{align-self:start}
+  .three-setup-flow .deck-builder .setup-card-select{flex:none}
+  .three-setup-flow .deck-builder.card-grid-setup .setup-fighter.is-inspecting>:not(.setup-inspector){display:none}
+}
+.setup-opponent{display:grid;gap:3px;max-width:300px;font-size:10px;color:var(--muted)}
+.setup-opponent select{min-width:0;width:100%;min-height:34px;padding:5px 7px;border:1px solid #728170;background:#172724;color:var(--ink);font-size:12px}
+@media(max-width:760px){
+  .setup-header{flex-wrap:wrap}
+  .setup-header-actions:has(.setup-opponent){width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+  .setup-opponent{max-width:none}
+  .setup-opponent select{font-size:11px}
+}

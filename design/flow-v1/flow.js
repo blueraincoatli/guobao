@@ -20,13 +20,14 @@
       if(resume.team)Object.assign(state,resume.team);
     }
   }
-  var editKeys=['fighter','deck','cards','setupCustom','setupDrafts','setupInitialized'];
+  var editKeys=['fighter','deck','cards','setupCustom','setupDrafts','setupInitialized','namedDecks','activeDeck','soloOpponent'];
   var resultKey='guobao_last_result_v1';
   function saveResult(){try{if(state.result)sessionStorage.setItem(resultKey,JSON.stringify({version:1,rulesVersion:GuobaoEngine.version,result:state.result,config:state.liveConfig}));else sessionStorage.removeItem(resultKey);}catch(_){}}
   function find(list,id){return list.filter(function(x){return x.id===id;})[0];}
   function validProfile(p){
     function ids(a){return Array.isArray(a)&&a.length<=15&&a.every(function(id){return !!find(data.cards,id);});}
-    return !!p&&p.version===1&&Array.isArray(p.lineups)&&p.lineups.length===2&&p.lineups.every(function(l){return l&&!!find(data.fighters,l.fighter)&&!!find(window.FlowData.decks,l.deck)&&ids(l.cards)&&(!l.setupDrafts||Object.keys(l.setupDrafts).every(function(k){return ['custom','territory','enhance','rebuild'].indexOf(k)>=0&&ids(l.setupDrafts[k]);}));});
+    function slots(l){return (!l.namedDecks||Array.isArray(l.namedDecks)&&l.namedDecks.length===6&&l.namedDecks.every(function(s){return s===null||s&&typeof s.name==='string'&&s.name.length<=24&&ids(s.cards);}))&&(l.activeDeck==null||Number.isInteger(l.activeDeck)&&l.activeDeck>=0&&l.activeDeck<6)&&(l.soloOpponent===undefined||!!find(data.fighters,l.soloOpponent));}
+    return !!p&&p.version===1&&Array.isArray(p.lineups)&&p.lineups.length===2&&p.lineups.every(function(l){return l&&!!find(data.fighters,l.fighter)&&!!find(window.FlowData.decks,l.deck)&&ids(l.cards)&&slots(l)&&(!l.setupDrafts||Object.keys(l.setupDrafts).every(function(k){return ['custom','territory','enhance','rebuild'].indexOf(k)>=0&&ids(l.setupDrafts[k]);}));});
   }
   function activeLineup(){var active={};editKeys.forEach(function(key){if(state[key]!==undefined)active[key]=clone(state[key]);});return active;}
   function profileSnapshot(){var lineups=clone(state.lineups);if(!state.campaign)lineups[state.mode==='room'?0:state.setupSeat]=activeLineup();return {version:1,lineups:lineups,background:state.background,reducedMotion:!!state.reducedMotion};}
@@ -40,7 +41,7 @@
     if(threeSetup){threeSetup.remember(route,state.mode,state.setupSeat,route==='setup' && state.threeChallenge ?
       {npc:state.challengeIndex,campaign:state.campaign,team:state.campaign?activeLineup():null} : null);return;}
     if(room||(route!=='setup'&&route!=='battle')||location.hash!=='#'+route)return;
-    var page={route:route,mode:state.mode,setupSeat:state.setupSeat,challengeIndex:state.challengeIndex||0,
+    var page={route:route,mode:state.mode,setupSeat:state.setupSeat,challengeIndex:state.challengeIndex||0,challengeMatch:!!state.challengeMatch,
       practice:state.practice||null,campaignLineup:state.campaign?activeLineup():null};
     history.replaceState({matchPage:page},'');
   }
@@ -50,6 +51,7 @@
     state.mode=page.mode;
     state.setupSeat=page.setupSeat;
     state.challengeIndex=page.challengeIndex;
+    state.challengeMatch=!!page.challengeMatch;
     state.practice=page.practice;
     state.campaign=!!page.campaignLineup;
     Object.assign(state,clone(page.campaignLineup||state.lineups[state.setupSeat]));
@@ -66,11 +68,11 @@
   }
   function buildConfig(){
     if(state.practice)return {mode:'ai',practice:state.practice,decks:[GuobaoEngine.decks[0].cards,GuobaoEngine.decks[1].cards],fighters:['linjin','baici'],names:['林烬','白瓷'],background:state.background,reducedMotion:!!state.reducedMotion};
-    rememberSeat();var opponent=window.GuobaoChallenges[state.challengeIndex||0],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
-    return {campaign:!!state.campaign,npc:state.challengeIndex||0,mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':'玩家'+(i+1))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
+    rememberSeat();var opponent=state.campaign||state.threeChallenge||state.challengeMatch?window.GuobaoChallenges[state.challengeIndex||0]:window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
+    return {campaign:!!state.campaign,npc:window.GuobaoChallenges.indexOf(opponent),mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':'玩家'+(i+1))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
   }
-  function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();state.threeChallenge=false;state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;update(clone(state.lineups[0]));go('setup');}
-  function startChallenge(index,borrowed,compareCard){state.compareOwned=compareCard||null;rememberSeat();state.threeChallenge=!!threeSetup;state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign){var c=window.GuobaoProfile.campaign();state.cards=c.slots[c.slot].cards.slice();state.setupCustom=true;state.setupDrafts={};}go('setup');}
+  function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();state.challengeMatch=false;state.threeChallenge=false;state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;update(clone(state.lineups[0]));go('setup');}
+  function startChallenge(index,borrowed,compareCard){state.compareOwned=compareCard||null;rememberSeat();state.challengeMatch=true;state.threeChallenge=!!threeSetup;state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign){var c=window.GuobaoProfile.campaign();state.cards=c.slots[c.slot].cards.slice();state.setupCustom=true;state.setupDrafts={};}go('setup');}
   function startPractice(id){if(threeSetup){threeSetup.practice(id);return;}rememberSeat();Object.assign(state,clone(state.lineups[0]));state.setupSeat=0;state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
   function loadRoomClient(){return new Promise(function(resolve,reject){if(window.GuobaoRoom){resolve();return;}var script=document.createElement('script');script.src='game/room-client.js';script.onload=resolve;script.onerror=function(){reject(Error('连接组件未能载入，请刷新重试'));};document.head.appendChild(script);});}
   function configureRoom(){
@@ -102,6 +104,9 @@
       if(state.threeChallenge){
         var npc=window.GuobaoChallenges[state.challengeIndex];
         threeSetup.finish('ai',[activeLineup(),{fighter:npc.fighter,cards:npc.deck}],state,{npc:state.challengeIndex,campaign:state.campaign});
+      }else if(state.mode==='ai'){
+        var opponent=window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1];
+        threeSetup.finish('ai',[state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck.slice()}],state);
       }else threeSetup.finish(state.mode,state.lineups,state);
       return Promise.resolve();
     }

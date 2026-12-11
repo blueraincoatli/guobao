@@ -1,0 +1,176 @@
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const root = path.resolve(__dirname, '../../..');
+
+async function check(browser, origin) {
+  const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await context.addInitScript(() => {
+    Math.random = () => .5;
+    sessionStorage.setItem('guobao_three_boot_seen', '1');
+  });
+  try {
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1000));
+    await page.goto(origin + '/help.html');
+    await page.waitForFunction(() => window.GuobaoGlitch &&
+      document.querySelector('link[href$="screen-glitch.css"]').sheet);
+    await page.evaluate(() => {
+      const input = document.createElement('input');
+      input.id = 'glitch-input';
+      input.style.cssText = 'position:fixed;top:300px;left:30px;width:200px';
+      document.body.append(input);
+      input.focus();
+    });
+    const before = await page.locator('#glitch-input').boundingBox();
+    await page.evaluate(() => {
+      let seed = 43;
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    });
+    await page.clock.runFor(4100);
+    assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
+    assert.equal(await page.locator('.screen-glitch').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('.screen-glitch').evaluate(node => getComputedStyle(node).pointerEvents), 'none');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'glitch-input');
+    assert.deepEqual(await page.locator('#glitch-input').boundingBox(), before);
+    assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).filter), /guobao-signal-field-filter/);
+    const field = await page.locator('.screen-glitch-field').boundingBox();
+    assert(field.width >= 390 && field.height >= 844, '全屏失真应覆盖视野');
+    assert.equal(await page.locator('.screen-glitch-band').count(), 48);
+    const tears = await page.locator('.screen-glitch-band').evaluateAll(nodes =>
+      nodes.map(node => ({top:node.style.top,height:node.style.height,width:node.style.left + node.style.right})));
+    for (const key of ['top','height','width']) {
+      assert(new Set(tears.map(tear => tear[key])).size >= 3, '撕裂的位置和尺寸应有差异');
+    }
+    assert(!(await page.locator('.screen-glitch').evaluate(node =>
+      getComputedStyle(node, '::before').backgroundImage)).includes('repeating-linear-gradient'));
+    await page.evaluate(() => {Math.random = () => .5;});
+    await page.locator('#glitch-input').fill('保持输入');
+    assert.equal(await page.locator('#glitch-input').inputValue(), '保持输入');
+    const firstPhase = await page.locator('.screen-glitch').getAttribute('data-phase');
+    await page.clock.runFor(90);
+    assert.notEqual(await page.locator('.screen-glitch').getAttribute('data-phase'), firstPhase);
+    await page.clock.runFor(300);
+    assert(await page.locator('.screen-glitch').isHidden());
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).filter), 'none');
+
+    await page.evaluate(() => {
+      document.body.classList.add('reduce-motion');
+      GuobaoGlitch.refresh();
+    });
+    await page.clock.runFor(30000);
+    assert(await page.locator('.screen-glitch').isHidden());
+    await page.evaluate(() => {
+      document.body.classList.remove('reduce-motion');
+      GuobaoGlitch.refresh();
+    });
+    await page.clock.runFor(4100);
+    assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert(await page.locator('.screen-glitch').isHidden());
+
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    for (const [kind, random] of [['split',.1],['tear',.3],['blocks',.6],['smear',.9]]) {
+      await page.goto(origin + '/help.html');
+      await page.waitForFunction(() => window.GuobaoGlitch &&
+        document.querySelector('link[href$="screen-glitch.css"]').sheet);
+      await page.evaluate(random => {
+        Math.random = () => random;
+        document.body.classList.add('reduce-motion');
+        GuobaoGlitch.refresh();
+        document.body.classList.remove('reduce-motion');
+        GuobaoGlitch.refresh();
+      }, random);
+      await page.clock.runFor(2500 + random * 3000 + 80);
+      assert.equal(await page.locator('.screen-glitch').getAttribute('data-kind'), kind);
+      const duration = await page.locator('.screen-glitch').evaluate(node =>
+        parseFloat(node.style.getPropertyValue('--signal-duration')));
+      assert(duration >= 160 && duration <= 260, '每种损坏都应保持原来的短时长');
+      assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
+      if (kind === 'blocks') {
+        const colors = await page.locator('.screen-glitch-band').evaluateAll(nodes =>
+          nodes.map(node => getComputedStyle(node).backgroundColor));
+        assert.equal(colors.length, 48);
+        assert(new Set(colors).size >= 5, '彩色矩形应包含多种纯色');
+        assert.equal(await page.locator('#guobao-signal-field-filter feColorMatrix[type="saturate"]').getAttribute('values'), '1');
+      }
+      await page.clock.runFor(300);
+      assert(await page.locator('.screen-glitch').isHidden());
+      await page.evaluate(() => {
+        document.body.classList.add('reduce-motion');
+        GuobaoGlitch.refresh();
+        document.body.classList.remove('reduce-motion');
+        GuobaoGlitch.refresh();
+      });
+      await page.clock.runFor(2500 + random * 3000 + 80);
+      assert.notEqual(await page.locator('.screen-glitch').getAttribute('data-kind'), kind);
+    }
+    await page.clock.resume();
+    await page.goto(origin + '/three-lab/index.html');
+    const menu = page.frameLocator('#setup iframe');
+    await menu.locator('[data-eh-mode="ai"]').waitFor();
+    assert.equal(await page.locator('.screen-glitch').count(), 1);
+    assert.equal(await menu.locator('.screen-glitch').count(), 0);
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1000));
+    await page.evaluate(() => {
+      document.body.classList.add('reduce-motion');
+      GuobaoGlitch.refresh();
+      document.body.classList.remove('reduce-motion');
+      GuobaoGlitch.refresh();
+    });
+    await page.clock.runFor(4100);
+    assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
+    await menu.locator('[data-eh-mode="ai"]').click();
+    await menu.locator('[data-action="start"]:visible').first().waitFor();
+    assert(await page.locator('#setup').evaluate(node => node.open));
+    await page.clock.resume();
+    await menu.locator('[data-action="start"]:visible').first().click();
+    await page.waitForFunction(() => window.ThreeLab?.ready &&
+      ['swap','playing'].includes(ThreeLab.getView()?.phase), null, {timeout:60000});
+    if (await page.locator('#local-opening').evaluate(node => node.open)) {
+      await page.getByRole('button', {name:'确认出阵',exact:true}).click();
+    }
+    await page.waitForFunction(() => ThreeLab.getView()?.phase === 'playing');
+    const beforeGlitch = await page.evaluate(() => ThreeLab.getView());
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1000));
+    await page.evaluate(() => {
+      document.body.classList.add('reduce-motion');
+      GuobaoGlitch.refresh();
+      document.body.classList.remove('reduce-motion');
+      GuobaoGlitch.refresh();
+    });
+    await page.clock.runFor(4100);
+    assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
+    assert.deepEqual(await page.evaluate(() => ThreeLab.getView()), beforeGlitch);
+    assert(await page.locator('#viewport canvas').count() > 0);
+    assert.deepEqual(errors, []);
+    console.log('通过：全页和 3D 对局干扰、弹窗覆盖、内嵌不重复、输入布局及牌局状态稳定、结束清理、减少动态关闭。');
+  } catch (error) {
+    console.error(await page.evaluate(() => ({
+      path:location.pathname,phase:window.ThreeLab?.getView()?.phase,
+      ready:window.ThreeLab?.ready,
+      fallback:document.querySelector('#fallback-message')?.textContent,
+      dialogs:[...document.querySelectorAll('dialog[open]')].map(node => node.id)
+    })).catch(() => ({})));
+    console.error('页面异常', errors);
+    throw error;
+  } finally { await context.close(); }
+}
+
+module.exports = {check};
+if (require.main === module) (async () => {
+  const {chromium} = require(process.env.PLAYWRIGHT_MODULE ||
+    path.join(root, '.cache/mobile-qa/node_modules/playwright'));
+  const browser = await chromium.launch({
+    executablePath:process.env.CHROMIUM_EXECUTABLE || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    args:['--enable-unsafe-swiftshader']
+  });
+  try { await check(browser, new URL(process.argv[2] || 'http://127.0.0.1:18975').origin); }
+  finally { await browser.close(); }
+})().catch(error => {console.error(error);process.exitCode = 1;});

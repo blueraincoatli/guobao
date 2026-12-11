@@ -1,11 +1,7 @@
 const panel=document.getElementById('battle-loading')!;
 const bar=panel.querySelector('progress')!;
-const label=panel.querySelector('span')!;
-const count=panel.querySelector('small')!;
 
-export function loadStage(title:string, value:number, detail='') {
-  label.textContent=title;
-  count.textContent=detail;
+export function loadStage(value:number) {
   bar.value=value;
 }
 export function finishLoading(){

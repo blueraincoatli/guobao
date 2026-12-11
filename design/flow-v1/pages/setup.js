@@ -92,11 +92,16 @@
     if(compareOwned){pinned=compareOwned.id;showDeck=true;notice='选择当前牌组中的一张牌，与「'+compareOwned.name+'」比较。';}
     if (!flow.state.setupDrafts) flow.update({ setupDrafts: {} });
     function draftKey() { return flow.state.setupCustom ? 'custom' : flow.state.deck; }
-    function assemblyName() { return flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
+    function assemblyName() { return flow.state.namedDecks && flow.state.namedDecks[flow.state.activeDeck] ? flow.state.namedDecks[flow.state.activeDeck].name : flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
     function rememberDraft() {
       var drafts = Object.assign({}, flow.state.setupDrafts);
       drafts[draftKey()] = flow.state.cards.slice();
-      flow.update({ setupDrafts: drafts });
+      var patch={setupDrafts:drafts};
+      if(!flow.state.campaign && flow.state.namedDecks && flow.state.namedDecks[flow.state.activeDeck]){
+        patch.namedDecks=flow.state.namedDecks.slice();
+        patch.namedDecks[flow.state.activeDeck]=Object.assign({},patch.namedDecks[flow.state.activeDeck],{cards:flow.state.cards.slice()});
+      }
+      flow.update(patch);
     }
     rememberDraft();
     function addReason(card, report) {
@@ -238,13 +243,30 @@
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
         '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
+      if(flow.state.mode==='ai'&&!flow.state.campaign&&!flow.state.threeChallenge&&!flow.state.challengeMatch){
+        var opponent=document.createElement('label');opponent.className='setup-opponent';
+        opponent.innerHTML='<span>电脑对手</span><select id="setup-opponent" aria-label="选择电脑对手">'+window.GuobaoChallenges.map(function(n){return '<option value="'+esc(n.fighter)+'"'+(n.fighter===(flow.state.soloOpponent||'baici')?' selected':'')+'>'+esc(n.name)+' · '+esc(n.style)+'</option>';}).join('')+'</select>';
+        opponent.querySelector('select').onchange=function(event){flow.update({soloOpponent:event.target.value});flow.rememberSeat();};
+        root.querySelector('.setup-header-actions').prepend(opponent);
+      }
       if(flow.state.campaign||flow.threeSetup)root.querySelector('.setup-presets').hidden=true;
-      if(flow.threeSetup && flow.state.mode!=='room'){
-        var seat=flow.state.mode==='pvp'?flow.state.setupSeat:0;
-        var label=document.createElement('label'),review=document.createElement('input');
-        review.type='checkbox';review.checked=flow.threeSetup.reviewHand[seat];
-        review.onchange=()=>{flow.threeSetup.reviewHand[seat]=review.checked;};
-        label.append(review,' 开赛前查看并置换起手');root.querySelector('.setup-header').after(label);
+      if(!flow.state.campaign){
+        var slots=flow.state.namedDecks||Array(6).fill(null),bar=document.createElement('div');bar.className='setup-saved-decks';
+        bar.innerHTML='<label for="setup-saved-deck">我的牌组</label><select id="setup-saved-deck"><option value="">未存入槽位</option>'+slots.map(function(slot,i){return '<option value="'+i+'"'+(flow.state.activeDeck===i?' selected':'')+'>'+esc(slot?slot.name:'空槽位 '+(i+1))+(slot?' · '+slot.cards.length+'张':'')+'</option>';}).join('')+'</select><button class="btn" type="button" data-save-deck>保存 / 命名</button>';
+        root.querySelector('.setup-equipped-tools').before(bar);
+        bar.querySelector('select').onchange=function(event){
+          if(event.target.value==='')return;
+          rememberDraft();var index=Number(event.target.value),saved=(flow.state.namedDecks||slots)[index];
+          flow.update({activeDeck:index,setupCustom:true,cards:saved?saved.cards.slice():[],setupInitialized:true});
+          notice=saved?'已切换至「'+saved.name+'」，后续修改自动保存。':'空槽位，选牌后点击保存 / 命名。';render();
+        };
+        bar.querySelector('[data-save-deck]').onclick=function(){
+          var dialog=flow.showDialog('保存牌组','<form class="setup-save-form"><label>保存到<select name="slot">'+slots.map(function(slot,i){return '<option value="'+i+'"'+(flow.state.activeDeck===i?' selected':'')+'>'+esc(slot?slot.name:'空槽位 '+(i+1))+'</option>';}).join('')+'</select></label><label>牌组名称<input name="name" maxlength="24" required value="'+esc(assemblyName())+'"></label><p>保存后，当前槽位的修改会自动保留。牌组至少需要合法的15张才能开赛。</p><button class="btn primary" type="submit">保存并使用</button></form>');
+          dialog.querySelector('form').onsubmit=function(event){event.preventDefault();var form=event.target,index=Number(form.elements.slot.value),name=form.elements.name.value.trim();if(!name){form.elements.name.focus();return;}
+            var saved=(flow.state.namedDecks||Array(6).fill(null)).slice();saved[index]={name:name,cards:flow.state.cards.slice()};
+            flow.update({namedDecks:saved,activeDeck:index,setupCustom:true});dialog.close();notice=flow.state.saveFailed?'保存失败，请导出备份。':'已保存「'+name+'」，可用上方列表切换。';render();
+          };
+        };
       }
       if(flow.threeSetup && !flow.state.campaign){
         var reset=root.querySelector('[data-action="reset"]');reset.hidden=false;reset.textContent='恢复入门牌组';
@@ -296,20 +318,20 @@
         var deck = decks.filter(function (d) { return d.id === id; })[0];
         if (!deck) return;
         rememberDraft();
-        flow.update({ deck: id, setupCustom: false, cards: (flow.state.setupDrafts[id] || deck.cards).slice(), setupInitialized: true });
+        flow.update({ deck: id, setupCustom: false, activeDeck:null, cards: (flow.state.setupDrafts[id] || deck.cards).slice(), setupInitialized: true });
         selected = flow.state.cards[0] || cards[0].id;
         notice = '已载入' + deck.title + '，可从牌库自由调整。';
       }
       if (action === 'new') {
         rememberDraft();
         var draft = flow.state.setupCustom ? [] : flow.state.setupDrafts.custom || [];
-        flow.update({ setupCustom: true, cards: draft.slice(), setupInitialized: true });
+        flow.update({ setupCustom: true, activeDeck:null, cards: draft.slice(), setupInitialized: true });
         showDeck = false;
         notice = draft.length ? '已恢复自选草稿。' : '从完整牌库选入15张。';
       }
       if (action === 'reset') {
         if(flow.state.campaign)return;
-        flow.update({ cards: currentDeck().cards.slice(), setupCustom:false, setupInitialized: true });
+        flow.update({ cards: currentDeck().cards.slice(), setupCustom:false, activeDeck:null, setupInitialized: true });
         notice = '已恢复原始15张预组。';
       }
       if (action === 'view') showDeck = button.dataset.view === 'deck';

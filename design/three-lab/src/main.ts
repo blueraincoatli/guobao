@@ -405,6 +405,10 @@ function showEnding(view: View) {
   edit.href='three-lab/index.html?'+(lesson?'menu=practice':inStreet?'menu=challenge':'edit='+(playMode==='shared'?'shared':'solo'));
   edit.textContent=lesson?'返回练习列表':inStreet?'返回街区征战':'调整牌组';
   again.hidden=!!room && room.player;
+  if (view.online) {
+    edit.href='/online.html';
+    edit.textContent='返回双人房间';
+  }
   again.textContent=lesson?'重试本课':'再来一局';
   el('ending-score').hidden=el('ending-breakdown').hidden=!!lesson;
   note.hidden=true;el('ending-collection').hidden=true;
@@ -476,7 +480,7 @@ function start(scenario = scenarioInput.value) {
   // 740 的正常起手包含三级牌「三叉接口」。
   if (normal) {
     const left = teams[0] || lineup(0);
-    const right = scenario === 'shared' || scenario === 'challenge' ? teams[1] || lineup(1) : {fighter:left.fighter === 'baici' ? 'linjin' : 'baici',cards:window.GuobaoCampaign.starter};
+    const right = teams[1] || (scenario === 'shared' || scenario === 'challenge' ? lineup(1) : {fighter:'baici',cards:window.GuobaoChallenges.find(n=>n.fighter==='baici')!.deck});
     el<HTMLSelectElement>('fighter-left').value = left.fighter;
     el<HTMLSelectElement>('fighter-right').value = right.fighter;
     if (![...scenarioInput.options].some(option => option.value === scenario)) scenarioInput.add(new Option(scenario === 'challenge' ? '街区对战' : scenario === 'shared' ? '双人同屏' : '单人对电脑', scenario));
@@ -561,15 +565,15 @@ async function init() {
     syncConsole();
   });
   consoleArt=battleAssets.images;
-  loadStage('构建三维棋盘',1);
+  loadStage(1);
   await nextPaint();
   performance.mark('guobao-webgl-start');
   renderer = new BoardRenderer(el('viewport'), E.cards, consoleArt);
   renderer.onPick = pick; renderer.onFailure = fallback; renderer.onLayout = layoutScores;
-  loadStage('装配手牌控制台',2);
+  loadStage(2);
   await nextPaint();
   consoleRenderer=new ConsoleRenderer(document.querySelector<HTMLElement>('.lab-dock')!);
-  loadStage('绘制首帧',3);
+  loadStage(3);
   await nextPaint();
   consoleRenderer.onFailure=()=>fallback('控制台图形中断，可恢复图形继续当前对局。');
   consoleRenderer.onRestored=()=>{el('fallback').hidden=true;syncConsole();};
@@ -689,7 +693,7 @@ async function init() {
     while(el('fallback').hidden && (!renderer.hasDrawn || !consoleRenderer.presented))await nextPaint();
   }
   performance.mark('guobao-battle-interactive');
-  loadStage('准备就绪',4);
+  loadStage(4);
   finishLoading();
 }
 window.addEventListener('pagehide', () => { clearTimeout(scoreTimer);room?.client.close(); knockout.cancel(); generation++; clearTimeout(timer); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); fighterMoves.forEach(player=>player.reset());fighterLight.dispose();renderer?.dispose();consoleRenderer?.dispose(); });

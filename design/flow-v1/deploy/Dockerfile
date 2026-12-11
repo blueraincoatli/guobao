@@ -1,6 +1,7 @@
 FROM node:24-alpine
 WORKDIR /app
 COPY --chown=node:node . .
+RUN mkdir -p /home/node/tournaments && chown node:node /home/node/tournaments
 USER node
 ENV PORT=8787
 EXPOSE 8787

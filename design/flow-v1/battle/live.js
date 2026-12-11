@@ -66,6 +66,7 @@
     if(!text&&phase==='playing'&&control()&&engine.reconnectOptions(current,p).length)text='已无部署落点，可使用应急接入。';
     if(!text){
       if(current.paused)text='连接已断开，等待重连';
+      else if(phase==='lobby'&&current.online&&current.players[p]&&current.players[p].configured)text='装配就绪，等待对手';
       else if(phase==='lobby')text=role==='host'?'等待两位玩家准备':'请先完成装配';
       else if(phase==='animating')text='结算中';
       else if(phase==='ended')text='对局结束';
@@ -168,7 +169,11 @@
     var score=view.result,names=view.names||['玩家一','玩家二'];
     if(!isRoom&&embedded&&finishedId!==view.id){finishedId=view.id;window.parent.postMessage({type:'guobao-live-result',result:score,matchId:view.id,fighters:view.fighters,names:names},'*');return;}
     var title=score.winner<0?'平局':names[score.winner]+'获胜';
-    result.innerHTML='<div class="live-result-box"><h2>'+esc(title)+'</h2><strong>'+score.total[0]+' : '+score.total[1]+'</strong><div class="live-result-lanes">'+score.lanes.map(function(l,i){return '<p>第'+(i+1)+'路　'+l[0]+' : '+l[1]+'</p>';}).join('')+'</div>'+(view.tournament?'<p>比分将计入赛程</p>':(!isRoom||role==='host'?'<button type="button" class="live-again">再来一局</button>':'<p>等待房主开始下一局</p>')+'<a href="../index.html">返回首页</a>')+'</div>';
+    var next;
+    if(view.online)next='<a href="/online.html" target="_top">返回双人房间</a>';
+    else if(view.tournament)next='<p>比分将计入赛程</p>';
+    else next=(!isRoom||role==='host'?'<button type="button" class="live-again">再来一局</button>':'<p>等待房主开始下一局</p>')+'<a href="../index.html">返回首页</a>';
+    result.innerHTML='<div class="live-result-box"><h2>'+esc(title)+'</h2><strong>'+score.total[0]+' : '+score.total[1]+'</strong><div class="live-result-lanes">'+score.lanes.map(function(l,i){return '<p>第'+(i+1)+'路　'+l[0]+' : '+l[1]+'</p>';}).join('')+'</div>'+next+'</div>';
     result.hidden=false;
     var again=result.querySelector('.live-again');if(again)again.onclick=function(){if(isRoom)client.send({type:'start'});else start(config);};
   }

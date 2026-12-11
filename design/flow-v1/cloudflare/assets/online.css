@@ -1,0 +1,31 @@
+body {
+  min-height: 100svh;
+  background: linear-gradient(90deg, rgb(12 15 14 / 95%), rgb(12 15 14 / 58%)),
+    url('/assets/background-alley.webp') center / cover no-repeat, var(--coal-deep);
+}
+.flow-header { background: rgb(14 18 16 / 88%); }
+main {
+  width: min(100%, 64rem);
+  margin: auto;
+  padding: clamp(2.5rem, 12vh, 9rem) clamp(1.25rem, 6vw, 4.5rem);
+}
+section { max-width: 34rem; }
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.1rem, 6vw, 3.5rem);
+  line-height: 1.18;
+}
+p, label { line-height: 1.7; color: #d3d8cd; }
+label { display: block; }
+input {
+  display: block;
+  width: 100%;
+  margin: .75rem 0;
+  padding: .8rem;
+  border: 1px solid #707b70;
+  background: #151a17;
+  color: var(--ink);
+}
+.actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.primary { margin-top: 1rem; }
+#notice { min-height: 1.7em; color: var(--gold); }
