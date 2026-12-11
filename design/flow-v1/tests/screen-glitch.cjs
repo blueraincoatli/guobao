@@ -3,11 +3,37 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../..');
 
+async function nextGlitch(page) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const wait = await page.evaluate(() => Math.max(0, window.glitchDue - performance.now()));
+    assert(Number.isFinite(wait), '应安排下一次随机干扰');
+    await page.clock.runFor(wait + 80);
+    if (await page.locator('.screen-glitch').evaluate(node => !node.hidden)) return;
+  }
+  throw Error('随机干扰未按排定时间出现');
+}
+
 async function check(browser, origin) {
   const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:'no-preference'});
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await context.route('**/game/screen-glitch.js', async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const trackSchedule = () => {
+      const schedule = window.setTimeout.bind(window);
+      window.glitchDelays = [];
+      window.setTimeout = (callback, delay, ...args) => {
+        if (typeof callback === 'function' && callback.name === 'tick') {
+          window.glitchDue = performance.now() + delay;
+          window.glitchDelays.push(delay);
+        }
+        return schedule(callback, delay, ...args);
+      };
+    };
+    await route.fulfill({response,body:'(' + trackSchedule.toString() + ')();\n' + source});
+  });
   await context.addInitScript(() => {
     Math.random = () => .5;
     sessionStorage.setItem('guobao_three_boot_seen', '1');
@@ -33,7 +59,7 @@ async function check(browser, origin) {
         return seed / 4294967296;
       };
     });
-    await page.clock.runFor(4100);
+    await nextGlitch(page);
     assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
     assert.equal(await page.locator('.screen-glitch').getAttribute('aria-hidden'), 'true');
     assert.equal(await page.locator('.screen-glitch').evaluate(node => getComputedStyle(node).pointerEvents), 'none');
@@ -70,7 +96,7 @@ async function check(browser, origin) {
       document.body.classList.remove('reduce-motion');
       GuobaoGlitch.refresh();
     });
-    await page.clock.runFor(4100);
+    await nextGlitch(page);
     assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
     await page.emulateMedia({reducedMotion:'reduce'});
     assert(await page.locator('.screen-glitch').isHidden());
@@ -87,7 +113,7 @@ async function check(browser, origin) {
         document.body.classList.remove('reduce-motion');
         GuobaoGlitch.refresh();
       }, random);
-      await page.clock.runFor(2500 + random * 3000 + 80);
+      await nextGlitch(page);
       assert.equal(await page.locator('.screen-glitch').getAttribute('data-kind'), kind);
       const duration = await page.locator('.screen-glitch').evaluate(node =>
         parseFloat(node.style.getPropertyValue('--signal-duration')));
@@ -113,10 +139,12 @@ async function check(browser, origin) {
             width:node.width,height:node.height};
         });
         assert(texture.width <= 960 && texture.height <= 600, '纹理分辨率应有上限');
-        assert(texture.gray > texture.total * .15, '花屏应包含灰色损坏宏块');
-        assert(texture.color > texture.total * .05, '花屏应包含饱和彩色数据块');
-        assert(texture.empty > texture.total * .01, '花屏应有不规则空缺');
-        assert(texture.stripes > texture.total * .01, '花屏应包含密集黑白条纹');
+        const damaged = texture.total - texture.empty;
+        assert(damaged / texture.total >= .24 && damaged / texture.total <= .35,
+          '花屏只应损坏约三分之一，至少三分之二保持透明');
+        assert(texture.gray > damaged * .15, '花屏应包含灰色损坏宏块');
+        assert(texture.color > damaged * .05, '花屏应包含饱和彩色数据块');
+        assert(texture.stripes > damaged * .01, '花屏应包含密集黑白条纹');
         assert(texture.colors > 100, '纹理应包含抖色和损坏细节');
         const firstFrame = await canvas.evaluate(node => node.toDataURL());
         await page.clock.runFor(70);
@@ -133,9 +161,34 @@ async function check(browser, origin) {
         document.body.classList.remove('reduce-motion');
         GuobaoGlitch.refresh();
       });
-      await page.clock.runFor(2500 + random * 3000 + 80);
+      await nextGlitch(page);
       assert.notEqual(await page.locator('.screen-glitch').getAttribute('data-kind'), kind);
     }
+    const timing = await page.evaluate(() => {
+      let seed = 91;
+      Math.random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const start = window.glitchDelays.length;
+      for (let i = 0; i < 2048; i++) {
+        document.body.classList.add('reduce-motion');
+        GuobaoGlitch.refresh();
+        document.body.classList.remove('reduce-motion');
+        GuobaoGlitch.refresh();
+      }
+      const samples = window.glitchDelays.slice(start);
+      Math.random = () => .5;
+      return {count:samples.length,min:Math.min(...samples),max:Math.max(...samples),
+        mean:samples.reduce((sum, value) => sum + value, 0) / samples.length,
+        unique:new Set(samples).size};
+    });
+    assert.equal(timing.count, 2048);
+    assert(timing.min >= 4000 && timing.min < 5000);
+    assert(timing.max > 50000 && timing.max <= 65000, '应偶尔留出较长的安静期');
+    assert(timing.mean > 14000 && timing.mean < 18000, '整体频率应接近原来的平均15秒');
+    assert(timing.unique > 2000, '首次触发也应重新随机采样');
+    console.log('随机间隔采样', timing);
     await page.clock.resume();
     await page.goto(origin + '/three-lab/index.html');
     const menu = page.frameLocator('#setup iframe');
@@ -149,7 +202,7 @@ async function check(browser, origin) {
       document.body.classList.remove('reduce-motion');
       GuobaoGlitch.refresh();
     });
-    await page.clock.runFor(4100);
+    await nextGlitch(page);
     assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
     await menu.locator('[data-eh-mode="ai"]').click();
     await menu.locator('[data-action="start"]:visible').first().waitFor();
@@ -170,7 +223,7 @@ async function check(browser, origin) {
       document.body.classList.remove('reduce-motion');
       GuobaoGlitch.refresh();
     });
-    await page.clock.runFor(4100);
+    await nextGlitch(page);
     assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
     assert.deepEqual(await page.evaluate(() => ThreeLab.getView()), beforeGlitch);
     assert(await page.locator('#viewport canvas').count() > 0);

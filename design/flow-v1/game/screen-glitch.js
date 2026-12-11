@@ -76,6 +76,7 @@
   ];
   const blockColors = [[255,0,166],[0,235,255],[255,0,47],[25,50,255],
     [40,255,0],[255,235,0],[255,255,255],[0,94,80]];
+  let corruptionRegions = [];
   // Generate damaged data tiles only during a burst; no idle rendering or screen capture.
   function drawCorruption(phase) {
     const width = Math.max(192, Math.min(960, Math.ceil(innerWidth / 2)));
@@ -91,6 +92,16 @@
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
+    if (phase === 0) {
+      // Keep the same damaged regions throughout a burst, covering one third in total.
+      corruptionRegions = Array.from({length:3}, (_, index) => {
+        const regionWidth = .55 + random() * .4;
+        const regionHeight = 1 / (9 * regionWidth);
+        return {x:random() * (1 - regionWidth),
+          y:index / 3 + random() * (1 / 3 - regionHeight),
+          width:regionWidth,height:regionHeight};
+      });
+    }
     const tileWidth = 16 + Math.floor(random() * 14);
     const tileHeight = 8 + Math.floor(random() * 9);
     const stripeTop = Math.floor(height * (.16 + random() * .28));
@@ -141,6 +152,14 @@
       }
     }
     context.putImageData(image, 0, 0);
+    context.globalCompositeOperation = 'destination-in';
+    context.beginPath();
+    for (const region of corruptionRegions) {
+      context.rect(region.x * width, region.y * height,
+        region.width * width, region.height * height);
+    }
+    context.fill();
+    context.globalCompositeOperation = 'source-over';
   }
   let timer = 0, ending = 0, lastInput = 0, pulses = [], mode = modes[0], lastMode = -1;
   function reduced() {
@@ -161,6 +180,11 @@
   }
   function schedule(delay) {
     timer = window.setTimeout(tick, delay);
+  }
+  function nextDelay() {
+    // A bounded exponential wait keeps the average near 15 seconds without a steady beat.
+    const minimum = 4000, span = 61000, mean = 12000;
+    return minimum - mean * Math.log(1 - Math.random() * (1 - Math.exp(-span / mean)));
   }
   function distort(phase) {
     layer.dataset.phase = String(phase);
@@ -220,18 +244,18 @@
     timer = 0;
     if (document.hidden || reduced()) return;
     if (performance.now() - lastInput < 700) {
-      schedule(1200);
+      schedule(700 + Math.random() * 2300);
       return;
     }
     pulse();
-    schedule(9000 + Math.random() * 12000);
+    schedule(nextDelay());
   }
   function refresh() {
     if (!styled || document.hidden || reduced()) {
       clearTimeout(timer);
       timer = 0;
       stop();
-    } else if (!timer) schedule(2500 + Math.random() * 3000);
+    } else if (!timer) schedule(nextDelay());
   }
   window.GuobaoGlitch = {refresh};
   const noteInput = () => {lastInput = performance.now();};
