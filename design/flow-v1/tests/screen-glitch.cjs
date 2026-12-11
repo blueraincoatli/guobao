@@ -94,14 +94,39 @@ async function check(browser, origin) {
       assert(duration >= 160 && duration <= 260, '每种损坏都应保持原来的短时长');
       assert(await page.locator('.screen-glitch').evaluate(node => node.matches(':popover-open')));
       if (kind === 'blocks') {
-        const colors = await page.locator('.screen-glitch-band').evaluateAll(nodes =>
-          nodes.map(node => getComputedStyle(node).backgroundColor));
-        assert.equal(colors.length, 48);
-        assert(new Set(colors).size >= 5, '彩色矩形应包含多种纯色');
+        const canvas = page.locator('.screen-glitch-corruption');
+        assert(await canvas.isVisible());
+        const texture = await canvas.evaluate(node => {
+          const pixels = node.getContext('2d').getImageData(0, 0, node.width, node.height).data;
+          let gray = 0, color = 0, empty = 0, stripes = 0;
+          const colors = new Set();
+          for (let i = 0; i < pixels.length; i += 4) {
+            const [r,g,b,a] = pixels.subarray(i, i + 4);
+            if (!a) {empty++;continue;}
+            colors.add(r + ',' + g + ',' + b);
+            if (r === g && g === b) gray++;
+            if (Math.max(r,g,b) - Math.min(r,g,b) > 120) color++;
+            if (i % (node.width * 4) && r === g && g === b &&
+                Math.abs(r - pixels[i - 4]) > 150) stripes++;
+          }
+          return {gray,color,empty,stripes,colors:colors.size,total:pixels.length / 4,
+            width:node.width,height:node.height};
+        });
+        assert(texture.width <= 960 && texture.height <= 600, '纹理分辨率应有上限');
+        assert(texture.gray > texture.total * .15, '花屏应包含灰色损坏宏块');
+        assert(texture.color > texture.total * .05, '花屏应包含饱和彩色数据块');
+        assert(texture.empty > texture.total * .01, '花屏应有不规则空缺');
+        assert(texture.stripes > texture.total * .01, '花屏应包含密集黑白条纹');
+        assert(texture.colors > 100, '纹理应包含抖色和损坏细节');
+        const firstFrame = await canvas.evaluate(node => node.toDataURL());
+        await page.clock.runFor(70);
+        assert.notEqual(await canvas.evaluate(node => node.toDataURL()), firstFrame,
+          '短暂花屏内部应有数据跳变');
         assert.equal(await page.locator('#guobao-signal-field-filter feColorMatrix[type="saturate"]').getAttribute('values'), '1');
-      }
+      } else assert(await page.locator('.screen-glitch-corruption').isHidden());
       await page.clock.runFor(300);
       assert(await page.locator('.screen-glitch').isHidden());
+      assert(await page.locator('.screen-glitch-corruption').isHidden());
       await page.evaluate(() => {
         document.body.classList.add('reduce-motion');
         GuobaoGlitch.refresh();

@@ -54,6 +54,11 @@
   field.className = 'screen-glitch-field';
   applyFilter(field, 'guobao-signal-field-filter');
   layer.append(field);
+  const corruption = document.createElement('canvas');
+  corruption.className = 'screen-glitch-corruption';
+  corruption.width = corruption.height = 1;
+  corruption.hidden = true;
+  layer.append(corruption);
   const bands = Array.from({length:48}, () => {
     const band = document.createElement('div');
     band.className = 'screen-glitch-band';
@@ -66,10 +71,77 @@
   const modes = [
     {id:'split', offset:1.3, displacement:0, frequency:.012, blur:'0', saturation:1.3, tears:0},
     {id:'tear', offset:.02, displacement:7, frequency:.04, blur:'0', saturation:1, tears:6},
-    {id:'blocks', offset:0, displacement:0, frequency:.09, blur:'0', saturation:1, tears:48},
+    {id:'blocks', offset:0, displacement:0, frequency:.09, blur:'0', saturation:1, tears:0},
     {id:'smear', offset:.1, displacement:2.5, frequency:.006, blur:'7 .25', saturation:.55, tears:0}
   ];
-  const blockColors = ['#ff174d','#00edff','#ff00ca','#fff000','#1d5dff','#84ff00','#ff7300'];
+  const blockColors = [[255,0,166],[0,235,255],[255,0,47],[25,50,255],
+    [40,255,0],[255,235,0],[255,255,255],[0,94,80]];
+  // Generate damaged data tiles only during a burst; no idle rendering or screen capture.
+  function drawCorruption(phase) {
+    const width = Math.max(192, Math.min(960, Math.ceil(innerWidth / 2)));
+    const height = Math.max(1, Math.min(600, Math.round(width * innerHeight / innerWidth)));
+    if (corruption.width !== width || corruption.height !== height) {
+      corruption.width = width;
+      corruption.height = height;
+    }
+    const context = corruption.getContext('2d');
+    if (!context) return;
+    let seed = (Math.floor(Math.random() * 4294967296) ^ Math.imul(phase + 1, 2654435761)) >>> 0;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const tileWidth = 16 + Math.floor(random() * 14);
+    const tileHeight = 8 + Math.floor(random() * 9);
+    const stripeTop = Math.floor(height * (.16 + random() * .28));
+    const stripeHeight = Math.floor(height * (.12 + random() * .18));
+    const redTop = Math.floor(height * (.65 + random() * .18));
+    const image = context.createImageData(width, height);
+    const pixels = image.data;
+    for (let top = 0; top < height; top += tileHeight) {
+      for (let left = 0; left < width; left += tileWidth) {
+        const pick = random();
+        // Broad broken stripe regions, mixed with diagonal dither and flat macroblocks.
+        let kind = pick < .14 ? 'gap' : pick < .4 ? 'gray' : pick < .73 ? 'dither' : 'color';
+        if (top >= stripeTop && top < stripeTop + stripeHeight && random() > .12) kind = 'stripe';
+        if (top >= redTop && top < redTop + tileHeight * 2 && random() > .2) kind = 'red';
+        if (kind === 'gap') continue;
+        const color = blockColors[Math.floor(random() * blockColors.length)];
+        const shade = 35 + Math.floor(random() * 65);
+        const tint = random() > .5;
+        const slope = Math.floor(random() * tileWidth);
+        const period = 3 + Math.floor(random() * 4);
+        for (let y = 0; y < tileHeight && top + y < height; y++) {
+          for (let x = 0; x < tileWidth && left + x < width; x++) {
+            const diagonal = (x + y * 2 + slope) % (tileWidth + 6);
+            const checker = (x + y) % 2;
+            let rgb, alpha = 255;
+            if (kind === 'stripe' || kind === 'red') {
+              const bar = (left + x) % period;
+              const value = bar === 0 ? 12 : bar === 1 ? 245 : 105 + ((y * 37) % 110);
+              rgb = kind === 'red' ? [value,0,Math.floor(value * .18)] : [value,value,value];
+              if (diagonal < tileWidth * .3 && checker) rgb = color;
+            } else if (kind === 'gray') {
+              rgb = [shade,shade,shade];
+              alpha = 225;
+            } else {
+              const value = Math.min(220, shade + diagonal * 4 + checker * 32);
+              rgb = kind === 'color' || tint ? color.map(channel =>
+                Math.round(channel * (checker ? .95 : .42))) : [value,value,value];
+              if (diagonal > tileWidth * .65) rgb = [shade,shade,shade];
+              if (x >= tileWidth - 2 && y >= tileHeight - 3) rgb = color;
+            }
+            const index = ((top + y) * width + left + x) * 4;
+            pixels[index] = rgb[0];
+            pixels[index + 1] = rgb[1];
+            pixels[index + 2] = rgb[2];
+            pixels[index + 3] = alpha;
+          }
+        }
+      }
+    }
+    context.putImageData(image, 0, 0);
+  }
   let timer = 0, ending = 0, lastInput = 0, pulses = [], mode = modes[0], lastMode = -1;
   function reduced() {
     if (motion.matches || document.body.classList.contains('reduce-motion')) return true;
@@ -85,12 +157,15 @@
     document.documentElement.classList.remove('signal-damaged');
     if (topLayer && layer.matches(':popover-open')) layer.hidePopover();
     layer.hidden = true;
+    corruption.hidden = true;
   }
   function schedule(delay) {
     timer = window.setTimeout(tick, delay);
   }
   function distort(phase) {
     layer.dataset.phase = String(phase);
+    corruption.hidden = mode.id !== 'blocks';
+    if (!corruption.hidden) drawCorruption(phase);
     const direction = phase % 2 ? -1 : 1;
     const amplitude = Math.min(innerWidth * .034, 36) *
       (.8 + Math.random() * .4) * [.9, 1, .7, .35][phase];
@@ -118,15 +193,6 @@
       band.style.height = (.4 + Math.pow(Math.random(), 2) * 15) + 'vh';
       band.style.left = (Math.random() * 12 - 6) + '%';
       band.style.right = (Math.random() * 22 - 8) + '%';
-      if (mode.id === 'blocks') {
-        band.style.top = Math.max(0, Math.min(98, centers[index % 2] + (Math.random() - .5) * 44)) + '%';
-        band.style.height = (.25 + Math.random() * 1.7) + 'vh';
-        band.style.left = (Math.random() * 92 - 8) + '%';
-        band.style.right = 'auto';
-        band.style.width = (24 + Math.random() * 66) + 'vw';
-        band.style.setProperty('--signal-block-color',
-          blockColors[(index + Math.floor(Math.random() * blockColors.length)) % blockColors.length]);
-      } else band.style.removeProperty('width');
       band.style.setProperty('--signal-tear-opacity', .35 + Math.random() * .6);
       band.style.setProperty('--signal-tear-delay', -Math.random() * 180 + 'ms');
       band.style.setProperty('--signal-shift', direction * amplitude * (index % 2 ? -1 : 1) + 'px');
