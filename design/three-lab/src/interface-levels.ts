@@ -3,7 +3,8 @@ import { GunmetalMaterials } from './materials';
 import type { Tile } from './types';
 
 const MAX_PORTS=15*3;
-const warm=new THREE.Color('#ffbb66'),cool=new THREE.Color('#89dced');
+// 阵地识别使用饱和的自发色，避免金属上的环境侧光把双方染成同一种蓝色。
+const warm=new THREE.Color('#ff962e'),cool=new THREE.Color('#32cfff'),neutral=new THREE.Color('#64686d');
 const up=new THREE.Vector3(0,1,0);
 
 function flangeGeometry(){
@@ -28,6 +29,9 @@ export class InterfaceLevels {
   private bore:THREE.InstancedMesh;
   private face:THREE.InstancedMesh;
   private lip:THREE.InstancedMesh;
+  private lipGasket:THREE.InstancedMesh;
+  private ownershipRail:THREE.InstancedMesh;
+  private ownershipBezel:THREE.InstancedMesh;
   private pins:THREE.InstancedMesh;
   private arms:THREE.InstancedMesh;
   private crown:THREE.InstancedMesh;
@@ -43,11 +47,15 @@ export class InterfaceLevels {
     this.flange=batch(flangeGeometry(),gunmetal.make('#838a8c',.46));
     this.bore=batch(new THREE.CylinderGeometry(.194,.17,.25,20,1,true),new THREE.MeshStandardMaterial({color:'#292d31',roughness:.58,side:THREE.DoubleSide}));
     this.face=batch(new THREE.CylinderGeometry(.172,.172,.025,20),gunmetal.make('#17191c',.88,.18));
-    this.lip=batch(new THREE.TorusGeometry(.212,.018,8,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffffff'}));
+    this.lipGasket=batch(new THREE.TorusGeometry(.225,.045,8,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#111519'}));
+    this.lip=batch(new THREE.TorusGeometry(.225,.028,8,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}));
+    this.ownershipBezel=batch(new THREE.BoxGeometry(.66,.035,.11),new THREE.MeshBasicMaterial({color:'#111519'}),15);
+    this.ownershipRail=batch(new THREE.BoxGeometry(.55,.018,.055),new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),15);
     this.pins=batch(new THREE.CylinderGeometry(.028,.032,.085,10),new THREE.MeshStandardMaterial({color:'#ead2a0',metalness:.64,roughness:.33}),MAX_PORTS*3);
     this.arms=batch(new THREE.BoxGeometry(.072,.042,.10),gunmetal.make('#646c70',.52),MAX_PORTS*2);
     this.crown=batch(new THREE.TorusGeometry(.268,.018,6,10,Math.PI*.4).rotateX(-Math.PI/2),gunmetal.make('#90969a',.43),MAX_PORTS*4);
     this.lip.castShadow=false;
+    this.lipGasket.castShadow=this.ownershipRail.castShadow=this.ownershipBezel.castShadow=false;
   }
   sync(board:Tile[],reduced:boolean){
     this.board=board;
@@ -80,13 +88,22 @@ export class InterfaceLevels {
       if(tile.card)return;
       const base=ti*3,pair=this.progress[base+1],triple=this.progress[base+2];
       const cx=(ti%5-2)*1.82,cz=(Math.floor(ti/5)-1)*2.28;
+      const color=tile.owner===0?warm:tile.owner===1?cool:neutral;
+      if(tile.owner===0||tile.owner===1){
+        // 格口前沿的阵营灯条与侧边方向标记配合，一级插座也能清楚识别归属。
+        const x=cx+(tile.owner===0?-.39:.39);
+        this.add(this.ownershipBezel,x,.06,cz+.97);
+        this.ownershipRail.setColorAt(this.ownershipRail.count,color);
+        this.add(this.ownershipRail,x,.087,cz+.97);
+      }
       for(let port=0;port<3;port++){
         const progress=this.progress[base+port];if(progress<.025)continue;
         const x=cx+(port===0?-.34*pair:port===1?.34:0);
         const z=cz+(port===2?.37:-.25*triple);
         const y=-.56+.46*progress;
         this.add(this.flange,x,y,z);this.add(this.bore,x,y-.055,z);this.add(this.face,x,y-.157,z);
-        this.lip.setColorAt(this.lip.count,tile.owner===1?cool:warm);this.add(this.lip,x,y+.069,z);
+        this.add(this.lipGasket,x,y+.072,z);
+        this.lip.setColorAt(this.lip.count,color);this.add(this.lip,x,y+.090,z);
         for(let n=0;n<3;n++){
           const a=(n*2/3-.5)*Math.PI;
           this.add(this.pins,x+.084*Math.cos(a),y-.081,z+.084*Math.sin(a));
@@ -97,6 +114,7 @@ export class InterfaceLevels {
     });
     for(const mesh of this.batches)mesh.instanceMatrix.needsUpdate=true;
     if(this.lip.instanceColor)this.lip.instanceColor.needsUpdate=true;
+    if(this.ownershipRail.instanceColor)this.ownershipRail.instanceColor.needsUpdate=true;
   }
   reset(){this.initialized=false;this.board=[];this.levels.fill(0);this.progress.fill(0);this.writeMatrices();}
   audit(){
@@ -107,7 +125,11 @@ export class InterfaceLevels {
       const x=matrix.elements[12],z=matrix.elements[14];
       sockets[(Math.round(z/2.28)+1)*5+Math.round(x/1.82)+2].push([x,z]);
     }
-    return {levels:Array.from(this.levels),progress:Array.from(this.progress),sockets,stages:['inner-sleeve','contact-arms','outer-crown']};
+    const color=new THREE.Color();
+    const colors=(mesh:THREE.InstancedMesh)=>Array.from({length:mesh.count},(_,i)=>{mesh.getColorAt(i,color);return color.getHexString();});
+    return {levels:Array.from(this.levels),progress:Array.from(this.progress),sockets,stages:['inner-sleeve','contact-arms','outer-crown'],
+      ownership:{rings:colors(this.lip),rails:colors(this.ownershipRail),unlit:this.lip.material instanceof THREE.MeshBasicMaterial,
+        railTiles:this.board.flatMap((tile,ti)=>!tile.card&&(tile.owner===0||tile.owner===1)?[ti]:[])}};
   }
   dispose(){
     for(const mesh of this.batches){mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();mesh.dispose();}

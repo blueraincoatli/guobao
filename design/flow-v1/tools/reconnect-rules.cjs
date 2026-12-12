@@ -11,8 +11,7 @@ function reconnectOptions(state,actor,hand){
   if(!hand)hand=state.seat===actor?state.hand||[]:state.hands?state.hands[actor]:[];
   if(!hand.some(function(id){return isDeployCard(CMAP[id]);}))return [];
   if(!state.board.some(function(tile){return tile.card&&tile.card.owner===actor;}))return [];
-  // 只救被封锁的局面；已有空接口或可换装时不能借此跳过接口培养。
-  if(state.board.some(function(tile){return !tile.card&&tile.owner===actor&&tile.pawns>0;}))return [];
+  // 空接口等级不足同样会封锁部署；按手牌的实际落点判断，可换装时仍不能接入。
   if(movesForState(state,actor,hand.filter(function(id){return CMAP[id]&&CMAP[id].type!=='spell';})).length)return [];
   return state.board.map(function(tile,i){return !tile.card&&!interfaceProtected(tile,actor)?i:-1;}).filter(function(i){return i>=0;});
 }

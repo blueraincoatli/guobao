@@ -217,7 +217,7 @@ function factory() {
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.8',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.9',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
         windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
@@ -311,7 +311,7 @@ function factory() {
     }
     return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.8',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.9',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 }
 function currentRule(name){
   let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');

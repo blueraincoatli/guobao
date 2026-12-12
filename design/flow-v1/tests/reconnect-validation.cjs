@@ -10,7 +10,7 @@ function blocked(actor=0){
   return v;
 }
 function replay(){
-  const m=E.create({seed:baseline.seed,decks:baseline.deckIds.map(i=>E.decks[i].cards),fighters:baseline.fighters});m.act(0,{type:'ready'});m.act(1,{type:'ready'});
+  const m=E.create({seed:baseline.seed,decks:baseline.decks,fighters:baseline.fighters});m.act(0,{type:'ready'});m.act(1,{type:'ready'});
   for(const a of baseline.history){assert.equal(m.view(-1).turn,a.seat);const result=m.act(a.seat,a);assert(result.ok,result.error);if(m.view(-1).phase==='animating')m.finish();}
   return m;
 }
@@ -54,15 +54,60 @@ check('保护覆盖敌方布线、断供与夺接口绝技；不会错误阻止�
     delete v.board[7].reconnectGuard;assert.equal(E.previewView(v,actor,'c01',anchor).board[7].owner,actor);
   }
 });
-check('正常开局/已有空接口/可换装/无配件/无在场牌/棋盘满时不能接入',()=>{
+check('只有低等级己方空接口仍可接入；可选中立或敌方各等级空格，统一建立二级接口',()=>{
+  for(const p of [0,1]){
+    const v=blocked(p);v.hand=['c08'];Object.assign(v.board[6],{owner:p,pawns:1});
+    Object.assign(v.board[0],{owner:-1,pawns:0});
+    v.board[1].pawns=2;v.board[2].pawns=3;v.board[3].reconnectGuard=1-p;
+    assert(!v.board.some((_,ti)=>E.legal(v,p,'c08',ti)));
+    const before=JSON.stringify(v),options=E.reconnectOptions(v,p);
+    for(const ti of [0,1,2,6]){
+      assert(options.includes(ti));const pre=E.previewReconnect(v,p,ti);
+      assert(pre);assert.equal(pre.board[ti].owner,p);assert.equal(pre.board[ti].pawns,2);
+      assert.equal(pre.board[ti].reconnectGuard,p);assert(E.legal(pre,p,'c08',ti));
+      assert(E.searchActions(v,p,v.hand).some(a=>a.type==='reconnect'&&a.ti===ti));
+    }
+    assert(!options.includes(3));assert(!options.includes(7));assert.equal(JSON.stringify(v),before);
+    v.board[6].pawns=2;assert.equal(E.reconnectOptions(v,p).length,0);
+  }
+});
+check('正常开局/有可部署的空接口/可换装/无配件/无在场牌/棋盘满时不能接入',()=>{
   for(const p of [0,1]){
     const normal=E.create().view(p);normal.phase='playing';assert.equal(E.reconnectOptions(normal,p).length,0);
-    let v=blocked(p);v.board[6].owner=p;assert.equal(E.reconnectOptions(v,p).length,0);
+    let v=blocked(p);v.board[6].owner=p;v.board[6].pawns=3;assert.equal(E.reconnectOptions(v,p).length,0);
     v=blocked(p);v.hand=['r01','c18'];assert.equal(E.reconnectOptions(v,p).length,0);
     v=blocked(p);v.hand=['s02'];assert.equal(E.reconnectOptions(v,p).length,0);
     v=blocked(p);v.board[7].card=null;assert.equal(E.reconnectOptions(v,p).length,0);
     v=blocked(p);v.board.forEach((t,i)=>{if(!t.card)t.card={cid:'c01',owner:1-p,power:2,instance:'full-'+i};});assert.equal(E.reconnectOptions(v,p).length,0);
   }
+});
+check('真实对局双方只剩低等级空位时均可接入并在下一回合部署二级手牌',()=>{
+  const covered=new Set();
+  for(let seed=1;seed<=16&&covered.size<2;seed++){
+    const m=E.create({seed,decks:[E.decks[seed%3].cards,E.decks[(seed+1)%3].cards]});
+    m.act(0,{type:'ready'});m.act(1,{type:'ready'});
+    for(let turn=0;turn<90&&m.view(-1).phase==='playing';turn++){
+      const p=m.view(-1).turn,v=m.view(p),hi=v.hand.findIndex(cid=>E.cards[cid].rank===2&&E.cards[cid].type==='unit');
+      const ports=v.board.filter(t=>!t.card&&t.owner===p&&t.pawns>0),options=E.reconnectOptions(v,p);
+      if(!covered.has(p)&&ports.length&&hi>=0&&options.length){
+        assert(!v.board.some((_,ti)=>v.hand.some(cid=>E.cards[cid].type!=='spell'&&E.legal(v,p,cid,ti))));
+        const ti=options.find(i=>v.board[i].owner===1-p)??options[0],before=JSON.stringify(m.debugState()),pre=E.previewReconnect(v,p,ti);
+        assert.equal(JSON.stringify(m.debugState()),before);assert(pre);
+        const result=m.act(p,{type:'reconnect',ti},v.revision);assert(result.ok,result.error);
+        assert.deepEqual(m.view(p).board,pre.board);assert.deepEqual(m.view(p).hand,v.hand);
+        assert.deepEqual(m.view(p).deckCounts,v.deckCounts);assert.equal(m.view(p).reconnectSpent[p],v.reconnectSpent[p]+1);
+        assert(!m.act(p,{type:'reconnect',ti},v.revision).ok);m.finish();
+        const other=m.view(-1).turn;
+        if(other!==p){const reply=m.act(other,m.chooseAction(other,{depth:1}));assert(reply.ok,reply.error);if(reply.motion)m.finish();}
+        assert.equal(m.view(-1).turn,p);assert.equal(m.view(p).board[ti].reconnectGuard,p);
+        assert(m.act(p,{type:'place',hi,ti}).ok);assert.equal(m.view(p).board[ti].card.cid,v.hand[hi]);
+        assert.equal(m.view(p).board[ti].reconnectGuard,undefined);m.finish();covered.add(p);
+      }else{
+        const result=m.act(p,m.chooseAction(p,{depth:1}),v.revision);assert(result.ok,result.error);if(result.motion)m.finish();
+      }
+    }
+  }
+  assert.deepEqual([...covered].sort(),[0,1]);
 });
 check('自己下一次非接入行动结束即解除保护，轮空/绝技/起势均不能无限续盾',()=>{
   const v=blocked();Object.assign(v.board[6],{owner:0,pawns:3,reconnectGuard:0});v.fighters[0]='baici';v.abilitySpent[0]=false;

@@ -89,7 +89,7 @@
     var reconnectAvailable=control()&&engine.reconnectOptions(current,p).length>0;
     reconnectButton.disabled=!reconnectAvailable;reconnectButton.dataset.spent=String(reconnects<=0);reconnectButton.setAttribute('aria-pressed',String(!!reconnecting));
     skillContent(reconnectButton,skillIcons.reconnect,'接入','应急接入',reconnects+'/'+engine.reconnectLimit,skillState(reconnects<=0,reconnectAvailable,reconnecting)||'无落点时可用');
-    reconnectButton.title='没有己方空接口、没有部署或换装落点，且仍有己方在场牌与配件手牌时可用。占一回合，不抽牌，在空格恢复'+engine.reconnectLevel+'级接口，保护至你下次行动结束。';
+    reconnectButton.title='没有合法部署或换装落点，且仍有己方在场牌与配件/禁装手牌时可用；空接口等级不足也可用。占一回合，不抽牌，可在中立或敌方未受保护的空格建立己方'+engine.reconnectLevel+'级接口，保护至你下次行动结束。';
     document.querySelectorAll('#hand .hand-card').forEach(function(card,i){card.classList.toggle('is-swap-mark',swap.indexOf(i)>=0);card.disabled=!control()&&phase==='swap';});
     var options=current.phase==='playing'&&control()?engine.windupOptions(current,p):[];
     document.getElementById('windup-toggle').hidden=!!current.lesson;document.getElementById('windup-toggle').disabled=!options.length;

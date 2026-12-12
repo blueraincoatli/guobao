@@ -78,6 +78,31 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || path.resolve(__dir
       await page.evaluate(ti => ThreeLab.pick(ti), abilityTarget);
       assert((await view()).abilitySpent[0]);
       assert.match(await ability.getAttribute('title'), /0\/1/);
+      if(width===1440){
+        const fixture=await page.evaluate(()=>{
+          const E=GuobaoEngine;
+          for(let seed=1;seed<=16;seed++){
+            const m=E.create({seed,decks:[E.decks[seed%3].cards,E.decks[(seed+1)%3].cards]});
+            m.act(0,{type:'ready'});m.act(1,{type:'ready'});
+            for(let turn=0;turn<90&&m.view(-1).phase==='playing';turn++){
+              const p=m.view(-1).turn,v=m.view(p),ports=v.board.filter(t=>!t.card&&t.owner===p&&t.pawns>0);
+              const options=E.reconnectOptions(v,p);
+              if(p===0&&ports.length&&options.length){
+                const create=E.create;try{E.create=()=>m;ThreeLab.start('ai');}finally{E.create=create;}
+                return {seed,ports:ports.map(t=>t.pawns),hand:v.hand,target:options.find(ti=>v.board[ti].owner===1)??options[0]};
+              }
+              const result=m.act(p,m.chooseAction(p,{depth:1}));if(!result.ok)throw Error(result.error);if(result.motion)m.finish();
+            }
+          }
+          throw Error('未找到只剩低等级空接口的真实局面');
+        });
+        assert(fixture.ports.length>0);assert(await reconnect.isEnabled());
+        await reconnect.click();await page.evaluate(ti=>ThreeLab.pick(ti),fixture.target);
+        assert.equal(await page.evaluate(()=>ThreeLab.getPreview().board[ThreeLab.getPreview().expanded[0]].pawns),2);
+        await page.locator('#cancel').click();assert.deepEqual((await view()).hand,fixture.hand);
+        assert(await reconnect.isEnabled());
+        console.log('真实低等级空位局面 · 接入按钮可用，预演与取消保留手牌');
+      }
       assert.deepEqual(errors, []);
       console.log(width + 'px · 绝技与应急接入验证通过');
       await page.close();

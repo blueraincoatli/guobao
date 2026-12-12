@@ -10,7 +10,7 @@ async function local(){
       try{
         const page=await browser.newPage({viewport:{width:320,height:780}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
         await page.goto('http://127.0.0.1:'+a.port+'/battle/index.html');await page.waitForFunction(()=>window.GuobaoLive?.getView());await page.clock.install();
-        await page.evaluate(b=>{GuobaoLive.start({seed:b.seed,mode:'pvp',fighters:b.fighters,decks:b.deckIds.map(i=>GuobaoEngine.decks[i].cards)});GuobaoLive.reveal();GuobaoLive.act({type:'ready'});GuobaoLive.reveal();GuobaoLive.act({type:'ready'});GuobaoLive.reveal();},baseline);
+        await page.evaluate(b=>{GuobaoLive.start({seed:b.seed,mode:'pvp',fighters:b.fighters,decks:b.decks});GuobaoLive.reveal();GuobaoLive.act({type:'ready'});GuobaoLive.reveal();GuobaoLive.act({type:'ready'});GuobaoLive.reveal();},baseline);
         for(const action of baseline.history){assert(await page.evaluate(action=>GuobaoLive.act(action),action));await page.clock.runFor(1400);await page.evaluate(()=>GuobaoLive.reveal());}
         assert.equal(await page.evaluate(()=>GuobaoLive.getView().turn),0);assert(await page.locator('#reconnect-toggle').isEnabled());
         const before=await page.evaluate(()=>GuobaoLive.getView());await page.locator('#reconnect-toggle').click();await page.locator('[data-ti="1"]').click();
@@ -34,7 +34,7 @@ async function local(){
   return results;
 }
 async function lan(){
-  const engine=Object.assign({},E,{create:()=>E.create({seed:baseline.seed,decks:baseline.deckIds.map(i=>E.decks[i].cards),fighters:baseline.fighters})});
+  const engine=Object.assign({},E,{create:()=>E.create({seed:baseline.seed,decks:baseline.decks,fighters:baseline.fighters})});
   const app=createServer({port:0,animationMs:20,engine}),a=await app.listen(),browser=await P.chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||'C:/Program Files/Google/Chrome/Application/chrome.exe'}),errors=[];
   try{
     const pages=[];for(let i=0;i<3;i++){const context=await browser.newContext(),page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:'+a.port+'/room.html');pages.push(page);}

@@ -147,7 +147,7 @@ function paint() {
   const reconnectState = actionState(remaining <= 0, reconnectAvailable, mode === 'reconnect', '无部署落点时可用');
   reconnectButton.dataset.spent = String(remaining <= 0);
   reconnectButton.setAttribute('aria-pressed', String(mode === 'reconnect'));
-  reconnectButton.title = '剩余 ' + reconnectCount + ' · ' + reconnectState + '。有己方在场牌及部署手牌，但无己方空接口，也无部署或换装落点时可用。占一回合，不抽牌。';
+  reconnectButton.title = '剩余 ' + reconnectCount + ' · ' + reconnectState + '。有己方在场牌及部署手牌，但无合法部署或换装落点时可用；空接口等级不足也可用。可选中立或敌方未受保护的空格，建立己方二级接口。占一回合，不抽牌。';
   confirmButton.textContent=mode==='ability'?'确认绝技':mode==='reconnect'?'确认接入':mode==='windup'?'确认起势':'确认部署';
   el<HTMLButtonElement>('ability').hidden = !!v.lesson; el<HTMLButtonElement>('windup').hidden = !!v.lesson; el<HTMLButtonElement>('pass').hidden = !!v.lesson;
   el<HTMLButtonElement>('ability').disabled = !abilityAvailable; el<HTMLButtonElement>('windup').disabled = !playable || !E.windupOptions(v, seat).length;

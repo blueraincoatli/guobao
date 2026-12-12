@@ -22,6 +22,7 @@ import { DemandFrames, lowGraphics, mobileGraphics, pixelRatio, renderRate } fro
 import { SceneAntialias } from './antialias';
 
 const warm = new THREE.Color('#efad59'), cool = new THREE.Color('#79d9f0'), neutral = new THREE.Color('#434548');
+const ownershipWarm = new THREE.Color('#ff962e'), ownershipCool = new THREE.Color('#32cfff');
 const BAY_DEPTH = 1.56;
 const position = (ti: number) => new THREE.Vector3((ti % 5 - 2) * 1.82, .12, (Math.floor(ti / 5) - 1) * 2.28);
 type TileNode = { plate: THREE.Mesh; rim: THREE.LineSegments; glow: THREE.Sprite; card: THREE.Group; cover:THREE.Mesh; device:CardDevice|null; key: string };
@@ -168,7 +169,7 @@ export class BoardRenderer {
     const tileGeometry = this.geometry(new THREE.ExtrudeGeometry(shape, { depth: BAY_DEPTH, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: .025, bevelThickness: .025 })); tileGeometry.rotateX(-Math.PI / 2);
     const marker=this.geometry(new THREE.BufferGeometry());
     marker.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.14,.15,0,0,0,0,.14],3));
-    this.seatMarks=new THREE.InstancedMesh(marker,this.material(new THREE.MeshBasicMaterial({color:'#fff5d8',side:THREE.DoubleSide,toneMapped:false})),15);
+    this.seatMarks=new THREE.InstancedMesh(marker,this.material(new THREE.MeshBasicMaterial({color:'#ffffff',side:THREE.DoubleSide,toneMapped:false})),15);
     this.seatMarks.count=0;this.seatMarks.frustumCulled=false;this.scene.add(this.seatMarks);
     const rimGeometry = this.geometry(new THREE.EdgesGeometry(tileGeometry));
     const pickGeometry = this.geometry(new THREE.PlaneGeometry(1.68, 2.1)); pickGeometry.rotateX(-Math.PI / 2);
@@ -312,6 +313,7 @@ export class BoardRenderer {
         const left=owner===0,mark=this.markPose,p=position(ti);
         mark.position.set(p.x+(left?-.80:.80),.085,p.z);
         mark.rotation.y=left?0:Math.PI;mark.updateMatrix();
+        this.seatMarks.setColorAt(this.seatMarks.count,left?ownershipWarm:ownershipCool);
         this.seatMarks.setMatrixAt(this.seatMarks.count++,mark.matrix);
       }
       const node = this.tiles[ti], color = tile.owner === 0 ? warm : tile.owner === 1 ? cool : neutral, isLegal = legal.includes(ti), target = preview?.placement === ti;
@@ -320,6 +322,10 @@ export class BoardRenderer {
       (node.rim.material as THREE.LineDashedMaterial).gapSize=target ? .06 : 0;
       this.lockTargets[ti] = view.board[ti].card ? 1 : 0;
       (node.rim.material as THREE.LineBasicMaterial).color.copy(isLegal || target ? warm : neutral); (node.rim.material as THREE.LineBasicMaterial).opacity = target ? .65 : isLegal ? .4 : .035;
+      if(!tile.card&&!isLegal&&!target&&(actual.owner===0||actual.owner===1)){
+        (node.rim.material as THREE.LineBasicMaterial).color.copy(actual.owner===0?ownershipWarm:ownershipCool);
+        (node.rim.material as THREE.LineBasicMaterial).opacity=.22;
+      }
       node.glow.visible = this.glow && !tile.card && tile.pawns > 0; (node.glow.material as THREE.SpriteMaterial).color.copy(color); node.glow.userData.baseOpacity = isLegal || target ? .40 : .16; (node.glow.material as THREE.SpriteMaterial).opacity = node.glow.userData.baseOpacity;
       node.card.visible = !!tile.card;
       node.cover.visible=!!tile.card && !target;
@@ -343,6 +349,7 @@ export class BoardRenderer {
       }else if(node.device){node.device.dispose();node.device=null;node.key='';}
     });
     this.seatMarks.instanceMatrix.needsUpdate=true;
+    if(this.seatMarks.instanceColor)this.seatMarks.instanceColor.needsUpdate=true;
     this.localFeedback.sync(view,preview);
     this.invalidate();
   }
