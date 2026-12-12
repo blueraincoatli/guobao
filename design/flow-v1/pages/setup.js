@@ -269,6 +269,24 @@
         '<div class="setup-equipped-tools"><button class="setup-reset" data-action="new" data-focus="new">' + (flow.state.setupCustom ? '清空重选' : flow.state.setupDrafts.custom ? '返回自选草稿' : '从空牌组开始') + '</button><button class="setup-reset" data-action="reset" data-focus="reset"' + (flow.state.setupCustom ? ' hidden' : '') + '>恢复此预组</button></div>' +
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
         '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : ids.length===15 ? '请调整牌组' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
+      if(flow.state.mode==='room'||flow.state.mode==='pvp'){
+        const side=flow.state.mode==='pvp'?flow.state.setupSeat:0;
+        const identity=document.createElement('div');
+        identity.className='setup-player';
+        identity.innerHTML='<button class="btn" type="button" data-rename><strong></strong> · 改名</button>';
+        const label=identity.querySelector('strong');
+        label.textContent=GuobaoProfile.playerName(side);
+        identity.querySelector('button').onclick=()=>flow.editPlayer(side,label);
+        if(flow.threeSetup?.online){
+          const choice=document.createElement('label');
+          choice.innerHTML='<input type="checkbox" data-ranked>参加天梯 · 公开昵称';
+          const box=choice.querySelector('input');
+          box.checked=flow.threeSetup.ranked;
+          box.onchange=()=>{flow.threeSetup.ranked=box.checked;};
+          identity.append(choice);
+        }
+        root.querySelector('.setup-header-actions').prepend(identity);
+      }
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
       root.querySelectorAll('.setup-card-list img.setup-device').forEach(function(image){var saved=retainedImages.get(image.getAttribute('src'));if(saved&&saved.length){var previous=saved.shift();previous.loading=image.loading;image.replaceWith(previous);}});
       if(flow.state.mode==='ai'&&!flow.state.threeChallenge&&!flow.state.challengeMatch){

@@ -64,6 +64,69 @@ check('侧步/前推/强扭只布线或提供自身威力，远处加分必须�
     assert.deepEqual(next.lanes,totals(next.board));
   }
 });
+check('自适应核只看后续己方部署，削弱、拆除、敌方落牌和协议不额外触发',()=>{
+  for(const p of [0,1]){
+    const v=view(p);
+    put(v,0,'c25',p,1);put(v,14,'c25',1-p,1);
+    const target=p?6:8;
+    put(v,target,'c04',1-p,1);
+    const spell=E.previewView(v,p,'s02',7);
+    assert.equal(spell.board[target].card,null);
+    assert.deepEqual(spell.powerChanges.filter(e=>e.kind==='grow'),[]);
+    const unit=E.previewView(v,p,'c06',7);
+    assert.equal(unit.board[target].card,null);
+    assert.equal(unit.board[0].card.power,2);
+    assert.equal(unit.board[14].card.power,1);
+    put(v,7,'c04',p);
+    const swap=E.previewView(v,p,'r01',7);
+    assert.equal(swap.board[0].card.power,2);
+    assert.equal(swap.board[14].card.power,1);
+  }
+});
+check('两张自适应核独立封顶，受伤不重置，达上限不再产生加分提示',()=>{
+  for(const p of [0,1]){
+    const v=view(p);
+    put(v,0,'c25',p,2);v.board[0].card.growth=3;
+    put(v,14,'c25',p,6);v.board[14].card.growth=2;
+    const preview=E.previewView(v,p,'c01',7);
+    assert.deepEqual(preview.board[0].card,v.board[0].card);
+    assert.equal(preview.board[14].card.growth,3);
+    assert.equal(preview.board[14].card.power,7);
+    assert.deepEqual(preview.powerChanges,[{ti:14,amount:1,kind:'grow',source:14}]);
+    assert.equal(v.board[14].card.growth,2);
+  }
+});
+check('返修不占被动额度，实战、预演、AI模拟与按操作恢复均在第三次后停止成长',()=>{
+  const config={seed:1,matchId:'gb-growth-test',fighters:['baici','linjin'],decks:E.decks.slice(0,2).map(d=>d.cards)};
+  const m=E.create(config),journal=[];
+  function submit(match,p,action){
+    const result=match.act(p,action);
+    assert(result.ok,result.error);
+    if(result.motion)assert(match.finish().ok);
+    if(match===m)journal.push([p,action]);
+  }
+  for(const p of [0,1])submit(m,p,{type:'ready'});
+  submit(m,0,{type:'place',hi:m.view(0).hand.indexOf('c25'),ti:0});
+  submit(m,1,{type:'pass'});
+  submit(m,0,{type:'ability',ti:0});
+  assert.equal(m.view(0).board[0].card.power,4);
+  for(let i=1;i<=4;i++){
+    submit(m,1,i===4?{type:'ability',ti:0}:{type:'pass'});
+    const v=m.view(0),move=E.searchActions(v,0,v.hand).find(a=>a.type==='place'&&!a.wire);
+    const preview=E.previewView(v,0,move.cid,move.ti);
+    const ai=E.simulateAction(v,0,move);
+    submit(m,0,move);
+    const core=m.view(-1).board[0].card;
+    assert.equal(core.growth,Math.min(i,3));
+    assert.equal(core.power,i===4?4:4+i);
+    assert.deepEqual(core,preview.board[0].card);
+    assert.deepEqual(core,ai.board[0].card);
+    assert.equal(preview.powerChanges.some(e=>e.kind==='grow'),i<=3);
+  }
+  const resumed=E.create(config);
+  for(const [p,action] of journal)submit(resumed,p,action);
+  assert.deepEqual(resumed.view(0),m.view(0));
+});
 check('接口倍增器仅上下升级空接口，不替换或强化目标牌，不修改有牌格接口',()=>{
   for(const p of [0,1]){
     const v=view(p);v.board[2].pawns=1;v.board[12].pawns=2;put(v,2,'c01',1-p,4);put(v,12,'c01',p,5);

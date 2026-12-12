@@ -10,3 +10,18 @@
 .book-milestone span { color: #bec3b4; }
 .book-milestone.earned span { color: var(--gold); }
 .book-matches strong { font-variant-numeric: tabular-nums; }
+
+.player-edit{display:grid;gap:12px}
+.player-edit input{background:#101918;color:var(--ink);border:1px solid #778573;padding:12px;font-size:16px;min-width:0}
+.player-edit [role=alert]{color:#ffb793;margin:0}
+.player-edit [role=alert]:empty{display:none}
+.record-book p,.record-book details,.ladder{font-size:13px;line-height:1.6;color:#c1cabe}
+.solo-rank{display:grid;gap:6px;padding:14px 16px;background:linear-gradient(110deg,#363320,#182527);border-left:3px solid var(--gold);font-size:13px}
+.solo-rank strong{font-size:24px;color:var(--gold)}
+.solo-rank progress{accent-color:var(--gold);width:100%;height:10px}
+.ladder{padding:8px 0;font-variant-numeric:tabular-nums}
+.ladder ol{max-height:220px;overflow:auto;padding:0;margin:6px 0}
+.ladder li{display:grid;grid-template-columns:3ch minmax(0,1fr) auto auto}
+.ladder li span:nth-child(2){overflow-wrap:anywhere}
+.ladder .mine,.ladder strong,.ladder a{color:var(--gold)}
+.record-book summary{cursor:pointer;color:var(--cool)}

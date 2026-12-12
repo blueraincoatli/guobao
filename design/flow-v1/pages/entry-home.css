@@ -146,8 +146,11 @@
 .eh-home .eh-main-actions>.eh-online-button{grid-column:1/-1;background:#343c2b;border-color:#b2a16a;color:#f1dfa9;min-height:48px}
 .eh-home .first-lesson{width:100%;min-height:48px;justify-content:space-between;margin-bottom:8px;background:#413c24;border-color:#b6a264;color:#f2dfa6;font-size:15px}
 .eh-home .first-lesson small{display:block;font-size:10px;color:#c0b48b}
-.eh-personal-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:10px}
+.eh-personal-actions{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:10px}
 .eh-personal-actions .btn{min-height:44px;padding:6px 10px;font-size:12px}
+.eh-personal-actions :is(.eh-profile,.eh-record-button).btn{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px;padding:4px 8px;letter-spacing:0}
+.eh-personal-actions .eh-profile strong{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eh-personal-actions small{font-size:10px;color:#b7c5bd;font-weight:400}
 .eh-personal-actions .eh-record-button{color:var(--gold);border-color:#b9a366;background:#3a352566;justify-content:space-between}
 .eh-home .eh-secondary-actions{margin-top:3px}
 .eh-home .eh-secondary-actions .btn.text{min-height:32px;padding:4px 0}
@@ -189,4 +192,10 @@ body[data-route=home] #screen{min-height:0}
   .eh-home .eh-fighter-caption p{font-size:9px}
   .eh-home .eh-home-quote,.eh-home .eh-home-menu>.eh-kicker{display:none}
   .eh-home .eh-home-menu h1{font-size:23px}
+}
+
+@media(max-width:370px){
+  .eh-home .eh-personal-actions{gap:5px}
+  .eh-home .eh-personal-actions .btn,.eh-home .eh-main-actions>.btn{padding-inline:7px;letter-spacing:0;font-size:11px}
+  .eh-home .eh-main-actions>.btn:not(.eh-online-button) b{display:none}
 }

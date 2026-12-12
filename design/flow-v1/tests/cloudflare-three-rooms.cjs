@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../..');
 
-async function playtest(browser, origin) {
+async function playtest(browser, origin, ranked=false) {
+  const names=['后巷九号','冬夜'];
   const contexts = [];
   const errors = [];
   async function device(viewport) {
@@ -57,6 +58,13 @@ async function playtest(browser, origin) {
     await right.goto(oldInvite.href);
     assert.equal(new URL(right.url()).pathname, '/three-lab/index.html');
     for (const [seat, page] of pages.entries()) {
+      if(ranked){
+        await menu(page).locator('[data-rename]').click();
+        await menu(page).locator('#nickname').fill(names[seat]);
+        await menu(page).getByRole('button',{name:'保存昵称'}).click();
+        await menu(page).locator('[data-ranked]').check();
+        await page.screenshot({path:path.join(root,'.cache/rank-setup-'+seat+'.png')});
+      }
       await menu(page).locator('[data-action="start"]:visible').first().click();
       await page.waitForFunction(() => !document.querySelector('#setup').open);
       assert.equal((await view(page)).seat, seat);
@@ -64,6 +72,12 @@ async function playtest(browser, origin) {
     for (const page of pages) {
       await page.waitForFunction(() => window.ThreeLab?.getView()?.phase === 'swap' &&
         !ThreeLab.getView().paused);
+      assert.equal(!!(await view(page)).ranked,ranked);
+      if(ranked){
+        const v=await view(page);
+        assert.deepEqual(v.names,names);
+        assert(v.players.every(p=>!('rankId' in p) && !('playerId' in p)));
+      }
       await page.locator('#room-action').click();
     }
     console.log('双方已确认出阵');
@@ -115,6 +129,26 @@ async function playtest(browser, origin) {
       assert.deepEqual((await view(page)).result, (await view(left)).result);
       assert.equal(await page.locator('#ending-edit').innerText(), '返回双人房间');
     }
+    if(ranked){
+      for(const [seat,page] of pages.entries()){
+        await page.waitForFunction(()=>ThreeLab.getView().ladder?.ranks);
+        const v=await view(page);
+        assert.equal(v.ladder.ranks[seat].score,v.result.winner===seat?1016:984);
+        assert.match(await page.locator('#ending-record').innerText(),/在线天梯/);
+      }
+      await right.reload();
+      await right.locator('#ending:visible').waitFor();
+      await right.goto(origin+'/three-lab/index.html?ladder=1');
+      await menu(right).locator('.ladder .mine').waitFor();
+      assert.match(await menu(right).locator('.ladder strong').innerText(),/1 局/);
+      assert.equal(await menu(right).locator('[data-player]').innerText(),names[1]);
+      await right.screenshot({path:path.join(root,'.cache/rank-board.png')});
+      await menu(right).locator('#dialog-close').click();
+      await right.screenshot({path:path.join(root,'.cache/rank-home.png')});
+      assert.deepEqual(errors,[]);
+      console.log('在线双人天梯、昵称、重连、积分与榜单通过');
+      return;
+    }
     await active.locator('#ending-edit').click();
     await active.getByRole('button', {name:'创建双人房间'}).waitFor();
     assert.equal(new URL(active.url()).pathname, '/online.html');
@@ -152,6 +186,6 @@ if (require.main === module) (async () => {
       'C:/Program Files/Google/Chrome/Application/chrome.exe',
     args:['--enable-unsafe-swiftshader']
   });
-  try { await playtest(browser, new URL(process.argv[2] || 'http://127.0.0.1:18975').origin); }
+  try { await playtest(browser, new URL(process.argv[2] || 'http://127.0.0.1:18975').origin,process.argv.includes('--ranked')); }
   finally { await browser.close(); }
 })().catch(error => {console.error(error); process.exitCode = 1;});

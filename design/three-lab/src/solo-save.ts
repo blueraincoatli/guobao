@@ -20,7 +20,7 @@ export function forgetSolo(id:string){
 }
 export function soloMatch(mode:Saved['mode'],teams:Lineup[],encounter?:Encounter,saved?:Saved){
   const seed=saved?.seed??crypto.getRandomValues(new Uint32Array(1))[0];
-  const match=window.GuobaoEngine.create({seed,matchId:saved?.id,fighters:teams.map(t=>t.fighter),decks:teams.map(t=>t.cards)});
+  const match=window.GuobaoEngine.create({seed,matchId:saved?.id,names:[window.GuobaoProfile.playerName(0),'电脑'],fighters:teams.map(t=>t.fighter),decks:teams.map(t=>t.cards)});
   const journal:Saved=saved??{version:1,id:match.view(-1).id,seed,teams,mode,encounter,actions:[]};
   for(const [seat,action] of journal.actions){
     const result=match.act(seat,action);

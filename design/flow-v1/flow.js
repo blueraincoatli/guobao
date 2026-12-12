@@ -97,7 +97,7 @@
   function buildConfig(){
     if(state.practice)return {mode:'ai',practice:state.practice,decks:[GuobaoEngine.decks[0].cards,GuobaoEngine.decks[1].cards],fighters:['linjin','baici'],names:['林烬','白瓷'],background:state.background,reducedMotion:!!state.reducedMotion};
     rememberSeat();var opponent=state.threeChallenge||state.challengeMatch?window.GuobaoChallenges[state.challengeIndex||0]:window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
-    return {campaign:!!state.campaign,challenge:!!state.challengeMatch,npc:window.GuobaoChallenges.indexOf(opponent),mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':'玩家'+(i+1))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
+    return {campaign:!!state.campaign,challenge:!!state.challengeMatch,npc:window.GuobaoChallenges.indexOf(opponent),mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':GuobaoProfile.playerName(i))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
   }
   function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();clearShopReturn();state.challengeMatch=false;state.threeChallenge=false;state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.mode==='ai')enterProgression();persist();go('setup');}
   function startChallenge(index,borrowed,compareCard){state.compareOwned=compareCard||null;rememberSeat();clearShopReturn();state.challengeMatch=true;state.threeChallenge=!!threeSetup;state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign)enterProgression();go('setup');}
@@ -106,7 +106,7 @@
   function configureRoom(){
     if(pendingRoom)return pendingRoom;
     var generation=++roomGeneration;
-    var current={fighter:state.fighter,cards:state.cards.slice(),name:(find(data.fighters,state.fighter)||data.fighters[0]).name};
+    var current={fighter:state.fighter,cards:state.cards.slice(),name:GuobaoProfile.playerName(0)};
     pendingRoom=loadRoomClient().then(function(){return new Promise(function(resolve,reject){
       if(generation!==roomGeneration)throw Error('连接已取消');
       var client=window.GuobaoRoom.connect(state.room),sent=false,done=false;pendingRoomClient=client;
@@ -252,7 +252,9 @@
         if(!room&&config&&config.mode==='ai'&&!config.practice){
           try{
             var entry=GuobaoProfile.updateCampaign(function(c){
-              return GuobaoCampaign.recordSolo(c,event.data.matchId,config.npc,result,config.campaign);
+              var tx=GuobaoCampaign.recordSolo(c,event.data.matchId,config.npc,result,config.campaign);
+              if(config.campaign)result.rankText=GuobaoCampaign.rankText(GuobaoCampaign.soloRank(c,event.data.matchId));
+              return tx;
             });
             if(config.campaign)result.reward=entry;
           }catch(e){result.rewardError='本局战绩保存失败。'+e.message;}

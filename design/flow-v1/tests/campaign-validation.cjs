@@ -29,6 +29,29 @@ for(const combined of [C.merge(oldJournal,journal),C.merge(journal,oldJournal)])
   assert.equal(book.recent.length,3);
   assert.equal(C.balance(combined),115);
 }
+const nickname=P.playerName(0);
+assert.match(nickname,/^新秀\d{4}$/);
+assert.equal(P.playerName(0),nickname);
+P.rename(' 夜鸦 ',0);P.rename('访客乙',1);
+P.restore(old);
+assert.equal(P.playerName(0),'夜鸦');assert.equal(P.playerName(1),'访客乙');
+for(const bad of ['   ','<b>','0123456789012','\n\t','＿'])assert.throws(()=>P.rename(bad,0));
+const named=P.backup();P.rename('改名',0);P.restore(named);
+assert.equal(P.playerName(0),'夜鸦');
+const ranked=C.migrate();
+function finish(id,winner,campaign=true){
+  const tx=C.recordSolo(ranked,String(id),0,{total:winner===0?[3,0]:winner===1?[0,3]:[0,0],winner},campaign);
+  tx.match.at=100+id;
+  return C.soloRank(ranked,String(id));
+}
+assert.equal(finish(1,1).delta,0);
+assert.equal(finish(2,0,false).score,0);
+for(let i=3;i<=6;i++)finish(i,0);
+assert.equal(finish(6,0).tier.name,'青铜');
+assert.equal(finish(7,-1).delta,0);
+assert.equal(finish(8,1).delta,-15);
+assert.equal(C.soloRank(ranked).peak,100);
+assert.equal(C.soloRank(C.merge(ranked,ranked)).score,85);
 const invalidJournal=structuredClone(journal);
 invalidJournal.transactions[0].match.total=[99,0];
 assert.equal(C.valid(invalidJournal),false);

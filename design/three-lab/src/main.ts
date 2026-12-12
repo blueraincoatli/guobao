@@ -126,6 +126,10 @@ function paint() {
   const watching = !!room && !room.player;
   document.body.classList.toggle('public-projection',watching);
   for(const [side,id] of ['fighter-name-left','fighter-name-right'].entries()){
+    const badge=el(id).parentElement!.querySelector('small')!;
+    const named=!!room || playMode!=='scenario';
+    badge.classList.toggle('player-badge',named);
+    badge.title=badge.textContent=named?v.names[side]:(side?'02':'01');
     el(id).parentElement!.classList.toggle('acting-seat',watching && v.phase==='playing' && v.turn===side && !v.paused);
   }
   el('spectator-skills').hidden = !watching;
@@ -179,6 +183,12 @@ function paint() {
   el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?ability.text:mode==='reconnect'?'恢复己方 '+E.reconnectLevel+' 级接口，保护至你下次行动结束。':mode==='windup'? (windupTarget === undefined ? '先花一回合锁定前方敌牌；下一手在指定入口部署，击破原目标。' : '锁定「'+E.cards[v.board[windupTarget].card!.cid].name+'」。对手行动后，在此入口部署配件或禁装才能兑现击破。'):replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
   syncConsole();
   if (!replay && v.phase === 'ended' && (v.result || v.lesson?.completed) && endingKey !== v.id) showEnding(v);
+  if(v.online && v.phase==='ended'){
+    const note=el('ending-record'),rank=v.ladder?.ranks?.[v.seat!];
+    note.hidden=false;
+    note.textContent=rank?'在线天梯 · '+rank.score+' 分（'+(rank.delta>0?'+':'')+rank.delta+'）':
+      v.ladder?.message || (v.ranked?'天梯结算中…':'友谊赛 · 不计排名');
+  }
 }
 function syncConsole(){
   if(!consoleRenderer||!match&&!replayView&&!room?.publicView)return;
@@ -333,7 +343,7 @@ function describeTile(ti:number){
   return ['上','中','下'][Math.floor(ti/5)]+'路第'+(ti%5+1)+'列，'+(cell.owner<0?'中立':cell.owner?'右方':'左方')+'接口'+cell.pawns+'级，'+(cell.card?E.cards[cell.card.cid].name+'威力'+cell.card.power:'空格');
 }
 function pick(ti: number) {
-  if (!legalTiles().includes(ti)) {const view=publicView(),entry=view.board[ti];if(entry?.card){const c=E.cards[entry.card.cid];el('inspector-title').textContent=c.name;el('inspector-body').innerHTML='<div class="lab-hand-art inspector-art"><img src="'+esc(cardArt[c.id]||paths[c.type])+'" alt="">'+rangeMarkup(c.id,entry.card.wire||'',entry.card.owner===0?1:-1)+'</div><p>牌主：'+(entry.card.owner===0?'左方':'右方')+' · 威力 '+entry.card.power+'</p><p>接口：'+(entry.owner<0?'中立':entry.owner===0?'左方':'右方')+' '+entry.pawns+'级</p><p>'+esc(window.CardCopy.text(c))+'</p><a href="help.html#card-'+c.id+'" target="_blank">完整规则</a>';const dialog=el<HTMLDialogElement>('card-inspector');dialog.dataset.snapshot=view.id+':'+view.revision;dialog.showModal();}return false;}
+  if (!legalTiles().includes(ti)) {const view=publicView(),entry=view.board[ti];if(entry?.card){const c=E.cards[entry.card.cid];el('inspector-title').textContent=c.name;el('inspector-body').innerHTML='<div class="lab-hand-art inspector-art"><img src="'+esc(cardArt[c.id]||paths[c.type])+'" alt="">'+rangeMarkup(c.id,entry.card.wire||'',entry.card.owner===0?1:-1)+'</div><p>牌主：'+(entry.card.owner===0?'左方':'右方')+' · 威力 '+entry.card.power+(c.eff?.type==='grow'?' · 被动成长 '+(entry.card.growth||0)+'/'+c.eff.limit:'')+'</p><p>接口：'+(entry.owner<0?'中立':entry.owner===0?'左方':'右方')+' '+entry.pawns+'级</p><p>'+esc(window.CardCopy.text(c))+'</p><a href="help.html#card-'+c.id+'" target="_blank">完整规则</a>';const dialog=el<HTMLDialogElement>('card-inspector');dialog.dataset.snapshot=view.id+':'+view.revision;dialog.showModal();}return false;}
   if (tile === ti) return commit();
   tile = ti;
   if (mode === 'ability') preview = E.previewAbility(own(), seat, ti);
@@ -421,13 +431,17 @@ function showEnding(view: View) {
     const npc=inStreet?encounter!.npc:window.GuobaoChallenges.findIndex(n=>n.fighter===view.fighters[1]);
     try{
       const rewarded=!!encounter?.campaign && (playMode==='solo' || inStreet);
-      const tx=window.GuobaoProfile.updateCampaign(c=>window.GuobaoCampaign.recordSolo(c,view.id,npc,view.result!,rewarded));
+      const campaign=window.GuobaoCampaign;
+      const {tx,rank}=window.GuobaoProfile.updateCampaign(c=>{
+        const tx=campaign.recordSolo(c,view.id,npc,view.result!,rewarded);
+        return {tx,rank:rewarded?campaign.rankText(campaign.soloRank(c,view.id)):''};
+      });
       const collection=el<HTMLAnchorElement>('ending-collection');
       collection.hidden=!tx.cards.length;
       if(tx.cards.length)collection.href='three-lab/index.html?menu=collection&card='+encodeURIComponent(tx.cards[0]);
       forgetSolo(view.id);
       const names=tx.cards.map(id=>E.cards[id]?.name || id);
-      note.textContent=rewarded?'信用点 +'+tx.dust+(names.length?' · 解锁 '+names.join('、'):''):'已记入战绩册';
+      note.textContent=rewarded?rank+' · 信用点 +'+tx.dust+(names.length?' · 解锁 '+names.join('、'):''):'已记入战绩册';
     }catch(error){note.textContent='战绩保存失败：'+(error instanceof Error?error.message:String(error));}
     note.hidden=false;
   }
@@ -485,7 +499,7 @@ function start(scenario = scenarioInput.value) {
     el<HTMLSelectElement>('fighter-right').value = right.fighter;
     if (![...scenarioInput.options].some(option => option.value === scenario)) scenarioInput.add(new Option(scenario === 'challenge' ? '街区对战' : scenario === 'shared' ? '双人同屏' : '单人对电脑', scenario));
     scenarioInput.value = scenario;
-    if(playMode==='shared')match=E.create({fighters:[left.fighter,right.fighter],decks:[left.cards,right.cards]});
+    if(playMode==='shared')match=E.create({names:[0,1].map(side=>window.GuobaoProfile.playerName(side)),fighters:[left.fighter,right.fighter],decks:[left.cards,right.cards]});
     else match=soloMatch(scenario==='challenge'?'challenge':'solo',[left,right],encounter,resume||undefined);
     if(resume){
       resume=null;

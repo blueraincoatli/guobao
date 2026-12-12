@@ -1,3 +1,5 @@
+import { playerId } from './ladder.mjs';
+import campaign from '../game/campaign.js';
 import engine from '../game/engine.js';
 
 const fighters = ['linjin', 'baici', 'youzhun', 'lishan'];
@@ -32,7 +34,8 @@ function gameAction(input) {
 }
 
 export class GameRoom {
-  constructor(ctx) {
+  constructor(ctx,env) {
+    this.env = env;
     this.ctx = ctx;
     this.sql = ctx.storage.sql;
     this.sockets = [null, null];
@@ -91,6 +94,7 @@ export class GameRoom {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return json({ error: '需要 WebSocket 连接' }, 426);
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({playerId:playerId(request)});
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -109,7 +113,7 @@ export class GameRoom {
       fighters: players.map(p => p.fighter), windup: [null, null], windupSpent: [false, false],
       result: null, notice: players[seat].configured ? '装配已就绪，等待另一位玩家。' : ''
     };
-    return { ...view, online: true, paused: !!this.match && players.some(p => !p.connected), players };
+    return { ...view, online: true, ranked:!!this.room.ranked, ladder:this.room.ladder, paused: !!this.match && players.some(p => !p.connected), players };
   }
 
   broadcast(motion) {
@@ -121,6 +125,8 @@ export class GameRoom {
 
   startIfReady(joiningSeat) {
     if (this.match || !this.players().every(p => p.configured && (p.connected || p.seat === joiningSeat))) return;
+    const [a,b] = this.room.players;
+    this.room.ranked = !!(a.rankId && b.rankId && a.rankId!==b.rankId);
     this.room.config = {
       matchId: 'gb-' + crypto.randomUUID(), seed: crypto.randomUUID(),
       decks: this.room.players.map(p => p.cards), fighters: this.room.players.map(p => p.fighter),
@@ -147,7 +153,7 @@ export class GameRoom {
     this.startIfReady(seat);
     this.save();
     const previous = this.sockets[seat];
-    socket.serializeAttachment({ seat });
+    socket.serializeAttachment({ seat, playerId:socket.deserializeAttachment()?.playerId });
     this.sockets[seat] = socket;
     if (previous && previous !== socket) {
       previous.serializeAttachment(null);
@@ -174,7 +180,8 @@ export class GameRoom {
     const player = this.room.players[seat];
     player.fighter = message.fighter;
     player.cards = cards;
-    if (typeof message.name === 'string' && message.name.trim()) player.name = message.name.trim().slice(0, 24);
+    if (campaign.validName(message.name)) player.name = message.name;
+    player.rankId = message.ranked===true && campaign.validName(message.name) ? socket.deserializeAttachment()?.playerId : null;
     this.room.revision++;
     this.startIfReady();
     this.save();
@@ -204,12 +211,13 @@ export class GameRoom {
     const result = this.match.act(seat, action, acceptedRevision);
     if (!result.ok) return reject(socket, result.error, actionId);
     this.room.finishAt = result.motion ? Date.now() + animationTime : null;
+    this.prepareRanking();
     this.ctx.storage.transactionSync(() => {
       this.sql.exec('INSERT INTO actions(seat,action_id,data,revision) VALUES(?,?,?,?)', seat, actionId, JSON.stringify(action), result.revision);
       this.save();
     });
     // 先排入可靠闹钟，再把已持久化的一手发送给客户端。休眠后仍会推进动画。
-    if (this.room.finishAt) await this.ctx.storage.setAlarm(this.room.finishAt);
+    if (this.room.finishAt || this.room.rankAt) await this.ctx.storage.setAlarm(this.room.finishAt ?? Date.now());
     send(socket, { type: 'ack', actionId, revision: result.revision });
     this.broadcast(result.motion);
   }
@@ -256,6 +264,26 @@ export class GameRoom {
     this.webSocketClose(socket, 1000);
   }
 
+  prepareRanking() {
+    if (this.room.ranked && !this.room.ladder && this.match.view(-1).phase==='ended') {
+      this.room.rankAt ??= Date.now();
+    }
+  }
+
+  async submitRanking() {
+    const {config,players,rankAt} = this.room;
+    const response = await this.env.LADDER.getByName('global').fetch('https://ladder/settle',{
+      method:'POST',
+      body:JSON.stringify({match:config.matchId,at:rankAt,winner:this.match.view(-1).result.winner,
+        players:players.map(p=>({id:p.rankId,name:p.name}))})
+    });
+    if (!response.ok) throw Error('天梯暂时不可用');
+    this.room.ladder = await response.json();
+    this.room.rankAt = null;
+    this.save();
+    this.broadcast();
+  }
+
   async alarm() {
     if (!this.room) return;
     if (Date.now() >= this.room.updated + roomLifetime) {
@@ -268,8 +296,14 @@ export class GameRoom {
     if (this.room.finishAt && Date.now() >= this.room.finishAt) {
       this.match.finish();
       this.room.finishAt = null;
+      this.prepareRanking();
       this.save();
       this.broadcast();
+    }
+    if (this.room.rankAt) {
+      // 先约定重试时间。即使房间在返回途中休眠，天梯也会按对局 ID 去重。
+      await this.ctx.storage.setAlarm(Date.now()+30000);
+      await this.submitRanking();
     }
     await this.ctx.storage.setAlarm(this.room.finishAt ?? this.room.updated + roomLifetime);
   }

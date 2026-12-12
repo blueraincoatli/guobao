@@ -13,7 +13,7 @@
       case 'nova': return trigger + '范围内所有牌威力 −' + n + '，归零摧毁。';
       case 'mimic': return trigger + '范围内每有1张敌牌，本牌威力 +' + n + '。';
       case 'devour': return trigger + '拆解范围内威力最高的1张友牌，获得其威力。';
-      case 'grow': return '全场被动：每部署另一张己方配件、换装或禁装，本牌威力 +' + n + '；不限距离，协议不触发。';
+      case 'grow': return '己方后续部署配件、换装或禁装时 +' + n + '，不限距离，累计最多 +' + e.limit + '。外部强化另计，削弱和拆除不触发。';
       case 'deathGrow': return '此牌在场时，每有一张其他己方牌被摧毁，本牌威力 +'+n+'。献祭、拆解也计入。';
       case 'shield': return '免疫敌方减益、摧毁及双方过载伤害。';
       case 'inherit': return '继承被换装牌的当前威力，再加基础威力 '+card.power+'。'+(card.id==='r03'?'向上、下布线，不向前。':'向前布线。');

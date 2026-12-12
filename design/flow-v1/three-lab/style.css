@@ -388,14 +388,18 @@ dialog.boot-cover {
   right: max(5vw, env(safe-area-inset-right));
   bottom: max(5vh, env(safe-area-inset-bottom));
   min-height: 44px;
-  padding: 0 15px;
-  font: 16px Guobao, sans-serif;
-  color: #edf3e5;
-  border: 1px solid #778780;
-  background: #101719eb;
+  padding: 0 12px;
+  font: 13px system-ui, sans-serif;
+  letter-spacing: .06em;
+  color: #c0c9c7;
+  text-shadow: 0 1px 4px #000;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
 }
-.boot-cover button span { color: #d9ed86; margin-left: 10px; }
-.boot-cover button:focus-visible { outline: 2px solid #dbec93; outline-offset: 3px; }
+.boot-cover button:is(:hover,:active) { color: white; background: #10171966; }
+.boot-cover.keyboard button:focus-visible { outline: 1px solid #b7c5c0; outline-offset: -4px; }
 
 .loading-curtain{position:fixed;inset:0;z-index:24;display:grid;place-items:center;background:#101719;color:#dedbca}
 .loading-readout{width:min(270px,75vw)}
@@ -494,4 +498,11 @@ dialog.boot-cover {
   .opening-card img{max-height:24dvh}
   .opening-hand .opening-card{padding:3px 1px}
   .opening-card strong{font-size:10px}.opening-card .opening-mark{font-size:10px;padding:2px}
+}
+
+.fighter-name small.player-badge{display:block;font:13px system-ui,sans-serif;color:#d0d6ce;max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-names span{min-width:0}
+.score-names small{display:block;font:12px system-ui,sans-serif;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .fighter-name small.player-badge{font-size:11px;max-width:19vw}
 }

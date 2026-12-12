@@ -72,7 +72,7 @@ async function verify(browser,origin){
     }
     await page.locator('#ending:visible').waitFor();
     assert.equal(await page.evaluate(()=>ThreeLab.getView().result.winner),0);
-    assert.match(await page.locator('#ending-record').innerText(),/信用点 \+80/);
+    assert.match(await page.locator('#ending-record').innerText(),/单人 黑铁 25 分（\+25） · 信用点 \+80/);
     assert.equal(await page.evaluate(()=>GuobaoCampaign.balance(GuobaoProfile.campaign())),80);
     assert.equal(await page.evaluate(id=>GuobaoProfile.campaign().transactions.filter(t=>t.id==='reward:'+id).length,matchId),1);
     assert(await page.evaluate(()=>GuobaoCampaign.owned(GuobaoProfile.campaign()).includes('c09')));

@@ -7,7 +7,10 @@
   function copy(v){return JSON.parse(JSON.stringify(v));}
   function unique(a){return Array.from(new Set(a));}
   function id(x){return typeof x==='string'&&/^(c\d\d|s\d\d|r\d\d|u\d\d)$/.test(x);}
-  function valid(c){return !!c&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&new Set(c.transactions.map(function(t){return t&&t.id;})).size===c.transactions.length&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(t.match===undefined||validMatch(t))&&(!t.reward||Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&[-1,0,1].indexOf(t.winner)>=0);})&&Number.isSafeInteger(balance(c))&&balance(c)>=0;}
+  function validName(name){
+    return typeof name==='string' && name===name.trim() && /^[\p{L}\p{N} ·_-]{1,12}$/u.test(name) && /[\p{L}\p{N}]/u.test(name);
+  }
+  function valid(c){return !!c&&[c.nickname,c.partner].every(n=>n===undefined||validName(n))&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&new Set(c.transactions.map(function(t){return t&&t.id;})).size===c.transactions.length&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(t.match===undefined||validMatch(t))&&(!t.reward||Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&[-1,0,1].indexOf(t.winner)>=0);})&&Number.isSafeInteger(balance(c))&&balance(c)>=0;}
   function migrate(old){
     old=old||{};var slots=[];
     for(var i=0;i<6;i++){var s=(old.decks||[])[i];slots.push({name:String(s&&s.name||'牌组'+(i+1)).slice(0,24),cards:((s&&s.cards)||(i===0?(old.deck||STARTER):[])).filter(id).slice(0,15)});}
@@ -16,6 +19,7 @@
   function merge(local,incoming,onConflict){
     if(!valid(incoming))throw Error('成长备份无效');if(!local)return copy(incoming);
     var result=copy(incoming),seen=new Set(local.transactions.map(function(t){return t.id;}));
+    for(const key of ['nickname','partner'])if(!result[key]&&local[key])result[key]=local[key];
     result.transactions=copy(local.transactions).concat(incoming.transactions.filter(function(t){return !seen.has(t.id);}));
     var detailed=new Map(incoming.transactions.filter(function(t){return t.match;}).map(function(t){return [t.id,t];}));
     result.transactions.forEach(function(t){
@@ -70,6 +74,26 @@
     tx.match=match;
     return tx;
   }
+  function tier(points){
+    var names=['黑铁','青铜','白银','黄金','铂金','钻石','拳王'];
+    var index=Math.min(names.length-1,Math.max(0,Math.floor(points/100)));
+    return {name:names[index],next:names[index+1],remaining:(index+1)*100-points};
+  }
+  // 从去重后的交易按时间重算，导入备份不会重复加分。
+  function soloRank(c,matchId){
+    var score=0,delta=0,peak=0;
+    var games=c.transactions.filter(t=>t.reward&&t.match).sort((a,b)=>a.match.at-b.match.at||a.id.localeCompare(b.id));
+    for(const t of games){
+      var before=score;
+      score=Math.max(0,score+(t.winner===0?25:t.winner===1?-15:0));
+      if(t.id==='reward:'+matchId)delta=score-before;
+      peak=Math.max(peak,score);
+    }
+    return {score,delta,peak,games:games.length,tier:tier(score)};
+  }
+  function rankText(rank){
+    return '单人 '+rank.tier.name+' '+rank.score+' 分（'+(rank.delta>0?'+':'')+rank.delta+'）';
+  }
   function recordBook(c){
     var legacyWins=0;
     for(var i=0;i<4;i++){
@@ -91,5 +115,5 @@
     book.recent=book.recent.slice(0,5);
     return book;
   }
-  return {starter:STARTER.slice(),rewards:rewards,difficulty:difficulty,migrate:migrate,valid:valid,merge:merge,balance:balance,owned:owned,first:first,wins:wins,claim:claim,price:price,purchase:purchase,recordSolo:recordSolo,recordBook:recordBook};
+  return {validName,soloRank,rankText,starter:STARTER.slice(),rewards:rewards,difficulty:difficulty,migrate:migrate,valid:valid,merge:merge,balance:balance,owned:owned,first:first,wins:wins,claim:claim,price:price,purchase:purchase,recordSolo:recordSolo,recordBook:recordBook};
 });

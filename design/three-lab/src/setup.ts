@@ -49,7 +49,7 @@ async function createRoom() {
   sessionStorage.setItem('guobao_three_host_' + room.roomId, JSON.stringify(room));
   location.assign('three-lab/index.html?room=' + encodeURIComponent(room.roomId) + '&role=host');
 }
-export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup) => void, playerSeat:Side = 0, openAfter=Promise.resolve()) {
+export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup,ranked:boolean) => void, playerSeat:Side = 0, openAfter=Promise.resolve(), online=false) {
   const dialog = document.querySelector<HTMLDialogElement>('#setup')!;
   const frame = document.createElement('iframe');
   frame.title = roomPlayer ? (playerSeat ? '右席' : '左席') + '赛前装配' : '后巷首页与赛前装配';
@@ -60,7 +60,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   const mode = roomPlayer ? 'room' : (edit || savedPage?.mode) === 'shared' ? 'pvp' : 'ai';
   const display:Display = read('guobao_three_display') || {background:'alley',reducedMotion:false};
   const entry = {
-    mode, playerSeat, reviewHand, rewardCard:params.get('card'), canContinue:!!readSolo(), continueGame:()=>location.assign('three-lab/index.html?continue=1'), side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
+    mode, playerSeat, online, ranked:false, reviewHand, rewardCard:params.get('card'), canContinue:!!readSolo(), continueGame:()=>location.assign('three-lab/index.html?continue=1'), side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
     load:draft, display, createRoom, resume:route==='setup' && !roomPlayer ? savedPage?.encounter : null,
     remember(route:string, mode:string, side:number, encounter?:Encounter) {
       if (!roomPlayer) history.replaceState({...history.state,threeSetup:{route,mode:mode === 'pvp' ? 'shared' : 'solo',side,encounter}},'');
@@ -83,7 +83,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
       const teams = lineups.map(team => ({fighter:team.fighter,cards:[...team.cards]}));
       document.querySelector<HTMLInputElement>('#motion')!.checked = settings.reducedMotion;
       document.querySelector<HTMLSelectElement>('#background')!.value = settings.background === 'abstract' ? 'industrial' : 'alley';
-      if (roomPlayer) roomPlayer(teams[0]); else onStart(encounter&&!encounter.solo ? 'challenge' : mode === 'pvp' ? 'shared' : 'solo',teams,encounter);
+      if (roomPlayer) roomPlayer(teams[0],entry.ranked); else onStart(encounter&&!encounter.solo ? 'challenge' : mode === 'pvp' ? 'shared' : 'solo',teams,encounter);
       dialog.close(); frame.remove();
       if (!roomPlayer) history.replaceState({...history.state,threeSetup:null},'');
     }
@@ -94,7 +94,10 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   const opening=document.createElement('div');
   opening.className='loading-curtain';
   opening.innerHTML='<div class="loading-readout"><progress aria-label="页面载入进度"></progress></div>';
-  frame.addEventListener('load',()=>opening.remove(),{once:true});
+  frame.addEventListener('load',()=>{
+    opening.remove();
+    if(route==='home' && params.get('ladder')==='1')frame.contentDocument?.querySelector<HTMLButtonElement>('[data-record-book]')?.click();
+  },{once:true});
   dialog.replaceChildren(frame,opening);
   dialog.oncancel = event => event.preventDefault();
   // 首页可在开场播放时载入，键盘与触摸焦点在开场结束后再交给它。

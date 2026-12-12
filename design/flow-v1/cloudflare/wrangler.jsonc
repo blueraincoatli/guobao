@@ -8,9 +8,9 @@
     { "pattern": "play.heedvice.com", "custom_domain": true }
   ],
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }, { "name": "LADDER", "class_name": "Ladder" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }, { "tag": "v2", "new_sqlite_classes": ["Ladder"] }],
   "build": {
     "command": "node build-assets.cjs"
   },
@@ -18,6 +18,6 @@
     "directory": "../../../dist/cloudflare-rooms-assets",
     "binding": "ASSETS",
     "html_handling": "none",
-    "run_worker_first": ["/", "/index.html", "/battle/index.html", "/room.html", "/ws", "/api/*", "/healthz"]
+    "run_worker_first": ["/", "/three-lab/index.html", "/index.html", "/battle/index.html", "/room.html", "/ws", "/api/*", "/healthz"]
   }
 }

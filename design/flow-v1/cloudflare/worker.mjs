@@ -1,3 +1,5 @@
+import { playerId } from './ladder.mjs';
+export { Ladder } from './ladder.mjs';
 export { GameRoom } from './game-room.mjs';
 
 function error(message, status) {
@@ -7,6 +9,19 @@ function error(message, status) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/ladder') {
+      if (request.method !== 'GET') return error('仅支持查询天梯。',405);
+      return env.LADDER.getByName('global').fetch(request);
+    }
+    if (url.pathname === '/three-lab/index.html' && request.method==='GET' && !playerId(request)) {
+      const asset = await env.ASSETS.fetch(request);
+      const page = new Response(asset.body,asset);
+      const id = crypto.randomUUID().replaceAll('-','');
+      const secure = url.protocol==='https:' ? '; Secure' : '';
+      page.headers.append('Set-Cookie','gb_player='+id+'; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax'+secure);
+      page.headers.set('Cache-Control','private, no-store');
+      return page;
+    }
     if (url.pathname === '/healthz') {
       return Response.json({ ok: true, service: 'guobao-rooms' });
     }

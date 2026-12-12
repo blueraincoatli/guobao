@@ -13,6 +13,23 @@
     try{if(!read('guobao_before_campaign_v1'))storage.setItem('guobao_before_campaign_v1',JSON.stringify({profileRaw:read(KEY),legacyRaw:raw}));storage.setItem(CAMPAIGN,JSON.stringify(c));}catch(e){error='成长档案保存失败，请先导出备份';}return c;
   }
   function updateCampaign(fn){var c=campaign(),result=fn(c);try{storage.setItem(CAMPAIGN,JSON.stringify(c));}catch(e){throw Error('本机保存失败，本次操作未完成');}return result;}
+  function playerName(side){
+    try{
+      var c=campaign();
+      if(side)return c.partner||'玩家二';
+      if(!c.nickname){
+        var alias='新秀'+Math.floor(1000+Math.random()*9000);
+        return updateCampaign(archive=>archive.nickname=archive.nickname||alias);
+      }
+      return c.nickname;
+    }
+    catch(_){return side?'玩家二':'玩家一';}
+  }
+  function rename(name,side){
+    name=name.trim();
+    if(!C.validName(name))throw Error('请输入 1–12 个字，可用文字、数字、空格、间隔号、短横线和下划线。');
+    updateCampaign(c=>{c[side?'partner':'nickname']=name;});
+  }
   function read(key){try{return storage.getItem(key);}catch(e){error='浏览器禁止保存，请导出备份。';return null;}}
   function parse(raw){try{return raw?JSON.parse(raw):null;}catch(e){return null;}}
   function load(){var p=parse(read(KEY));return p&&p.version===1&&p.lineups&&Array.isArray(p.lineups)?p:null;}
@@ -85,5 +102,5 @@
     catch(e){for(const [k,value] of rollback){try{if(value===null)storage.removeItem(k);else storage.setItem(k,value);}catch(_){}}throw Error('浏览器无法保存导入档案，请保留备份文件');}
     error='';if(mergedCampaign)campaignError='';return data.profile;
   }
-  return {masteredLessons:masteredLessons,completeLesson:completeLesson,load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};
+  return {playerName,rename,masteredLessons:masteredLessons,completeLesson:completeLesson,load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};
 });

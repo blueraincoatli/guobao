@@ -37,7 +37,16 @@ check('40卡的威力、摧毁和计分与原结算器一致；有牌格接口�
   for(const cid of Object.keys(E.cards).filter(id=>id!=='c09'&&context.CMAP[id]))for(const p of [0,1])for(let ti=0;ti<15;ti++)for(const v of [0,1]){
     const s=fixture(cid,p,ti,v),before=json(s),old=context.simulatePublicMove(s,p,cid,ti);
     const next=E.previewView(s,p,cid,ti);assert(old&&next);
-    const units=board=>cleanBoard(board).map(t=>({r:t.r,c:t.c,card:t.card}));
+    // 旧解释器没有累计字段。此处每组只部署一次，逐格核对首次成长后再比较其余字段。
+    for(const [index,tile] of next.board.entries()){
+      const core=s.board[index].card;
+      const gained=core?.cid==='c25'&&core.owner===p&&tile.card?.cid==='c25'&&index!==ti&&E.cards[cid].type!=='spell';
+      assert.equal(tile.card?.growth,gained?1:undefined);
+    }
+    const units=board=>cleanBoard(board).map(t=>{
+      if(t.card)delete t.card.growth;
+      return {r:t.r,c:t.c,card:t.card};
+    });
     assert.deepEqual(units(next.board),units(old.board),cid+' @ '+ti+' side '+p);
     assert.deepEqual(next.lanes,clone(old.lanes.map(l=>l.s)),cid+' score');
     assert.equal(json(s),before);report.probes++;

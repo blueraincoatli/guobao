@@ -615,9 +615,10 @@ var CARDS=[
     "R": [],
     "eff": {
       "type": "grow",
-      "amt": 1
+      "amt": 1,
+      "limit": 3
     },
-    "flavor": "此后你每部署一张卡牌，这张卡威力+1。",
+    "flavor": "向前方连通一个接口。此后己方部署配件、换装或禁装时，本牌威力 +1，累计最多 +3。外部强化另计。",
     "type": "unit",
     "original": "成长星核"
   },
@@ -1446,8 +1447,7 @@ function resolvePlacementBase(state,p,card,ti){
     if(qi!==ti&&q.card&&q.card.owner===p){
       var cq=CMAP[q.card.cid];
       if(cq.eff&&cq.eff.type==="grow"){
-        changePower(state,qi,cq.eff.amt,'grow',qi);
-        state.log.push("　成长星核吸收星光，威力+"+cq.eff.amt+"（现"+q.card.power+"）");
+        growOnDeployment(state,qi,cq);
       }
     }
   });
@@ -1585,7 +1585,7 @@ function aiBoardValue(p,view){
   view.board.forEach(function(t){
     if(t.card){
       var eff=CMAP[t.card.cid].eff;
-      if(eff&&(eff.type==="grow"||eff.type==="deathGrow"))value+=t.card.owner===p?1:-1;
+      if(eff&&((eff.type==="grow"&&(t.card.growth||0)<eff.limit)||eff.type==="deathGrow"))value+=t.card.owner===p?1:-1;
       return;
     }
     if(t.owner<0)return;
@@ -1693,6 +1693,16 @@ function changePower(state,index,amount,kind,source){
   target.power+=amount;
   var changes=state.powerChanges||(state.powerChanges=[]);
   changes.push({ti:index,amount:amount,kind:kind,source:source});
+}
+
+function growOnDeployment(state,index,card){
+  var target=state.board[index].card;
+  var used=target.growth||0;
+  var amount=Math.min(card.eff.amt,card.eff.limit-used);
+  if(amount<=0)return;
+  target.growth=used+amount;
+  changePower(state,index,amount,'grow',index);
+  state.log.push(card.name+' 威力+'+amount+'（被动成长 '+target.growth+'/'+card.eff.limit+'）');
 }
 
 function interfaceProtected(tile,actor){
@@ -2025,7 +2035,7 @@ function lessonOutcome(state,id){
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.9',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.10',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
         windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
@@ -2119,5 +2129,5 @@ function lessonOutcome(state,id){
     }
     return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.9',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.10',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 });

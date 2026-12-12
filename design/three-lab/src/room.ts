@@ -87,17 +87,17 @@ export class RoomSession {
       else if (!players[v.seat!]?.configured && !this.configuring) {
         this.configuring = true;
         this.show(message);
-        setup(() => {}, team => {
+        setup(() => {}, (team,ranked) => {
           this.configuring = false;
-          this.client.send({type:'configure', fighter:team.fighter, cards:team.cards});
+          this.client.send({type:'configure', fighter:team.fighter, cards:team.cards, name:window.GuobaoProfile.playerName(0),ranked});
           this.show('正在提交出阵配置');
-        }, v.seat as 0|1);
+        }, v.seat as 0|1,Promise.resolve(),!!v.online);
       } else if (!this.configuring) this.show(message + (v.online ? ' · 双方装配就绪后自动开赛' : ' · 等待投影端开局'));
-    } else if (v.paused) this.show('有设备暂时离线，重连后继续对局');
+    } else if (v.paused && v.phase!=='ended') this.show('有设备暂时离线，重连后继续对局');
     else if (v.phase === 'swap') {
       const ready = this.player && !v.swapDone?.[v.seat!] && !this.pending;
       if(ready)this.button.before(openingControls(v,action=>{if(this.send(action))this.update();}));
-      this.show('双方确认出阵后开始行动', ready ? '确认出阵' : undefined, () => { this.send({type:'ready'}); this.update(); });
+      this.show((v.online?(v.ranked?'天梯排位':'友谊赛 · 不计排名')+' · ':'')+'双方确认出阵后开始行动', ready ? '确认出阵' : undefined, () => { this.send({type:'ready'}); this.update(); });
     } else this.panel.close();
   }
 }

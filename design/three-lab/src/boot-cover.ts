@@ -14,9 +14,10 @@ export async function showBootCover(replay:boolean) {
   const dialog=document.createElement('dialog');
   dialog.className='boot-cover';
   dialog.setAttribute('aria-label','义体过保 · 开场');
-  dialog.innerHTML='<canvas aria-hidden="true"></canvas><div class="boot-loading loading-readout"><progress aria-label="开场载入进度" max="5" value="0"></progress></div><button type="button" autofocus>跳过开场 <span aria-hidden="true">›</span></button>';
+  dialog.innerHTML='<canvas aria-hidden="true"></canvas><div class="boot-loading loading-readout"><progress aria-label="开场载入进度" max="5" value="0"></progress></div><button type="button" autofocus>跳过开场</button>';
   document.body.append(dialog);
   dialog.showModal();
+  dialog.addEventListener('keydown',()=>dialog.classList.add('keyboard'),{once:true});
   const canvas=dialog.querySelector('canvas')!;
   const loading=dialog.querySelector<HTMLElement>('.boot-loading')!;
   const bar=loading.querySelector('progress')!;

@@ -217,7 +217,7 @@ function factory() {
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.9',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.10',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
         windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
@@ -311,15 +311,15 @@ function factory() {
     }
     return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.9',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.10',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 }
 function currentRule(name){
   let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');
-  if(name==='resolvePlacement')rule=rule.replace('function resolvePlacement(','function resolvePlacementBase(').replace('t.card=null;','destroyCard(state,ti,p);').replace('q.card.power+=cq.eff.amt;',"changePower(state,qi,cq.eff.amt,'grow',qi);").replace('var q=state.board[rr*5+cc];','var q=state.board[rr*5+cc];if(q.card||interfaceProtected(q,p))return;state.expandedTargets.push(rr*5+cc);');
+  if(name==='resolvePlacement')rule=rule.replace('function resolvePlacement(','function resolvePlacementBase(').replace('t.card=null;','destroyCard(state,ti,p);').replace(/q\.card\.power\+=cq\.eff\.amt;\s*state\.log\.push\([^\n]+/, 'growOnDeployment(state,qi,cq);').replace('var q=state.board[rr*5+cc];','var q=state.board[rr*5+cc];if(q.card||interfaceProtected(q,p))return;state.expandedTargets.push(rr*5+cc);');
   if(name==='consumeWindup')rule=rule.replace('state.board[mark.target].card=null;','destroyCard(state,mark.target,p);');
   if(name==='resolveSkill')rule=rule.replaceAll('q.card=null;','destroyCard(state,rr*5+cc,p);').replace('alliedBest.card=null;','destroyCard(state,alliedBest.r*5+alliedBest.c,p);').replace('q.card.power+=eff.amt;',"changePower(state,rr*5+cc,eff.amt,'buff',t.r*5+t.c);").replaceAll('q.card.power-=eff.amt;',"changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);").replace('if(eff.type==="suppress"){','if(eff.type==="suppress"){if(q.card||interfaceProtected(q,p))return;');
   if(name==='clonePublicState')rule=rule.replace('mark.lockedCard!==source.board[mark.target].card', "(mark.active!==true&&mark.lockedCard!==source.board[mark.target].card)").replace('card:t.card?', 'reconnectGuard:t.reconnectGuard,card:t.card?').replace('return {board:board,windup:marks,', "return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),windupSpent:(source.windupSpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,windup:marks,");
-  if(name==='aiBoardValue')rule=rule.replace('eff.type==="grow"','(eff.type==="grow"||eff.type==="deathGrow")');
+  if(name==='aiBoardValue')rule=rule.replace('eff.type==="grow"','((eff.type==="grow"&&(t.card.growth||0)<eff.limit)||eff.type==="deathGrow")');
   return rule;
 }
 const inject = 'var ABILITIES='+JSON.stringify(patch.abilities)+';\nvar CARDS=' + JSON.stringify(cards,null,2) + ';\nvar DECKS=' + JSON.stringify(decks,null,2) + ';\nvar CMAP=Object.create(null);CARDS.forEach(function(c){CMAP[c.id]=c;});var G=null;\n' + names.map(currentRule).concat(require('./power-feedback.cjs').map(fn=>fn.toString()),require('./reconnect-rules.cjs').map(fn=>fn.toString()),destructionRules.map(fn=>fn.toString()),require('./action-search.cjs').map(fn=>fn.toString()),require('./lessons.cjs').map(fn=>fn.toString())).join('\n\n');
