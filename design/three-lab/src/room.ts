@@ -9,7 +9,7 @@ export class RoomSession {
   publicView?: View;
   client: RoomClient;
   private pending = false;
-  private configuring = false;
+  private configuring: 'editing' | 'submitting' | null = null;
   private panel = byId<HTMLDialogElement>('room-panel');
   private button = byId<HTMLButtonElement>('room-action');
   private info = byId('room-info');
@@ -23,16 +23,31 @@ export class RoomSession {
     this.client.onstate(({view, motion}) => {
       if (!this.view || view.id !== this.view.id || view.revision !== this.view.revision) this.pending = false;
       this.view = view;
+      // 对方先提交时，本席仍可能收到尚未就绪的大厅快照。等本席得到确认再结束提交。
+      if (this.configuring && (view.phase !== 'lobby' || view.players?.[view.seat!]?.configured)) {
+        this.configuring = null;
+        const dialog=byId<HTMLDialogElement>('setup');
+        if (dialog.open) { dialog.close(); dialog.replaceChildren(); }
+      }
       const {hand: _hand, ...board} = view;
       this.publicView = {...board, seat:-1};
       if (view.phase !== 'lobby') this.render(view, motion);
       this.update();
     });
     this.client.onstatus(({status}) => {
-      if (status === 'reconnecting') { this.pending = false; this.show('连接中断，正在恢复本席'); }
+      if (status === 'reconnecting') {
+        this.pending = false;
+        if(this.configuring==='submitting')this.configuring=null;
+        this.show('连接中断，正在恢复本席');
+      }
     });
     this.client.onerror(({message}) => {
       this.pending = false;
+      if(this.configuring==='submitting'){
+        this.configuring=null;
+        this.show(message,'重新装配',()=>this.update());
+        return;
+      }
       if (this.view && this.view.phase !== 'lobby') this.render(this.view);
       this.update();
       this.info.textContent = message;
@@ -85,12 +100,12 @@ export class RoomSession {
       const message = players.map((p,i) => (i ? '右席' : '左席') + (p.connected ? ' '+p.name+' ' : '') + (p.connected ? p.configured ? '已就绪' : '配置中' : '待加入')).join(' · ');
       if (!this.player) this.show(message, v.canStart ? '开始对局' : undefined, () => this.restart());
       else if (!players[v.seat!]?.configured && !this.configuring) {
-        this.configuring = true;
+        this.configuring = 'editing';
         this.show(message);
         setup(() => {}, (team,ranked) => {
-          this.configuring = false;
-          this.client.send({type:'configure', fighter:team.fighter, cards:team.cards, name:window.GuobaoProfile.playerName(0),ranked});
+          this.configuring = 'submitting';
           this.show('正在提交出阵配置');
+          this.client.send({type:'configure', fighter:team.fighter, cards:team.cards, name:window.GuobaoProfile.playerName(0),ranked});
         }, v.seat as 0|1,Promise.resolve(),!!v.online);
       } else if (!this.configuring) this.show(message + (v.online ? ' · 双方装配就绪后自动开赛' : ' · 等待投影端开局'));
     } else if (v.paused && v.phase!=='ended') this.show('有设备暂时离线，重连后继续对局');

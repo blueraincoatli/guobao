@@ -39,6 +39,18 @@ async function playtest(browser, origin, ranked=false) {
     const left = await device({width:1440, height:1000});
     const right = await device({width:390, height:844});
     const pages = [left, right];
+    // 在本机测试时暂扣右席提交，模拟双方同时提交后先收到对手已就绪的大厅快照。
+    const race = ['localhost','127.0.0.1'].includes(new URL(origin).hostname);
+    if(race)await right.addInitScript(()=>{
+      const send=WebSocket.prototype.send;
+      WebSocket.prototype.send=function(data){
+        if(typeof data==='string' && JSON.parse(data).type==='configure'){
+          window.flushSetup=()=>send.call(this,data);
+          return;
+        }
+        return send.call(this,data);
+      };
+    });
     await left.goto(origin + '/');
     await menu(left).getByRole('link', {name:'在线双人对战'}).click();
     const creation = left.waitForResponse(response =>
@@ -57,7 +69,7 @@ async function playtest(browser, origin, ranked=false) {
     await menu(left).locator('[data-action="start"]:visible').first().waitFor();
     await right.goto(oldInvite.href);
     assert.equal(new URL(right.url()).pathname, '/three-lab/index.html');
-    for (const [seat, page] of pages.entries()) {
+    for (const [seat, page] of (race?[...pages.entries()].reverse():pages.entries())) {
       if(ranked){
         await menu(page).locator('[data-rename]').click();
         await menu(page).locator('#nickname').fill(names[seat]);
@@ -69,9 +81,15 @@ async function playtest(browser, origin, ranked=false) {
       await page.waitForFunction(() => !document.querySelector('#setup').open);
       assert.equal((await view(page)).seat, seat);
     }
+    if(race){
+      await right.waitForFunction(()=>window.flushSetup && ThreeLab.getView().players[0].configured);
+      assert.equal(await right.locator('#setup').isVisible(),false,'旧快照不应重新打开右席装配');
+      await right.evaluate(()=>window.flushSetup());
+    }
     for (const page of pages) {
       await page.waitForFunction(() => window.ThreeLab?.getView()?.phase === 'swap' &&
         !ThreeLab.getView().paused);
+      assert.equal(await page.locator('#setup').isVisible(),false,'确认出阵时不应残留装配窗口');
       assert.equal(!!(await view(page)).ranked,ranked);
       if(ranked){
         const v=await view(page);
