@@ -318,3 +318,18 @@
   .setup-opponent{max-width:none}
   .setup-opponent select{font-size:11px}
 }
+/* 每张卡与数量键共用一个浅槽，缩略图去除上下留白。 */
+.three-setup-flow .deck-builder .setup-card-list .setup-card-row{padding:2px;min-height:0;border:1px solid #8ba5a526;background:linear-gradient(150deg,#18262b80,#101a1e52);box-shadow:inset 0 -1px #02080a55}
+.three-setup-flow .deck-builder .setup-card-list .setup-card-row.is-equipped{border-color:#b8aa6855;background:linear-gradient(150deg,#34392b55,#14222666)}
+.three-setup-flow .deck-builder .setup-card-list .setup-card-row.is-selected{border-color:var(--gold);box-shadow:inset 0 0 0 1px #e5c36e45}
+.three-setup-flow .deck-builder .setup-card-list .setup-card-select{padding:0;flex:none}
+.three-setup-flow .deck-builder .setup-card-list .setup-device{aspect-ratio:105/133!important;background:none;border:0;box-shadow:none;clip-path:none}
+.three-setup-flow .deck-builder .setup-card-row .setup-quantity{margin:-4px auto 0;width:min(112px,calc(100% + 4px))}
+.setup-model{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.setup-model>span{min-width:0;overflow-wrap:anywhere}
+.setup-model small{font:9px Consolas,monospace;color:var(--gold)}
+.setup-model .setup-rarity{flex:none;font-size:12px;font-weight:400;white-space:nowrap;color:var(--muted)}
+.setup-model .rarity-rare{color:var(--cool)}
+.setup-model .rarity-epic{color:var(--warm)}
+.three-setup-flow .setup-inspector .setup-model{font-size:11px}
+.three-setup-flow .setup-inspector .setup-card-effect{font-size:14px;line-height:1.6;margin:10px 0}

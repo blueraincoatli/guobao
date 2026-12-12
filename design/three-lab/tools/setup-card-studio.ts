@@ -19,7 +19,9 @@ export function createStudio() {
   lightHandCards(scene);
   const factory = new CardDeviceFactory();
   return {
-    async render(id:string) {
+    async render(id:string, thumbnail=false) {
+      renderer.setSize(thumbnail?210:360,thumbnail?266:504,false);
+      camera.top=thumbnail?72.2:79.8;camera.bottom=-camera.top;camera.updateProjectionMatrix();
       const card = window.GuobaoEngine.cards[id];
       const image = new Image();
       image.src = CARD_ART[id] || window.FlowData.cards.find(c=>c.id===id)!.art!;
@@ -28,7 +30,7 @@ export function createStudio() {
       try {
         scene.add(device.root);
         renderer.render(scene,camera);
-        return renderer.domElement.toDataURL('image/webp',.96);
+        return renderer.domElement.toDataURL('image/webp',thumbnail?.82:.96);
       } finally { device.dispose(); }
     },
     dispose() { factory.dispose(); environment.dispose(); renderer.dispose(); }

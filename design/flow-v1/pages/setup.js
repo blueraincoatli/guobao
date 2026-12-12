@@ -8,6 +8,15 @@
   var TYPE_NAMES = { unit: '配件', spell: '协议', replace: '换装', summon: '禁装' };
   var RARITY_NAMES = { common: '普通', rare: '稀有', epic: '史诗' };
   var FALLBACK_ART = { unit: 'assets/parts-step.png', spell: 'assets/parts-boost.png', replace: 'assets/parts-replace.png', summon: 'assets/parts-overdrive.png' };
+  var warmCards=[];
+  window.Flow.preloadSetupCards=function(){
+    if(!Flow.threeSetup||warmCards.length)return;
+    function warm(){
+      if(warmCards.length)return;
+      warmCards=Flow.data.cards.slice(0,12).map(function(card){var image=new Image();image.decoding='async';image.fetchPriority='low';image.src='three-lab/assets/setup-cards/thumbs/'+encodeURIComponent(card.id)+'.webp';return image;});
+    }
+    if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});else setTimeout(warm,200);
+  };
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (s) {
@@ -56,12 +65,12 @@
   function rangeText(card) {
     return '标准朝右。布线：' + describeRange(card.Y || []) + '；作用区：' + describeRange(card.R || []) + '。';
   }
-  function preview(card, thumbnail) {
+  function preview(card, thumbnail, eager) {
     if (window.Flow.threeSetup) {
       var label = card.name + '，接口 ' + card.rank + (type(card) === 'spell' ? '，协议' : '，威力 ' + card.power);
       return '<img class="setup-card-preview setup-device' + (thumbnail ? ' setup-thumb' : '') +
-        '" data-cid="' + esc(card.id) + '" width="360" height="504" decoding="async" ' +
-        (thumbnail ? 'loading="lazy" ' : '') + 'src="three-lab/assets/setup-cards/' + encodeURIComponent(card.id) +
+        '" data-cid="' + esc(card.id) + '" width="'+(thumbnail?210:360)+'" height="'+(thumbnail?266:504)+'" decoding="async" ' +
+        (thumbnail ? 'loading="'+(eager?'eager':'lazy')+'" ' : '') + 'src="three-lab/assets/setup-cards/' + (thumbnail?'thumbs/':'') + encodeURIComponent(card.id) +
         '.webp" alt="' + esc(label) + '">';
     }
     return '<div class="setup-card-preview type-' + type(card) + (card.rar === 'epic' ? ' is-epic' : '') + (thumbnail ? ' setup-thumb' : '') + '" data-cid="' + esc(card.id) + '">' +
@@ -112,13 +121,11 @@
       return '';
     }
     function detail(card, report) {
-      var label = TYPE_NAMES[type(card)] || type(card);
-      var model = '<div class="setup-model"><span>MODULE / </span>' + esc(card.model || card.id.toUpperCase()) + '</div>';
+      var model = '<div class="setup-model"><span><small>MODULE / </small>' + esc(card.model || card.id.toUpperCase()) + '</span><strong class="setup-rarity rarity-'+esc(card.rar)+'">'+esc(RARITY_NAMES[card.rar] || card.rar)+'</strong></div>';
       return '<aside class="setup-detail" aria-label="卡牌详情">' +
         '<div class="setup-section-label"><span>03 / 模块检视</span><span>' + esc(card.id.toUpperCase()) + '</span></div>' +
         preview(card, false) +
         model +
-        '<p class="setup-detail-type">' + esc(label) + ' / ' + esc(RARITY_NAMES[card.rar] || card.rar) + ' · 同名上限 ' + maxCopies(card) + '</p>' +
         (CardCopy.text(card) ? '<p class="setup-card-effect">' + esc(CardCopy.text(card)) + '</p>' : '') +
         '<div class="setup-range-legend"><span><i class="origin"></i>原点</span><span><i class="extend"></i>布线</span><span><i class="effect"></i>作用区</span><span><i class="compound"></i>复合</span></div>' +
         '<span class="setup-sr-only">' + esc(rangeText(card)) + '</span>' +
@@ -128,11 +135,11 @@
     }
 
     function cardList(rows, report, scope) {
-      return rows.map(function (c) {
+      return rows.map(function (c,index) {
         var number = report.counts[c.id] || 0, reason = addReason(c, report);
         var prefix = scope + '-';
         return '<article class="setup-card-row' + (selected === c.id && selectedScope === scope ? ' is-selected' : '') + (number ? ' is-equipped' : '') + '" role="listitem" data-card-id="' + esc(c.id) + '">' +
-          '<button type="button" class="setup-card-select" data-action="inspect" data-scope="' + scope + '" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'inspect-' + esc(c.id) + '" aria-label="' + esc(c.name + '，已装入' + number + '张。' + rangeText(c) + ' 查看详情') + '">' + preview(c, true) + '<span class="setup-card-meta">' + esc(TYPE_NAMES[type(c)]) + '<small>' + esc(RARITY_NAMES[c.rar]) + '</small></span></button>' +
+          '<button type="button" class="setup-card-select" data-action="inspect" data-scope="' + scope + '" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'inspect-' + esc(c.id) + '" aria-label="' + esc(c.name + '，已装入' + number + '张。' + rangeText(c) + ' 查看详情') + '">' + preview(c, true,index<12) + '<span class="setup-card-meta">' + esc(TYPE_NAMES[type(c)]) + '<small>' + esc(RARITY_NAMES[c.rar]) + '</small></span></button>' +
           '<div class="setup-quantity"><button type="button" data-action="remove" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'remove-' + esc(c.id) + '" aria-label="移除一张' + esc(c.name) + '" ' + (!number ? 'disabled' : '') + '>−</button><span aria-label="已装入' + number + '张">' + number + '<small>张</small></span><button type="button" data-action="add" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'add-' + esc(c.id) + '" aria-label="加入一张' + esc(c.name) + '" title="' + esc(reason || '加入一张') + '" ' + (reason ? 'disabled' : '') + '>+</button></div></article>';
       }).join('');
     }
@@ -211,6 +218,8 @@
     }
     closeActiveInspector=closeInspector;
     function render(focusKey, selection) {
+      var retainedImages=new Map();
+      root.querySelectorAll('.setup-card-list img.setup-device').forEach(function(image){var key=image.getAttribute('src');if(!retainedImages.has(key))retainedImages.set(key,[]);retainedImages.get(key).push(image);});
       var fighter = currentFighter(), ids = flow.state.cards, report = inspect(ids, map);
       var rows = cards.filter(function (c) {
         return (filter === 'all' || type(c) === filter) && (!query || (c.name + ' ' + (c.model || '') + ' ' + c.id).toLowerCase().indexOf(query.toLowerCase()) >= 0);
@@ -243,6 +252,7 @@
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
         '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
+      root.querySelectorAll('.setup-card-list img.setup-device').forEach(function(image){var saved=retainedImages.get(image.getAttribute('src'));if(saved&&saved.length){var previous=saved.shift();previous.loading=image.loading;image.replaceWith(previous);}});
       if(flow.state.mode==='ai'&&!flow.state.campaign&&!flow.state.threeChallenge&&!flow.state.challengeMatch){
         var opponent=document.createElement('label');opponent.className='setup-opponent';
         opponent.innerHTML='<span>电脑对手</span><select id="setup-opponent" aria-label="选择电脑对手">'+window.GuobaoChallenges.map(function(n){return '<option value="'+esc(n.fighter)+'"'+(n.fighter===(flow.state.soloOpponent||'baici')?' selected':'')+'>'+esc(n.name)+' · '+esc(n.style)+'</option>';}).join('')+'</select>';

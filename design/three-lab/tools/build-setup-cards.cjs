@@ -4,6 +4,7 @@ const path = require('node:path');
 const {createLabServer} = require('./serve-lab.cjs');
 
 async function build() {
+  const thumbnailsOnly=process.argv.includes('--thumbnails-only');
   const root = path.resolve(__dirname,'..');
   const {build:bundle} = await import('vite');
   const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -25,17 +26,24 @@ async function build() {
       window.studio = SetupCardStudio.createStudio();
       return Object.keys(GuobaoEngine.cards);
     });
-    const images = [];
+    const images = [], thumbnails=[];
     for (const id of ids) {
-      const data = await page.evaluate(id=>window.studio.render(id),id);
-      if (!data.startsWith('data:image/webp;base64,')) throw Error('卡面渲染失败 '+id);
-      images.push([id,Buffer.from(data.split(',')[1],'base64')]);
+      if(!thumbnailsOnly){
+        const data = await page.evaluate(id=>window.studio.render(id),id);
+        if (!data.startsWith('data:image/webp;base64,')) throw Error('卡面渲染失败 '+id);
+        images.push([id,Buffer.from(data.split(',')[1],'base64')]);
+      }
+      const thumb=await page.evaluate(id=>window.studio.render(id,true),id);
+      if(!thumb.startsWith('data:image/webp;base64,'))throw Error('缩略卡面渲染失败 '+id);
+      thumbnails.push([id,Buffer.from(thumb.split(',')[1],'base64')]);
     }
     await page.evaluate(()=>window.studio.dispose());
     const directory = path.resolve(root,'../flow-v1/three-lab/assets/setup-cards');
     await fs.mkdir(directory,{recursive:true});
     for (const [id,image] of images) await fs.writeFile(path.join(directory,id+'.webp'),image);
-    console.log('已从对局模型渲染 '+images.length+' 张组牌卡面');
+    await fs.mkdir(path.join(directory,'thumbs'),{recursive:true});
+    for(const [id,image] of thumbnails)await fs.writeFile(path.join(directory,'thumbs',id+'.webp'),image);
+    console.log('已从对局模型渲染 '+images.length+' 张完整卡面、'+thumbnails.length+' 张轻量缩略卡面');
   } finally {await browser.close();await app.close();}
 }
 build().catch(error=>{console.error(error);process.exitCode=1;});

@@ -39,6 +39,7 @@ const shots=path.join(root,'.cache/menu-feedback');
     await ui.locator('#dialog-close').click();
     await page.setViewportSize({width:1440,height:900});
     await ui.locator('[data-eh-mode=ai]').click();
+    await ui.locator('#setup-opponent').waitFor();
     assert.equal(await ui.locator('#setup-opponent option').count(),4);
     for(const id of ['linjin','baici','youzhun','lishan']){
       await ui.locator('#setup-opponent').selectOption(id);

@@ -160,5 +160,6 @@
       actions.before(resume);
     }
     bindCommon(root);
+    if(Flow.preloadSetupCards)Flow.preloadSetupCards();
   };
 }());
