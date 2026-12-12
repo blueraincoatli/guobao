@@ -420,14 +420,14 @@ function showEnding(view: View) {
   if(playMode==='solo' || inStreet){
     const npc=inStreet?encounter!.npc:window.GuobaoChallenges.findIndex(n=>n.fighter===view.fighters[1]);
     try{
-      const rewarded=inStreet && encounter!.campaign;
+      const rewarded=!!encounter?.campaign && (playMode==='solo' || inStreet);
       const tx=window.GuobaoProfile.updateCampaign(c=>window.GuobaoCampaign.recordSolo(c,view.id,npc,view.result!,rewarded));
       const collection=el<HTMLAnchorElement>('ending-collection');
       collection.hidden=!tx.cards.length;
       if(tx.cards.length)collection.href='three-lab/index.html?menu=collection&card='+encodeURIComponent(tx.cards[0]);
       forgetSolo(view.id);
       const names=tx.cards.map(id=>E.cards[id]?.name || id);
-      note.textContent=rewarded?'星尘 +'+tx.dust+(names.length?' · 解锁 '+names.join('、'):''):'已记入战绩册';
+      note.textContent=rewarded?'信用点 +'+tx.dust+(names.length?' · 解锁 '+names.join('、'):''):'已记入战绩册';
     }catch(error){note.textContent='战绩保存失败：'+(error instanceof Error?error.message:String(error));}
     note.hidden=false;
   }

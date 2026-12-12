@@ -333,3 +333,19 @@
 .setup-model .rarity-epic{color:var(--warm)}
 .three-setup-flow .setup-inspector .setup-model{font-size:11px}
 .three-setup-flow .setup-inspector .setup-card-effect{font-size:14px;line-height:1.6;margin:10px 0}
+.three-setup-flow .setup-card-select{position:relative}
+.three-setup-flow .setup-card-row.is-locked .setup-device{opacity:.48}
+.setup-lock-badge{position:absolute;right:4px;top:4px;padding:2px 5px;background:#10191ee8;border:1px solid #7b8b8a88;color:#c5cfcb;font-size:10px;line-height:1.5}
+.setup-locked-note{padding:10px;margin:0 0 10px;border:1px solid #c69d59;background:#483b234d;color:#e7dbbb}
+.setup-locked-note>strong{font-size:13px;color:var(--gold)}
+.setup-locked-note p{font-size:12px;line-height:1.6;margin:5px 0}
+.setup-locked-note .btn{width:100%;min-height:38px;padding:6px;font-size:12px;border-color:#bc9c58;color:#f1d598}
+.setup-locked-note small{display:block;font-size:11px;line-height:1.6;color:#c1c9bd;margin-top:5px}
+.setup-gallery-heading button{border:1px solid #82936b77;background:#27372c;color:var(--gold);font-size:11px;padding:4px 9px;min-height:28px}
+.campaign-top:has([data-return-setup]){position:sticky;top:0;z-index:5;padding:10px 0;background:#111b19f5;box-shadow:0 8px 16px #101719dd}
+@media(max-width:760px){
+  .setup-inspector:has(.setup-locked-note){max-height:50svh}
+  .setup-locked-note{padding:8px}
+  .setup-locked-note .btn{min-height:44px}
+  .campaign-top:has([data-return-setup]) .page-title{font-size:24px}
+}

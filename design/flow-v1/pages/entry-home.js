@@ -58,7 +58,7 @@
       '<label class="sound-level">音效音量<input type="range" min="0" max="100" step="5" data-sound-volume><output></output></label>' +
       '<p class="muted eh-dialog-note">角色、双方牌组、组牌草稿和设置会自动保存在本机浏览器。</p>' +
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
-      '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。当前试玩仍可自由使用全部卡牌。')+'</p></div>');
+      '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。单人对战使用已解锁卡牌，全卡自由试打可在街区征战中进入。')+'</p></div>');
     if (!dialog || !dialog.querySelectorAll) return;
     window.GuobaoSound.syncControls();
     dialog.querySelector('[data-save-export]').onclick=function(){Flow.exportSave();};
@@ -96,7 +96,7 @@
     if(records)records.onclick=Flow.showRecordBook;
     root.querySelectorAll('[data-eh-mode]').forEach(function(button){button.addEventListener('click',function(){Flow.startMode(button.dataset.ehMode);});});
     root.querySelectorAll('[data-eh-route]').forEach(function (button) {
-      button.addEventListener('click', function () { Flow.go(button.getAttribute('data-eh-route')); });
+      button.addEventListener('click', function () { var next=button.getAttribute('data-eh-route');if(next==='setup'&&root.querySelector('.eh-home'))Flow.startMode('ai');else Flow.go(next); });
     });
     var rules = root.querySelector('[data-eh-rules]');
     if (rules) rules.addEventListener('click', showRules);
@@ -125,6 +125,7 @@
     var fighter = currentFighter();
     var deck = Flow.deck() || { name: '抢线', title: '抢线预组' };
     var cards = Array.isArray(Flow.state.cards) ? Flow.state.cards : (deck.cards || []);
+    if(Flow.state.mode==='ai')try{var archive=GuobaoProfile.campaign();cards=archive.slots[archive.slot].cards;}catch(_){}
     var cardCount = cards.length;
     root.innerHTML = '<section class="eh-scene eh-home' + backgroundClass() + (Flow.state.reducedMotion ? ' eh-still' : '') + '" aria-labelledby="eh-home-title">' +
       '<div class="eh-backdrop" aria-hidden="true"></div><div class="eh-floor-line" aria-hidden="true"></div>' +
@@ -139,7 +140,7 @@
       '<button class="btn eh-deck-button" data-eh-mode="pvp"><span><small>TWO PLAYERS</small>电脑同屏双人</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button></div>' +
-      '<div class="eh-personal-actions"><button class="btn eh-record-button" data-record-book>我的战绩册 <span aria-hidden="true">→</span></button><button class="btn" data-eh-route="collection">收藏与兑换</button></div>' +
+      '<div class="eh-personal-actions"><button class="btn eh-record-button" data-record-book>我的战绩册 <span aria-hidden="true">→</span></button><button class="btn" data-eh-route="collection">收藏与商店</button></div>' +
       '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button></div>' +
       '</div>' +
       '<div class="eh-home-bottom"><span>义体过保之后，照样上场。</span><span class="eyebrow">NO WARRANTY. ALL FIGHT.</span></div></section>';

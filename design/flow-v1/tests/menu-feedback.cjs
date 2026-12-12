@@ -62,11 +62,11 @@ const shots=path.join(root,'.cache/menu-feedback');
     await page.reload();await ui.locator('.setup-page').waitFor();
     assert.equal(await ui.locator('#setup-opponent').inputValue(),'youzhun','电脑对手刷新后保留');
     await ui.locator('#setup-saved-deck').selectOption('1');
-    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('guobao_three_lineup_0')));
-    assert.equal(saved.namedDecks[1].cards.length,2,'命名槽编辑自动保存');assert.equal(saved.namedDecks[0].cards.length,15);
+    const saved=await page.evaluate(()=>GuobaoProfile.campaign());
+    assert.equal(saved.slots[1].cards.length,2,'命名槽编辑自动保存');assert.equal(saved.slots[0].cards.length,15);
     const backup=await page.evaluate(()=>GuobaoProfile.backup());
     await page.evaluate(raw=>GuobaoProfile.restore(raw),backup);
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('guobao_three_lineup_0')).namedDecks[1].name),'组牌草稿');
+    assert.equal(await page.evaluate(()=>GuobaoProfile.campaign().slots[1].name),'组牌草稿');
     await ui.locator('#setup-saved-deck').selectOption('0');
     await ui.locator('[data-focus=pool-inspect-c01]').click();
     for(const [width,height] of [[1440,900],[1280,720],[1920,1080],[1024,768]]){

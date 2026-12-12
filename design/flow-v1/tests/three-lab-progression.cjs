@@ -22,10 +22,12 @@ async function verifyProgression(browser, origin) {
     await page.goto(entry);
     await editor.locator('[data-eh-route="challenge"]').click();
     await editor.locator('[data-challenge="0"]').click();
-    await editor.locator('[data-slot-name]').fill('街区测试');
-    await editor.locator('[data-slot-save]').click();
+    await editor.locator('[data-action="view"][data-view="deck"]').click();
+    await editor.locator('[data-save-deck]').click();
+    await editor.locator('[name=name]').fill('街区测试');
+    await editor.getByRole('button',{name:'保存并使用'}).click();
     await page.reload();
-    assert.equal(await editor.locator('[data-slot-name]').inputValue(), '街区测试');
+    assert.equal(await editor.locator('.setup-equipped-heading h2').textContent(), '街区测试');
     assert(await editor.locator('#setup-pool .setup-device').first().isVisible());
     // Fix the shuffle only. Both players still use the production rules, and all actions enter the live board.
     await page.evaluate(() => {
@@ -36,6 +38,7 @@ async function verifyProgression(browser, origin) {
     shadow.act(0,{type:'ready'}); shadow.act(1,{type:'ready'});
     await editor.locator('[data-action="start"]:visible').first().click();
     await page.waitForFunction(() => window.ThreeLab?.ready);
+    await page.getByRole('button',{name:'确认出阵',exact:true}).click();
     for(let n=0;n<100 && shadow.view(0).phase!=='ended';n++){
       const v=shadow.view(0);
       if(v.phase==='animating'){shadow.finish();continue;}
@@ -52,7 +55,7 @@ async function verifyProgression(browser, origin) {
       assert(shadow.act(0,move?{...move,type:'place'}:{type:'pass'}).ok);
     }
     await page.locator('#ending:visible').waitFor();
-    assert.match(await page.locator('#ending-record').innerText(), /星尘 \+80/);
+    assert.match(await page.locator('#ending-record').innerText(), /信用点 \+80/);
     assert.equal(shadow.view(0).result.winner,0);
     const ledger=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('guobao_campaign_v1')).transactions);
     const [win]=await ledger();
@@ -73,6 +76,7 @@ async function verifyProgression(browser, origin) {
     await editor.locator('[data-borrow="3"]').click();
     await editor.locator('[data-action="start"]:visible').first().click();
     await page.waitForFunction(()=>window.ThreeLab?.ready);
+    await page.getByRole('button',{name:'确认出阵',exact:true}).click();
     assert.equal(await page.evaluate(()=>ThreeLab.getView().fighters[1]),roster[3].fighter);
     // Pass each local turn to verify a full unrewarded street match.
     for(let i=0;i<34;i++){
@@ -86,7 +90,8 @@ async function verifyProgression(browser, origin) {
     assert.equal(entries.length,2);assert.equal(entries[1].npc,3);assert.equal(entries[1].dust,0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('guobao_three_lineup_0')!==null),true);
     await page.goto(entry);
-    await editor.locator('[data-eh-route="practice"]').click();
+    await editor.locator('[data-eh-rules]').click();
+    await editor.locator('[data-review-lessons]').click();
     for(const id of ['wiring','counter','recycle']){
       assert.equal(await editor.locator('.campaign-card .primary').getAttribute('data-lesson'),id);
       await editor.locator('[data-lesson="'+id+'"]').click();

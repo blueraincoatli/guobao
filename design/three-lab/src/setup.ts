@@ -3,7 +3,7 @@ import type { Side } from './types';
 
 export const reviewHand=[true,true];
 export type PlayMode = 'solo' | 'shared' | 'challenge';
-export interface Encounter {npc:number; campaign:boolean}
+export interface Encounter {npc:number; campaign:boolean;solo?:boolean}
 export interface Lineup { fighter: string; cards: string[] }
 interface Draft extends Lineup {
   deck: string;
@@ -83,7 +83,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
       const teams = lineups.map(team => ({fighter:team.fighter,cards:[...team.cards]}));
       document.querySelector<HTMLInputElement>('#motion')!.checked = settings.reducedMotion;
       document.querySelector<HTMLSelectElement>('#background')!.value = settings.background === 'abstract' ? 'industrial' : 'alley';
-      if (roomPlayer) roomPlayer(teams[0]); else onStart(encounter ? 'challenge' : mode === 'pvp' ? 'shared' : 'solo',teams,encounter);
+      if (roomPlayer) roomPlayer(teams[0]); else onStart(encounter&&!encounter.solo ? 'challenge' : mode === 'pvp' ? 'shared' : 'solo',teams,encounter);
       dialog.close(); frame.remove();
       if (!roomPlayer) history.replaceState({...history.state,threeSetup:null},'');
     }

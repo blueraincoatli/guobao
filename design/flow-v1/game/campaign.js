@@ -44,7 +44,7 @@
   function price(card){return card.type==='summon'?500:({common:80,rare:180,epic:350})[card.rar];}
   function purchase(c,cards,cid,random){
     random=random||Math.random;var have=owned(c),pool=cards.filter(function(card){return have.indexOf(card.id)<0;}),cost=cid?price(cards.find(function(card){return card.id===cid;})||{}):160;
-    if(!Number.isFinite(cost))throw Error('无法识别卡牌');if(balance(c)<cost)throw Error('星尘不足，还需 '+(cost-balance(c)));if(!pool.length)throw Error('已集齐全部卡牌');
+    if(!Number.isFinite(cost))throw Error('无法识别卡牌');if(balance(c)<cost)throw Error('信用点不足，还需 '+(cost-balance(c)));if(!pool.length)throw Error('已集齐全部卡牌');
     var got=pool.find(function(card){return card.id===cid;});
     if(cid&&!got)throw Error('这张卡已经解锁');
     if(!cid){var roll=random()*100,tier=roll<10&&pool.some(function(x){return x.rar==='epic';})?'epic':roll<45&&pool.some(function(x){return x.rar==='rare';})?'rare':'common';var picks=pool.filter(function(x){return x.rar===tier;});if(!picks.length)picks=pool;got=picks[Math.floor(random()*picks.length)];}

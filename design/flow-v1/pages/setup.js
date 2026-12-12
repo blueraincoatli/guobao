@@ -92,16 +92,22 @@
     if (!Array.isArray(flow.state.cards) || (!flow.state.cards.length && !flow.state.setupInitialized)) {
       flow.update({ cards: currentDeck().cards.slice(), setupInitialized: true });
     }
-    var selected = flow.state.cards[0] || cards[0].id;
-    var filter = 'all', query = '', notice = '', showDeck = false;
-    var selectedScope = 'pool';
-    var inspectorOpen = false, pinned = null;
+    var restored=flow.state.setupEditorRestore;delete flow.state.setupEditorRestore;
+    var selected = restored&&map[restored.selected]?restored.selected:flow.state.cards[0] || cards[0].id;
+    var filter = restored?restored.filter:'all', query = restored?restored.query:'', notice = restored?'已恢复离开商店前的组牌草稿。':'', showDeck = !!(restored&&restored.showDeck);
+    var selectedScope = restored?restored.selectedScope:'pool';
+    var inspectorOpen = !!(restored&&restored.inspectorOpen), pinned = restored&&map[restored.pinned]?restored.pinned:null;
     const compareOwned=flow.state.campaign && map[flow.state.compareOwned];
     delete flow.state.compareOwned;
     if(compareOwned){pinned=compareOwned.id;showDeck=true;notice='选择当前牌组中的一张牌，与「'+compareOwned.name+'」比较。';}
     if (!flow.state.setupDrafts) flow.update({ setupDrafts: {} });
+    var unlocked=null,credits=0;
+    function refreshCollection(){if(flow.state.campaign){var archive=GuobaoProfile.campaign();unlocked=new Set(GuobaoCampaign.owned(archive));credits=GuobaoCampaign.balance(archive);}else{unlocked=null;credits=0;}}
     function draftKey() { return flow.state.setupCustom ? 'custom' : flow.state.deck; }
-    function assemblyName() { return flow.state.namedDecks && flow.state.namedDecks[flow.state.activeDeck] ? flow.state.namedDecks[flow.state.activeDeck].name : flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
+    function savedSlots(){return flow.state.campaign?GuobaoProfile.campaign().slots:flow.state.namedDecks||Array(6).fill(null);}
+    function activeSlot(){return flow.state.campaign?GuobaoProfile.campaign().slot:flow.state.activeDeck;}
+    function assemblyName() { var slot=savedSlots()[activeSlot()];return slot?slot.name:flow.state.setupCustom ? '自选牌组' : currentDeck().title; }
+    function isLocked(card){if(!flow.state.campaign)return false;if(!unlocked)refreshCollection();return !unlocked.has(card.id);}
     function rememberDraft() {
       var drafts = Object.assign({}, flow.state.setupDrafts);
       drafts[draftKey()] = flow.state.cards.slice();
@@ -111,10 +117,14 @@
         patch.namedDecks[flow.state.activeDeck]=Object.assign({},patch.namedDecks[flow.state.activeDeck],{cards:flow.state.cards.slice()});
       }
       flow.update(patch);
+      if(flow.state.campaign){
+        try{GuobaoProfile.updateCampaign(function(c){c.slots[c.slot].cards=flow.state.cards.slice();});flow.state.campaignSaveFailed=false;}
+        catch(error){flow.state.campaignSaveFailed=true;notice=error.message;}
+      }
     }
     rememberDraft();
     function addReason(card, report) {
-      if(flow.state.campaign&&GuobaoCampaign.owned(GuobaoProfile.campaign()).indexOf(card.id)<0)return '尚未解锁，请前往收藏兑换';
+      if(isLocked(card))return '尚未解锁，请到商店购买';
       if (flow.state.cards.length >= 15) return '已满15张，先移除一张';
       if ((report.counts[card.id] || 0) >= maxCopies(card)) return '同名已达' + maxCopies(card) + '张上限';
       if (type(card) === 'summon' && report.summons >= 1) return '禁装合计最多1张';
@@ -138,8 +148,9 @@
       return rows.map(function (c,index) {
         var number = report.counts[c.id] || 0, reason = addReason(c, report);
         var prefix = scope + '-';
-        return '<article class="setup-card-row' + (selected === c.id && selectedScope === scope ? ' is-selected' : '') + (number ? ' is-equipped' : '') + '" role="listitem" data-card-id="' + esc(c.id) + '">' +
-          '<button type="button" class="setup-card-select" data-action="inspect" data-scope="' + scope + '" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'inspect-' + esc(c.id) + '" aria-label="' + esc(c.name + '，已装入' + number + '张。' + rangeText(c) + ' 查看详情') + '">' + preview(c, true,index<12) + '<span class="setup-card-meta">' + esc(TYPE_NAMES[type(c)]) + '<small>' + esc(RARITY_NAMES[c.rar]) + '</small></span></button>' +
+        var locked=isLocked(c);
+        return '<article class="setup-card-row' + (selected === c.id && selectedScope === scope ? ' is-selected' : '') + (number ? ' is-equipped' : '') + (locked?' is-locked':'') + '" role="listitem" data-card-id="' + esc(c.id) + '">' +
+          '<button type="button" class="setup-card-select" data-action="inspect" data-scope="' + scope + '" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'inspect-' + esc(c.id) + '" aria-label="' + esc(c.name + (locked?'，尚未解锁，查看购买说明。':'，已装入' + number + '张。') + rangeText(c) + ' 查看详情') + '">' + preview(c, true,index<12) + (locked?'<span class="setup-lock-badge">未解锁</span>':'') + '<span class="setup-card-meta">' + esc(TYPE_NAMES[type(c)]) + '<small>' + esc(RARITY_NAMES[c.rar]) + '</small></span></button>' +
           '<div class="setup-quantity"><button type="button" data-action="remove" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'remove-' + esc(c.id) + '" aria-label="移除一张' + esc(c.name) + '" ' + (!number ? 'disabled' : '') + '>−</button><span aria-label="已装入' + number + '张">' + number + '<small>张</small></span><button type="button" data-action="add" data-id="' + esc(c.id) + '" data-focus="' + prefix + 'add-' + esc(c.id) + '" aria-label="加入一张' + esc(c.name) + '" title="' + esc(reason || '加入一张') + '" ' + (reason ? 'disabled' : '') + '>+</button></div></article>';
       }).join('');
     }
@@ -203,10 +214,15 @@
       var card=map[selected]||cards[0],panel=document.createElement('section');
       panel.className='setup-inspector';panel.setAttribute('aria-label','卡牌检视');
       panel.innerHTML='<header class="setup-inspector-heading"><h2>'+esc(card.name)+'</h2><button type="button" data-action="close-inspector" aria-label="收起卡牌检视">收起</button></header>'+detail(card,inspect(flow.state.cards,map));
+      if(isLocked(card)){
+        var cost=GuobaoCampaign.price(card),hint=document.createElement('div');hint.className='setup-locked-note';hint.setAttribute('role','status');
+        hint.innerHTML='<strong>尚未解锁，暂不能加入牌组</strong><p>在商店购买后即可使用。单人对战可赚取信用点。</p><button class="btn" data-action="shop" data-id="'+esc(card.id)+'">前往购买 · '+cost+' 信用点</button><small>余额 '+credits+' 信用点'+(credits<cost?' · 还差 '+(cost-credits):'')+'。往返商店会保留当前组牌草稿。</small>';
+        panel.querySelector('.setup-inspector-heading').after(hint);
+      }
       var pin=document.createElement('button');pin.type='button';pin.className='btn compare-pin';pin.dataset.action='pin';
       pin.textContent=pinned?'取消固定 · '+map[pinned].name:'固定这张牌作比较';
       pin.setAttribute('aria-pressed',String(!!pinned));
-      panel.querySelector('.setup-inspector-heading').after(pin);
+      (panel.querySelector('.setup-locked-note')||panel.querySelector('.setup-inspector-heading')).after(pin);
       if(pinned){var hint=document.createElement('p');hint.className='compare-hint';hint.textContent='点另一张牌，查看两张牌的差异。';pin.after(hint);}
       host.appendChild(panel);
       root.style.setProperty('--setup-inspector-height',Math.ceil(panel.getBoundingClientRect().height)+'px');
@@ -218,17 +234,19 @@
     }
     closeActiveInspector=closeInspector;
     function render(focusKey, selection) {
+      refreshCollection();
       var retainedImages=new Map();
       root.querySelectorAll('.setup-card-list img.setup-device').forEach(function(image){var key=image.getAttribute('src');if(!retainedImages.has(key))retainedImages.set(key,[]);retainedImages.get(key).push(image);});
       var fighter = currentFighter(), ids = flow.state.cards, report = inspect(ids, map);
+      if(flow.state.campaign&&ids.some(function(id){return map[id]&&isLocked(map[id]);})){report.valid=false;report.errors.push('牌组含未解锁卡牌，请先购买或移除。');}
       var rows = cards.filter(function (c) {
         return (filter === 'all' || type(c) === filter) && (!query || (c.name + ' ' + (c.model || '') + ' ' + c.id).toLowerCase().indexOf(query.toLowerCase()) >= 0);
       });
       var equipped = Object.keys(report.counts).map(function (id) { return map[id]; }).filter(Boolean);
       var oldList = root.querySelector('#setup-equipped .setup-card-list');
-      var deckScroll = oldList ? oldList.scrollTop : 0;
+      var deckScroll = oldList ? oldList.scrollTop : restored&&restored.deckScroll||0;
       var oldPool = root.querySelector('#setup-pool .setup-card-list');
-      var poolScroll = oldPool ? oldPool.scrollTop : 0;
+      var poolScroll = oldPool ? oldPool.scrollTop : restored&&restored.poolScroll||0;
       var seatTitle=flow.state.mode==='pvp'?'玩家'+(flow.state.setupSeat+1)+' · 赛前装配':flow.state.mode==='room'?(flow.threeSetup?(flow.threeSetup.playerSeat?'右席':'左席')+' · 赛前装配':'你的赛前装配'):'赛前装配';
       if(flow.state.threeChallenge)seatTitle=(flow.state.campaign?'收藏征战':'全卡试打')+' · 对阵'+GuobaoChallenges[flow.state.challengeIndex].name;
       var startLabel=flow.state.mode==='room'?'装配就绪':flow.state.mode==='pvp'&&flow.state.setupSeat===0?'下一位配置':'确认开赛';
@@ -245,44 +263,45 @@
         '<nav class="setup-mobile-bar" aria-label="组牌区域"><button data-action="view" data-view="pool" data-focus="view-pool" aria-pressed="' + !showDeck + '">完整牌库</button><button data-action="view" data-view="deck" data-focus="view-deck" aria-pressed="' + showDeck + '">当前牌组 <b>' + ids.length + '/15</b></button><button data-action="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' →</button></nav>' +
         '<section class="setup-assembly" id="setup-pool" aria-label="完整牌库"><div class="setup-section-label"><span>02 / 完整牌库</span><span>' + cards.length + ' MODULES</span></div><div class="setup-library-title"><h2>牌库</h2></div>' +
         '<button class="btn setup-mobile-new" data-action="new" data-focus="new-pool">' + (flow.state.setupCustom ? '清空重选' : flow.state.setupDrafts.custom ? '返回自选草稿' : '从空牌组开始') + '</button><div class="setup-pool-tools"><label class="setup-sr-only" for="setup-search">按卡名或模块ID搜索</label><input id="setup-search" data-focus="search" type="search" value="' + esc(query) + '" placeholder="搜索卡牌"><label class="setup-sr-only" for="setup-filter">卡牌类型</label><select id="setup-filter" data-focus="filter">' + ['all','unit','spell','replace','summon'].map(function (value) { return '<option value="' + value + '"' + (filter === value ? ' selected' : '') + '>' + (TYPE_NAMES[value] || '全部类型') + '</option>'; }).join('') + '</select></div>' +
-        '<div class="setup-gallery-heading"><span>' + rows.length + ' / ' + cards.length + ' 种</span></div><div class="setup-range-legend setup-grid-legend"><span><i class="origin"></i>原点</span><span><i class="extend"></i>布线</span><span><i class="effect"></i>作用</span><span><i class="compound"></i>复合</span></div>' +
+        '<div class="setup-gallery-heading"><span>' + (flow.state.campaign?'已解锁 '+unlocked.size+' / '+cards.length:rows.length+' / '+cards.length+' 种 · '+(flow.state.mode==='ai'?'全卡试打':'自由组牌')) + '</span>'+(flow.state.campaign?'<button type="button" data-action="shop">商店 · '+credits+' 信用点</button>':'')+'</div><div class="setup-range-legend setup-grid-legend"><span><i class="origin"></i>原点</span><span><i class="extend"></i>布线</span><span><i class="effect"></i>作用</span><span><i class="compound"></i>复合</span></div>' +
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="可用牌库卡牌网格">' + (cardList(rows, report, 'pool') || '<p class="setup-empty">没有匹配卡牌</p>') + '</div></section>' +
         '<aside class="setup-equipped' + (showDeck ? ' is-open' : '') + '" id="setup-equipped" aria-label="当前牌组"><div class="setup-section-label"><span>03 / 当前牌组</span><span>LOADOUT</span></div><div class="setup-equipped-heading"><div><h2>' + esc(assemblyName()) + '</h2></div><strong>' + ids.length + '<small>/15</small></strong></div>' +
         '<div class="setup-equipped-tools"><button class="setup-reset" data-action="new" data-focus="new">' + (flow.state.setupCustom ? '清空重选' : flow.state.setupDrafts.custom ? '返回自选草稿' : '从空牌组开始') + '</button><button class="setup-reset" data-action="reset" data-focus="reset"' + (flow.state.setupCustom ? ' hidden' : '') + '>恢复此预组</button></div>' +
         '<div class="setup-card-list" role="list" tabindex="0" aria-label="当前牌组卡牌网格">' + (cardList(equipped, report, 'deck') || '<p class="setup-empty">尚未选牌</p>') + '</div>' +
-        '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
+        '<div class="setup-equipped-footer"><p class="setup-deck-stats">' + equipped.length + '种 / ' + ids.length + '张 · 1阶 ' + report.low + '张 · 禁装 ' + report.summons + '/1</p><div class="setup-status" role="status" aria-live="polite"><b class="' + (!report.valid ? 'is-warning' : '') + '">' + (report.valid ? '已就绪' : ids.length===15 ? '请调整牌组' : '还需选入 ' + (15 - ids.length) + ' 张') + '</b><p>' + esc(report.errors.filter(function(e){return e.indexOf('需要15张')!==0;}).join('；')) + '</p><span class="setup-notice'+(notice?'':' setup-sr-only')+'">' + esc(notice) + '</span></div><button class="btn primary setup-start" data-action="start" data-focus="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' <span aria-hidden="true">→</span></button><a class="setup-help-link" href="help.html#decks" target="_blank">组牌规则</a></div></aside></div></div>';
       root.querySelector('#setup-equipped .setup-card-list').scrollTop = deckScroll;
       root.querySelectorAll('.setup-card-list img.setup-device').forEach(function(image){var saved=retainedImages.get(image.getAttribute('src'));if(saved&&saved.length){var previous=saved.shift();previous.loading=image.loading;image.replaceWith(previous);}});
-      if(flow.state.mode==='ai'&&!flow.state.campaign&&!flow.state.threeChallenge&&!flow.state.challengeMatch){
+      if(flow.state.mode==='ai'&&!flow.state.threeChallenge&&!flow.state.challengeMatch){
         var opponent=document.createElement('label');opponent.className='setup-opponent';
         opponent.innerHTML='<span>电脑对手</span><select id="setup-opponent" aria-label="选择电脑对手">'+window.GuobaoChallenges.map(function(n){return '<option value="'+esc(n.fighter)+'"'+(n.fighter===(flow.state.soloOpponent||'baici')?' selected':'')+'>'+esc(n.name)+' · '+esc(n.style)+'</option>';}).join('')+'</select>';
         opponent.querySelector('select').onchange=function(event){flow.update({soloOpponent:event.target.value});flow.rememberSeat();};
         root.querySelector('.setup-header-actions').prepend(opponent);
       }
       if(flow.state.campaign||flow.threeSetup)root.querySelector('.setup-presets').hidden=true;
-      if(!flow.state.campaign){
-        var slots=flow.state.namedDecks||Array(6).fill(null),bar=document.createElement('div');bar.className='setup-saved-decks';
-        bar.innerHTML='<label for="setup-saved-deck">我的牌组</label><select id="setup-saved-deck"><option value="">未存入槽位</option>'+slots.map(function(slot,i){return '<option value="'+i+'"'+(flow.state.activeDeck===i?' selected':'')+'>'+esc(slot?slot.name:'空槽位 '+(i+1))+(slot?' · '+slot.cards.length+'张':'')+'</option>';}).join('')+'</select><button class="btn" type="button" data-save-deck>保存 / 命名</button>';
+      {
+        var slots=savedSlots(),active=activeSlot(),bar=document.createElement('div');bar.className='setup-saved-decks';
+        bar.innerHTML='<label for="setup-saved-deck">我的牌组</label><select id="setup-saved-deck"><option value="">未存入槽位</option>'+slots.map(function(slot,i){return '<option value="'+i+'"'+(active===i?' selected':'')+'>'+esc(slot?slot.name:'空槽位 '+(i+1))+(slot?' · '+slot.cards.length+'张':'')+'</option>';}).join('')+'</select><button class="btn" type="button" data-save-deck>保存 / 命名</button>';
         root.querySelector('.setup-equipped-tools').before(bar);
         bar.querySelector('select').onchange=function(event){
           if(event.target.value==='')return;
-          rememberDraft();var index=Number(event.target.value),saved=(flow.state.namedDecks||slots)[index];
+          rememberDraft();var index=Number(event.target.value),saved=savedSlots()[index];
+          if(flow.state.campaign)GuobaoProfile.updateCampaign(function(c){c.slot=index;});
           flow.update({activeDeck:index,setupCustom:true,cards:saved?saved.cards.slice():[],setupInitialized:true});
           notice=saved?'已切换至「'+saved.name+'」，后续修改自动保存。':'空槽位，选牌后点击保存 / 命名。';render();
         };
         bar.querySelector('[data-save-deck]').onclick=function(){
-          var dialog=flow.showDialog('保存牌组','<form class="setup-save-form"><label>保存到<select name="slot">'+slots.map(function(slot,i){return '<option value="'+i+'"'+(flow.state.activeDeck===i?' selected':'')+'>'+esc(slot?slot.name:'空槽位 '+(i+1))+'</option>';}).join('')+'</select></label><label>牌组名称<input name="name" maxlength="24" required value="'+esc(assemblyName())+'"></label><p>保存后，当前槽位的修改会自动保留。牌组至少需要合法的15张才能开赛。</p><button class="btn primary" type="submit">保存并使用</button></form>');
+          var dialog=flow.showDialog('保存牌组','<form class="setup-save-form"><label>保存到<select name="slot">'+savedSlots().map(function(slot,i){return '<option value="'+i+'"'+(activeSlot()===i?' selected':'')+'>'+esc(slot?slot.name:'空槽位 '+(i+1))+'</option>';}).join('')+'</select></label><label>牌组名称<input name="name" maxlength="24" required value="'+esc(assemblyName())+'"></label><p>草稿会自动保留，不足15张也可保存；开赛前需配齐合法牌组。</p><button class="btn primary" type="submit">保存并使用</button></form>');
           dialog.querySelector('form').onsubmit=function(event){event.preventDefault();var form=event.target,index=Number(form.elements.slot.value),name=form.elements.name.value.trim();if(!name){form.elements.name.focus();return;}
-            var saved=(flow.state.namedDecks||Array(6).fill(null)).slice();saved[index]={name:name,cards:flow.state.cards.slice()};
-            flow.update({namedDecks:saved,activeDeck:index,setupCustom:true});dialog.close();notice=flow.state.saveFailed?'保存失败，请导出备份。':'已保存「'+name+'」，可用上方列表切换。';render();
+            if(flow.state.campaign){GuobaoProfile.updateCampaign(function(c){c.slots[index]={name:name,cards:flow.state.cards.slice()};c.slot=index;});flow.update({setupCustom:true});}
+            else{var saved=savedSlots().slice();saved[index]={name:name,cards:flow.state.cards.slice()};flow.update({namedDecks:saved,activeDeck:index,setupCustom:true});}
+            dialog.close();notice=flow.state.saveFailed?'保存失败，请导出备份。':'已保存「'+name+'」，可用上方列表切换。';render();
           };
         };
       }
       if(flow.threeSetup && !flow.state.campaign){
         var reset=root.querySelector('[data-action="reset"]');reset.hidden=false;reset.textContent='恢复入门牌组';
       }
-      if(window.CampaignSlots)window.CampaignSlots(root);
-      var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=flow.threeSetup&&flow.state.campaign?'收藏牌组可保存到当前槽位，开赛时自动保存':flow.threeSetup?(flow.state.saveFailed?'浏览器无法保存本次编辑':'已自动保存本席牌组'):window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
+      var saveStatus=document.createElement('p');saveStatus.className='setup-save-status';saveStatus.textContent=flow.state.campaign?(flow.state.campaignSaveFailed?'草稿保存失败，请导出备份':'已自动保留组牌草稿 · 往返商店不会丢失'):flow.threeSetup?(flow.state.saveFailed?'浏览器无法保存本次编辑':'已自动保存本席牌组'):window.GuobaoProfile&&window.GuobaoProfile.error()||'已自动保存在本机 · 首页设置可导出备份';root.querySelector('.setup-equipped-footer').appendChild(saveStatus);
       root.querySelector('#setup-pool .setup-card-list').scrollTop = poolScroll;
       refreshInspector();
       if (focusKey) {
@@ -301,7 +320,15 @@
         return;
       }
       var fromInspector = !!button.closest('.setup-inspector');
+      refreshCollection();
       var action = button.dataset.action, id = button.dataset.id, focusKey = button.dataset.focus;
+      if(action==='shop'){
+        rememberDraft();
+        flow.openShop(id,{selected:selected,selectedScope:selectedScope,filter:filter,query:query,showDeck:showDeck,inspectorOpen:inspectorOpen,pinned:pinned,
+          poolScroll:root.querySelector('#setup-pool .setup-card-list').scrollTop,deckScroll:root.querySelector('#setup-equipped .setup-card-list').scrollTop,
+          pageScroll:window.scrollY,inspectorScroll:root.querySelector('.setup-inspector')?.scrollTop||0});
+        return;
+      }
       if(action==='pin'){pinned=pinned?null:selected;refreshInspector();return;}
       if(action==='close-inspector'){closeInspector(true);return;}
       if(action==='inspect'){
@@ -387,5 +414,6 @@
     };
     root.onkeydown = function(event){if(event.key==='Escape'&&inspectorOpen&&!event.target.closest('.deck-comparison')){event.preventDefault();closeInspector(true);}};
     render();
+    if(restored)requestAnimationFrame(function(){window.scrollTo(0,restored.pageScroll||0);var panel=root.querySelector('.setup-inspector');if(panel)panel.scrollTop=restored.inspectorScroll||0;});
   };
 }());

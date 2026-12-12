@@ -71,7 +71,7 @@
     var base=damaged?null:(localCampaign||C.migrate(parse(oldRaw)));
     var conflict=false, candidate=data.campaign || (incoming!=null?C.migrate(parse(incoming)):null);
     var mergedCampaign=candidate?C.merge(base,candidate,function(local,other){
-      var detail='两份档案的消费发生冲突。本机 '+C.balance(local)+' 星尘、'+C.owned(local).length+' 种卡；备份 '+C.balance(other)+' 星尘、'+C.owned(other).length+' 种卡。';
+      var detail='两份档案的消费发生冲突。本机 '+C.balance(local)+' 信用点、'+C.owned(local).length+' 种卡；备份 '+C.balance(other)+' 信用点、'+C.owned(other).length+' 种卡。';
       conflict=!!chooseIncoming && chooseIncoming(detail);
       return conflict;
     }):null;

@@ -37,7 +37,7 @@ async function playtest(browser, origin) {
     const local = await device(320,640);
     await local.goto(entry);
     const editor=flow(local);
-    await editor.locator('[data-eh-mode="ai"]').click();
+    await editor.locator('[data-eh-mode="pvp"]').click();
     const first='c01', next='c09';
     const pool=id=>editor.locator('[data-focus="pool-inspect-'+id+'"]');
     const library = editor.locator('#setup-pool img.setup-device');
@@ -78,6 +78,8 @@ async function playtest(browser, origin) {
     assert(await editor.locator('#setup-equipped img.setup-device[data-cid="c09"]').isVisible());
     await editor.locator('[data-action="reset"]').click();
     assert.deepEqual(await local.evaluate(()=>JSON.parse(localStorage.getItem('guobao_three_lineup_0')).cards),await local.evaluate(()=>GuobaoCampaign.starter));
+    await editor.locator('body').evaluate(()=>Flow.startMode('ai'));
+    await editor.locator('#setup-opponent').waitFor();
     await confirm(local);
     await local.locator('#local-opening .opening-card').first().click();
     await local.locator('#local-opening .opening-swap').click();
