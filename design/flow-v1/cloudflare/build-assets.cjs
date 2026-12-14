@@ -99,7 +99,25 @@ menu=menu.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
 });
 const menuStyle=bundle('menu','css',sheets.join('\n'));
 fs.writeFileSync(path.join(output,'index.html'),menu.replace('</head>','<link rel="stylesheet" href="/'+menuStyle+'"></head>'));
-const entry=combine(scene,'entry');
+// Start fetching the opening before the game bundle executes. Reuse this exact
+// media element so the browser can keep its buffered bytes and range requests.
+function preloadIntro(){
+  const params=new URLSearchParams(location.search);
+  if(['room','continue','scenario','bay','edit','menu','ladder','intro'].some(key=>params.has(key))
+    ||history.state?.threeSetup?.route||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  try{
+    if(sessionStorage.getItem('guobao_three_boot_seen') || JSON.parse(localStorage.getItem('guobao_three_display')||'{}')?.reducedMotion)return;
+  }catch{}
+  const video=document.createElement('video');
+  if(!video.canPlayType('video/mp4; codecs="avc1.42E01E"'))return;
+  video.preload='auto';
+  video.muted=true;
+  video.playsInline=true;
+  video.src=matchMedia('(orientation:portrait)').matches?'/compact/intro-portrait.mp4':'/compact/intro-landscape.mp4';
+  window.guobaoIntroClip=video;
+  document.documentElement.dataset.introPending='true';
+}
+const entry=combine(scene,'entry').replace('</title>', '</title><script>('+preloadIntro.toString()+')()</script>');
 const runtime=fs.readdirSync(path.join(output,'three-lab/runtime'));
 const menuFiles=[menuStyle,...Array.from(asset('index.html').matchAll(/src="\/(bundle\/[^"]+\.js)"/g),m=>m[1])];
 const imports=runtime.filter(name=>asset('three-lab/runtime/scene.js').includes('from "./'+name+'"')).map(name=>

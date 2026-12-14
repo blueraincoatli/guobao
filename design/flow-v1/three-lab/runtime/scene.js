@@ -152,6 +152,7 @@ async function c(e, t) {
 	});
 }
 async function l(e, t, n) {
+	delete document.documentElement.dataset.introPending;
 	let r = matchMedia("(prefers-reduced-motion: reduce)"), i = "guobao_three_boot_seen";
 	if (r.matches) return;
 	try {
@@ -159,77 +160,97 @@ async function l(e, t, n) {
 	} catch {}
 	let a = document.createElement("dialog");
 	a.className = "boot-cover", a.setAttribute("aria-label", "义体过保 · 开场"), a.innerHTML = "<canvas aria-hidden=\"true\"></canvas><div class=\"boot-loading\" role=\"status\">义体过保</div><button type=\"button\" autofocus>跳过开场</button>", document.body.append(a), a.showModal(), a.addEventListener("keydown", () => a.classList.add("keyboard"), { once: !0 });
-	let o = a.querySelector("canvas"), s = a.querySelector(".boot-loading"), l, u, d, f = new AbortController(), p = 0, m, h = document.createElement("video"), g = !e && document.documentElement.hasAttribute("data-hosted") && !!h.canPlayType("video/mp4; codecs=\"avc1.42E01E\""), _ = !1;
-	function v() {
+	let o = a.querySelector("canvas"), s = a.querySelector(".boot-loading"), l, u, d, f = new AbortController(), p = 0, m, h = window, g = h.guobaoIntroClip || document.createElement("video");
+	delete h.guobaoIntroClip;
+	let _ = !1, v = !e && document.documentElement.hasAttribute("data-hosted") && !!g.canPlayType("video/mp4; codecs=\"avc1.42E01E\""), y = !1;
+	function b() {
 		s.hidden || (s.hidden = !0, performance.mark("guobao-intro-playing"), t());
 	}
-	function y(e) {
-		!_ && e >= 3.5 && (_ = !0, n());
+	function x(e) {
+		!y && e >= 3.5 && (y = !0, n());
 	}
-	let b = !1, x = 0;
+	let S = !1, C = 0;
 	try {
 		await new Promise((e, t) => {
-			let n = () => e();
-			if (a.querySelector("button").onclick = n, a.oncancel = (e) => {
-				e.preventDefault(), n();
-			}, o.addEventListener("webglcontextlost", n, { once: !0 }), r.addEventListener("change", n, { once: !0 }), a.addEventListener("close", () => r.removeEventListener("change", n), { once: !0 }), p = window.setTimeout(n, 3500), g) {
+			let n = () => e(), i = () => {
+				_ = !0, n();
+			};
+			if (a.querySelector("button").onclick = i, a.oncancel = (e) => {
+				e.preventDefault(), i();
+			}, o.addEventListener("webglcontextlost", n, { once: !0 }), r.addEventListener("change", n, { once: !0 }), a.addEventListener("close", () => r.removeEventListener("change", n), { once: !0 }), v) {
 				let e = matchMedia("(orientation:portrait)").matches ? "portrait" : "landscape";
-				h.muted = !0, h.playsInline = !0, h.disablePictureInPicture = !0, h.setAttribute("aria-hidden", "true"), h.onplaying = () => {
-					clearTimeout(p), v();
-				}, h.onwaiting = () => {
-					clearTimeout(p), p = window.setTimeout(n, s.hidden ? 3500 : 1200);
-				}, h.ontimeupdate = () => y(h.currentTime), h.onended = h.onerror = n, o.replaceWith(h), h.src = "compact/intro-" + e + ".mp4", h.play().catch(n);
+				g.muted = !0, g.playsInline = !0, g.disablePictureInPicture = !0, g.setAttribute("aria-hidden", "true");
+				let t = (e) => {
+					clearTimeout(p), p = window.setTimeout(n, e);
+				};
+				g.onplaying = () => {
+					clearTimeout(p), b();
+				}, g.onwaiting = () => {
+					s.hidden && t(3500);
+				}, g.ontimeupdate = () => x(g.currentTime), g.onended = () => {
+					_ = !0, n();
+				}, g.onerror = n, o.replaceWith(g), g.src ||= "compact/intro-" + e + ".mp4", t(5500), g.play().catch((e) => {
+					if (S) return;
+					if (e.name !== "NotAllowedError") {
+						n();
+						return;
+					}
+					let r = document.createElement("button");
+					r.type = "button", r.textContent = "点击播放开场", r.onclick = () => {
+						r.disabled = !0, t(5500), g.play().catch(n);
+					}, s.replaceChildren(r);
+				});
 				return;
 			}
-			m = Promise.all([
+			p = window.setTimeout(n, 3500), m = Promise.all([
 				"foundry-radiance.webp",
 				"enclosure.webp",
 				"machining.webp",
 				"service-bay.jpg"
 			].map((e) => c(e, f.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: n, loadBootLook: r }, i]) => {
-				if (b) return;
+				if (S) return;
 				performance.mark("guobao-intro-assets");
 				let a = r(i);
-				clearTimeout(p), d = a, x = requestAnimationFrame(() => {
-					x = requestAnimationFrame(() => {
+				clearTimeout(p), d = a, C = requestAnimationFrame(() => {
+					C = requestAnimationFrame(() => {
 						try {
 							l = new e({
 								canvas: o,
 								antialias: !1,
 								alpha: !1,
 								powerPreference: "low-power"
-							}), u = n(l, a), performance.mark("guobao-intro-scene"), x = requestAnimationFrame(T);
+							}), u = n(l, a), performance.mark("guobao-intro-scene"), C = requestAnimationFrame(D);
 						} catch (e) {
 							t(e);
 						}
 					});
 				});
 			}).catch(t), document.fonts.load("60px Guobao", "义体过保析断接校核码失格").catch(() => {});
-			let i, _ = !1, S = 0, C = 0, w = -1;
-			function T(e) {
+			let h, y = !1, w = 0, T = 0, E = -1;
+			function D(e) {
 				try {
-					_ && (i ??= e);
-					let t = i === void 0 ? 0 : (e - i) / 1e3, r = Math.floor(t * 30);
-					if (_ && r === w) {
-						x = requestAnimationFrame(T);
+					y && (h ??= e);
+					let t = h === void 0 ? 0 : (e - h) / 1e3, r = Math.floor(t * 30);
+					if (y && r === E) {
+						C = requestAnimationFrame(D);
 						return;
 					}
-					w = r;
-					let o = a.clientWidth, s = a.clientHeight;
-					if (o !== S || s !== C) {
+					E = r;
+					let i = a.clientWidth, o = a.clientHeight;
+					if (i !== w || o !== T) {
 						let e = matchMedia("(pointer:coarse)").matches ? 691200 : 921600;
-						l.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (o * s)))), l.setSize(o, s, !1), S = o, C = s;
+						l.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (i * o)))), l.setSize(i, o, !1), w = i, T = o;
 					}
-					u.render(t, o, s), _ || v(), y(t), _ = !0, t >= 7 ? n() : x = requestAnimationFrame(T);
+					u.render(t, i, o), y || b(), x(t), y = !0, t >= 7 ? (_ = !0, n()) : C = requestAnimationFrame(D);
 				} catch {
 					n();
 				}
 			}
 		});
 	} catch {} finally {
-		b = !0, clearTimeout(p), f.abort(), cancelAnimationFrame(x), g && (h.onplaying = h.onwaiting = h.ontimeupdate = h.onended = h.onerror = null, h.pause(), h.removeAttribute("src"), h.load()), u?.dispose(), d ? d.dispose() : m?.then((e) => e.forEach((e) => e?.close())), l?.dispose(), l?.forceContextLoss(), a.close(), a.remove(), performance.mark("guobao-intro-closed");
+		S = !0, clearTimeout(p), f.abort(), cancelAnimationFrame(C), v && (g.onplaying = g.onwaiting = g.ontimeupdate = g.onended = g.onerror = null, g.pause(), g.removeAttribute("src"), g.load()), u?.dispose(), d ? d.dispose() : m?.then((e) => e.forEach((e) => e?.close())), l?.dispose(), l?.forceContextLoss(), a.close(), a.remove(), performance.mark("guobao-intro-closed");
 		try {
-			sessionStorage.setItem(i, "1");
+			_ && sessionStorage.setItem(i, "1");
 		} catch {}
 	}
 }

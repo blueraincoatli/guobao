@@ -13,6 +13,7 @@ async function bootImage(name:string,signal:AbortSignal) {
 }
 
 export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfway:()=>void) {
+  delete document.documentElement.dataset.introPending;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const seenKey='guobao_three_boot_seen';
   if(motion.matches) return;
@@ -36,7 +37,10 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
   const request=new AbortController();
   let timeout=0;
   let textures:Promise<(ImageBitmap|null)[]> | undefined;
-  const video=document.createElement('video');
+  const host=window as Window & {guobaoIntroClip?:HTMLVideoElement};
+  const video=host.guobaoIntroClip || document.createElement('video');
+  delete host.guobaoIntroClip;
+  let seen=false;
   const useClip=!replay && document.documentElement.hasAttribute('data-hosted') &&
     !!video.canPlayType('video/mp4; codecs="avc1.42E01E"');
   let halfway=false;
@@ -57,32 +61,46 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
   try {
     await new Promise<void>((resolve,reject)=>{
       const finish=()=>resolve();
-      dialog.querySelector('button')!.onclick=finish;
-      dialog.oncancel=e=>{e.preventDefault();finish();};
+      const skip=()=>{seen=true;finish();};
+      dialog.querySelector('button')!.onclick=skip;
+      dialog.oncancel=e=>{e.preventDefault();skip();};
       canvas.addEventListener('webglcontextlost',finish,{once:true});
       motion.addEventListener('change',finish,{once:true});
       dialog.addEventListener('close',()=>motion.removeEventListener('change',finish),{once:true});
       // On hosted phones, starting a third GPU context competes with the board.
       // Stream the same seven-second camera cut, baked from bootTerminal at 30 Hz.
-      timeout=window.setTimeout(finish,3500);
       if(useClip){
         const orientation=matchMedia('(orientation:portrait)').matches?'portrait':'landscape';
         video.muted=true;
         video.playsInline=true;
         video.disablePictureInPicture=true;
         video.setAttribute('aria-hidden','true');
-        video.onplaying=()=>{clearTimeout(timeout);playing();};
-        video.onwaiting=()=>{
+        // A waiting event is normal on a cold load. Never shorten the first-frame
+        // deadline just because the browser started buffering.
+        const arm=(ms:number)=>{
           clearTimeout(timeout);
-          timeout=window.setTimeout(finish,loading.hidden?3500:1200);
+          timeout=window.setTimeout(finish,ms);
         };
+        video.onplaying=()=>{clearTimeout(timeout);playing();};
+        video.onwaiting=()=>{if(loading.hidden)arm(3500);};
         video.ontimeupdate=()=>checkTime(video.currentTime);
-        video.onended=video.onerror=finish;
+        video.onended=()=>{seen=true;finish();};
+        video.onerror=finish;
         canvas.replaceWith(video);
-        video.src='compact/intro-'+orientation+'.mp4';
-        void video.play().catch(finish);
+        if(!video.src)video.src='compact/intro-'+orientation+'.mp4';
+        arm(5500);
+        void video.play().catch(error=>{
+          if(closed)return;
+          if(error.name!=='NotAllowedError'){finish();return;}
+          const play=document.createElement('button');
+          play.type='button';
+          play.textContent='点击播放开场';
+          play.onclick=()=>{play.disabled=true;arm(5500);void video.play().catch(finish);};
+          loading.replaceChildren(play);
+        });
         return;
       }
+      timeout=window.setTimeout(finish,3500);
       textures=Promise.all(['foundry-radiance.webp','enclosure.webp','machining.webp','service-bay.jpg']
         .map(name=>bootImage(name,request.signal).catch(()=>null)));
       Promise.all([import('./boot-terminal'),textures]).then(([{WebGLRenderer,bootTerminal,loadBootLook},images])=>{
@@ -122,7 +140,7 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
           if(!primed)playing();
           checkTime(time);
           primed=true;
-          if(time>=7) finish();
+          if(time>=7){seen=true;finish();}
           else frame=requestAnimationFrame(draw);
         } catch { finish(); }
       }
@@ -144,6 +162,6 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
     renderer?.forceContextLoss();
     dialog.close();dialog.remove();
     performance.mark('guobao-intro-closed');
-    try {sessionStorage.setItem(seenKey,'1');} catch { /* Storage may be disabled. */ }
+    try {if(seen)sessionStorage.setItem(seenKey,'1');} catch { /* Storage may be disabled. */ }
   }
 }

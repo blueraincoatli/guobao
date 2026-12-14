@@ -18,6 +18,12 @@ const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,red
     page.on('response',res=>{if(res.status()>=400 && !res.url().endsWith('favicon.ico'))errors.push(res.url());});
     page.setDefaultTimeout(60000);
     const menu=page.frameLocator('#setup iframe');
+    if(process.argv.includes('--buffer')){
+      await page.route('**/intro-portrait.mp4',async route=>{
+        await new Promise(resolve=>setTimeout(resolve,2500));
+        await route.continue();
+      });
+    }
     if(process.argv.includes('--slow')){
       const session=await page.context().newCDPSession(page);
       await session.send('Network.enable');
@@ -62,6 +68,19 @@ const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,red
     assert.equal(await early.locator('.boot-cover').count(),0);
     release();
     await early.unrouteAll({behavior:'wait'});
+    assert.equal(await early.evaluate(()=>sessionStorage.getItem('guobao_three_boot_seen')),'1');
+    await early.close();
+    if(process.argv.includes('--buffer')){
+      const retry=await browser.newPage(options);
+      await retry.route('**/intro-portrait.mp4',route=>route.abort());
+      await retry.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      await retry.frameLocator('#setup iframe').locator('[data-online-match]').waitFor();
+      assert.equal(await retry.evaluate(()=>sessionStorage.getItem('guobao_three_boot_seen')),null);
+      await retry.unrouteAll();
+      await retry.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      await retry.waitForFunction(()=>document.querySelector('.boot-loading')?.hidden);
+      await retry.close();
+    }
     console.log('封面播放、卡图预载、跨页面复用、再次进入与弱网跳过通过');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

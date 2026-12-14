@@ -421,8 +421,11 @@ dialog.boot-cover {
   background: #101719;
   overflow: hidden;
 }
+html[data-intro-pending] #battle-loading .loading-readout{display:none}
+html[data-intro-pending] #battle-loading::before{content:'义体过保';color:var(--warm);font:clamp(32px,8vw,68px) Guobao,system-ui,sans-serif;letter-spacing:.12em}
+.boot-cover .boot-loading button{position:static;pointer-events:auto;color:var(--warm);font-size:18px;white-space:nowrap;border:1px solid currentColor}
 .boot-cover::backdrop { background: #101719; }
-.boot-cover .boot-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--warm);font:clamp(32px,8vw,68px) Guobao,system-ui,sans-serif;letter-spacing:.12em}
+.boot-cover .boot-loading{position:absolute;inset:0;transform:none;display:grid;place-items:center;color:var(--warm);font:clamp(32px,8vw,68px) Guobao,system-ui,sans-serif;letter-spacing:.12em}
 .boot-cover canvas,.boot-cover video { display:block;width:100%;height:100%;object-fit:cover }
 .boot-cover video{pointer-events:none}
 .boot-cover::after {
