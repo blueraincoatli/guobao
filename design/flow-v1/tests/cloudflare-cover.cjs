@@ -93,6 +93,11 @@ const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,red
       const retry=await browser.newPage(options);
       await retry.route('**/intro-portrait.mp4',route=>route.abort());
       await retry.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      await retry.waitForFunction(()=>document.querySelector('.boot-loading')?.hidden);
+      await retry.waitForFunction(()=>document.querySelector('.boot-cover video')?.currentTime>.3);
+      assert(await retry.locator('.boot-cover video').evaluate(v=>v.currentSrc.startsWith('blob:') && v.videoWidth>0),
+        '正常视频不可用时应改播轻量版');
+      await retry.locator('.boot-cover button').click();
       await retry.frameLocator('#setup iframe').locator('[data-online-match]').waitFor();
       assert.equal(await retry.evaluate(()=>sessionStorage.getItem('guobao_three_boot_seen')),null);
       await retry.unrouteAll();

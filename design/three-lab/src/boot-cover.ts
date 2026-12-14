@@ -33,7 +33,7 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
   let terminal:ReturnType<typeof bootTerminal> | undefined;
   let look:BootLook | undefined;
   const request=new AbortController();
-  let timeout=0;
+  let timeout=0, fallbackTimer=0, liteUrl='';
   let textures:Promise<(ImageBitmap|null)[]> | undefined;
   const host=window as Window & {guobaoIntroClip?:HTMLVideoElement};
   const video=host.guobaoIntroClip || document.createElement('video');
@@ -71,29 +71,70 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
         video.playsInline=true;
         video.disablePictureInPicture=true;
         video.setAttribute('aria-hidden','true');
-        // A waiting event is normal on a cold load. Never shorten the first-frame
-        // deadline just because the browser started buffering.
+        video.preload='auto';
+        canvas.replaceWith(video);
+        if(!video.src)video.src='compact/intro-'+orientation+'.mp4';
         const arm=(ms:number)=>{
           clearTimeout(timeout);
           timeout=window.setTimeout(finish,ms);
         };
-        video.onplaying=()=>{clearTimeout(timeout);playing();};
+        const firstFrame=()=>{
+          if(closed || loading.hidden)return;
+          clearTimeout(fallbackTimer);
+          clearTimeout(timeout);
+          request.abort();
+          playing();
+        };
+        // Some mobile browsers stall on a media range request. Race it with a
+        // smaller copy fetched in one ordinary GET, without a second WebGL scene.
+        let fetching=false;
+        async function loadSmallClip(){
+          if(closed || loading.hidden || fetching)return;
+          fetching=true;
+          try{
+            const response=await fetch('compact/intro-lite-'+orientation+'.mp4',{signal:request.signal});
+            if(!response.ok)return;
+            const blob=await response.blob();
+            if(closed || loading.hidden || video.currentTime>0)return;
+            liteUrl=URL.createObjectURL(blob);
+            video.src=liteUrl;
+            playClip();
+          } catch { /* The original request can still complete before the deadline. */ }
+        }
+        function failed(){
+          if(liteUrl || loading.hidden)finish();
+          else void loadSmallClip();
+        }
+        function playClip(){
+          const source=video.src;
+          video.requestVideoFrameCallback?.(firstFrame);
+          void video.play().catch(error=>{
+            if(closed || source!==video.src)return;
+            if(error.name!=='NotAllowedError'){failed();return;}
+            const play=document.createElement('button');
+            play.type='button';
+            play.textContent='点击播放开场';
+            play.onclick=()=>{play.disabled=true;void video.play().catch(failed);};
+            loading.replaceChildren(play);
+          });
+        }
+        video.onplaying=()=>{if(loading.hidden)clearTimeout(timeout);};
         video.onwaiting=()=>{if(loading.hidden)arm(3500);};
-        video.ontimeupdate=()=>checkTime(video.currentTime);
+        video.ontimeupdate=()=>{
+          if(video.currentTime>0 && video.videoWidth)firstFrame();
+          checkTime(video.currentTime);
+        };
         video.onended=finish;
-        video.onerror=finish;
-        canvas.replaceWith(video);
-        if(!video.src)video.src='compact/intro-'+orientation+'.mp4';
-        arm(5500);
-        void video.play().catch(error=>{
-          if(closed)return;
-          if(error.name!=='NotAllowedError'){finish();return;}
-          const play=document.createElement('button');
-          play.type='button';
-          play.textContent='点击播放开场';
-          play.onclick=()=>{play.disabled=true;arm(5500);void video.play().catch(finish);};
-          loading.replaceChildren(play);
-        });
+        video.onerror=failed;
+        const begin=()=>{
+          if(document.hidden || closed)return;
+          document.removeEventListener('visibilitychange',begin);
+          arm(5500);
+          fallbackTimer=window.setTimeout(loadSmallClip,2500);
+          playClip();
+        };
+        document.addEventListener('visibilitychange',begin,{signal:request.signal});
+        begin();
         return;
       }
       timeout=window.setTimeout(finish,3500);
@@ -143,13 +184,14 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
     });
   } catch { /* The home screen can still open when the intro GPU context is unavailable. */ }
   finally {
-    closed=true;clearTimeout(timeout);request.abort();
+    closed=true;clearTimeout(timeout);clearTimeout(fallbackTimer);request.abort();
     cancelAnimationFrame(frame);
     if(useClip){
       video.onplaying=video.onwaiting=video.ontimeupdate=video.onended=video.onerror=null;
       video.pause();
       video.removeAttribute('src');
       video.load();
+      if(liteUrl)URL.revokeObjectURL(liteUrl);
     }
     terminal?.dispose();
     if(look)look.dispose();
