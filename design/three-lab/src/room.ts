@@ -77,7 +77,8 @@ export class RoomSession {
       if (this.view && this.view.phase !== 'lobby') this.render?.(this.view);
       this.update();
       this.info.textContent = message;
-      if (!this.panel.open) byId('status').textContent = message;
+      if (this.view?.online && this.view.phase==='ended') byId('rematch-status').textContent=message;
+      else if (!this.panel.open) byId('status').textContent = message;
     });
   }
   private async invite(room:string, code:string) {
@@ -108,7 +109,25 @@ export class RoomSession {
     this.pending = this.client.send({type:'action', action, revision:view.revision, matchId:view.id, actionId:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')});
     return this.pending;
   }
-  restart() { if (!this.player && this.view?.canStart) this.client.send({type:'start'}); }
+  restart() {
+    const v=this.view;
+    if (!this.player && v?.canStart) this.client.send({type:'start'});
+    if (this.player && v?.online && v.phase==='ended' && v.rematch) {
+      this.client.send({type:'rematch',matchId:v.id,ready:!v.rematch[v.seat!]});
+    }
+  }
+  updateRematch(v:View) {
+    const button=byId<HTMLButtonElement>('ending-again'), note=byId('rematch-status');
+    const votes=v.rematch;
+    button.hidden=!votes;
+    note.hidden=!votes;
+    if(!votes)return;
+    const waiting=votes[v.seat!], invited=votes[1-v.seat!], settling=v.ranked && !v.ladder;
+    button.disabled=!!settling || (!!v.paused && !waiting);
+    button.textContent=waiting?'取消等待':invited?'接受再战':'再来一局';
+    note.textContent=v.paused?'对手已离线，等待重连':settling?'积分结算后可再战':
+      waiting?'已邀请对手，等待回应':invited?'对手想再来一局':'沿用双方角色和牌组，重新发牌';
+  }
   private show(message:string, label?:string, action?:()=>void) {
     this.info.textContent = message;
     this.button.hidden = !label;

@@ -9,6 +9,7 @@ async function verifyEndings(browser, origin) {
   for (const sample of [
     {name:'desktop', width:1440, height:960},
     {name:'phone', width:320, height:760},
+    {name:'offline', width:390, height:844, offline:true},
     {name:'draw', width:960, height:760, draw:true},
     {name:'skip', width:960, height:760, skip:true},
     {name:'reduced', width:960, height:760, reduced:true},
@@ -22,6 +23,7 @@ async function verifyEndings(browser, origin) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    if(sample.offline)await page.route('**/knockout/*-defeat.mp4',route=>route.abort());
     await page.goto(origin + '/three-lab/index.html?scenario=ai');
     await page.waitForFunction(() => window.ThreeLab?.ready);
     const result = await page.evaluate(({draw, baici}) => {
@@ -68,6 +70,8 @@ async function verifyEndings(browser, origin) {
       assert(await page.locator('#knockout').isVisible());
       assert(await page.locator('#ending').isHidden());
       assert.equal(await page.locator('#knockout').getAttribute('data-phase'), 'scores');
+      const skip=await page.locator('#ending-skip').boundingBox();
+      assert(skip && skip.x>=0 && skip.y>=0 && skip.x+skip.width<=sample.width && skip.height>=44);
       if (sample.cancel) {
         await page.evaluate(() => ThreeLab.start('ai'));
         await page.waitForTimeout(6500);
@@ -91,7 +95,19 @@ async function verifyEndings(browser, origin) {
         assert(bounds.x >= 0 && bounds.x+bounds.width <= sample.width+1);
         await page.screenshot({path:path.join(os.tmpdir(), 'guobao-count-' + sample.name + '.png')});
         if (!sample.draw) {
-          await page.locator('.ko-caption').waitFor({state:'visible', timeout:12000});
+          const defeat=page.locator('.ko-stage[data-role="defeat"] .ko-caption');
+          await defeat.waitFor({state:'visible', timeout:6500});
+          assert.match(await defeat.innerText(), /DEFEAT[\s\S]*落败/);
+          const loser=result.fighters[1-result.result.winner];
+          if(sample.offline)await page.locator('.ko-standin[data-move="hit"]').waitFor({timeout:1600});
+          else{
+            const film=page.locator('#knockout video').first();
+            assert(await film.isVisible());
+            assert((await film.evaluate(v=>v.currentSrc)).endsWith(loser+'-defeat.mp4'));
+            assert(await film.evaluate(v=>v.currentTime>=.6 && v.videoWidth>0));
+          }
+          await page.screenshot({path:path.join(os.tmpdir(),'guobao-defeat-'+sample.name+'.png')});
+          await page.locator('.ko-stage[data-role="victory"] .ko-caption').waitFor({state:'visible', timeout:12000});
           assert.equal(await page.locator('#knockout').getAttribute('data-phase'), 'films');
           if (sample.name === 'phone') {
             assert.equal(result.fighters[result.result.winner], 'baici');
@@ -113,6 +129,14 @@ async function verifyEndings(browser, origin) {
     assert.deepEqual(await page.locator('#ending-breakdown [data-total]').allTextContents(), expected.map(String));
     assert.equal(await page.locator('#ending-breakdown .score-row').count(), 3);
     assert(await page.locator('#knockout').isHidden());
+    assert.equal(await page.locator('#ending-replay').isVisible(),!sample.draw);
+    if(sample.reduced || sample.skip){
+      await page.locator('#ending-replay').click();
+      await page.locator('.ko-stage[data-role="defeat"] .ko-caption').waitFor({timeout:6000});
+      await page.locator('#ending-skip').click();
+      assert(await page.locator('#ending').isVisible());
+      assert.equal(await page.evaluate(()=>ThreeLab.getView().id),result.id);
+    }
     const home = page.getByRole('link', {name:'返回首页', exact:true});
     assert(await home.isVisible());
     if (sample.name === 'phone') {

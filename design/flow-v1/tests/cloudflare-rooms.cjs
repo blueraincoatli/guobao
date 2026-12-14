@@ -140,7 +140,34 @@ async function test(base) {
     await views(players, '整局结算', v => v.phase === 'ended');
     assert.equal(players[0].view.result.total.length, 2);
     assert.deepEqual(players[0].view.result, players[1].view.result);
-    console.log('双人联机通过：邀请入座、自动开赛、私牌隔离、落牌、掉线保席与重连、两端结算一致。');
+    const first=players[0].view.id;
+    const vote=(p,ready)=>send(players[p],{type:'rematch',matchId:first,ready});
+    vote(0,true);vote(0,true);
+    await views(players,'单方重复邀请',v=>v.phase==='ended' && v.rematch[0] && !v.rematch[1]);
+    players[0].socket.close();
+    await views([players[1]],'等待再战时离线',v=>v.paused);
+    players[0]=await join({resumeToken:players[0].joined.resumeToken});
+    await views(players,'恢复再战邀请',v=>!v.paused && v.rematch[0]);
+    vote(0,false);
+    await views(players,'取消邀请',v=>v.rematch.every(x=>!x));
+    vote(1,true);vote(0,true);
+    await views(players,'同房再战',v=>v.phase==='swap' && v.id!==first);
+    const second=players[0].view.id;
+    for(const [i,p] of players.entries()){
+      verifyHand(p.view,i);
+      assert.equal(p.view.id,second);assert.equal(p.view.revision,0);
+      assert(!p.view.result && !p.view.ladder && p.view.board.every(cell=>!cell.card));
+    }
+    vote(1,true);
+    await waitFor('旧邀请被拒绝',()=>players[1].error);
+    players[1].error=null;
+    send(players[1],{type:'action',actionId:randomUUID(),revision:0,matchId:first,action:{type:'ready'}});
+    await waitFor('旧操作被拒绝',()=>players[1].error);
+    players[1].error=null;
+    assert(!players[1].view.swapDone[1]);
+    for(const p of players)act(p,{type:'ready'});
+    await views(players,'第二局确认',v=>v.phase==='playing' && v.id===second);
+    console.log('双人联机通过，含重连、取消、同时再战、私牌隔离和跨局旧消息处理。');
   } finally {
     for (const {socket} of peers) {
       if (socket.readyState < WebSocket.CLOSING) socket.close();

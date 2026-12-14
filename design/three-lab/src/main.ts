@@ -189,6 +189,7 @@ function paint() {
   syncConsole();
   if (!replay && v.phase === 'ended' && (v.result || v.lesson?.completed) && endingKey !== v.id) showEnding(v);
   if(v.online && v.phase==='ended'){
+    room?.updateRematch(v);
     const note=el('ending-record'),rank=v.ladder?.ranks?.[v.seat!];
     note.hidden=false;
     note.textContent=rank?'在线天梯 · '+rank.score+' 分（'+(rank.delta>0?'+':'')+rank.delta+'）':
@@ -437,10 +438,11 @@ function showEnding(view: View) {
   const panel=el('ending'), note=el('ending-record');
   const inStreet=playMode==='challenge' && !!encounter;
   const lesson=view.lesson;
+  el('ending-replay').hidden=!!lesson || !view.result || view.result.winner<0;
   el('ending-log').hidden=!(playMode==='solo'||inStreet);
   edit.href='three-lab/index.html?'+(lesson?'menu=practice':inStreet?'menu=challenge':'edit='+(playMode==='shared'?'shared':'solo'));
   edit.textContent=lesson?'返回练习列表':inStreet?'返回街区征战':'调整牌组';
-  again.hidden=!!room && room.player;
+  again.hidden=!!room && room.player && !view.online;
   if (view.online) {
     edit.href='/online.html';
     edit.textContent='返回双人房间';
@@ -476,10 +478,11 @@ function showEnding(view: View) {
   panel.dataset.variant = String(finale.variant);
   el('ending-score').textContent = total.join(' : ');
   el('ending-title').textContent = winner < 0 ? '不分胜负' : (window.FlowData.fighters.find(f=>f.id===view.fighters[winner])?.name || view.names[winner])+'胜出';
+  if(view.online && winner>=0)el('ending-title').textContent=winner===view.seat?'你赢了':'惜败';
   renderScores(el('ending-breakdown'), view);
   document.querySelectorAll<HTMLElement>('.lab-fighter').forEach((f,i)=>f.dataset.finale=finale.poses[i]);
   fighterMoves.forEach(player => player.play('idle'));
-  if (isReduced() || view.lesson) { panel.hidden = false; return; }
+  if (isReduced() || view.lesson || view.rematch?.[view.seat!]) { panel.hidden = false; return; }
   knockout.play(view, () => {
     panel.hidden = false;
     (el('ending-again').hidden ? panel.querySelector('a')! : el('ending-again')).focus({preventScroll:true});
@@ -665,6 +668,11 @@ export async function init(launch:Launch) {
   quickSettings.onclick=()=>{settings.open=!settings.open;if(settings.open)settings.querySelector('summary')!.focus();};
   settings.ontoggle=()=>quickSettings.setAttribute('aria-expanded',String(settings.open));
   ['fighter-left','fighter-right'].forEach(id => el(id).onchange = () => {requestStart('ai');if(match)el<HTMLSelectElement>(id).value=own().fighters[id==='fighter-left'?0:1];});
+  el('ending-replay').onclick=()=>{
+    const v=own();
+    if(v.phase==='ended' && v.result && v.result.winner>=0)
+      knockout.play(v,()=>el('ending-replay').focus({preventScroll:true}),true);
+  };
   el('ending-again').onclick=()=>room ? room.restart() : start(own().lesson?.id || (playMode === 'scenario' ? 'ai' : playMode));
   el('ending-log').onclick=showLogs;
   el('preview-move').onclick = () => {

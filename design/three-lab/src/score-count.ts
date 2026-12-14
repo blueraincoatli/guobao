@@ -25,7 +25,6 @@ export function renderScores(root: HTMLElement, view: View) {
 }
 
 export class ScoreCount {
-  private frame = 0;
   private next?: (completed: boolean) => void;
 
   constructor(private root: HTMLElement) {}
@@ -48,7 +47,7 @@ export class ScoreCount {
       const winner = lane[0] === lane[1] ? -1 : lane[0] > lane[1] ? 0 : 1;
       if (winner >= 0) {
         sum[winner] += lane[winner];
-        window.GuobaoSound.play('up');
+        try { window.GuobaoSound.play('up'); } catch { /* 手机音频中断不能阻塞计分。 */ }
       }
       row.classList.add('is-banked');
       if (!await this.step(600, progress => {
@@ -64,24 +63,41 @@ export class ScoreCount {
 
   private step(duration: number, update?: (progress: number) => void): Promise<boolean> {
     return new Promise(resolve => {
-      this.next = resolve;
-      let previous = 0, elapsed = 0;
-      const tick = (now: number) => {
-        // 后台暂停时间轴，回到前台后继续展示尚未看完的计分。
-        if (!document.hidden) elapsed += previous ? Math.min(now - previous, 80) : 0;
-        previous = now;
-        const progress = Math.min(1, elapsed / duration);
-        update?.(1 - (1 - progress) ** 3);
-        if (progress < 1) this.frame = requestAnimationFrame(tick);
-        else { this.next = undefined; this.frame = 0; resolve(true); }
+      // 帧回调只补间数字。前台计时独立推进，省电模式丢帧也能切到下一幕。
+      let remaining=duration, started=0, timer=0, frame=0;
+      const stop=()=>{
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
       };
-      this.frame = requestAnimationFrame(tick);
+      const complete=(finished:boolean)=>{
+        stop();
+        document.removeEventListener('visibilitychange',visibility);
+        this.next=undefined;
+        if(finished)update?.(1);
+        resolve(finished);
+      };
+      const tick=()=>{
+        const left=Math.max(0,remaining-(performance.now()-started));
+        update?.(1-(left/duration)**3);
+        if(left>0)frame=requestAnimationFrame(tick);
+      };
+      const visibility=()=>{
+        stop();
+        if(document.hidden){
+          remaining=Math.max(0,remaining-(performance.now()-started));
+          return;
+        }
+        started=performance.now();
+        timer=window.setTimeout(()=>complete(true),remaining);
+        if(update)frame=requestAnimationFrame(tick);
+      };
+      this.next=complete;
+      document.addEventListener('visibilitychange',visibility);
+      if(!document.hidden)visibility();
     });
   }
 
   cancel() {
-    cancelAnimationFrame(this.frame);
-    this.frame = 0;
     this.next?.(false);
     this.next = undefined;
     this.root.classList.remove('is-totalled');

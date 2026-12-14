@@ -24,7 +24,7 @@
     <div class="score-breakdown"></div>
   </section>
   <div class="ko-stage" hidden>
-    <div class="ko-frame"><video playsinline preload="auto" disablepictureinpicture></video><video playsinline preload="auto" disablepictureinpicture hidden></video></div>
+    <div class="ko-frame"><video playsinline preload="auto" disablepictureinpicture></video><video playsinline preload="auto" disablepictureinpicture hidden></video><div class="ko-standin" hidden><img alt=""></div></div>
     <div class="ko-caption" role="status" hidden><strong lang="en">WINNER</strong><span></span></div>
   </div>
   <div class="ko-flash" aria-hidden="true"></div>
@@ -34,8 +34,10 @@
   <div id="ending-breakdown" class="score-breakdown"></div>
   <p id="ending-record" aria-live="polite" hidden></p>
   <a id="ending-collection" href="three-lab/index.html?menu=collection" hidden>查看新卡</a>
+  <p id="rematch-status" role="status" hidden></p>
   <div class="ending-actions">
     <button id="ending-again" type="button">再来一局</button>
+    <button id="ending-replay" type="button" hidden>回看演出</button>
     <button id="ending-log" type="button" hidden>对局日志</button>
     <a id="ending-home" href="three-lab/index.html?menu=home">返回首页</a>
     <a id="ending-edit" href="three-lab/index.html?edit=solo">调整牌组</a>

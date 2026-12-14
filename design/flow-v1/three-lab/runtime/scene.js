@@ -50,7 +50,7 @@ var o = (e) => document.getElementById(e), s = class {
 		}), this.client.onstatus(({ status: e }) => {
 			e === "reconnecting" && (this.pending = !1, this.configuring === "submitting" && (this.configuring = null), this.show("连接中断，正在恢复本席"));
 		}), this.client.onerror(({ message: e }) => {
-			this.pending = !1, this.configuring === "submitting" ? (this.configuring = null, this.show(e, "重新装配", () => this.update())) : (this.view && this.view.phase !== "lobby" && this.render?.(this.view), this.update(), this.info.textContent = e, this.panel.open || (o("status").textContent = e));
+			this.pending = !1, this.configuring === "submitting" ? (this.configuring = null, this.show(e, "重新装配", () => this.update())) : (this.view && this.view.phase !== "lobby" && this.render?.(this.view), this.update(), this.info.textContent = e, this.view?.online && this.view.phase === "ended" ? o("rematch-status").textContent = e : this.panel.open || (o("status").textContent = e));
 		});
 	}
 	async invite(e, t) {
@@ -99,7 +99,18 @@ var o = (e) => document.getElementById(e), s = class {
 		}), this.pending);
 	}
 	restart() {
-		!this.player && this.view?.canStart && this.client.send({ type: "start" });
+		let e = this.view;
+		!this.player && e?.canStart && this.client.send({ type: "start" }), this.player && e?.online && e.phase === "ended" && e.rematch && this.client.send({
+			type: "rematch",
+			matchId: e.id,
+			ready: !e.rematch[e.seat]
+		});
+	}
+	updateRematch(e) {
+		let t = o("ending-again"), n = o("rematch-status"), r = e.rematch;
+		if (t.hidden = !r, n.hidden = !r, !r) return;
+		let i = r[e.seat], a = r[1 - e.seat], s = e.ranked && !e.ladder;
+		t.disabled = !!s || !!e.paused && !i, t.textContent = i ? "取消等待" : a ? "接受再战" : "再来一局", n.textContent = e.paused ? "对手已离线，等待重连" : s ? "积分结算后可再战" : i ? "已邀请对手，等待回应" : a ? "对手想再来一局" : "沿用双方角色和牌组，重新发牌";
 	}
 	show(e, t, n) {
 		this.info.textContent = e, this.button.hidden = !t, this.button.textContent = t || "", this.button.onclick = n || null, this.panel.open || this.panel.showModal();
@@ -238,12 +249,12 @@ async function u() {
 	}
 	if (!i.mode && !t.has("room") && !t.has("scenario") && !t.has("bay")) {
 		let r = t.get("intro") === "1", a = r || !t.has("edit") && !t.has("menu") && !t.has("ladder") && !history.state?.threeSetup?.route, o = !1, s = !1, c = !1, u = () => {
-			o || (o = !0, import("./main-B1ydZ8pu.js").catch(() => {}));
+			o || (o = !0, import("./main-vYZEIQIR.js").catch(() => {}));
 		}, d = () => {
 			if (s) return;
 			s = !0, u();
 			let e = () => {
-				c || document.hidden || import("./main-B1ydZ8pu.js").then((e) => {
+				c || document.hidden || import("./main-vYZEIQIR.js").then((e) => {
 					if (!c) return e.preloadGraphics();
 				}).catch(() => {});
 			};
@@ -268,7 +279,7 @@ async function u() {
 			ready: !1
 		};
 	}
-	await (await import("./main-B1ydZ8pu.js")).init(i);
+	await (await import("./main-vYZEIQIR.js")).init(i);
 }
 u().catch((e) => {
 	for (let e of document.querySelectorAll("dialog[open]")) e.close();

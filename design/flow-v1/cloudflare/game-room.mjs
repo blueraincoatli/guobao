@@ -115,7 +115,8 @@ export class GameRoom {
       fighters: players.map(p => p.fighter),
       result: null, notice: players[seat].configured ? '装配已就绪，等待另一位玩家。' : ''
     };
-    return { ...view, online: true, ranked:!!this.room.ranked, ladder:this.room.ladder, paused: !!this.match && players.some(p => !p.connected), players };
+    return { ...view, rematch: view.phase === 'ended' ? (this.room.rematch ?? [false,false]) : undefined,
+      online: true, ranked:!!this.room.ranked, ladder:this.room.ladder, paused: !!this.match && players.some(p => !p.connected), players };
   }
 
   broadcast(motion) {
@@ -191,11 +192,34 @@ export class GameRoom {
     this.broadcast();
   }
 
+  rematch(socket, seat, {matchId, ready}) {
+    if (!this.match || matchId !== this.room.config.matchId || this.match.view(-1).phase !== 'ended')
+      return reject(socket, '只能在当前对局结束后再战');
+    if (typeof ready !== 'boolean') return reject(socket, '再战选择无效');
+    if (this.room.rankAt) return reject(socket, '请等待本局天梯结算');
+    if (ready && !this.players().every(p => p.connected)) return reject(socket, '等待对手重连');
+    this.ctx.storage.transactionSync(() => {
+      const votes = this.room.rematch ??= [false, false];
+      votes[seat] = ready;
+      if (votes.every(Boolean)) {
+        // 同一房间只恢复当前局，换局时配置和行动记录必须同时切换。
+        this.sql.exec('DELETE FROM actions');
+        this.room.rematch = null;
+        this.room.ladder = null;
+        this.room.finishAt = null;
+        this.match = null;
+        this.startIfReady();
+      }
+      this.save();
+    });
+    this.broadcast();
+  }
+
   async act(socket, seat, message) {
     const { actionId, revision, matchId } = message;
     if (typeof actionId !== 'string' || !actionId.length || actionId.length > 100) return reject(socket, '操作编号无效');
     if (!this.match) return reject(socket, '等待双方装配就绪', actionId);
-    if (matchId && matchId !== this.room.config.matchId) return reject(socket, '这手操作属于上一局', actionId);
+    if (matchId !== this.room.config.matchId) return reject(socket, '这手操作属于上一局', actionId);
     const old = this.sql.exec('SELECT revision FROM actions WHERE seat=? AND action_id=?', seat, actionId).toArray()[0];
     if (old) {
       send(socket, { type: 'ack', actionId, revision: old.revision });
@@ -242,6 +266,7 @@ export class GameRoom {
           const players = this.players();
           return send(socket, { type: 'state', view: this.view(seat, players), players });
         }
+        case 'rematch': return this.rematch(socket, seat, message);
         case 'configure': return this.configure(socket, seat, message);
         case 'action': return await this.act(socket, seat, message);
         default: return reject(socket, '不支持的消息');
