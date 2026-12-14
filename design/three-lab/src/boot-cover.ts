@@ -15,11 +15,9 @@ async function bootImage(name:string,signal:AbortSignal) {
 export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfway:()=>void) {
   delete document.documentElement.dataset.introPending;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const seenKey='guobao_three_boot_seen';
   if(motion.matches) return;
   try {
     if(JSON.parse(localStorage.getItem('guobao_three_display') || '{}')?.reducedMotion) return;
-    if(!replay && sessionStorage.getItem(seenKey)) return;
   } catch { /* Storage is optional for the title sequence. */ }
 
   const dialog=document.createElement('dialog');
@@ -40,7 +38,6 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
   const host=window as Window & {guobaoIntroClip?:HTMLVideoElement};
   const video=host.guobaoIntroClip || document.createElement('video');
   delete host.guobaoIntroClip;
-  let seen=false;
   const useClip=!replay && document.documentElement.hasAttribute('data-hosted') &&
     !!video.canPlayType('video/mp4; codecs="avc1.42E01E"');
   let halfway=false;
@@ -61,9 +58,8 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
   try {
     await new Promise<void>((resolve,reject)=>{
       const finish=()=>resolve();
-      const skip=()=>{seen=true;finish();};
-      dialog.querySelector('button')!.onclick=skip;
-      dialog.oncancel=e=>{e.preventDefault();skip();};
+      dialog.querySelector('button')!.onclick=finish;
+      dialog.oncancel=e=>{e.preventDefault();finish();};
       canvas.addEventListener('webglcontextlost',finish,{once:true});
       motion.addEventListener('change',finish,{once:true});
       dialog.addEventListener('close',()=>motion.removeEventListener('change',finish),{once:true});
@@ -84,7 +80,7 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
         video.onplaying=()=>{clearTimeout(timeout);playing();};
         video.onwaiting=()=>{if(loading.hidden)arm(3500);};
         video.ontimeupdate=()=>checkTime(video.currentTime);
-        video.onended=()=>{seen=true;finish();};
+        video.onended=finish;
         video.onerror=finish;
         canvas.replaceWith(video);
         if(!video.src)video.src='compact/intro-'+orientation+'.mp4';
@@ -140,7 +136,7 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
           if(!primed)playing();
           checkTime(time);
           primed=true;
-          if(time>=7){seen=true;finish();}
+          if(time>=7)finish();
           else frame=requestAnimationFrame(draw);
         } catch { finish(); }
       }
@@ -162,6 +158,5 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
     renderer?.forceContextLoss();
     dialog.close();dialog.remove();
     performance.mark('guobao-intro-closed');
-    try {if(seen)sessionStorage.setItem(seenKey,'1');} catch { /* Storage may be disabled. */ }
   }
 }

@@ -21,7 +21,10 @@ async function launch() {
   }
   if (!state.mode && !params.has('room') && !params.has('scenario') && !params.has('bay')) {
     const replay=params.get('intro')==='1';
-    const playIntro=replay || (!params.has('edit') && !params.has('menu') && !params.has('ladder') && !history.state?.threeSetup?.route);
+    // 新窗口可能继承来源标签页的 sessionStorage。只按本次导航判断是否播放。
+    const navigation = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+    const playIntro = replay || (navigation !== 'reload' && navigation !== 'back_forward' &&
+      !['edit','menu','ladder','continue'].some(key=>params.has(key)) && !history.state?.threeSetup?.route);
     let started=false, scheduled=false, entered=false;
     const load=()=>{
       if(started)return;

@@ -36,7 +36,6 @@ async function check(browser, origin) {
   });
   await context.addInitScript(() => {
     Math.random = () => .5;
-    sessionStorage.setItem('guobao_three_boot_seen', '1');
   });
   try {
     await page.clock.install();
@@ -190,7 +189,7 @@ async function check(browser, origin) {
     assert(timing.unique > 2000, '首次触发也应重新随机采样');
     console.log('随机间隔采样', timing);
     await page.clock.resume();
-    await page.goto(origin + '/three-lab/index.html');
+    await page.goto(origin + '/three-lab/index.html?menu=home');
     const menu = page.frameLocator('#setup iframe');
     await menu.locator('[data-eh-mode="ai"]').waitFor();
     assert.equal(await page.locator('.screen-glitch').count(), 1);

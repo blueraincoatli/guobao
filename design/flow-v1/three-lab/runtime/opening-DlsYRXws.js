@@ -466,7 +466,7 @@ function B(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 			}
 		},
 		leave() {
-			location.assign("three-lab/index.html");
+			location.assign("three-lab/index.html?menu=home");
 		},
 		practice(e) {
 			[

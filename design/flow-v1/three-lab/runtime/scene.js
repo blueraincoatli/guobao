@@ -1,4 +1,4 @@
-import { i as e, l as t, m as n, o as r, t as i, u as a } from "./opening-BJmE_hEB.js";
+import { i as e, l as t, m as n, o as r, t as i, u as a } from "./opening-DlsYRXws.js";
 // src/room.ts
 var o = (e) => document.getElementById(e), s = class {
 	view;
@@ -153,105 +153,98 @@ async function c(e, t) {
 }
 async function l(e, t, n) {
 	delete document.documentElement.dataset.introPending;
-	let r = matchMedia("(prefers-reduced-motion: reduce)"), i = "guobao_three_boot_seen";
+	let r = matchMedia("(prefers-reduced-motion: reduce)");
 	if (r.matches) return;
 	try {
-		if (JSON.parse(localStorage.getItem("guobao_three_display") || "{}")?.reducedMotion || !e && sessionStorage.getItem(i)) return;
+		if (JSON.parse(localStorage.getItem("guobao_three_display") || "{}")?.reducedMotion) return;
 	} catch {}
-	let a = document.createElement("dialog");
-	a.className = "boot-cover", a.setAttribute("aria-label", "义体过保 · 开场"), a.innerHTML = "<canvas aria-hidden=\"true\"></canvas><div class=\"boot-loading\" role=\"status\">义体过保</div><button type=\"button\" autofocus>跳过开场</button>", document.body.append(a), a.showModal(), a.addEventListener("keydown", () => a.classList.add("keyboard"), { once: !0 });
-	let o = a.querySelector("canvas"), s = a.querySelector(".boot-loading"), l, u, d, f = new AbortController(), p = 0, m, h = window, g = h.guobaoIntroClip || document.createElement("video");
-	delete h.guobaoIntroClip;
-	let _ = !1, v = !e && document.documentElement.hasAttribute("data-hosted") && !!g.canPlayType("video/mp4; codecs=\"avc1.42E01E\""), y = !1;
-	function b() {
-		s.hidden || (s.hidden = !0, performance.mark("guobao-intro-playing"), t());
+	let i = document.createElement("dialog");
+	i.className = "boot-cover", i.setAttribute("aria-label", "义体过保 · 开场"), i.innerHTML = "<canvas aria-hidden=\"true\"></canvas><div class=\"boot-loading\" role=\"status\">义体过保</div><button type=\"button\" autofocus>跳过开场</button>", document.body.append(i), i.showModal(), i.addEventListener("keydown", () => i.classList.add("keyboard"), { once: !0 });
+	let a = i.querySelector("canvas"), o = i.querySelector(".boot-loading"), s, l, u, d = new AbortController(), f = 0, p, m = window, h = m.guobaoIntroClip || document.createElement("video");
+	delete m.guobaoIntroClip;
+	let g = !e && document.documentElement.hasAttribute("data-hosted") && !!h.canPlayType("video/mp4; codecs=\"avc1.42E01E\""), _ = !1;
+	function v() {
+		o.hidden || (o.hidden = !0, performance.mark("guobao-intro-playing"), t());
 	}
-	function x(e) {
-		!y && e >= 3.5 && (y = !0, n());
+	function y(e) {
+		!_ && e >= 3.5 && (_ = !0, n());
 	}
-	let S = !1, C = 0;
+	let b = !1, x = 0;
 	try {
 		await new Promise((e, t) => {
-			let n = () => e(), i = () => {
-				_ = !0, n();
-			};
-			if (a.querySelector("button").onclick = i, a.oncancel = (e) => {
-				e.preventDefault(), i();
-			}, o.addEventListener("webglcontextlost", n, { once: !0 }), r.addEventListener("change", n, { once: !0 }), a.addEventListener("close", () => r.removeEventListener("change", n), { once: !0 }), v) {
+			let n = () => e();
+			if (i.querySelector("button").onclick = n, i.oncancel = (e) => {
+				e.preventDefault(), n();
+			}, a.addEventListener("webglcontextlost", n, { once: !0 }), r.addEventListener("change", n, { once: !0 }), i.addEventListener("close", () => r.removeEventListener("change", n), { once: !0 }), g) {
 				let e = matchMedia("(orientation:portrait)").matches ? "portrait" : "landscape";
-				g.muted = !0, g.playsInline = !0, g.disablePictureInPicture = !0, g.setAttribute("aria-hidden", "true");
+				h.muted = !0, h.playsInline = !0, h.disablePictureInPicture = !0, h.setAttribute("aria-hidden", "true");
 				let t = (e) => {
-					clearTimeout(p), p = window.setTimeout(n, e);
+					clearTimeout(f), f = window.setTimeout(n, e);
 				};
-				g.onplaying = () => {
-					clearTimeout(p), b();
-				}, g.onwaiting = () => {
-					s.hidden && t(3500);
-				}, g.ontimeupdate = () => x(g.currentTime), g.onended = () => {
-					_ = !0, n();
-				}, g.onerror = n, o.replaceWith(g), g.src ||= "compact/intro-" + e + ".mp4", t(5500), g.play().catch((e) => {
-					if (S) return;
+				h.onplaying = () => {
+					clearTimeout(f), v();
+				}, h.onwaiting = () => {
+					o.hidden && t(3500);
+				}, h.ontimeupdate = () => y(h.currentTime), h.onended = n, h.onerror = n, a.replaceWith(h), h.src ||= "compact/intro-" + e + ".mp4", t(5500), h.play().catch((e) => {
+					if (b) return;
 					if (e.name !== "NotAllowedError") {
 						n();
 						return;
 					}
 					let r = document.createElement("button");
 					r.type = "button", r.textContent = "点击播放开场", r.onclick = () => {
-						r.disabled = !0, t(5500), g.play().catch(n);
-					}, s.replaceChildren(r);
+						r.disabled = !0, t(5500), h.play().catch(n);
+					}, o.replaceChildren(r);
 				});
 				return;
 			}
-			p = window.setTimeout(n, 3500), m = Promise.all([
+			f = window.setTimeout(n, 3500), p = Promise.all([
 				"foundry-radiance.webp",
 				"enclosure.webp",
 				"machining.webp",
 				"service-bay.jpg"
-			].map((e) => c(e, f.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: n, loadBootLook: r }, i]) => {
-				if (S) return;
+			].map((e) => c(e, d.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), p]).then(([{ WebGLRenderer: e, bootTerminal: n, loadBootLook: r }, i]) => {
+				if (b) return;
 				performance.mark("guobao-intro-assets");
-				let a = r(i);
-				clearTimeout(p), d = a, C = requestAnimationFrame(() => {
-					C = requestAnimationFrame(() => {
+				let o = r(i);
+				clearTimeout(f), u = o, x = requestAnimationFrame(() => {
+					x = requestAnimationFrame(() => {
 						try {
-							l = new e({
-								canvas: o,
+							s = new e({
+								canvas: a,
 								antialias: !1,
 								alpha: !1,
 								powerPreference: "low-power"
-							}), u = n(l, a), performance.mark("guobao-intro-scene"), C = requestAnimationFrame(D);
+							}), l = n(s, o), performance.mark("guobao-intro-scene"), x = requestAnimationFrame(T);
 						} catch (e) {
 							t(e);
 						}
 					});
 				});
 			}).catch(t), document.fonts.load("60px Guobao", "义体过保析断接校核码失格").catch(() => {});
-			let h, y = !1, w = 0, T = 0, E = -1;
-			function D(e) {
+			let m, _ = !1, S = 0, C = 0, w = -1;
+			function T(e) {
 				try {
-					y && (h ??= e);
-					let t = h === void 0 ? 0 : (e - h) / 1e3, r = Math.floor(t * 30);
-					if (y && r === E) {
-						C = requestAnimationFrame(D);
+					_ && (m ??= e);
+					let t = m === void 0 ? 0 : (e - m) / 1e3, r = Math.floor(t * 30);
+					if (_ && r === w) {
+						x = requestAnimationFrame(T);
 						return;
 					}
-					E = r;
-					let i = a.clientWidth, o = a.clientHeight;
-					if (i !== w || o !== T) {
+					w = r;
+					let a = i.clientWidth, o = i.clientHeight;
+					if (a !== S || o !== C) {
 						let e = matchMedia("(pointer:coarse)").matches ? 691200 : 921600;
-						l.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (i * o)))), l.setSize(i, o, !1), w = i, T = o;
+						s.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (a * o)))), s.setSize(a, o, !1), S = a, C = o;
 					}
-					u.render(t, i, o), y || b(), x(t), y = !0, t >= 7 ? (_ = !0, n()) : C = requestAnimationFrame(D);
+					l.render(t, a, o), _ || v(), y(t), _ = !0, t >= 7 ? n() : x = requestAnimationFrame(T);
 				} catch {
 					n();
 				}
 			}
 		});
 	} catch {} finally {
-		S = !0, clearTimeout(p), f.abort(), cancelAnimationFrame(C), v && (g.onplaying = g.onwaiting = g.ontimeupdate = g.onended = g.onerror = null, g.pause(), g.removeAttribute("src"), g.load()), u?.dispose(), d ? d.dispose() : m?.then((e) => e.forEach((e) => e?.close())), l?.dispose(), l?.forceContextLoss(), a.close(), a.remove(), performance.mark("guobao-intro-closed");
-		try {
-			_ && sessionStorage.setItem(i, "1");
-		} catch {}
+		b = !0, clearTimeout(f), d.abort(), cancelAnimationFrame(x), g && (h.onplaying = h.onwaiting = h.ontimeupdate = h.onended = h.onerror = null, h.pause(), h.removeAttribute("src"), h.load()), l?.dispose(), u ? u.dispose() : p?.then((e) => e.forEach((e) => e?.close())), s?.dispose(), s?.forceContextLoss(), i.close(), i.remove(), performance.mark("guobao-intro-closed");
 	}
 }
 // src/entry.ts
@@ -269,27 +262,32 @@ async function u() {
 		});
 	}
 	if (!i.mode && !t.has("room") && !t.has("scenario") && !t.has("bay")) {
-		let r = t.get("intro") === "1", a = r || !t.has("edit") && !t.has("menu") && !t.has("ladder") && !history.state?.threeSetup?.route, o = !1, s = !1, c = !1, u = () => {
-			o || (o = !0, import("./main-vYZEIQIR.js").catch(() => {}));
-		}, d = () => {
-			if (s) return;
-			s = !0, u();
+		let r = t.get("intro") === "1", a = performance.getEntriesByType("navigation")[0]?.type, o = r || a !== "reload" && a !== "back_forward" && ![
+			"edit",
+			"menu",
+			"ladder",
+			"continue"
+		].some((e) => t.has(e)) && !history.state?.threeSetup?.route, s = !1, c = !1, u = !1, d = () => {
+			s || (s = !0, import("./main-XcawDtGC.js").catch(() => {}));
+		}, f = () => {
+			if (c) return;
+			c = !0, d();
 			let e = () => {
-				c || document.hidden || import("./main-vYZEIQIR.js").then((e) => {
-					if (!c) return e.preloadGraphics();
+				u || document.hidden || import("./main-XcawDtGC.js").then((e) => {
+					if (!u) return e.preloadGraphics();
 				}).catch(() => {});
 			};
 			window.requestIdleCallback ? window.requestIdleCallback(e, { timeout: 1200 }) : window.setTimeout(e, 150);
-		}, f = a ? l(r, u, d) : Promise.resolve();
-		n(), f.then(d), await new Promise((t) => e((e, n, r) => {
+		}, p = o ? l(r, d, f) : Promise.resolve();
+		n(), p.then(f), await new Promise((t) => e((e, n, r) => {
 			Object.assign(i, {
 				mode: e,
 				teams: n,
 				encounter: r
 			}), t();
-		}, void 0, 0, f, !1, "", (e) => {
+		}, void 0, 0, p, !1, "", (e) => {
 			history.pushState(null, "", e), window.addEventListener("popstate", () => location.reload(), { once: !0 }), t();
-		})), c = !0;
+		})), u = !0;
 	}
 	let a = new URLSearchParams(location.search);
 	if (a.has("room")) {
@@ -300,7 +298,7 @@ async function u() {
 			ready: !1
 		};
 	}
-	await (await import("./main-vYZEIQIR.js")).init(i);
+	await (await import("./main-XcawDtGC.js")).init(i);
 }
 u().catch((e) => {
 	for (let e of document.querySelectorAll("dialog[open]")) e.close();

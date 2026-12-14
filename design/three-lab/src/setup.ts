@@ -88,7 +88,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
         return true;
       } catch { return false; }
     },
-    leave() { location.assign('three-lab/index.html'); },
+    leave() { location.assign('three-lab/index.html?menu=home'); },
     practice(id:string) {
       if(['recycle','counter','wiring'].includes(id))location.assign('three-lab/index.html?scenario='+id);
     },

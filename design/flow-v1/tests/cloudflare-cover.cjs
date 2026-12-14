@@ -52,7 +52,7 @@ const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,red
     assert.equal(await page.locator('.console-canvas').count(),1);
     assert.equal(await page.evaluate(()=>performance.getEntriesByName('guobao-hand-previews').length),1);
     assert.equal(await page.evaluate(()=>performance.getEntriesByName('guobao-webgl-start').length),1);
-    await page.goto(origin+'/three-lab/index.html');
+    await page.goto(origin+'/three-lab/index.html?menu=home');
     await menu.locator('[data-online-match]').waitFor();
     assert.equal(await page.locator('.boot-cover').count(),0);
     assert.deepEqual(errors,[]);
@@ -68,7 +68,26 @@ const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,red
     assert.equal(await early.locator('.boot-cover').count(),0);
     release();
     await early.unrouteAll({behavior:'wait'});
-    assert.equal(await early.evaluate(()=>sessionStorage.getItem('guobao_three_boot_seen')),'1');
+    // 已看过的旧标签打开新标签时，浏览器会把同源 sessionStorage 复制过去。
+    await early.evaluate(()=>sessionStorage.setItem('guobao_three_boot_seen','1'));
+    const newTab=early.waitForEvent('popup');
+    await early.evaluate(url=>{window.open(url,'_blank');},origin+'/');
+    const child=await newTab;
+    await child.waitForFunction(()=>document.querySelector('.boot-loading')?.hidden);
+    assert.equal(await child.evaluate(()=>sessionStorage.getItem('guobao_three_boot_seen')),'1');
+    await child.locator('.boot-cover button').click();
+    await child.close();
+    await early.bringToFront();
+    await early.goto(origin+'/',{waitUntil:'domcontentloaded'});
+    await early.waitForFunction(()=>document.querySelector('.boot-loading')?.hidden);
+    await early.locator('.boot-cover button').click();
+    await early.evaluate(()=>sessionStorage.removeItem('guobao_three_boot_seen'));
+    let requested=false;
+    early.on('request',req=>{if(req.url().includes('/intro-'))requested=true;});
+    await early.reload({waitUntil:'domcontentloaded'});
+    await early.frameLocator('#setup iframe').locator('[data-online-match]').waitFor();
+    assert.equal(await early.locator('.boot-cover').count(),0);
+    assert(!requested,'刷新不应再次下载开场视频');
     await early.close();
     if(process.argv.includes('--buffer')){
       const retry=await browser.newPage(options);
