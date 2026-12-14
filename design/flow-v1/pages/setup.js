@@ -238,6 +238,7 @@
       var retainedImages=new Map();
       root.querySelectorAll('.setup-card-list img.setup-device').forEach(function(image){var key=image.getAttribute('src');if(!retainedImages.has(key))retainedImages.set(key,[]);retainedImages.get(key).push(image);});
       var fighter = currentFighter(), ids = flow.state.cards, report = inspect(ids, map);
+      flow.threeSetup?.warmLineup?.(ids,fighter.id,!!flow.state.reducedMotion);
       if(flow.state.campaign&&ids.some(function(id){return map[id]&&isLocked(map[id]);})){report.valid=false;report.errors.push('牌组含未解锁卡牌，请先购买或移除。');}
       var rows = cards.filter(function (c) {
         return (filter === 'all' || type(c) === filter) && (!query || (c.name + ' ' + (c.model || '') + ' ' + c.id).toLowerCase().indexOf(query.toLowerCase()) >= 0);
@@ -278,6 +279,25 @@
         label.textContent=GuobaoProfile.playerName(side);
         identity.querySelector('button').onclick=()=>flow.editPlayer(side,label);
         if(flow.threeSetup?.online){
+          if(flow.threeSetup.roomNumber){
+            const room=root.querySelector('.setup-header .page-title');
+            room.textContent='房间号 '+flow.threeSetup.roomNumber;
+            root.querySelector('.setup-header .eyebrow').textContent=seatTitle;
+            const copy=document.createElement('button');
+            copy.className='btn room-copy';
+            copy.textContent='复制号码';
+            copy.onclick=async()=>{
+              try{
+                await navigator.clipboard.writeText(flow.threeSetup.roomNumber);
+                copy.textContent='已复制';
+              }catch{
+                const selection=window.getSelection();
+                selection.selectAllChildren(room.firstChild);
+                copy.textContent='可长按复制';
+              }
+            };
+            room.append(copy);
+          }
           const choice=document.createElement('label');
           choice.innerHTML='<input type="checkbox" data-ranked>参加天梯 · 公开昵称';
           const box=choice.querySelector('input');

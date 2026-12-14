@@ -269,5 +269,5 @@
     document.body.classList.toggle('reduce-motion',!!state.reducedMotion);
     document.body.dataset.background=state.background;
     document.querySelector('.flow-header .wordmark').href=state.mode==='room'?'#setup':'#home';
-  }document.getElementById('dialog-close').onclick=function(){document.getElementById('flow-dialog').close();};document.getElementById('flow-dialog').addEventListener('click',function(e){if(e.target===this){var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close();}});render();});
+  }document.getElementById('dialog-close').onclick=function(){document.getElementById('flow-dialog').close();};document.getElementById('flow-dialog').addEventListener('click',function(e){if(e.target===this){var r=this.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)this.close();}});render();threeSetup?.ready?.();});
 })();

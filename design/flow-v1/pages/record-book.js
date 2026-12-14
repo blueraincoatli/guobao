@@ -90,6 +90,12 @@
       '<h3>最近对局</h3>'+(book.recent.length?'<ul class="book-matches">'+book.recent.map(recent).join('')+'</ul>':
       '<p>打完一场单人对局，这里就会留下你的比分。</p>')+'</div>');
     panel.querySelector('[data-player]').textContent=GuobaoProfile.playerName(0);
+    if(Flow.threeSetup?.showLogs){
+      const logs=document.createElement('button');
+      logs.className='btn';logs.textContent='对局日志 · 最近 10 局';
+      logs.onclick=Flow.threeSetup.showLogs;
+      panel.querySelector('.solo-rank').after(logs);
+    }
     loadLadder(panel.querySelector('.ladder'));
   };
 })();

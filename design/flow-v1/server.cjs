@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const ROOT = __dirname;
 const MAX_MESSAGE = 65536;
 const FIGHTERS = ['linjin', 'baici', 'youzhun', 'lishan'];
-const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.woff':'font/woff', '.ttf':'font/ttf', '.txt':'text/plain; charset=utf-8', '.md':'text/plain; charset=utf-8', '.ico':'image/x-icon', '.mp4':'video/mp4', '.glb':'model/gltf-binary' };
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.woff':'font/woff', '.ttf':'font/ttf', '.txt':'text/plain; charset=utf-8', '.md':'text/plain; charset=utf-8', '.ico':'image/x-icon', '.mp4':'video/mp4', '.glb':'model/gltf-binary', '.bin':'application/octet-stream' };
 function token(bytes = 24) { return crypto.randomBytes(bytes).toString('base64url'); }
 function publicPlayers(room) { return room.players.map((p, seat) => p ? { seat, name:p.name, fighter:p.fighter, connected:!!p.conn, configured:p.configured } : { seat, name:'玩家' + (seat + 1), fighter:FIGHTERS[seat], connected:false, configured:false }); }
 function localAddresses() {
@@ -305,7 +305,7 @@ function createServer(options = {}) {
     if(pathname==='/'||pathname==='')pathname='/room.html';
     if(pathname.includes('\0')||pathname.split(/[\\/]/).some(p=>p.startsWith('.')))return json(res,404,{error:'未找到页面'});
     const target=path.resolve(ROOT,'.'+pathname),relative=path.relative(ROOT,target),ext=path.extname(target).toLowerCase();
-    if(relative.startsWith('..')||path.isAbsolute(relative)||!MIME[ext])return json(res,404,{error:'未找到页面'});
+    if(relative.startsWith('..')||path.isAbsolute(relative)||!MIME[ext]||(ext==='.bin'&&pathname!=='/three-lab/assets/hand.bin'))return json(res,404,{error:'未找到页面'});
     fs.stat(target,(e,stat)=>{
       if(e||!stat.isFile())return json(res,404,{error:'未找到页面'});
       const headers={'Content-Type':MIME[ext],'Content-Length':stat.size,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'};

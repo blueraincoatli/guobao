@@ -13,7 +13,7 @@ export class SurfaceDetails {
   constructor(gunmetal:GunmetalMaterials, tileShape:THREE.Shape, onLoad:()=>void=()=>{}) {
     const geometry=<T extends THREE.BufferGeometry>(g:T)=>{this.geometries.push(g);return g;};
     const material=<T extends THREE.Material>(m:T)=>{this.materials.push(m);return m;};
-    const texture=(name:string)=>{const t=new THREE.TextureLoader().load('three-lab/marks/'+name,()=>{this.loaded++;onLoad();});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;this.textures.push(t);return t;};
+    const texture=(name:string)=>{const path=document.documentElement.hasAttribute('data-hosted')?'compact/'+name.replace('.png','.webp'):'three-lab/marks/'+name;const t=new THREE.TextureLoader().load(path,()=>{this.loaded++;onLoad();});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;this.textures.push(t);return t;};
     const print=material(new THREE.MeshStandardMaterial({map:texture('frame-print.png'),transparent:true,depthWrite:false,roughness:.94,metalness:.08,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     const small=material(new THREE.MeshStandardMaterial({map:texture('module-print.png'),transparent:true,depthWrite:false,roughness:.83,metalness:.12,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     const brush=material(new THREE.MeshStandardMaterial({map:texture('calligraphy-print.png'),transparent:true,depthWrite:false,roughness:.98,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));

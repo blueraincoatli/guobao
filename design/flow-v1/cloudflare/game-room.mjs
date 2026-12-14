@@ -73,19 +73,22 @@ export class GameRoom {
     const url = new URL(request.url);
     const roomId = url.searchParams.get('room');
     if (request.method === 'POST' && url.pathname === '/api/rooms') {
-      if (!/^[a-f0-9]{32}$/.test(roomId || '')) return json({ error: '房间编号无效' }, 400);
+      if (!/^[1-9]\d{5}-[a-f0-9]{32}$/.test(roomId || '')) return json({ error: '房间编号无效' }, 400);
       if (this.room) return json({ error: '房间已存在' }, 409);
       const joinCode = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
-      const joinUrl = new URL('/three-lab/index.html', url.origin);
-      joinUrl.search = new URLSearchParams({ room: roomId, role: 'player', code: joinCode });
       this.ctx.storage.transactionSync(() => {
         this.sql.exec('CREATE TABLE IF NOT EXISTS room (id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
         this.sql.exec('CREATE TABLE IF NOT EXISTS actions (seat INTEGER NOT NULL, action_id TEXT NOT NULL, data TEXT NOT NULL, revision INTEGER NOT NULL, UNIQUE(seat,action_id))');
-        this.room = { id: roomId, joinCode, players: [null, null], revision: 0, config: null, finishAt: null };
+        this.room = { id: roomId, joinCode, inviteUntil:Date.now()+30*60*1000, players: [null, null], revision: 0, config: null, finishAt: null };
         this.save();
       });
       await this.ctx.storage.setAlarm(this.room.updated + roomLifetime);
-      return json({ roomId, joinCode, joinUrl: joinUrl.href }, 201);
+      return json({ roomId, joinCode }, 201);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/rooms/join') {
+      if (!this.room || Date.now() >= this.room.inviteUntil) return json({error:'房间号不存在或已过期，请核对数字或重新建房。'},404);
+      if (!this.room.players.includes(null)) return json({error:'房间已满。断线后请刷新原来的对局页面。'},409);
+      return json({roomId:this.room.id,joinCode:this.room.joinCode});
     }
     if (!this.room || roomId !== this.room.id || Date.now() >= this.room.updated + roomLifetime) {
       return json({ error: '房间不存在或已结束，请重新建房' }, 404);

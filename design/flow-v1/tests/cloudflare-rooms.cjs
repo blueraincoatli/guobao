@@ -45,6 +45,15 @@ async function test(base) {
   assert(response.ok, '建房失败，HTTP ' + response.status);
   const {roomId, joinCode, joinUrl} = await response.json();
   assert(roomId && joinCode && joinUrl, '缺少房间邀请信息');
+  const number = roomId.split('-')[0];
+  assert.match(number,/^[1-9]\d{5}$/);
+  const lookup = code => fetch(new URL('/api/rooms/join?number='+code,origin),{
+    method:'POST', headers:{Origin:origin}
+  });
+  assert.equal((await lookup('123')).status,400);
+  const found = await lookup(number);
+  assert.equal(found.status,200);
+  assert.deepEqual(await found.json(),{roomId,joinCode,joinUrl});
   const invite = new URL(joinUrl, origin);
   assert(invite.origin === origin && invite.searchParams.get('room') === roomId &&
     invite.searchParams.get('code') === String(joinCode), '邀请链接与本房间不匹配');
@@ -90,6 +99,7 @@ async function test(base) {
 
   try {
     const players = [await join({joinCode}), await join({joinCode})];
+    assert.equal((await lookup(number)).status,409);
     players.sort((a,b) => a.joined.seat - b.joined.seat);
     assert.deepEqual(players.map(p => p.joined.seat), [0,1]);
     assert(players[0].joined.resumeToken !== players[1].joined.resumeToken, '玩家席位凭据重复');

@@ -16,13 +16,6 @@ export function gunmetal(look:BootLook,color:number,roughness:number,relief:numb
   return metal;
 }
 
-async function asset(name:string,signal:AbortSignal) {
-  const response=await fetch('three-lab/assets/boot/'+name,{signal});
-  if(!response.ok) throw Error('无法读取开场材质');
-  return createImageBitmap(await response.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none',
-    imageOrientation:name.endsWith('.jpg')?'flipY':'none'});
-}
-
 function radiance(image:ImageBitmap) {
   const canvas=document.createElement('canvas');
   canvas.width=image.width;canvas.height=image.height;
@@ -40,9 +33,7 @@ function radiance(image:ImageBitmap) {
   return map;
 }
 
-export async function loadBootLook(signal:AbortSignal,onAsset?:()=>void):Promise<BootLook> {
-  const images=await Promise.all(['foundry-radiance.webp','enclosure.webp','machining.webp','service-bay.jpg']
-    .map(name=>asset(name,signal).catch(()=>null).finally(onAsset)));
+export function loadBootLook(images:(ImageBitmap|null)[]):BootLook {
   const sky=images[0] && radiance(images[0]);
   function texture(image:ImageBitmap|null) {
     if(!image)return null;

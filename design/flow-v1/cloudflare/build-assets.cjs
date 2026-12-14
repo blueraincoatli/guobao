@@ -55,9 +55,60 @@ let home = fs.readFileSync(homePath, 'utf8');
 home = home.replace('href="https://play.heedvice.com/online.html"', 'href="/online.html"')
   .replace('data-local-room>', 'data-local-room="launcher">')
   .replace('三设备客厅模式：两位玩家各用手机查看手牌，电脑连接投影，仅显示公共棋盘。',
-    '在线双人对战：创建房间后把邀请链接发给对手，双方装配就绪后自动开赛。');
+    '在线双人对战：告诉对手六位房间号，双方装配就绪后自动开赛。');
 fs.writeFileSync(homePath, home);
 const scenePath = path.join(output, 'three-lab/index.html');
 const scene = fs.readFileSync(scenePath, 'utf8')
+  .replace('<html lang="zh-CN"', '<html data-hosted lang="zh-CN"')
   .replace('href="index.html#home">返回正式入口', 'href="/online.html">在线双人房间');
 fs.writeFileSync(scenePath, scene);
+
+// Publish a shared, content-addressed menu instead of blocking on each small file.
+const {createHash} = require('node:crypto');
+const asset = name => fs.readFileSync(path.join(output,name),'utf8');
+const compact = path.join(__dirname,'assets/compact');
+fs.cpSync(compact,path.join(output,'compact'),{recursive:true});
+function bundle(name,ext,contents) {
+  const hash = createHash('sha256').update(contents).digest('hex').slice(0,16);
+  const file = 'bundle/'+name+'-'+hash+'.'+ext;
+  fs.mkdirSync(path.dirname(path.join(output,file)),{recursive:true});
+  fs.writeFileSync(path.join(output,file),contents);
+  return file;
+}
+function styles(text) {
+  return text.replaceAll(/(?:\.\.\/)?assets\/fonts\/fusion-pixel-12px-proportional-zh_hans\.otf\.woff2/g,'/compact/pixel.woff2')
+    .replaceAll('../assets/fonts/Doto.ttf','/compact/digits.woff2');
+}
+function combine(html, name) {
+  const scripts=[];
+  const bundled=html.replace(/<script (?:defer )?src="([^"]+)"(?: defer)?><\/script>/g,(tag,file)=>{
+    if(file==='game/screen-glitch.js')return tag;
+    // The hosted room never displays the LAN QR code.
+    if(file!=='room.js') scripts.push(asset(file).replaceAll('assets/fighter-','compact/fighter-'));
+    return '';
+  });
+  const script=bundle(name,'js',scripts.join('\n;\n'));
+  return bundled.replace('</title>','</title><script defer src="/'+script+'"></script>');
+}
+let menu=combine(asset('index.html'),'menu');
+const sheets=[];
+menu=menu.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
+  sheets.push(styles(asset(file)).replace(/url\((['"]?)(?!\/|data:)([^'")]+)\1\)/g,(_match,quote,url)=>
+    'url("'+new URL(url,'https://local/'+file).pathname+'")'));
+  return '';
+});
+const menuStyle=bundle('menu','css',sheets.join('\n'));
+fs.writeFileSync(path.join(output,'index.html'),menu.replace('</head>','<link rel="stylesheet" href="/'+menuStyle+'"></head>'));
+const entry=combine(scene,'entry');
+const runtime=fs.readdirSync(path.join(output,'three-lab/runtime'));
+const menuFiles=[menuStyle,...Array.from(asset('index.html').matchAll(/src="\/(bundle\/[^"]+\.js)"/g),m=>m[1])];
+const imports=runtime.filter(name=>asset('three-lab/runtime/scene.js').includes('from "./'+name+'"')).map(name=>
+  '<link rel="modulepreload" href="/three-lab/runtime/'+name+'">');
+for(const file of menuFiles) imports.push('<link rel="preload" as="'+(file.endsWith('.js')?'script':'style')+'" href="/'+file+'">');
+imports.push('<script>if(new URLSearchParams(location.search).has("room")){const link=document.createElement("link");Object.assign(link,{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:"/three-lab/assets/hand.bin"});document.head.append(link);}</script>');
+fs.writeFileSync(scenePath,entry.replace('</head>',imports.join('')+'</head>'));
+fs.writeFileSync(path.join(output,'three-lab/style.css'),styles(asset('three-lab/style.css')));
+fs.writeFileSync(path.join(output,'_headers'),[
+  '/bundle/*',...runtime.filter(file=>file!=='scene.js').map(file=>'/three-lab/runtime/'+file)
+].map(route=>route+'\n  Cache-Control: public, max-age=31536000, immutable').join('\n')+
+  '\n/compact/*\n  Cache-Control: public, max-age=86400\n/three-lab/assets/*\n  Cache-Control: public, max-age=86400\n');

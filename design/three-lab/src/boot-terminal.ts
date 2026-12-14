@@ -1,4 +1,6 @@
 import * as T from 'three';
+export { WebGLRenderer } from 'three';
+export { loadBootLook } from './boot-look';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { gunmetal, type BootLook } from './boot-look';
 import { serviceLights } from './boot-lighting';

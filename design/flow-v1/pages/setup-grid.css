@@ -361,3 +361,5 @@
   .setup-player:has(input){flex-basis:100%}
   .setup-player strong{max-width:6em}
 }
+
+.setup-header .room-copy{margin-left:10px;vertical-align:middle;min-height:36px;padding:6px 10px;color:var(--gold);font-size:12px;letter-spacing:0}

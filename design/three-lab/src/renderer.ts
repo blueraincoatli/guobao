@@ -45,6 +45,7 @@ export class BoardRenderer {
   private seatMarks!:THREE.InstancedMesh;
   private markPose=new THREE.Object3D();
   private deviceFactory=new CardDeviceFactory();
+  private incoming: CardDevice | null = null;
   private roots: THREE.Object3D[] = [];
   private raycaster = new THREE.Raycaster();
   private pickables: THREE.Object3D[] = [];
@@ -53,6 +54,9 @@ export class BoardRenderer {
   private glowTexture: THREE.CanvasTexture;
   private geometries: THREE.BufferGeometry[] = [];
   private materials: THREE.Material[] = [];
+  private incomingBacking=new THREE.Mesh(this.geometry(new THREE.PlaneGeometry(95,95)),
+    this.material(new THREE.MeshBasicMaterial({color:'#132832'})));
+  private heldArt?:HTMLImageElement;
   private mechanicalDraws = 0;
   private observer: ResizeObserver;
   private previousTime = 0;
@@ -353,7 +357,42 @@ export class BoardRenderer {
     this.localFeedback.sync(view,preview);
     this.invalidate();
   }
-  motion(motion: Motion) {
+  // Only the revealed card enters the public scene. Its pose ends at the installed model's pose.
+  showIncoming(cid:string, wire:string, ti:number, reveal:number, move:number) {
+    const item={card:this.cards[cid],image:this.art[cid],wire,owner:1 as const,facing:-1};
+    const holding=reveal===1 && move===0;
+    if(holding && this.heldArt===item.image)return;
+    this.heldArt=holding ? item.image : undefined;
+    const low=this.isLow();
+    if(this.incoming?.key!==this.deviceFactory.key(item,low)){
+      this.incoming?.dispose();
+      this.incoming=this.deviceFactory.create(item,low);
+      // Keep the cards underneath from showing through the raised glass display.
+      this.incomingBacking.position.set(0,22,0);
+      this.incoming.root.add(this.incomingBacking);
+      this.scene.add(this.incoming.root);
+    }
+    const root=this.incoming.root, destination=position(ti);
+    const entry=1-reveal, lift=1-move, arc=Math.sin(move*Math.PI);
+    // Leave the marked cell visible even when the destination is in the middle of the board.
+    const hoverX=ti%5>=3 ? -.72 : 1.92;
+    destination.y=item.card.type==='spell' ? .42 : .09;
+    root.position.set(hoverX+(4.15-hoverX)*entry,1.46-.32*entry,.26-.92*entry)
+      .lerp(destination,move);
+    root.position.y+=.26*arc;
+    const tilt=this.camera.rotation.x+Math.PI/2;
+    root.rotation.set(-Math.PI/2+tilt*.88*lift,.18*entry,-.12*entry-.045*arc);
+    root.scale.setScalar(CARD_FACE.width/100*(1+.55*lift-.68*entry));
+    this.invalidate();
+  }
+  clearIncoming() {
+    if(!this.incoming)return;
+    this.incoming.dispose();
+    this.incoming=null;
+    this.heldArt=undefined;
+    this.invalidate();
+  }
+  motion(motion: Motion, landed=false) {
     this.localFeedback.motion(motion);
     if(!this.reduced)this.impacts.emit(motion,this.isLow(),this.particlesEnabled);
     const seed = ((motion.after.presentationSeed || 0) ^ Math.imul(motion.after.revision + 1, 1664525)) >>> 0;
@@ -367,7 +406,8 @@ export class BoardRenderer {
     });
     const placementColor = motion.placement.p === 0 ? warm : cool;
     if (motion.preview.placement !== null) {
-      this.spawn.set(motion.placement.ti, performance.now()); this.particles.emit(position(motion.placement.ti), placementColor, base, seed + 333);
+      if(!landed)this.spawn.set(motion.placement.ti, performance.now());
+      this.particles.emit(position(motion.placement.ti), placementColor, base, seed + 333);
     }
     if (!this.reduced) { this.flash.color.copy(motion.preview.placement === null ? cool : placementColor); this.flash.position.copy(position(motion.placement.ti)); this.flash.position.y = 1.4; this.flashUntil = performance.now() + 360; }
     this.invalidate();
@@ -389,6 +429,7 @@ export class BoardRenderer {
   private invalidate(shadows=true){this.shadowDirty ||= shadows;this.scheduler.invalidate();}
   private isLow() { return lowGraphics(this.quality,this.host.clientWidth); }
   private resize() {
+    this.heldArt=undefined;
     const w = Math.max(1, this.host.clientWidth), h = Math.max(1, this.host.clientHeight), aspect = w / h;
     this.renderer.setPixelRatio(pixelRatio(this.quality,w)); this.renderer.setSize(w, h, false);
     this.renderer.shadowMap.enabled = true;this.taskLight.castShadow=!this.isLow();
@@ -598,7 +639,10 @@ export class BoardRenderer {
   }
   surfaceAudit() { return { finish:'neutral-gunmetal', depth:BAY_DEPTH, metalColors: this.materials.filter(m=>m instanceof THREE.MeshStandardMaterial && m.normalMap).map(m=>(m as THREE.MeshStandardMaterial).color.getHexString()), microTextures:this.gunmetal.textures.length, serviceModules:this.serviceModules.audit(), markings:this.surfaceDetails.audit(), circuitAccents:this.circuitAccents.audit() }; }
   interfaceAudit() { return this.interfaceLevels.audit(); }
-  cardDeviceAudit(){return {cache:this.deviceFactory.audit(),cards:this.tiles.flatMap((node,ti)=>{if(!node.device)return [];node.card.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(node.card);return [{ti,...node.device.audit,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}}];})};}
+  cardDeviceAudit(){
+    const incoming=this.incoming && {...this.incoming.audit,position:this.incoming.root.position.toArray()};
+    return {incoming,cache:this.deviceFactory.audit(),cards:this.tiles.flatMap((node,ti)=>{if(!node.device)return [];node.card.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(node.card);return [{ti,...node.device.audit,bounds:{min:bounds.min.toArray(),max:bounds.max.toArray()}}];})};
+  }
   fighterStatus(){
     const ids=this.latest?.view.fighters||['linjin','baici'];
     return ids.map((id,side)=>{const image=document.querySelector<HTMLImageElement>(side===0?'.lab-left img':'.lab-right img');return {id,mode:'portrait',status:image?.complete&&image.naturalWidth?'ready':'loading'};});
@@ -613,6 +657,13 @@ export class BoardRenderer {
   feedbackAudit() { let renderedCurves=0;this.scene.traverse(object=>{if(object instanceof THREE.Line&&!(object instanceof THREE.LineSegments))renderedCurves++;});return {...this.localFeedback.audit(),smokeTiles:this.impacts.smokeTiles(),bayLighting:this.bayLighting.audit(),renderedCurves}; }
   diagnostics() { return { frame: this.frame, averageMs: this.frames.reduce((a, b) => a + b, 0) / Math.max(1, this.frames.length), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, geometries: this.renderer.info.memory.geometries, textures: this.renderer.info.memory.textures, activeParticles: this.active,activeEffects:this.activeEffects, particleCapacity: 640, mechanicalInstances: 15, mechanicalDraws: this.mechanicalDraws,windupObjects:this.localFeedback.audit().markedTiles.length, crossTileLinks:0,travelingDots:0, lowQuality: this.isLow(), ambientOcclusion: !this.isLow(), pixelRatio: this.renderer.getPixelRatio() }; }
   context() { return this.contextExtension; }
+  warmShaders(){
+    const gl=this.renderer.getContext();
+    if(!gl.getExtension('KHR_parallel_shader_compile') || gl.isContextLost())return;
+    // Never await a driver fence on the path to the menu or first move.
+    void this.renderer.compileAsync(this.scene,this.camera)
+      .then(()=>{performance.mark('guobao-shaders-prepared');}).catch(()=>{});
+  }
   get hasDrawn(){return this.frame>0;}
   energyAudit(){return {frames:this.frame,pending:this.scheduler.pending,targetFps:renderRate(this.quality,this.host.clientWidth),mobile:mobileGraphics(),lowQuality:this.isLow(),pixelRatio:this.renderer.getPixelRatio(),shadowUpdates:this.shadowUpdates,shadowSize:this.directional.shadow.mapSize.x,ambientOcclusion:!this.isLow(),paused:this.paused,antialias:this.antialias.audit()};}
   isContextLost(){return this.renderer.getContext().isContextLost();}

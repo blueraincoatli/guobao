@@ -1,4 +1,6 @@
+import { warmLineup } from './battle-loading';
 import {readSolo} from './solo-save';
+import {showLogs} from './match-log';
 import type { Side } from './types';
 
 export const reviewHand=[true,true];
@@ -49,7 +51,7 @@ async function createRoom() {
   sessionStorage.setItem('guobao_three_host_' + room.roomId, JSON.stringify(room));
   location.assign('three-lab/index.html?room=' + encodeURIComponent(room.roomId) + '&role=host');
 }
-export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup,ranked:boolean) => void, playerSeat:Side = 0, openAfter=Promise.resolve(), online=false) {
+export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encounter) => void, roomPlayer?:(team:Lineup,ranked:boolean) => void, playerSeat:Side = 0, openAfter=Promise.resolve(), online=false, roomNumber='', onRoom?:(url:URL)=>void) {
   const dialog = document.querySelector<HTMLDialogElement>('#setup')!;
   const frame = document.createElement('iframe');
   frame.title = roomPlayer ? (playerSeat ? '右席' : '左席') + '赛前装配' : '后巷首页与赛前装配';
@@ -60,7 +62,18 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   const mode = roomPlayer ? 'room' : (edit || savedPage?.mode) === 'shared' ? 'pvp' : 'ai';
   const display:Display = read('guobao_three_display') || {background:'alley',reducedMotion:false};
   const entry = {
-    mode, playerSeat, online, ranked:false, reviewHand, rewardCard:params.get('card'), canContinue:!!readSolo(), continueGame:()=>location.assign('three-lab/index.html?continue=1'), side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
+    showLogs,
+    warmLineup(cards:string[],fighter:string,reduced:boolean){
+      warmLineup(cards.slice(),fighter,reduced);
+    },
+    enterRoom:onRoom && document.documentElement.hasAttribute('data-hosted') ? (url:URL)=>{
+      if(url.origin!==location.origin || url.pathname!=='/three-lab/index.html' || !url.searchParams.has('room'))return;
+      dialog.close();
+      frame.remove();
+      onRoom(url);
+    } : undefined,
+    ready(){opening.remove();performance.mark('guobao-menu-ready');},
+    mode, playerSeat, online, roomNumber, ranked:false, reviewHand, rewardCard:params.get('card'), canContinue:!!readSolo(), continueGame:()=>location.assign('three-lab/index.html?continue=1'), side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
     load:draft, display, createRoom, resume:route==='setup' && !roomPlayer ? savedPage?.encounter : null,
     remember(route:string, mode:string, side:number, encounter?:Encounter) {
       if (!roomPlayer) history.replaceState({...history.state,threeSetup:{route,mode:mode === 'pvp' ? 'shared' : 'solo',side,encounter}},'');

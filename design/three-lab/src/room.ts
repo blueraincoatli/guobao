@@ -1,5 +1,6 @@
 import type { Action, Motion, RoomClient, View } from './types';
 import { openingControls } from './opening';
+import { gameAssets } from './battle-loading';
 import { setup } from './setup';
 
 const byId = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
@@ -13,12 +14,32 @@ export class RoomSession {
   private panel = byId<HTMLDialogElement>('room-panel');
   private button = byId<HTMLButtonElement>('room-action');
   private info = byId('room-info');
-  constructor(params:URLSearchParams, private render:(view:View, motion?:Motion) => void) {
+  readonly assets=gameAssets().assets;
+  private previews?: Record<string,HTMLImageElement>;
+  private number = '';
+  private render?: (view:View, motion?:Motion) => void;
+  attach(render:NonNullable<RoomSession['render']>) {
+    this.render=render;
+    if(this.view && this.view.phase!=='lobby') render(this.view);
+  }
+  constructor(params:URLSearchParams) {
     const roomId = params.get('room')!, role = params.get('role') || 'player';
     const host = role === 'host' ? JSON.parse(sessionStorage.getItem('guobao_three_host_' + roomId) || 'null') : null;
+    const hosted=document.documentElement.hasAttribute('data-hosted');
+    if(hosted) {
+      this.number=/^([1-9]\d{5})-[a-f0-9]{32}$/.exec(roomId)?.[1] || '';
+      byId('room-heading').textContent=this.number?'房间号 '+this.number:'在线双人对战';
+      void gameAssets().previews.then(images=>this.previews=images);
+      const copy=byId<HTMLButtonElement>('copy-invite');
+      copy.textContent='复制邀请链接';
+      copy.onclick=async()=>{
+        try{await navigator.clipboard.writeText(location.href);this.info.textContent='已复制邀请链接';}
+        catch{this.info.textContent='请把房间号告诉对手';}
+      };
+    }
     if (host) this.invite(roomId, host.joinCode);
     this.panel.oncancel = event => event.preventDefault();
-    this.show('正在连接客厅');
+    this.show(hosted?'正在入席…':'正在连接客厅');
     this.client = window.GuobaoRoom.connect({roomId, role, token:host?.hostToken, code:params.get('code') || ''});
     this.client.onstate(({view, motion}) => {
       if (!this.view || view.id !== this.view.id || view.revision !== this.view.revision) this.pending = false;
@@ -31,7 +52,12 @@ export class RoomSession {
       }
       const {hand: _hand, ...board} = view;
       this.publicView = {...board, seat:-1};
-      if (view.phase !== 'lobby') this.render(view, motion);
+      if (view.phase !== 'lobby') {
+        if(this.render) this.render(view,motion);
+        else void this.assets.then(assets=>{
+          if(!this.render && this.view===view) assets.request(view.hand || []);
+        });
+      }
       this.update();
     });
     this.client.onstatus(({status}) => {
@@ -48,7 +74,7 @@ export class RoomSession {
         this.show(message,'重新装配',()=>this.update());
         return;
       }
-      if (this.view && this.view.phase !== 'lobby') this.render(this.view);
+      if (this.view && this.view.phase !== 'lobby') this.render?.(this.view);
       this.update();
       this.info.textContent = message;
       if (!this.panel.open) byId('status').textContent = message;
@@ -94,7 +120,8 @@ export class RoomSession {
     const v = this.view;
     if (!v) return;
     this.panel.querySelector('fieldset')?.remove();
-    byId('copy-invite').hidden = byId('invite-field').hidden = v.phase !== 'lobby' || this.player;
+    byId('invite-field').hidden = v.phase !== 'lobby' || this.player;
+    byId('copy-invite').hidden = v.phase !== 'lobby' || (this.player && !v.online);
     if (v.phase === 'lobby') {
       const players = v.players || [];
       const message = players.map((p,i) => (i ? '右席' : '左席') + (p.connected ? ' '+p.name+' ' : '') + (p.connected ? p.configured ? '已就绪' : '配置中' : '待加入')).join(' · ');
@@ -106,12 +133,12 @@ export class RoomSession {
           this.configuring = 'submitting';
           this.show('正在提交出阵配置');
           this.client.send({type:'configure', fighter:team.fighter, cards:team.cards, name:window.GuobaoProfile.playerName(0),ranked});
-        }, v.seat as 0|1,Promise.resolve(),!!v.online);
+        }, v.seat as 0|1,Promise.resolve(),!!v.online,this.number);
       } else if (!this.configuring) this.show(message + (v.online ? ' · 双方装配就绪后自动开赛' : ' · 等待投影端开局'));
     } else if (v.paused && v.phase!=='ended') this.show('有设备暂时离线，重连后继续对局');
     else if (v.phase === 'swap') {
       const ready = this.player && !v.swapDone?.[v.seat!] && !this.pending;
-      if(ready)this.button.before(openingControls(v,action=>{if(this.send(action))this.update();}));
+      if(ready)this.button.before(openingControls(v,action=>{if(this.send(action))this.update();},this.previews));
       this.show((v.online?(v.ranked?'天梯排位':'友谊赛 · 不计排名')+' · ':'')+'双方确认出阵后开始行动', ready ? '确认出阵' : undefined, () => { this.send({type:'ready'}); this.update(); });
     } else this.panel.close();
   }

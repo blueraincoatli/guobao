@@ -1,10 +1,12 @@
 import type {Action,Match,Side} from './types';
 import type {Encounter,Lineup} from './setup';
+import {archiveLog,describeStep,type ArtSample,type ArtStatus} from './match-log';
 
 const key='guobao_three_active_v1';
-interface Saved {
+export interface Saved {
   version:1; id:string; seed:number; mode:'solo'|'challenge'; teams:Lineup[]; encounter?:Encounter;
   actions:Array<[Side,Action]>;
+  art?:Record<number,ArtSample>;
 }
 export function readSolo():Saved|null{
   try{
@@ -18,23 +20,50 @@ export function readSolo():Saved|null{
 export function forgetSolo(id:string){
   try{if(readSolo()?.id===id)localStorage.removeItem(key);}catch{/* Storage may be disabled. */}
 }
-export function soloMatch(mode:Saved['mode'],teams:Lineup[],encounter?:Encounter,saved?:Saved){
+export function soloMatch(mode:Saved['mode'],teams:Lineup[],artStatus:(id:string)=>ArtStatus,encounter?:Encounter,saved?:Saved){
   const seed=saved?.seed??crypto.getRandomValues(new Uint32Array(1))[0];
   const match=window.GuobaoEngine.create({seed,matchId:saved?.id,names:[window.GuobaoProfile.playerName(0),'电脑'],fighters:teams.map(t=>t.fighter),decks:teams.map(t=>t.cards)});
   const journal:Saved=saved??{version:1,id:match.view(-1).id,seed,teams,mode,encounter,actions:[]};
-  for(const [seat,action] of journal.actions){
-    const result=match.act(seat,action);
-    if(!result.ok)throw Error('无法恢复上局的行动记录');
-    if(result.motion)match.finish();
-  }
+  const steps:ReturnType<typeof describeStep>[]=[];
+  const art=journal.art??={};
+  let restoring=true;
+  let pending:(()=>void)|undefined;
   const persist=()=>{try{localStorage.setItem(key,JSON.stringify(journal));}catch{
     const status=document.querySelector('#save-status');if(status)status.textContent='本机无法保存本局进度';
   }};
-  const tracked:Match={...match,act(seat,action,revision){
+  function apply(index:number,seat:Side,action:Action,revision?:number){
+    const before=match.view(-1);
     const result=match.act(seat,action,revision);
-    if(result.ok){journal.actions.push([seat as Side,action]);persist();}
+    if(!result.ok)return result;
+    if(!restoring)journal.actions.push([seat,action]);
+    const cid=result.motion?.preview.placement!=null?result.motion.placement.cid:undefined;
+    if(cid && !restoring)art[index]={start:artStatus(cid)};
+    const settle=()=>{
+      if(cid && !restoring)art[index].end=artStatus(cid);
+      const after=match.view(-1);
+      if(before.phase==='playing')steps.push(describeStep(index,before,after,seat,action,result.motion));
+      if(after.phase==='ended')archiveLog(journal,steps,after);
+    };
+    if(result.motion)pending=settle;
+    else settle();
+    if(!restoring)persist();
     return result;
-  }};
+  }
+  const tracked:Match={...match,
+    act:(seat,action,revision)=>apply(journal.actions.length,seat as Side,action,revision),
+    finish(){
+      const result=match.finish();
+      pending?.();pending=undefined;
+      if(!restoring)persist();
+      return result;
+    }
+  };
+  journal.actions.forEach(([seat,action],index)=>{
+    const result=apply(index,seat,action);
+    if(!result.ok)throw Error('无法恢复上局的行动记录');
+    if(result.motion)tracked.finish();
+  });
+  restoring=false;
   persist();
   return tracked;
 }

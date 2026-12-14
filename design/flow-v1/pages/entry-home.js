@@ -80,6 +80,9 @@
   }
 
   function bindCommon(root) {
+    // Stay inside the running game so the warmed WebGL contexts survive room creation.
+    const online=root.querySelector('[data-online-match]');
+    if(online && Flow.threeSetup?.enterRoom)online.target='_self';
     var hostLink=root.querySelector('a[href="room.html"]');
     if(hostLink && hostLink.dataset.localRoom==='launcher')hostLink.onclick=function(event){
       event.preventDefault();

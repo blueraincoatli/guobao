@@ -1,8 +1,18 @@
-import { WebGLRenderer } from 'three';
-import { bootTerminal } from './boot-terminal';
-import { loadBootLook, type BootLook } from './boot-look';
+import type { WebGLRenderer } from 'three';
+import type { bootTerminal } from './boot-terminal';
+import type { BootLook } from './boot-look';
 
-export async function showBootCover(replay:boolean) {
+async function bootImage(name:string,signal:AbortSignal) {
+  const compact=document.documentElement.hasAttribute('data-hosted') && matchMedia('(pointer:coarse)').matches;
+  const path=compact && (name==='machining.webp' || name==='foundry-radiance.webp')
+    ? 'compact/'+name : 'three-lab/assets/boot/'+name;
+  const response=await fetch(path,{signal});
+  if(!response.ok) throw Error('无法读取开场材质');
+  return createImageBitmap(await response.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none',
+    imageOrientation:name.endsWith('.jpg')?'flipY':'none'});
+}
+
+export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfway:()=>void) {
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const seenKey='guobao_three_boot_seen';
   if(motion.matches) return;
@@ -14,18 +24,34 @@ export async function showBootCover(replay:boolean) {
   const dialog=document.createElement('dialog');
   dialog.className='boot-cover';
   dialog.setAttribute('aria-label','义体过保 · 开场');
-  dialog.innerHTML='<canvas aria-hidden="true"></canvas><div class="boot-loading loading-readout"><progress aria-label="开场载入进度" max="5" value="0"></progress></div><button type="button" autofocus>跳过开场</button>';
+  dialog.innerHTML='<canvas aria-hidden="true"></canvas><div class="boot-loading" role="status">义体过保</div><button type="button" autofocus>跳过开场</button>';
   document.body.append(dialog);
   dialog.showModal();
   dialog.addEventListener('keydown',()=>dialog.classList.add('keyboard'),{once:true});
   const canvas=dialog.querySelector('canvas')!;
   const loading=dialog.querySelector<HTMLElement>('.boot-loading')!;
-  const bar=loading.querySelector('progress')!;
   let renderer:WebGLRenderer | undefined;
   let terminal:ReturnType<typeof bootTerminal> | undefined;
   let look:BootLook | undefined;
   const request=new AbortController();
-  const timeout=window.setTimeout(()=>request.abort(),3500);
+  let timeout=0;
+  let textures:Promise<(ImageBitmap|null)[]> | undefined;
+  const video=document.createElement('video');
+  const useClip=!replay && document.documentElement.hasAttribute('data-hosted') &&
+    !!video.canPlayType('video/mp4; codecs="avc1.42E01E"');
+  let halfway=false;
+  function playing(){
+    if(loading.hidden)return;
+    loading.hidden=true;
+    performance.mark('guobao-intro-playing');
+    onPlaying();
+  }
+  function checkTime(time:number){
+    if(!halfway && time>=3.5){
+      halfway=true;
+      onHalfway();
+    }
+  }
   let closed=false;
   let frame=0;
   try {
@@ -36,14 +62,40 @@ export async function showBootCover(replay:boolean) {
       canvas.addEventListener('webglcontextlost',finish,{once:true});
       motion.addEventListener('change',finish,{once:true});
       dialog.addEventListener('close',()=>motion.removeEventListener('change',finish),{once:true});
-      // The intro renders to its own multisampled target; its final fullscreen pass needs no MSAA.
-      loadBootLook(request.signal,()=>{bar.value++;}).then(loaded=>{
-        if(closed){loaded.dispose();return;}
+      // On hosted phones, starting a third GPU context competes with the board.
+      // Stream the same seven-second camera cut, baked from bootTerminal at 30 Hz.
+      timeout=window.setTimeout(finish,3500);
+      if(useClip){
+        const orientation=matchMedia('(orientation:portrait)').matches?'portrait':'landscape';
+        video.muted=true;
+        video.playsInline=true;
+        video.disablePictureInPicture=true;
+        video.setAttribute('aria-hidden','true');
+        video.onplaying=()=>{clearTimeout(timeout);playing();};
+        video.onwaiting=()=>{
+          clearTimeout(timeout);
+          timeout=window.setTimeout(finish,loading.hidden?3500:1200);
+        };
+        video.ontimeupdate=()=>checkTime(video.currentTime);
+        video.onended=video.onerror=finish;
+        canvas.replaceWith(video);
+        video.src='compact/intro-'+orientation+'.mp4';
+        void video.play().catch(finish);
+        return;
+      }
+      textures=Promise.all(['foundry-radiance.webp','enclosure.webp','machining.webp','service-bay.jpg']
+        .map(name=>bootImage(name,request.signal).catch(()=>null)));
+      Promise.all([import('./boot-terminal'),textures]).then(([{WebGLRenderer,bootTerminal,loadBootLook},images])=>{
+        if(closed)return;
+        performance.mark('guobao-intro-assets');
+        const loaded=loadBootLook(images);
+        clearTimeout(timeout);
         look=loaded;
         frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
           try{
             renderer=new WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power'});
             terminal=bootTerminal(renderer,loaded);
+            performance.mark('guobao-intro-scene');
             frame=requestAnimationFrame(draw);
           }catch(error){reject(error);}
         });});
@@ -67,7 +119,8 @@ export async function showBootCover(replay:boolean) {
             renderer!.setSize(width,height,false);previousWidth=width;previousHeight=height;
           }
           terminal!.render(time,width,height);
-          if(!primed){bar.value=5;loading.hidden=true;}
+          if(!primed)playing();
+          checkTime(time);
           primed=true;
           if(time>=7) finish();
           else frame=requestAnimationFrame(draw);
@@ -78,11 +131,19 @@ export async function showBootCover(replay:boolean) {
   finally {
     closed=true;clearTimeout(timeout);request.abort();
     cancelAnimationFrame(frame);
+    if(useClip){
+      video.onplaying=video.onwaiting=video.ontimeupdate=video.onended=video.onerror=null;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
     terminal?.dispose();
-    look?.dispose();
+    if(look)look.dispose();
+    else void textures?.then(images=>images.forEach(image=>image?.close()));
     renderer?.dispose();
     renderer?.forceContextLoss();
     dialog.close();dialog.remove();
+    performance.mark('guobao-intro-closed');
     try {sessionStorage.setItem(seenKey,'1');} catch { /* Storage may be disabled. */ }
   }
 }

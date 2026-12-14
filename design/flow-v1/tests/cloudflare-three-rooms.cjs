@@ -51,24 +51,41 @@ async function playtest(browser, origin, ranked=false) {
         return send.call(this,data);
       };
     });
+    // A stalled full-size CDN response must not hide the actual cards on mobile.
+    let release;
+    const gate=new Promise(resolve=>{release=resolve;});
+    if(race && !ranked) await right.route('**/cards-v3/*.webp',async route=>{
+      await gate;
+      await route.continue();
+    });
     await left.goto(origin + '/');
     await menu(left).getByRole('link', {name:'在线双人对战'}).click();
     const creation = left.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/rooms');
-    await left.getByRole('button', {name:'创建双人房间'}).click();
+    await menu(left).getByRole('button', {name:'创建双人房间'}).click();
     assert.equal((await creation).status(), 201, '浏览器应成功创建房间');
-    const invite = left.getByRole('link', {name:'进入我的席位'});
-    await invite.waitFor();
-    const link = await invite.getAttribute('href');
+    await left.waitForURL('**/three-lab/index.html?*');
+    const link=left.url(),roomId=new URL(link).searchParams.get('room');
     assert.equal(new URL(link).pathname, '/three-lab/index.html');
-    // A previously shared 2D invitation must retain the same room and open 3D.
-    const oldInvite = new URL(link);
-    oldInvite.pathname = '/index.html';
-    oldInvite.hash = 'setup';
-    await invite.click();
     await menu(left).locator('[data-action="start"]:visible').first().waitFor();
-    await right.goto(oldInvite.href);
+    const number = roomId.split('-')[0];
+    assert.match(number,/^[1-9]\d{5}$/);
+    assert((await menu(left).locator('.page-title').textContent()).includes(number));
+    if(ranked) {
+      const oldInvite = new URL(link);
+      oldInvite.pathname = '/index.html';
+      oldInvite.hash = 'setup';
+      await right.goto(oldInvite.href);
+    } else {
+      await right.goto(origin+'/online.html');
+      await right.screenshot({path:path.join(root,'.cache/number-join.png')});
+      await right.locator('#number').fill(number);
+      await right.getByRole('button',{name:'加入房间'}).click();
+      await right.waitForURL('**/three-lab/index.html?*',{waitUntil:'domcontentloaded'});
+    }
     assert.equal(new URL(right.url()).pathname, '/three-lab/index.html');
+    await menu(right).locator('[data-action="start"]:visible').first().waitFor();
+    await right.screenshot({path:path.join(root,'.cache/number-setup.png')});
     for (const [seat, page] of (race?[...pages.entries()].reverse():pages.entries())) {
       if(ranked){
         await menu(page).locator('[data-rename]').click();
@@ -108,6 +125,24 @@ async function playtest(browser, origin, ranked=false) {
       assert(await page.locator('#viewport canvas').count() > 0, '应渲染真实 3D 棋盘');
       assert.equal(await page.locator('.battle-route iframe').count(), 0);
     }
+    if(race && !ranked){
+      const hand=await right.evaluate(async()=>{
+        const tray=document.getElementById('hand');
+        const cards=[];
+        for(const x of [0,tray.scrollWidth,0]){
+          tray.scrollLeft=x;
+          await new Promise(resolve=>setTimeout(resolve,250));
+          cards.push(...ThreeLab.consoleAudit().deviceModels.map(c=>[c.cardId,c.artHash]));
+        }
+        return {packed:performance.getEntriesByName('guobao-hand-previews').length,cards};
+      });
+      assert.equal(hand.packed,1);
+      assert.deepEqual(new Set(hand.cards.map(c=>c[0])),new Set((await view(right)).hand));
+      assert.equal(new Set(hand.cards.map(c=>c[0])).size,new Set(hand.cards.map(c=>c[1])).size,
+        '高清卡图挂起时每一种手牌仍有不同的真实插画');
+    }
+    await right.screenshot({path:path.join(root,'.cache/number-hand.png')});
+    release();
     const actor = (await view(left)).turn;
     const active = pages[actor];
     const move = await active.evaluate(() => {
@@ -171,7 +206,7 @@ async function playtest(browser, origin, ranked=false) {
     await active.getByRole('button', {name:'创建双人房间'}).waitFor();
     assert.equal(new URL(active.url()).pathname, '/online.html');
     assert.deepEqual(errors, []);
-    console.log('3D 公网房间通过：首页、邀请、旧链接升级、双方组牌与私牌、3D 落牌同步、刷新恢复、结算和返回房间。');
+    console.log('3D 公网房间通过：首页、房间邀请、双方组牌与私牌、3D 落牌同步、刷新恢复、结算和返回房间。');
   } catch (error) {
     for (const context of contexts) {
       for (const page of context.pages()) {

@@ -1,6 +1,6 @@
 import type { Action,View } from './types';
 
-export function openingControls(view:View, send:(action:Action)=>void){
+export function openingControls(view:View, send:(action:Action)=>void, previews?:Record<string,HTMLImageElement>){
   const controls=document.createElement('fieldset');
   controls.className='opening-cards';
   const title=document.createElement('legend');
@@ -13,7 +13,20 @@ export function openingControls(view:View, send:(action:Action)=>void){
     const card=window.GuobaoEngine.cards[id],choice=document.createElement('button');
     choice.type='button';choice.className='opening-card';choice.dataset.openingIndex=String(index);
     choice.setAttribute('aria-label',card.name+'，点击选择替换');choice.setAttribute('aria-pressed','false');
-    const image=document.createElement('img');image.src='three-lab/assets/setup-cards/'+encodeURIComponent(id)+'.webp';image.alt=card.name;
+    const image=document.createElement('img');
+    image.alt=card.name;
+    const url='three-lab/assets/setup-cards/'+(view.online?'thumbs/':'')+encodeURIComponent(id)+'.webp';
+    if(previews?.[id]){
+      // Use the same decoded illustration as the 3D glass until the complete card is ready.
+      image.src=previews[id].src;
+      const detail=new Image();
+      detail.fetchPriority='high';
+      detail.src=url;
+      void detail.decode().then(()=>{image.src=url;}).catch(()=>{});
+    }else{
+      image.fetchPriority='high';
+      image.src=url;
+    }
     const name=document.createElement('strong');name.textContent=card.name;
     const mark=document.createElement('span');mark.className='opening-mark';mark.textContent='保留';
     choice.append(image,name,mark);hand.append(choice);

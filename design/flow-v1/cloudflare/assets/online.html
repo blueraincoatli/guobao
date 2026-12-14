@@ -11,24 +11,19 @@
   <script src="/online.js" defer></script>
 <script defer src="/game/screen-glitch.js"></script></head>
 <body>
-  <header class="flow-header"><a href="/three-lab/index.html" class="wordmark">义体过保</a></header>
+  <header class="flow-header"><a href="/three-lab/index.html" target="_top" class="wordmark">义体过保</a></header>
   <main>
     <section id="create-panel">
       <h1>3D 在线双人对战</h1>
-      <p>开一个房间，把邀请链接发给对手。两人分别组牌，装配就绪后自动开赛。双方在装配页勾选「参加天梯」即可打排位，否则为友谊赛。</p>
+      <p>建房后，把六位房间号告诉对手。双方装配就绪后自动开赛。</p>
       <button type="button" class="btn primary" id="create" disabled>创建双人房间</button>
+      <form id="join"><label for="number">已有房间号</label>
+        <div class="actions"><input id="number" inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="六位房间号" required>
+        <button type="submit" class="btn" disabled>加入房间</button></div>
+      </form>
+      <p id="notice" role="status"></p>
+      <small>双方都勾选「参加天梯」才会计分。</small>
     </section>
-    <section id="invite-panel" hidden>
-      <h1 tabindex="-1" id="invite-title">房间已创建</h1>
-      <label for="invite-url">把邀请链接发给对手，再进入自己的席位。</label>
-      <input type="url" id="invite-url" readonly autocomplete="off" spellcheck="false">
-      <div class="actions">
-        <button type="button" class="btn" id="copy">复制邀请链接</button>
-        <button type="button" class="btn" id="share" hidden>分享链接</button>
-      </div>
-      <a class="btn primary" id="enter">进入我的席位</a>
-    </section>
-    <p id="notice" role="status"></p>
   </main>
 </body>
 </html>

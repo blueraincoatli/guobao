@@ -26,6 +26,12 @@ input {
   background: #151a17;
   color: var(--ink);
 }
-.actions { display: flex; gap: .6rem; flex-wrap: wrap; }
-.primary { margin-top: 1rem; }
-#notice { min-height: 1.7em; color: var(--gold); }
+.actions { display:flex; align-items:center; gap:.6rem; }
+#create { width:100%; min-height:52px; font-size:17px; }
+#join { border-top:1px solid #707b70; padding-top:1.4rem; margin-top:1.6rem; }
+#number { flex:1; min-width:0; height:52px; font-size:20px; letter-spacing:.12em; }
+#number::placeholder { font-size:15px; letter-spacing:0; }
+#join button { height:52px; padding-inline:14px; }
+#notice { min-height:1.7em; color:var(--gold); margin:0 0 .75rem; }
+small { color:#b0b8af; }
+.wordmark { font-family:inherit; font-weight:900; }

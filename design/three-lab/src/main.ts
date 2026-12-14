@@ -1,4 +1,5 @@
 import { BoardRenderer } from './renderer';
+import { AiTurn } from './ai-turn';
 import { ConsoleRenderer } from './console-renderer';
 import { CARD_ART } from './card-art';
 import { FighterLight } from './fighter-light';
@@ -6,11 +7,12 @@ import { Knockout } from './knockout';
 import { renderScores } from './score-count';
 import { FighterMoves, idleOutlines } from './fighter-moves';
 import { readSolo, soloMatch, forgetSolo } from './solo-save';
+import { showLogs } from './match-log';
 import { openingControls } from './opening';
-import { setup, lineup, reviewHand, type Encounter, type Lineup, type PlayMode } from './setup';
-import { RoomSession } from './room';
-import { prepareBattleAssets, loadStage, finishLoading, nextPaint } from './battle-loading';
-import { showBootCover } from './boot-cover';
+import { lineup, reviewHand, type Encounter, type Lineup, type PlayMode } from './setup';
+import type { RoomSession } from './room';
+import { gameAssets, prepareBattleAssets, loadStage, finishLoading, nextPaint } from './battle-loading';
+import type { Launch } from './entry';
 import type { Side, Action, Match, Preview, View, Motion } from './types';
 
 const E = window.GuobaoEngine;
@@ -25,9 +27,10 @@ let renderer: BoardRenderer, consoleRenderer:ConsoleRenderer, match: Match, sele
 let consoleArt:Record<string,HTMLImageElement>={};
 let inspecting = false, keyboardTile = -1;
 let scoreMotion:Motion|null=null, scoreTimer=0;
-function playMotion(motion:Motion){
+let aiTurn:AiTurn;
+function playMotion(motion:Motion, landed=false){
   window.GuobaoSound.motion(motion, isReduced() ? .10 : .31);
-  renderer.motion(motion);characterMotion(motion);
+  renderer.motion(motion,landed);characterMotion(motion);
   clearTimeout(scoreTimer);scoreMotion=isReduced()?null:motion;
   if(scoreMotion)scoreTimer=window.setTimeout(()=>{
     scoreMotion=null;
@@ -35,7 +38,9 @@ function playMotion(motion:Motion){
     for(const gauge of el('scores').querySelectorAll<HTMLElement>('[data-row]')){
       const row=Number(gauge.dataset.row),side=Number(gauge.dataset.side);
       if(motion.before.lanes[row][side]===motion.after.lanes[row][side])continue;
-      gauge.querySelector('.lane-number')!.textContent=String(motion.after.lanes[row][side]);
+      const number=gauge.querySelector('.lane-number')!;
+      number.textContent=String(motion.after.lanes[row][side]);
+      number.toggleAttribute('data-long',number.textContent.length>2);
       gauge.classList.add('settled');
     }
   },310);
@@ -85,7 +90,8 @@ function paint() {
   const inspector=el<HTMLDialogElement>('card-inspector');if(inspector.open&&inspector.dataset.snapshot!==v.id+':'+v.revision)inspector.close();
   el('scores').innerHTML = '<svg class="score-spines" aria-hidden="true"><path/><path/></svg>' + lanes.map((lane, row) => lane.map((value, side) => {
     const base=v.lanes[row][side],delta=value-base,comparison=value===lane[1-side]?'平分':value>lane[1-side]?'领先':'落后';
-    return '<b class="lane-value '+(side===0?'warm':'cool')+(base>v.lanes[row][1-side]?' winning':'')+(delta?' projected':'')+'" data-row="'+row+'" data-side="'+side+'" data-value="'+value+'" data-base="'+base+'" aria-label="'+(side===0?'左':'右')+'方第'+(row+1)+'路威力'+value+'，'+comparison+(delta?'，当前'+base+'，预演'+(delta>0?'增加':'减少')+Math.abs(delta):'')+'"><span class="lane-number">'+(scoreMotion?.after.id===v.id && scoreMotion.after.revision===v.revision?scoreMotion.before.lanes[row][side]:base)+'</span><i class="lane-indicator" aria-hidden="true"></i></b>';
+    const shown=scoreMotion?.after.id===v.id && scoreMotion.after.revision===v.revision?scoreMotion.before.lanes[row][side]:base;
+    return '<b class="lane-value '+(side===0?'warm':'cool')+(base>v.lanes[row][1-side]?' winning':'')+(delta?' projected':'')+'" data-row="'+row+'" data-side="'+side+'" data-value="'+value+'" data-base="'+base+'" aria-label="'+(side===0?'左':'右')+'方第'+(row+1)+'路威力'+value+'，'+comparison+(delta?'，当前'+base+'，预演'+(delta>0?'增加':'减少')+Math.abs(delta):'')+'"><span class="lane-number"'+(String(shown).length>2?' data-long':'')+'>'+shown+'</span><i class="lane-indicator" aria-hidden="true"></i></b>';
   }).join('')).join('');
   const phase=replay?'公开回放':v.phase==='ended'?'终局':preview?'预演':v.phase==='animating'?'结算中':v.lesson?'训练':turnLabel(v);
   el('lab-phase').textContent=phase;el('lab').dataset.preview=String(!!preview);
@@ -181,6 +187,13 @@ function paint() {
   el('selected-stats').textContent=cid?'接口 '+E.cards[cid].rank+' / 威力 '+(wire?E.cards[cid].power-1:E.cards[cid].power):mode==='ability'?'剩余 '+abilityCount:mode==='reconnect'?'剩余 '+reconnectCount:'';
   const windupTarget = mode === 'windup' && tile >= 0 ? E.windupOptions(v, seat).find(option => option.ti === tile)?.target : undefined;
   el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?ability.text:mode==='reconnect'?'恢复己方 '+E.reconnectLevel+' 级接口，保护至你下次行动结束。':mode==='windup'? (windupTarget === undefined ? '先花一回合锁定前方敌牌；下一手在指定入口部署，击破原目标。' : '锁定「'+E.cards[v.board[windupTarget].card!.cid].name+'」。对手行动后，在此入口部署配件或禁装才能兑现击破。'):replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
+  const last=playable && !cid && mode==='card' ? aiTurn.last : undefined;
+  el('selected-name').classList.toggle('last-action',!!last);
+  if(last){
+    el('selected-name').textContent='电脑'+last.verb+' · '+last.name;
+    el('selected-stats').textContent=last.location;
+    el('card-effect').textContent=last.detail;
+  }
   syncConsole();
   if (!replay && v.phase === 'ended' && (v.result || v.lesson?.completed) && endingKey !== v.id) showEnding(v);
   if(v.online && v.phase==='ended'){
@@ -197,6 +210,7 @@ function syncConsole(){
   consoleRenderer.sync((own().hand||[]).map((cid,hi)=>({card:E.cards[cid],owner:seat,facing:seat ? -1 : 1,image:consoleArt[cid]||consoleArt[E.cards[cid].type],selected:hi===selected,wire:hi===selected?wire:''})),{tone,opacity:Number(el<HTMLInputElement>('screen-opacity').value)/100,quality:el<HTMLSelectElement>('quality').value,reduced:isReduced()});
 }
 function layoutScores() {
+  aiTurn.layout();
   const rect=el('lab').getBoundingClientRect(),anchors:[number,number][][]=[[],[]];
   const scores = el('scores'), rail = el('protected-interfaces').parentElement!;
   const zoomed = el('viewport').dataset.zoomed === 'true';
@@ -289,9 +303,29 @@ function layoutFeet(){
   });
 }
 function schedule() {
-  clearTimeout(timer); const token = generation, v = own();
-  if (v.phase === 'animating') timer = window.setTimeout(() => { if (token !== generation) return; match.finish(); updateSeat(); paint(); schedule(); }, isReduced() ? 150 : 950);
-  else if (playMode !== 'shared' && v.phase === 'playing' && v.turn === 1) timer = window.setTimeout(() => { if (token !== generation) return; const action = match.chooseAction(1), response = match.act(1, action, own().revision); if (response.ok) { if (response.motion) {playMotion(response.motion);} paint(); schedule(); } else status.textContent = response.error || '行动未完成'; }, 450);
+  clearTimeout(timer);
+  const token=generation, v=publicView();
+  if(v.phase==='animating'){
+    timer=window.setTimeout(()=>{
+      if(token!==generation)return;
+      aiTurn.hide();
+      match.finish(); updateSeat(); paint(); schedule();
+    },isReduced()?150:950);
+  }else if(playMode!=='shared' && v.phase==='playing' && v.turn===1){
+    const action=match.chooseAction(1);
+    if(action.cid)battleAssets.warm([action.cid]);
+    timer=window.setTimeout(()=>{
+      if(token!==generation)return;
+      aiTurn.play(v,action,()=>{
+        if(token!==generation)return;
+        const response=match.act(1,action,v.revision);
+        if(!response.motion)aiTurn.hide();
+        if(!response.ok){status.textContent=response.error||'行动未完成';return;}
+        if(response.motion)playMotion(response.motion,action.type==='place');
+        paint(); schedule();
+      });
+    },isReduced()?300:600);
+  }
 }
 function showOpening(){
   const dialog=el<HTMLDialogElement>('local-opening');
@@ -412,6 +446,7 @@ function showEnding(view: View) {
   const panel=el('ending'), note=el('ending-record');
   const inStreet=playMode==='challenge' && !!encounter;
   const lesson=view.lesson;
+  el('ending-log').hidden=!(playMode==='solo'||inStreet);
   edit.href='three-lab/index.html?'+(lesson?'menu=practice':inStreet?'menu=challenge':'edit='+(playMode==='shared'?'shared':'solo'));
   edit.textContent=lesson?'返回练习列表':inStreet?'返回街区征战':'调整牌组';
   again.hidden=!!room && room.player;
@@ -466,6 +501,7 @@ function inspectBay(ti:number|null){
   el('inspect').textContent=inspecting?'返回全盘':'近看接口';
 }
 function clearScene() {
+  aiTurn.hide(); aiTurn.last=undefined;
   window.GuobaoSound.reset();
   clearTimeout(scoreTimer);scoreMotion=null;
   knockout.cancel();
@@ -500,7 +536,10 @@ function start(scenario = scenarioInput.value) {
     if (![...scenarioInput.options].some(option => option.value === scenario)) scenarioInput.add(new Option(scenario === 'challenge' ? '街区对战' : scenario === 'shared' ? '双人同屏' : '单人对电脑', scenario));
     scenarioInput.value = scenario;
     if(playMode==='shared')match=E.create({names:[0,1].map(side=>window.GuobaoProfile.playerName(side)),fighters:[left.fighter,right.fighter],decks:[left.cards,right.cards]});
-    else match=soloMatch(scenario==='challenge'?'challenge':'solo',[left,right],encounter,resume||undefined);
+    else {
+      match=soloMatch(scenario==='challenge'?'challenge':'solo',[left,right],battleAssets.status,encounter,resume||undefined);
+      battleAssets.warm(right.cards);
+    }
     if(resume){
       resume=null;
       if(publicView().phase==='swap'){
@@ -552,28 +591,12 @@ function options() {
   el('performance').hidden = !el<HTMLInputElement>('diagnostics').checked;
 }
 function fallback(message: string) { finishLoading();el('reload-game').hidden=false;el('reload-game').onclick=()=>location.reload();el('fallback-message').textContent = message; el('fallback').hidden = false;el('restore-graphics').hidden=!(renderer?.isContextLost() || consoleRenderer?.audit().contextLost); }
-async function init() {
-  if (location.protocol === 'file:') {
-    const link = el<HTMLAnchorElement>('lab-http-link');
-    link.search = location.search;
-    link.hidden = false;
-    fallback('浏览器限制从本地文件读取三维纹理。请运行「启动3D实验.cmd」，再打开下方入口。');
-    return;
-  }
-  const params = new URLSearchParams(location.search);
-  let initialMode: PlayMode | undefined;
-  if(params.has('continue') && !params.has('room')){
-    resume=readSolo();
-    if(resume){initialMode=resume.mode;teams=resume.teams;encounter=resume.encounter;}
-  }
-  if (!initialMode && !params.has('scenario') && !params.has('bay') && !params.has('room')) {
-    const playIntro=!params.has('edit') && !params.has('menu') && !history.state?.threeSetup?.route;
-    const intro=playIntro ? showBootCover(params.get('intro') === '1') : Promise.resolve();
-    initialMode = await new Promise<PlayMode>(resolve => setup((mode, selectedTeams, selectedEncounter) => { encounter=selectedEncounter; teams = selectedTeams; resolve(mode); }, undefined, 0, intro));
-  }
-  performance.mark('guobao-battle-start');
+// Build each context once. A fast click can join the same work at any stage.
+let graphics:Promise<void> | undefined;
+async function createGraphics(assets:ReturnType<typeof prepareBattleAssets>){
   el('lab').hidden=false;
-  battleAssets=await prepareBattleAssets(cardArt,()=>{
+  battleAssets=await assets;
+  battleAssets.setRefresh(()=>{
     if(!renderer || !match && !room?.publicView && !replayView)return;
     renderer.sync(publicView(),preview,legalTiles());
     syncConsole();
@@ -583,12 +606,42 @@ async function init() {
   await nextPaint();
   performance.mark('guobao-webgl-start');
   renderer = new BoardRenderer(el('viewport'), E.cards, consoleArt);
-  renderer.onPick = pick; renderer.onFailure = fallback; renderer.onLayout = layoutScores;
   loadStage(2);
   await nextPaint();
   consoleRenderer=new ConsoleRenderer(document.querySelector<HTMLElement>('.lab-dock')!);
   loadStage(3);
   await nextPaint();
+}
+
+export async function preloadGraphics(){
+  if(graphics)return;
+  graphics=createGraphics(gameAssets().assets);
+  try{
+    await graphics;
+    performance.mark('guobao-graphics-prepared');
+    renderer.warmShaders();
+  }catch(error){
+    renderer?.dispose();
+    consoleRenderer?.dispose();
+    graphics=undefined;
+    throw error;
+  }
+}
+
+export async function init(launch:Launch) {
+  const params = new URLSearchParams(location.search);
+  const initialMode = launch.mode;
+  teams=launch.teams;
+  encounter=launch.encounter;
+  resume=launch.resume;
+  performance.mark('guobao-battle-start');
+  const assets=()=>launch.room?.assets || (initialMode ? gameAssets().assets : prepareBattleAssets(cardArt,()=>{}));
+  await (graphics??=createGraphics(assets()));
+  aiTurn = new AiTurn(renderer,isReduced,()=>{
+    if(inspecting)inspectBay(null);
+    if(el('viewport').dataset.zoomed==='true')renderer.resetZoom();
+  });
+  renderer.onPick = pick; renderer.onFailure = fallback; renderer.onLayout = layoutScores;
   consoleRenderer.onFailure=()=>fallback('控制台图形中断，可恢复图形继续当前对局。');
   consoleRenderer.onRestored=()=>{el('fallback').hidden=true;syncConsole();};
   el('viewport').addEventListener('lab-restored', () => { el('fallback').hidden = true; paint(); });
@@ -622,6 +675,7 @@ async function init() {
   settings.ontoggle=()=>quickSettings.setAttribute('aria-expanded',String(settings.open));
   ['fighter-left','fighter-right'].forEach(id => el(id).onchange = () => {requestStart('ai');if(match)el<HTMLSelectElement>(id).value=own().fighters[id==='fighter-left'?0:1];});
   el('ending-again').onclick=()=>room ? room.restart() : start(own().lesson?.id || (playMode === 'scenario' ? 'ai' : playMode));
+  el('ending-log').onclick=showLogs;
   el('preview-move').onclick = () => {
     const move = el<HTMLSelectElement>('sample-move').value;
     settings.open = false;
@@ -691,7 +745,8 @@ async function init() {
     for (const id of ['scenario','fighter-left','fighter-right']) el(id).closest('label')!.hidden = true;
     el('restart').hidden = true;
     let lastId = '', lastRevision = -1;
-    room = new RoomSession(params, (view, motion) => {
+    room = launch.room!;
+    room.attach((view, motion) => {
       if (view.id !== lastId) { clearScene(); lastId = view.id; }
       if (view.revision !== lastRevision || view.paused) resetSelection();
       lastRevision = view.revision;
@@ -710,5 +765,4 @@ async function init() {
   loadStage(4);
   finishLoading();
 }
-window.addEventListener('pagehide', () => { clearTimeout(scoreTimer);room?.client.close(); knockout.cancel(); generation++; clearTimeout(timer); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); fighterMoves.forEach(player=>player.reset());fighterLight.dispose();renderer?.dispose();consoleRenderer?.dispose(); });
-init().catch(error => fallback(error.message || '此设备暂不能创建WebGL2画面，请使用正式入口。'));
+window.addEventListener('pagehide', () => { clearTimeout(scoreTimer);knockout.cancel(); generation++; clearTimeout(timer); aiTurn?.hide(); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); fighterMoves.forEach(player=>player.reset());fighterLight.dispose();renderer?.dispose();consoleRenderer?.dispose(); });

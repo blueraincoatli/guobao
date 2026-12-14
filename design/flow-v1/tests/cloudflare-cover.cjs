@@ -1,0 +1,67 @@
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const root = path.resolve(__dirname,'../../..');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || path.join(root,'.cache/mobile-qa/node_modules/playwright'));
+const origin = new URL(process.argv.slice(2).find(arg=>!arg.startsWith('--')) || 'http://127.0.0.1:18977').origin;
+const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'};
+
+(async()=>{
+  const browser=await chromium.launch({
+    executablePath:process.env.CHROMIUM_EXECUTABLE || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    args:['--enable-unsafe-swiftshader']
+  });
+  try{
+    const errors=[];
+    const page=await browser.newPage(options);
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('response',res=>{if(res.status()>=400 && !res.url().endsWith('favicon.ico'))errors.push(res.url());});
+    page.setDefaultTimeout(60000);
+    const menu=page.frameLocator('#setup iframe');
+    if(process.argv.includes('--slow')){
+      const session=await page.context().newCDPSession(page);
+      await session.send('Network.enable');
+      await session.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:500000,uploadThroughput:150000});
+    }
+    await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.querySelector('.boot-loading')?.hidden);
+    assert.equal(await page.locator('.boot-cover video').count(),1);
+    await page.waitForTimeout(2100);
+    await page.screenshot({path:path.join(root,'.cache/intro-playing.png')});
+    await menu.locator('[data-online-match]').waitFor();
+    const times=await page.evaluate(()=>Object.fromEntries(performance.getEntriesByType('mark').map(m=>[m.name,Math.round(m.startTime)])));
+    console.log(times);
+    assert(times['guobao-intro-closed']-times['guobao-intro-playing']>=6900);
+    for(const name of ['guobao-menu-ready','guobao-hand-previews','guobao-webgl-start']){
+      assert(times[name]<times['guobao-intro-closed'],name+' should occur during the intro');
+    }
+    await page.waitForFunction(()=>performance.getEntriesByName('guobao-graphics-prepared').length>0);
+    await page.evaluate(()=>{window.originalBoard=document.querySelector('#viewport canvas');});
+    await menu.locator('[data-online-match]').click();
+    await menu.locator('#create').click();
+    await menu.locator('[data-action=start]:visible').first().waitFor();
+    await page.waitForFunction(()=>performance.getEntriesByType('measure').some(m=>m.name.startsWith('guobao-card-decode:')));
+    assert(await page.evaluate(()=>window.originalBoard && window.originalBoard===document.querySelector('#viewport canvas')));
+    assert.equal(await page.locator('#viewport canvas:not(.fighter-light-field)').count(),1);
+    assert.equal(await page.locator('.console-canvas').count(),1);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByName('guobao-hand-previews').length),1);
+    assert.equal(await page.evaluate(()=>performance.getEntriesByName('guobao-webgl-start').length),1);
+    await page.goto(origin+'/three-lab/index.html');
+    await menu.locator('[data-online-match]').waitFor();
+    assert.equal(await page.locator('.boot-cover').count(),0);
+    assert.deepEqual(errors,[]);
+    await page.close();
+
+    const early=await browser.newPage(options);
+    let release;
+    const gate=new Promise(resolve=>{release=resolve;});
+    await early.route('**/intro-portrait.mp4',async route=>{await gate;await route.continue().catch(()=>{});});
+    await early.goto(origin+'/',{waitUntil:'commit'});
+    await early.locator('.boot-cover button').click({timeout:5000});
+    await early.frameLocator('#setup iframe').locator('[data-online-match]').waitFor({timeout:3000});
+    assert.equal(await early.locator('.boot-cover').count(),0);
+    release();
+    await early.unrouteAll({behavior:'wait'});
+    console.log('封面播放、卡图预载、跨页面复用、再次进入与弱网跳过通过');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
