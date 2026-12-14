@@ -10,8 +10,10 @@ const context = vm.createContext({console,Math,setTimeout,clearTimeout,Promise,l
 vm.runInContext(script,context);
 /* 第二轮数值是显式规则变更；用相同卡表核对沿用的旧效果解释器。 */
 Object.keys(E.cards).filter(id=>context.CMAP[id]).forEach(id=>Object.assign(context.CMAP[id],JSON.parse(JSON.stringify(E.cards[id]))));
+// 旧版按落牌加分。关闭该被动，用独立的前后盘面差分计算实际损失。
+context.CMAP.c25.eff=null;
 context.beginTurn = () => {};context.renderBattle = () => {};context.showResult = () => {};
-const report = {date:'2026-12-05',passed:false,checks:[],probes:0,games:[],searches:0};
+const report = {date:new Date().toISOString().slice(0,10),rulesVersion:E.version,passed:false,checks:[],probes:0,games:[],searches:0};
 const json = value => JSON.stringify(value);
 const clone = value => JSON.parse(json(value));
 const cleanBoard = board => clone(board).map(t=>{if(t.card)delete t.card.instance;return t;});
@@ -33,16 +35,21 @@ check('三预组合法且未知/原型属性卡ID被拒绝',()=>{
   for(const id of ['unknown','constructor','__proto__','toString'])assert(!E.validateDeck([id,...E.decks[0].cards.slice(1)]).valid);
   assert.throws(()=>E.create({decks:[[],E.decks[0].cards]}));
 });
-check('40卡的威力、摧毁和计分与原结算器一致；有牌格接口保护另作专项验证',()=>{
+check('40卡威力、摧毁和计分差分，独立按实际损失核对自适应核',()=>{
   for(const cid of Object.keys(E.cards).filter(id=>id!=='c09'&&context.CMAP[id]))for(const p of [0,1])for(let ti=0;ti<15;ti++)for(const v of [0,1]){
     const s=fixture(cid,p,ti,v),before=json(s),old=context.simulatePublicMove(s,p,cid,ti);
     const next=E.previewView(s,p,cid,ti);assert(old&&next);
-    // 旧解释器没有累计字段。此处每组只部署一次，逐格核对首次成长后再比较其余字段。
-    for(const [index,tile] of next.board.entries()){
+    const lost=[0,0];
+    s.board.forEach(({card},i)=>{
+      if(card && old.board[i].card?.instance!==card.instance)lost[card.owner]++;
+    });
+    for(const [index,tile] of old.board.entries()){
       const core=s.board[index].card;
-      const gained=core?.cid==='c25'&&core.owner===p&&tile.card?.cid==='c25'&&index!==ti&&E.cards[cid].type!=='spell';
-      assert.equal(tile.card?.growth,gained?1:undefined);
+      const gain=core?.cid==='c25' && tile.card?.instance===core.instance ? lost[core.owner] : 0;
+      if(gain)tile.card.power+=gain;
+      assert.equal(next.board[index].card?.growth,gain||undefined);
     }
+    old.lanes=context.laneScores(old.board);
     const units=board=>cleanBoard(board).map(t=>{
       if(t.card)delete t.card.growth;
       return {r:t.r,c:t.c,card:t.card};

@@ -5486,7 +5486,7 @@ function kr(e) {
 		let t = Q(), n = t.board[e];
 		if (n?.card) {
 			let e = z.cards[n.card.cid];
-			B("inspector-title").textContent = e.name, B("inspector-body").innerHTML = "<div class=\"lab-hand-art inspector-art\"><img src=\"" + Fn(Ln[e.id] || In[e.type]) + "\" alt=\"\">" + gr(e.id, n.card.wire || "", n.card.owner === 0 ? 1 : -1) + "</div><p>牌主：" + (n.card.owner === 0 ? "左方" : "右方") + " · 威力 " + n.card.power + (e.eff?.type === "grow" ? " · 被动成长 " + (n.card.growth || 0) + "/" + e.eff.limit : "") + "</p><p>接口：" + (n.owner < 0 ? "中立" : n.owner === 0 ? "左方" : "右方") + " " + n.pawns + "级</p><p>" + Fn(window.CardCopy.text(e)) + "</p><a href=\"help.html#card-" + e.id + "\" target=\"_blank\">完整规则</a>";
+			B("inspector-title").textContent = e.name, B("inspector-body").innerHTML = "<div class=\"lab-hand-art inspector-art\"><img src=\"" + Fn(Ln[e.id] || In[e.type]) + "\" alt=\"\">" + gr(e.id, n.card.wire || "", n.card.owner === 0 ? 1 : -1) + "</div><p>牌主：" + (n.card.owner === 0 ? "左方" : "右方") + " · 威力 " + n.card.power + (e.eff?.type === "grow" ? " · 被动成长 +" + (n.card.growth || 0) : "") + "</p><p>接口：" + (n.owner < 0 ? "中立" : n.owner === 0 ? "左方" : "右方") + " " + n.pawns + "级</p><p>" + Fn(window.CardCopy.text(e)) + "</p><a href=\"help.html#card-" + e.id + "\" target=\"_blank\">完整规则</a>";
 			let r = B("card-inspector");
 			r.dataset.snapshot = t.id + ":" + t.revision, r.showModal();
 		}

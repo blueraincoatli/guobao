@@ -615,10 +615,9 @@ var CARDS=[
     "R": [],
     "eff": {
       "type": "grow",
-      "amt": 1,
-      "limit": 3
+      "amt": 1
     },
-    "flavor": "向前方连通一个接口。此后己方部署配件、换装或禁装时，本牌威力 +1，累计最多 +3。外部强化另计。",
+    "flavor": "向前方连通一个接口。在场时，每失去一张其他己方场上牌，本牌威力 +1，成长无上限。换装献祭和主动拆解也计入，外部强化另计。",
     "type": "unit",
     "original": "成长星核"
   },
@@ -1443,14 +1442,6 @@ function resolvePlacementBase(state,p,card,ti){
       state.log.push("　召唤：银河回响，本车道每有己方卡+1，本卡威力+"+echo+"（现"+placed.power+"）");
     }
   }
-  state.board.forEach(function(q,qi){
-    if(qi!==ti&&q.card&&q.card.owner===p){
-      var cq=CMAP[q.card.cid];
-      if(cq.eff&&cq.eff.type==="grow"){
-        growOnDeployment(state,qi,cq);
-      }
-    }
-  });
 }
 
 function resolveSkill(state,p,card,placed,t,mirror){
@@ -1585,7 +1576,7 @@ function aiBoardValue(p,view){
   view.board.forEach(function(t){
     if(t.card){
       var eff=CMAP[t.card.cid].eff;
-      if(eff&&((eff.type==="grow"&&(t.card.growth||0)<eff.limit)||eff.type==="deathGrow"))value+=t.card.owner===p?1:-1;
+      if(eff&&(eff.type==="grow"||eff.type==="deathGrow"))value+=t.card.owner===p?1:-1;
       return;
     }
     if(t.owner<0)return;
@@ -1695,16 +1686,6 @@ function changePower(state,index,amount,kind,source){
   changes.push({ti:index,amount:amount,kind:kind,source:source});
 }
 
-function growOnDeployment(state,index,card){
-  var target=state.board[index].card;
-  var used=target.growth||0;
-  var amount=Math.min(card.eff.amt,card.eff.limit-used);
-  if(amount<=0)return;
-  target.growth=used+amount;
-  changePower(state,index,amount,'grow',index);
-  state.log.push(card.name+' 威力+'+amount+'（被动成长 '+target.growth+'/'+card.eff.limit+'）');
-}
-
 function interfaceProtected(tile,actor){
   return tile.reconnectGuard===1-actor;
 }
@@ -1743,7 +1724,8 @@ function destroyCard(state,index,actor){
   if(!victim)return;
   var watchers=state.board.map(function(tile){return tile.card;}).filter(function(card){
     var effect=card&&CMAP[card.cid].eff;
-    return card&&card!==victim&&card.owner===victim.owner&&card.power>0&&effect&&effect.type==='deathGrow';
+    return card&&card!==victim&&card.owner===victim.owner&&card.power>0&&effect&&
+      (effect.type==='grow'||effect.type==='deathGrow');
   });
   tile.card=null;
   if(actor===1-victim.owner){
@@ -1762,11 +1744,17 @@ function flushDestructionGrowth(state){
   delete state.destructionEvents;
   /* FIFO；整次行动的移除先结算，已被移除的核心不能靠成长救回。 */
   events.forEach(function(event){event.watchers.forEach(function(card){
-    if(!state.board.some(function(tile){return tile.card===card;})||card.power<=0)return;
-    var effect=CMAP[card.cid].eff;
     var index=state.board.findIndex(function(tile){return tile.card===card;});
-    changePower(state,index,effect.amt,'deathGrow',index);
-    state.log.push('　回收成长：'+CMAP[card.cid].name+' 威力+'+effect.amt+'（现'+card.power+'）');
+    if(index<0||card.power<=0)return;
+    var meta=CMAP[card.cid],effect=meta.eff;
+    changePower(state,index,effect.amt,effect.type,index);
+    if(effect.type==='grow'){
+      // 只累计自适应核的被动增量，供检视和日志显示。
+      card.growth=(card.growth||0)+effect.amt;
+      state.log.push(meta.name+' 威力+'+effect.amt+'（被动成长 +'+card.growth+'）');
+    }else{
+      state.log.push('　回收成长：'+meta.name+' 威力+'+effect.amt+'（现'+card.power+'）');
+    }
   });});
 }
 
@@ -2035,7 +2023,7 @@ function lessonOutcome(state,id){
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.10',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.12',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
         windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
@@ -2129,5 +2117,5 @@ function lessonOutcome(state,id){
     }
     return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.10',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.12',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 });

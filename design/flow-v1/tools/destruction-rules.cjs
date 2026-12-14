@@ -5,7 +5,8 @@ function destroyCard(state,index,actor){
   if(!victim)return;
   var watchers=state.board.map(function(tile){return tile.card;}).filter(function(card){
     var effect=card&&CMAP[card.cid].eff;
-    return card&&card!==victim&&card.owner===victim.owner&&card.power>0&&effect&&effect.type==='deathGrow';
+    return card&&card!==victim&&card.owner===victim.owner&&card.power>0&&effect&&
+      (effect.type==='grow'||effect.type==='deathGrow');
   });
   tile.card=null;
   if(actor===1-victim.owner){
@@ -23,11 +24,17 @@ function flushDestructionGrowth(state){
   delete state.destructionEvents;
   /* FIFO；整次行动的移除先结算，已被移除的核心不能靠成长救回。 */
   events.forEach(function(event){event.watchers.forEach(function(card){
-    if(!state.board.some(function(tile){return tile.card===card;})||card.power<=0)return;
-    var effect=CMAP[card.cid].eff;
     var index=state.board.findIndex(function(tile){return tile.card===card;});
-    changePower(state,index,effect.amt,'deathGrow',index);
-    state.log.push('　回收成长：'+CMAP[card.cid].name+' 威力+'+effect.amt+'（现'+card.power+'）');
+    if(index<0||card.power<=0)return;
+    var meta=CMAP[card.cid],effect=meta.eff;
+    changePower(state,index,effect.amt,effect.type,index);
+    if(effect.type==='grow'){
+      // 只累计自适应核的被动增量，供检视和日志显示。
+      card.growth=(card.growth||0)+effect.amt;
+      state.log.push(meta.name+' 威力+'+effect.amt+'（被动成长 +'+card.growth+'）');
+    }else{
+      state.log.push('　回收成长：'+meta.name+' 威力+'+effect.amt+'（现'+card.power+'）');
+    }
   });});
 }
 function resolvePlacement(state,p,card,ti){

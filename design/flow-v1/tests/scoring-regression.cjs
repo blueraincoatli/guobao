@@ -54,17 +54,17 @@ check('协议锚点上的回收核死亡成长不能漏报，也不能归因为�
     assert.deepEqual(next.powerChanges.filter(x=>x.ti===7).map(x=>x.kind),['deathGrow']);
   }
 });
-check('侧步/前推/强扭只布线或提供自身威力，远处加分必须来自既有自适应核',()=>{
+check('侧步/前推/强扭只布线或提供自身威力，普通落牌不会触发自适应核',()=>{
   for(const p of [0,1])for(const cid of ['c01','c03','c04','c09','c13']){
     const v=view(p);put(v,0,'c25',p,2);put(v,14,'c01',p,4);put(v,4,'c01',1-p,4);
     const next=E.previewView(v,p,cid,7);
-    assert.equal(next.board[0].card.power,3);assert.equal(next.board[14].card.power,4);
+    assert.equal(next.board[0].card.power,2);assert.equal(next.board[14].card.power,4);
     assert.equal(next.board[4].card.power,4);
-    assert.deepEqual(next.powerChanges.filter(x=>x.amount>0),[{ti:0,amount:1,kind:'grow',source:0}]);
+    assert.deepEqual(next.powerChanges.filter(x=>x.amount>0),[]);
     assert.deepEqual(next.lanes,totals(next.board));
   }
 });
-check('自适应核只看后续己方部署，削弱、拆除、敌方落牌和协议不额外触发',()=>{
+check('自适应核只按被移除的牌主成长，协议、配件击杀与换装均只计一次',()=>{
   for(const p of [0,1]){
     const v=view(p);
     put(v,0,'c25',p,1);put(v,14,'c25',1-p,1);
@@ -72,32 +72,36 @@ check('自适应核只看后续己方部署，削弱、拆除、敌方落牌和�
     put(v,target,'c04',1-p,1);
     const spell=E.previewView(v,p,'s02',7);
     assert.equal(spell.board[target].card,null);
-    assert.deepEqual(spell.powerChanges.filter(e=>e.kind==='grow'),[]);
+    assert.deepEqual(spell.powerChanges.filter(e=>e.kind==='grow'),[{ti:14,amount:1,kind:'grow',source:14}]);
     const unit=E.previewView(v,p,'c06',7);
     assert.equal(unit.board[target].card,null);
-    assert.equal(unit.board[0].card.power,2);
-    assert.equal(unit.board[14].card.power,1);
+    assert.equal(unit.board[0].card.power,1);
+    assert.equal(unit.board[14].card.power,2);
     put(v,7,'c04',p);
     const swap=E.previewView(v,p,'r01',7);
     assert.equal(swap.board[0].card.power,2);
     assert.equal(swap.board[14].card.power,1);
   }
 });
-check('两张自适应核独立封顶，受伤不重置，达上限不再产生加分提示',()=>{
+check('两张自适应核独立累加，受伤后和成长超过三次后仍正常加分',()=>{
   for(const p of [0,1]){
     const v=view(p);
     put(v,0,'c25',p,2);v.board[0].card.growth=3;
     put(v,14,'c25',p,6);v.board[14].card.growth=2;
-    const preview=E.previewView(v,p,'c01',7);
-    assert.deepEqual(preview.board[0].card,v.board[0].card);
+    put(v,7,'c01',p);
+    const preview=E.previewView(v,p,'r01',7);
+    assert.equal(preview.board[0].card.growth,4);
+    assert.equal(preview.board[0].card.power,3);
+    assert.equal(v.board[0].card.growth,3);
     assert.equal(preview.board[14].card.growth,3);
     assert.equal(preview.board[14].card.power,7);
-    assert.deepEqual(preview.powerChanges,[{ti:14,amount:1,kind:'grow',source:14}]);
+    assert.deepEqual(preview.powerChanges,[{ti:0,amount:1,kind:'grow',source:0},{ti:14,amount:1,kind:'grow',source:14}]);
     assert.equal(v.board[14].card.growth,2);
   }
 });
-check('返修不占被动额度，实战、预演、AI模拟与按操作恢复均在第三次后停止成长',()=>{
-  const config={seed:1,matchId:'gb-growth-test',fighters:['baici','linjin'],decks:E.decks.slice(0,2).map(d=>d.cards)};
+check('返修与被动分开，实战、预演、AI模拟与按操作恢复均在第四次继续成长',()=>{
+  const deck=['c25','c01','c01','c04','c04','c06','c06','c03','c03','c05','c09','r01','r01','r02','r03'];
+  const config={seed:56,matchId:'gb-growth-test',fighters:['baici','linjin'],decks:[deck,E.decks[1].cards]};
   const m=E.create(config),journal=[];
   function submit(match,p,action){
     const result=match.act(p,action);
@@ -110,18 +114,22 @@ check('返修不占被动额度，实战、预演、AI模拟与按操作恢复�
   submit(m,1,{type:'pass'});
   submit(m,0,{type:'ability',ti:0});
   assert.equal(m.view(0).board[0].card.power,4);
+  submit(m,1,{type:'pass'});
+  submit(m,0,{type:'place',hi:m.view(0).hand.indexOf('c01'),ti:5});
+  assert.equal(m.view(0).board[0].card.power,4);
+  assert.equal(m.view(0).board[0].card.growth,undefined);
   for(let i=1;i<=4;i++){
     submit(m,1,i===4?{type:'ability',ti:0}:{type:'pass'});
-    const v=m.view(0),move=E.searchActions(v,0,v.hand).find(a=>a.type==='place'&&!a.wire);
+    const v=m.view(0),move=E.searchActions(v,0,v.hand).find(a=>a.type==='place'&&a.ti===5&&E.cards[a.cid].type==='replace');
     const preview=E.previewView(v,0,move.cid,move.ti);
     const ai=E.simulateAction(v,0,move);
     submit(m,0,move);
     const core=m.view(-1).board[0].card;
-    assert.equal(core.growth,Math.min(i,3));
-    assert.equal(core.power,i===4?4:4+i);
+    assert.equal(core.growth,i);
+    assert.equal(core.power,4+i-(i===4?3:0));
     assert.deepEqual(core,preview.board[0].card);
     assert.deepEqual(core,ai.board[0].card);
-    assert.equal(preview.powerChanges.some(e=>e.kind==='grow'),i<=3);
+    assert.equal(preview.powerChanges.filter(e=>e.kind==='grow').length,1);
   }
   const resumed=E.create(config);
   for(const [p,action] of journal)submit(resumed,p,action);

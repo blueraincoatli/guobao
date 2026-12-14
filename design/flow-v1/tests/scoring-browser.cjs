@@ -52,10 +52,13 @@ async function run(){
           GuobaoLive.reveal();
           const v=GuobaoEngine.create({seed:7}).view(0);v.phase='playing';v.board.forEach(t=>{t.owner=0;t.pawns=3;});
           v.board[0].card={cid:'c25',owner:0,power:2,instance:'core'};v.board[14].card={cid:'c01',owner:0,power:4,instance:'far'};
-          v.hand=['c03','c09','c04'];v.handCounts=[3,0];
+          v.hand=['c03','c09','r01'];v.handCounts=[3,0];
           BattlePreview.setLiveView(v,{control:()=>true,showHand:()=>true,controls:()=>{}});
         });
         await frame.locator('[data-hand-index="0"]').click();await frame.locator('[data-ti="7"]').click();
+        assert.equal(await frame.locator('[data-effect-tile="0"]').count(),0);
+        assert.equal(await frame.evaluate(()=>BattlePreview.getState().preview.board[0].card.power),2);
+        await frame.locator('[data-hand-index="2"]').click();await frame.locator('[data-ti="14"]').click();
         assert.equal(await frame.locator('[data-effect-tile="0"]').innerText(),'成长 +1');
         assert.equal(await frame.evaluate(()=>BattlePreview.getState().preview.board[14].card.power),4);
         await frame.locator('[data-hand-index="1"]').click();
