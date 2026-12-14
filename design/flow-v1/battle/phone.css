@@ -32,6 +32,8 @@
   grid-area:1/1; align-self:stretch; width:100%; max-width:none; min-height:0;
   container-type:size; display:grid; align-items:center;
 }
+.is-live .battle-center.ai-showing { z-index:10 }
+.is-live .ai-call:not([hidden]) { bottom:-39px; width:100%; height:38px; padding:2px 4px; font-size:clamp(11px,3.5cqw,14px) }
 .is-live .board-frame { width:100%; justify-self:center }
 .is-live .board-plane { transform:none }
 .is-live .slot { aspect-ratio:auto; height:min(calc((100cqh - 26px)/3),23cqw) }
@@ -42,7 +44,6 @@
 .is-live .board-underbar {
   position:absolute; bottom:-39px; right:0; height:38px; padding:0; gap:0; align-items:center;
 }
-.is-live .windup-button { min-height:36px; margin:0; padding:4px 8px; font-size:13px }
 .is-live .fighter-skills { grid-area:2/1; align-self:center; width:calc(100% - 65px); margin:0; left:auto; right:auto; position:relative }
 .is-live .fighter-skills-owner,.is-live .fighter-skill-state,.is-live .fighter-skill-kind,.is-live .fighter-skill-top svg { display:none }
 .is-live .fighter-skills-buttons { gap:5px }

@@ -66,11 +66,11 @@ check('断供不能改变有牌格接口，仍可削减敌方空接口',()=>{
     const empty=view(p),i=range(7,E.cards.s03.R,p)[0];Object.assign(empty.board[i],{owner:1-p,pawns:1});const next=E.previewView(empty,p,'s03',7);assert.equal(next.board[i].owner,-1);assert.equal(next.board[i].pawns,0);
   }
 });
-check('起势先移除目标，随后本次布线可作用于已经空出的格；预演与AI都记录真实布线',()=>{
+check('旧标记不再击破或夺取有牌格，预演与AI一致',()=>{
   for(const p of [0,1]){
-    const v=view(p),anchor=p?8:6,target=7;put(v,target,1-p,'c01',5);v.windup[p]={ti:anchor,target,active:true};
+    const v=view(p),anchor=p?8:6,target=7;put(v,target,1-p,'c01',5);v.windup=[];v.windup[p]={ti:anchor,target,active:true};
     const pre=E.previewView(v,p,'c01',anchor),sim=E.simulateAction(v,p,{type:'place',cid:'c01',hi:0,ti:anchor});
-    assert.equal(pre.board[target].card,null);assert.equal(pre.board[target].owner,p);assert(pre.expanded.includes(target));assert.equal(sim.board[target].owner,p);
+    assert.equal(pre.board[target].card.power,5);assert.equal(pre.board[target].owner,1-p);assert(!pre.expanded.includes(target));assert.equal(sim.board[target].owner,1-p);
   }
 });
 report.passed=true;fs.writeFileSync(path.join(__dirname,'occupied-territory-results.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));

@@ -10,7 +10,6 @@ function searchActions(state,p,hand){
   });
   abilityOptions(state,p).forEach(function(ti){actions.push({type:'ability',ti:ti});});
   reconnectOptions(state,p,hand).forEach(function(ti){actions.push({type:'reconnect',ti:ti});});
-  optionsFor(state,p,hand,state.windupSpent).forEach(function(o){actions.push({type:'windup',ti:o.ti,target:o.target});});
   return actions;
 }
 function simulateAction(source,p,action){
@@ -22,15 +21,12 @@ function simulateAction(source,p,action){
     applyAbility(state,p,action.ti);state.abilitySpent[p]=true;
   }else if(action.type==='reconnect'){
     applyReconnect(state,p,action.ti);
-  }else if(action.type==='windup'){
-    state.windup[p]={ti:action.ti,target:action.target,lockedCard:state.board[action.target].card};state.windupSpent[p]=true;
-  }else{consumeWindup(state,p,null,-1);flushDestructionGrowth(state);}
+  }else if(action.type!=='pass')throw Error('不支持的模拟行动');
   if(action.type!=='reconnect')releaseReconnect(state,p);
   state.lanes=laneScores(state.board);return state;
 }
 function actionValue(p,state,hand){
   var value=aiStateValue(p,state,hand);
-  if(liveWindup(state,p)&&optionsFor(state,p,hand,[false,false]).some(function(o){return o.ti===state.windup[p].ti;}))value+=aiThreatValue(state,state.windup[p].target)*0.45;
   /* 未用绝技保留少量机会价值；没有合法目标时不强留。 */
   if(!state.abilitySpent[p])value+=0.8;
   if(!state.abilitySpent[1-p])value-=0.8;

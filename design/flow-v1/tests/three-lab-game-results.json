@@ -2,37 +2,36 @@
   "passed": true,
   "checks": [
     "七类真实公开回放及私牌隔离",
-    "完整AI实局与真实飞线/起势/绝技操作及结算",
+    "完整AI实局与真实飞线/绝技操作及结算",
     "减少动态时直接显示比分，可重开",
     "320px无横向溢出"
   ],
-  "actions": 14,
+  "actions": 12,
   "types": {
-    "place": 10,
+    "place": 9,
     "ability": 1,
-    "reconnect": 2,
-    "windup": 1
+    "reconnect": 2
   },
   "result": {
     "lanes": [
       [
-        2,
-        9
-      ],
-      [
         7,
-        2
+        10
       ],
       [
-        4,
-        7
+        6,
+        1
+      ],
+      [
+        6,
+        4
       ]
     ],
     "total": [
-      7,
-      16
+      12,
+      10
     ],
-    "winner": 1
+    "winner": 0
   },
   "errors": []
 }

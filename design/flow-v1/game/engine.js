@@ -1377,28 +1377,7 @@ function makeBoard(){
   return board;
 }
 
-function liveWindup(state,p){
-  var mark=state.windup&&state.windup[p];
-  if(!mark)return false;
-  var entry=state.board[mark.ti];
-  return !entry.card&&entry.owner===p&&entry.pawns>0&&state.board[mark.target].card===mark.lockedCard;
-}
-
-function consumeWindup(state,p,card,ti){
-  var mark=state.windup&&state.windup[p];
-  if(!mark)return;
-  var hit=card&&isDeployCard(card)&&ti===mark.ti&&liveWindup(state,p)&&canPlaceAt(p,card,state.board[ti]);
-  state.windup[p]=null;
-  if(hit){
-    destroyCard(state,mark.target,p);
-    state.log.push(state.names[p]+" 的起势击破了 "+CMAP[mark.lockedCard.cid].name+"。");
-  }else{
-    state.log.push(state.names[p]+" 的起势结束。");
-  }
-}
-
 function resolvePlacementBase(state,p,card,ti){
-  consumeWindup(state,p,card,ti);
   var t=state.board[ti],cid=card.id;
   var mirror=(p===1)?-1:1;
   /* 法术牌：不占格、不延伸阵地，只以锚点结算红区技能 */
@@ -1509,11 +1488,7 @@ function clonePublicState(source){
   var board=source.board.map(function(t){
     return {r:t.r,c:t.c,owner:t.owner,pawns:t.pawns,reconnectGuard:t.reconnectGuard,card:t.card?Object.assign({},t.card):null};
   });
-  var marks=(source.windup||[null,null]).map(function(mark){
-    if(!mark||(mark.active!==true&&mark.lockedCard!==source.board[mark.target].card))return null;
-    return {ti:mark.ti,target:mark.target,lockedCard:board[mark.target].card};
-  });
-  return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),windupSpent:(source.windupSpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,windup:marks,names:(source.names||["左方","右方"]).slice(),log:[]};
+  return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,names:(source.names||["左方","右方"]).slice(),log:[]};
 }
 
 function simulatePublicMove(source,p,cid,ti){
@@ -1522,7 +1497,7 @@ function simulatePublicMove(source,p,cid,ti){
   var state=clonePublicState(source);
   resolvePlacement(state,p,card,ti);
   state.lanes=laneScores(state.board);
-  state.windupActive=[liveWindup(state,0),liveWindup(state,1)];
+
   return state;
 }
 
@@ -1587,15 +1562,6 @@ function aiBoardValue(p,view){
   return value;
 }
 
-function aiThreatValue(view,target){
-  var tile=view.board[target];
-  if(!tile.card)return 0;
-  var side=tile.card.owner;
-  var board=view.board.slice();
-  board[target]={r:tile.r,c:tile.c,owner:tile.owner,pawns:tile.pawns,card:null};
-  return aiLaneValue(side,view.lanes)-aiLaneValue(side,laneScores(board));
-}
-
 function movesForState(state,p,hand){
   var moves=[],seen={};
   hand.forEach(function(cid,hi){
@@ -1608,8 +1574,8 @@ function movesForState(state,p,hand){
 function aiStateValue(p,state,hand){
   var view=state.lanes?state:{board:state.board,lanes:laneScores(state.board)};
   var value=aiBoardValue(p,view)+aiSafetyValue(p,view,hand);
-  var threat=state.windup&&state.windup[1-p];
-  if(threat&&liveWindup(state,1-p))value-=aiThreatValue(view,threat.target)*0.85;
+
+
   return value;
 }
 
@@ -1623,7 +1589,7 @@ function aiPublicReplies(state,p,ownHand,stats){
     ranked.push({move:mv,state:view,normal:normalValue,risk:blocked+normalValue*0.08});
   });
   if(!ranked.length){
-    var pass=clonePublicState(state);consumeWindup(pass,enemy,null,-1);
+    var pass=clonePublicState(state);
     pass.lanes=laneScores(pass.board);return [{state:pass,move:null}];
   }
   normal=ranked.slice().sort(function(a,b){return b.normal-a.normal;});
@@ -1666,7 +1632,7 @@ function aiChooseMove(p,publicState,ownHand,opts){
           var value=aiStateValue(p,after,rest);
           if(!top||value>top.value)top={move:mv,value:value};
         });
-        if(!top){var pass=clonePublicState(reply.state);consumeWindup(pass,p,null,-1);top={move:null,value:aiStateValue(p,pass,root.remaining)};}
+        if(!top){var pass=clonePublicState(reply.state);top={move:null,value:aiStateValue(p,pass,root.remaining)};}
         values.push(top.value);
         if(!plan||top.value<plan.value)plan={reply:reply.move,follow:top.move,value:top.value};
       });
@@ -1706,7 +1672,6 @@ function reconnectOptions(state,actor,hand){
 
 function applyReconnect(state,actor,index){
   state.powerChanges=[];
-  consumeWindup(state,actor,null,-1);
   releaseReconnect(state,actor);
   var tile=state.board[index];tile.owner=actor;tile.pawns=RECONNECT_LEVEL;tile.reconnectGuard=actor;
   if(!state.reconnectSpent)state.reconnectSpent=[0,0];
@@ -1716,7 +1681,7 @@ function applyReconnect(state,actor,index){
 function previewReconnect(view,actor,index,hand){
   if(!integer(index)||reconnectOptions(view,actor,hand).indexOf(index)<0)return null;
   var state=hydrate(view);applyReconnect(state,actor,index);
-  return {board:copy(state.board),lanes:scores(state.board),expanded:[index],affected:[],changed:{},removed:[],placement:null,windup:marksFor(state),powerChanges:[],reconnectSpent:state.reconnectSpent.slice()};
+  return {board:copy(state.board),lanes:scores(state.board),expanded:[index],affected:[],changed:{},removed:[],placement:null,powerChanges:[],reconnectSpent:state.reconnectSpent.slice()};
 }
 
 function destroyCard(state,index,actor){
@@ -1777,7 +1742,6 @@ function searchActions(state,p,hand){
   });
   abilityOptions(state,p).forEach(function(ti){actions.push({type:'ability',ti:ti});});
   reconnectOptions(state,p,hand).forEach(function(ti){actions.push({type:'reconnect',ti:ti});});
-  optionsFor(state,p,hand,state.windupSpent).forEach(function(o){actions.push({type:'windup',ti:o.ti,target:o.target});});
   return actions;
 }
 
@@ -1790,16 +1754,13 @@ function simulateAction(source,p,action){
     applyAbility(state,p,action.ti);state.abilitySpent[p]=true;
   }else if(action.type==='reconnect'){
     applyReconnect(state,p,action.ti);
-  }else if(action.type==='windup'){
-    state.windup[p]={ti:action.ti,target:action.target,lockedCard:state.board[action.target].card};state.windupSpent[p]=true;
-  }else{consumeWindup(state,p,null,-1);flushDestructionGrowth(state);}
+  }else if(action.type!=='pass')throw Error('不支持的模拟行动');
   if(action.type!=='reconnect')releaseReconnect(state,p);
   state.lanes=laneScores(state.board);return state;
 }
 
 function actionValue(p,state,hand){
   var value=aiStateValue(p,state,hand);
-  if(liveWindup(state,p)&&optionsFor(state,p,hand,[false,false]).some(function(o){return o.ti===state.windup[p].ti;}))value+=aiThreatValue(state,state.windup[p].target)*0.45;
   /* 未用绝技保留少量机会价值；没有合法目标时不强留。 */
   if(!state.abilitySpent[p])value+=0.8;
   if(!state.abilitySpent[1-p])value-=0.8;
@@ -1840,21 +1801,20 @@ function analyzeAction(publicState,p,ownHand,opts){
 function lessonState(id){
   var lessons={
     wiring:{title:'布线争入口',prompt:'选一张牌部署到中路接口，让前方第3格接通。',hand:['c01','c09']},
-    counter:{title:'低威力拆起势',prompt:'保住上路8威力主力：用双向接口斜上布线，抢走敌人起势的入口。',hand:['c14','c04']},
+    counter:{title:'斜线夺接口',prompt:'在中路部署双向接口，斜上布线，夺取上路第3格的敌方接口。',hand:['c14','c04']},
     recycle:{title:'献祭养核心',prompt:'把前推驱动换装为热插拔，让余烬回收核成长。',hand:['r01','c04']}
   },lesson=lessons[id];if(!lesson)return null;
   var board=makeBoard();board.forEach(function(t){t.owner=-1;t.pawns=0;});
   board[6].owner=0;board[6].pawns=1;
-  var windup=[null,null];
   function put(ti,cid,owner,power){board[ti].owner=owner;board[ti].pawns=2;board[ti].card={cid:cid,owner:owner,power:power,instance:'lesson-'+id+'-'+ti};}
-  if(id==='counter'){put(1,'c04',0,8);board[2].owner=1;board[2].pawns=1;windup[1]={ti:2,target:1,lockedCard:board[1].card};}
+  if(id==='counter'){put(1,'c04',0,8);board[2].owner=1;board[2].pawns=1;}
   if(id==='recycle'){put(5,'c33',0,2);put(6,'c01',0,2);board[0].owner=0;board[0].pawns=1;}
-  return {board:board,windup:windup,hand:lesson.hand.slice(),title:lesson.title,prompt:lesson.prompt,id:id};
+  return {board:board,hand:lesson.hand.slice(),title:lesson.title,prompt:lesson.prompt,id:id};
 }
 
 function lessonOutcome(state,id){
   if(id==='wiring')return state.board[7].owner===0;
-  if(id==='counter')return state.board[2].owner===0&&state.board[1].card&&state.board[1].card.power===8&&!liveWindup(state,1);
+  if(id==='counter')return state.board[2].owner===0&&state.board[1].card&&state.board[1].card.power===8;
   return !!state.board[5].card&&state.board[5].card.cid==='c33'&&state.board[5].card.power===3&&state.board[6].card&&state.board[6].card.cid==='r01';
 }
   var serial = 0;
@@ -1879,19 +1839,7 @@ function lessonOutcome(state,id){
     return { valid: errors.length === 0, errors: errors };
   }
   function hydrate(view) {
-    var board = copy(view.board), marks = (view.windup || [null,null]).map(function(mark) {
-      if (!mark || !integer(mark.ti) || !integer(mark.target) || !board[mark.target] || mark.active === false) return null;
-      var original = view.board[mark.target].card;
-      if (!original) return null;
-      if (mark.active !== true && mark.lockedCard !== original) return null;
-      return { ti: mark.ti, target: mark.target, lockedCard: board[mark.target].card };
-    });
-    return { phase:view.phase||'playing',board: board, windup: marks, names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(),reconnectSpent:(view.reconnectSpent||[0,0]).slice(), log: [] };
-  }
-  function marksFor(state) {
-    return (state.windup || [null,null]).map(function(mark,p) {
-      return mark ? { ti: mark.ti, target: mark.target, active: liveWindup(state,p) } : null;
-    });
+    return { phase:view.phase||'playing',board: copy(view.board), names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(),reconnectSpent:(view.reconnectSpent||[0,0]).slice(), log: [] };
   }
   function legal(view, seat, cid, ti) {
     if (!view || !Array.isArray(view.board) || !isSeat(seat) || !integer(ti) || ti < 0 || ti > 14 || !view.board[ti] || !CMAP[cid]) return false;
@@ -1916,7 +1864,7 @@ function lessonOutcome(state,id){
     return { board: copy(after.board), lanes: scores(after.board), expanded: copy(after.expandedTargets||[]),
       removedInterfaces: removed.filter(function(i){return before.board[i].owner!==-1&&after.board[i].owner===-1;}),
       affected: range(ti,card.R,seat), changed: changed, removed: removed, placement: card.type === 'spell' ? null : ti,
-      windup: marksFor(after), powerChanges: copy(after.powerChanges||[]) };
+      powerChanges: copy(after.powerChanges||[]) };
   }
   function previewView(view, seat, cid, ti) {
     if (!legal(view,seat,cid,ti)) return null;
@@ -1933,24 +1881,6 @@ function lessonOutcome(state,id){
     if(!card||['c04','c08'].indexOf(card.id)<0||['up','down'].indexOf(wire)<0)return null;
     return Object.assign({},card,{power:card.power-1,Y:[[wire==='up'?-1:1,1]]});
   }
-  function optionsFor(state,seat,hand,spent) {
-    if (!isSeat(seat) || spent && spent[seat]) return [];
-    var units = hand.map(function(id) { return CMAP[id]; }).filter(isDeployCard), step = seat === 0 ? 1 : -1;
-    var options = [];
-    state.board.forEach(function(entry,ti) {
-      if (entry.c + step < 0 || entry.c + step >= 5 || !units.some(function(c) { return canPlaceAt(seat,c,entry); })) return;
-      var target = state.board[ti + step].card;
-      if (!target || target.owner === seat) return;
-      var eff = CMAP[target.cid].eff;
-      if (!eff || eff.type !== 'shield') options.push({ ti: ti, target: ti + step });
-    });
-    return options;
-  }
-  function windupOptions(view,seat) {
-    if (!view || view.phase === 'ended' || view.phase === 'animating' || view.phase === 'swap') return [];
-    var hand = view.seat === seat ? view.hand || [] : view.hands ? view.hands[seat] : [];
-    return optionsFor(view,seat,hand,view.windupSpent);
-  }
   function abilityOptions(view,seat){
     if(!view||!isSeat(seat)||view.phase!=='playing'||view.abilitySpent&&view.abilitySpent[seat])return [];
     var fighter=(view.fighters||['linjin','baici'])[seat];
@@ -1965,7 +1895,6 @@ function lessonOutcome(state,id){
   }
   function applyAbility(state,seat,ti){
     state.powerChanges=[];
-    consumeWindup(state,seat,null,-1);
     var fighter=state.fighters[seat],target=state.board[ti];
     if(fighter==='linjin'){changePower(state,ti,-3,'ability',ti);if(target.card.power<=0)destroyCard(state,ti,seat);}
     if(fighter==='baici')changePower(state,ti,3,'ability',ti);
@@ -1981,7 +1910,7 @@ function lessonOutcome(state,id){
     view.board.forEach(function(tile,index){var old=tile.card,next=state.board[index].card;
       if(old&&!next){changed[index]=-old.power;removed.push(index);}else if(old&&next&&old.power!==next.power)changed[index]=next.power-old.power;
     });
-    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,windup:marksFor(state),powerChanges:copy(state.powerChanges||[])};
+    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,powerChanges:copy(state.powerChanges||[])};
   }
   function seeded(seed) {
     var x = typeof seed === 'number' ? seed >>> 0 : String(seed).split('').reduce(function(a,c) { return (Math.imul(a,31) + c.charCodeAt(0)) >>> 0; },2166136261);
@@ -1999,10 +1928,10 @@ function lessonOutcome(state,id){
     var fighters = Array.isArray(config.fighters) && config.fighters.length === 2 ? config.fighters.map(function(id,i) { return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i]; }) : ['linjin','baici'];
     var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
-      swapDone: [false,false], windup: [null,null], windupSpent: [false,false],abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
+      swapDone: [false,false], abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
     var lesson=config.practice?lessonState(config.practice):null;
     if(config.practice&&!lesson)throw Error('无法识别的练习');
-    if(lesson){state.board=lesson.board;state.windup=lesson.windup;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.windupSpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
+    if(lesson){state.board=lesson.board;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
     function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
     function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
     function finishResult() {
@@ -2016,23 +1945,26 @@ function lessonOutcome(state,id){
       var skipped = [];
       while (!movesForState(state,state.turn,state.hands[state.turn]).length&&!abilityOptions(state,state.turn).length&&!reconnectOptions(state,state.turn,state.hands[state.turn]).length) {
         skipped.push(state.names[state.turn] + '没有可用出牌，轮空');
-        consumeWindup(state,state.turn,null,-1);releaseReconnect(state,state.turn); state.passes++;
+        replayLocks[state.turn]=null;releaseReconnect(state,state.turn); state.passes++;
         if (state.passes >= 2) { finishResult(); return; }
         state.turn = 1 - state.turn;
       }
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.12',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.13',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
-        deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
-        windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
+        deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
       if(lesson)output.lesson={id:lesson.id,title:lesson.title,prompt:lesson.prompt,completed:state.phase==='ended',success:state.phase==='ended'?!!lessonOutcome(state,lesson.id):false};
       if (isSeat(seat)) output.hand = state.hands[seat].slice();
       return output;
     }
     function fail(message) { return { ok: false, error: message, revision: state.revision }; }
-    function act(seat, action, revision) {
+    // 仅重放旧版已存档的行动。新提交不能建立或兑现旧锁定。
+    var replayLocks=[null,null];
+    function act(seat,action,revision){return apply(seat,action,revision,false);}
+    function restoreAction(seat,action){return apply(seat,action,undefined,true);}
+    function apply(seat, action, revision, restoring) {
       if (!isSeat(seat) || !action || typeof action !== 'object') return fail('无效玩家或行动');
       if (revision !== undefined && (!integer(revision) || revision !== state.revision)) return fail('局面已更新，请重试');
       if (state.phase === 'ended') return fail('对局已经结束');
@@ -2053,6 +1985,17 @@ function lessonOutcome(state,id){
         state.revision++; return { ok: true, revision: state.revision };
       }
       if (state.turn !== seat) return fail('还没有轮到你');
+      var oldLock=restoring && !action.rulesVersion && replayLocks[seat];
+      if(restoring && type==='windup'){
+        var target=action.ti+(seat===0?1:-1),tile=state.board[target];
+        if(!integer(action.ti)||!tile||!state.board[action.ti]||tile.r!==state.board[action.ti].r)return fail('旧记录的入口无效');
+        // 早期存档的核心成长规则不同，重演到此处时原目标可能已消失。保留已花的回合。
+        replayLocks[seat]=tile.card&&tile.card.owner!==seat?{ti:action.ti,target:target,card:tile.card}:null;
+        releaseReconnect(state,seat);
+        state.notice='';state.passes=0;state.turn=1-seat;ensureTurn();state.revision++;
+        return {ok:true,revision:state.revision};
+      }
+      replayLocks[seat]=null;
       if(type==='reconnect'){
         var reconnectBefore=view(seat),reconnectPreview=previewReconnect(reconnectBefore,seat,action.ti);
         if(!reconnectPreview)return fail('仅被封锁且没有部署落点时可应急接入，每局最多两次，只能选择空格');
@@ -2072,6 +2015,7 @@ function lessonOutcome(state,id){
         if(!card)return fail('这张牌不能使用该飞线方向');
         state.notice = '';
         state.hands[seat].splice(hi,1); state.played[seat].push(cid);
+        if(oldLock && oldLock.ti===ti && isDeployCard(card) && state.board[oldLock.target].card===oldLock.card)destroyCard(state,oldLock.target,seat);
         resolvePlacement(state,seat,card,ti); addInstances();
         if(action.wire&&state.board[ti].card)state.board[ti].card.wire=action.wire;
         if (card.type === 'spell' && card.eff && card.eff.type === 'draw') for (var extra = 0; extra < card.eff.amt; extra++) draw(seat);
@@ -2081,17 +2025,10 @@ function lessonOutcome(state,id){
         var after = view(-1), preview = diff(before,state,cid,ti,seat);
         return { ok: true, revision: state.revision, motion: { before: before, after: after, placement: { p: seat, hi: hi, ti: ti, cid: cid }, preview: preview } };
       }
-      if (type === 'windup') {
-        var option = optionsFor(state,seat,state.hands[seat],state.windupSpent).find(function(o) { return o.ti === action.ti; });
-        if (!option) return fail('此格不能起势');
-        state.notice = '';
-        state.windup[seat] = { ti: option.ti, target: option.target, lockedCard: state.board[option.target].card }; state.windupSpent[seat] = true; state.passes = 0;
-      } else if (type === 'pass') {
-        state.notice = '';
-        consumeWindup(state,seat,null,-1);releaseReconnect(state,seat); state.passes++;
-        if (state.passes >= 2) { finishResult(); state.revision++; return { ok: true, revision: state.revision }; }
-      } else return fail('未知行动');
-      if(type!=='reconnect')releaseReconnect(state,seat);
+      if(type!=='pass')return fail('未知行动');
+      state.notice='';
+      releaseReconnect(state,seat);state.passes++;
+      if(state.passes>=2){finishResult();state.revision++;return {ok:true,revision:state.revision};}
       state.turn = 1 - seat; ensureTurn(); state.revision++; return { ok: true, revision: state.revision };
     }
     function finish() {
@@ -2113,9 +2050,9 @@ function lessonOutcome(state,id){
     function debugState() {
       var publicCopy = clonePublicState(state);
       return Object.assign(publicCopy,{ id: id, revision: state.revision, phase: state.phase, turn: state.turn, hands: copy(state.hands), decks: copy(state.decks),
-        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
+        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
     }
-    return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
+    return { view: view, act: act, restoreAction:restoreAction, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.12',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.13',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 });

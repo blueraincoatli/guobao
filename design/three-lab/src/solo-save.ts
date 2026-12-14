@@ -5,7 +5,7 @@ import {archiveLog,describeStep,type ArtSample,type ArtStatus} from './match-log
 const key='guobao_three_active_v1';
 export interface Saved {
   version:1; id:string; seed:number; mode:'solo'|'challenge'; teams:Lineup[]; encounter?:Encounter;
-  actions:Array<[Side,Action]>;
+  actions:Array<[Side,Action & {rulesVersion?:string}]>;
   art?:Record<number,ArtSample>;
 }
 export function readSolo():Saved|null{
@@ -33,9 +33,9 @@ export function soloMatch(mode:Saved['mode'],teams:Lineup[],artStatus:(id:string
   }};
   function apply(index:number,seat:Side,action:Action,revision?:number){
     const before=match.view(-1);
-    const result=match.act(seat,action,revision);
+    const result=restoring?match.restoreAction(seat,action):match.act(seat,action,revision);
     if(!result.ok)return result;
-    if(!restoring)journal.actions.push([seat,action]);
+    if(!restoring)journal.actions.push([seat,action.type==='place'?{...action,rulesVersion:before.rulesVersion}:action]);
     const cid=result.motion?.preview.placement!=null?result.motion.placement.cid:undefined;
     if(cid && !restoring)art[index]={start:artStatus(cid)};
     const settle=()=>{

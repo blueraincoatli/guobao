@@ -81,7 +81,6 @@ function legalTiles() {
   const v = own();
   if (mode === 'ability') return E.abilityOptions(v, seat);
   if (mode === 'reconnect') return E.reconnectOptions(v, seat);
-  if (mode === 'windup') return E.windupOptions(v, seat).map(x => x.ti);
   const cid = v.hand?.[selected]; return cid ? v.board.map((_, ti) => ti).filter(ti => E.legal(v, seat, cid, ti)) : [];
 }
 function resetSelection() { keyboardTile = selected = tile = -1; el('board-cursor').hidden=true; preview = null; mode = 'card'; wire = ''; wireInput.value = ''; }
@@ -145,8 +144,7 @@ function paint() {
     el('spectator-skills').replaceChildren(...v.fighters.map((id, i) => {
       const line = document.createElement('div');
       const name = window.FlowData.fighters.find(f => f.id === id)!.name;
-      const windup = v.windup?.[i]?.active ? '起势待兑现' : v.windupSpent?.[i] ? '起势已用' : '起势可用';
-      line.textContent = (i ? '右席 ' : '左席 ') + name + ' · ' + E.abilities[id].name + (v.abilitySpent?.[i] ? ' 0/1' : ' 1/1') + ' · 接入 ' + (E.reconnectLimit - (v.reconnectSpent?.[i] || 0)) + '/' + E.reconnectLimit + ' · ' + windup;
+      line.textContent = (i ? '右席 ' : '左席 ') + name + ' · ' + E.abilities[id].name + (v.abilitySpent?.[i] ? ' 0/1' : ' 1/1') + ' · 接入 ' + (E.reconnectLimit - (v.reconnectSpent?.[i] || 0)) + '/' + E.reconnectLimit;
       return line;
     }));
   }
@@ -158,20 +156,16 @@ function paint() {
   reconnectButton.dataset.spent = String(remaining <= 0);
   reconnectButton.setAttribute('aria-pressed', String(mode === 'reconnect'));
   reconnectButton.title = '剩余 ' + reconnectCount + ' · ' + reconnectState + '。有己方在场牌及部署手牌，但无合法部署或换装落点时可用；空接口等级不足也可用。可选中立或敌方未受保护的空格，建立己方二级接口。占一回合，不抽牌。';
-  confirmButton.textContent=mode==='ability'?'确认绝技':mode==='reconnect'?'确认接入':mode==='windup'?'确认起势':'确认部署';
-  el<HTMLButtonElement>('ability').hidden = !!v.lesson; el<HTMLButtonElement>('windup').hidden = !!v.lesson; el<HTMLButtonElement>('pass').hidden = !!v.lesson;
-  el<HTMLButtonElement>('ability').disabled = !abilityAvailable; el<HTMLButtonElement>('windup').disabled = !playable || !E.windupOptions(v, seat).length;
+  confirmButton.textContent=mode==='ability'?'确认绝技':mode==='reconnect'?'确认接入':'确认部署';
+  el<HTMLButtonElement>('ability').hidden = !!v.lesson; el<HTMLButtonElement>('pass').hidden = !!v.lesson;
+  el<HTMLButtonElement>('ability').disabled = !abilityAvailable;
   el<HTMLButtonElement>('pass').disabled = !playable;
   const abilityCount = v.abilitySpent?.[seat] ? '0/1' : '1/1';
   const abilityState = actionState(!!v.abilitySpent?.[seat], abilityAvailable, mode === 'ability', '暂无可用目标');
   el('ability').textContent = ability.name;
   el('ability').dataset.spent = String(!!v.abilitySpent?.[seat]);
   el('ability').title = '绝技剩余 ' + abilityCount + ' · ' + abilityState + '。' + ability.text + ' 占一回合，不抽牌。';
-  if (watching) el('windup').hidden = true;
-  el('windup').textContent = v.windup?.[seat]?.active ? '起势待兑现' : v.windupSpent?.[seat] ? '起势已用' : '起势·下手击破';
-  el('windup').title = '占一回合锁定前方敌牌。下一手在指定入口部署配件或禁装，击破原目标。每局一次，不抽牌。';
-  el('windup-help').hidden = !!v.lesson || !!replay;
-  el('ability').setAttribute('aria-pressed',String(mode==='ability'));el('windup').setAttribute('aria-pressed',String(mode==='windup'));
+  el('ability').setAttribute('aria-pressed',String(mode==='ability'));
   if (replay) status.textContent = '公开动作回放 · ' + replay.title + ' · 可从场景设置重播';
   else if (v.lesson?.completed) status.textContent = v.lesson.success ? '这一手，接通了。可重开或切换局面。' : '再试一次，留意布线方向。';
   else if (v.phase === 'ended') status.textContent = '终局 ' + v.result?.total.join(' : ') + (playMode==='challenge'?' · 街区对战':'');
@@ -180,13 +174,11 @@ function paint() {
   else if (tile >= 0) status.textContent = '预演';
   else if (mode === 'ability') status.textContent = '选择绝技目标 · 占整回合，不抽牌';
   else if (mode === 'reconnect') status.textContent = '选择空格预演接入 · 占一回合，不抽牌';
-  else if (mode === 'windup') status.textContent = '选择入口锁定正前方敌牌 · 本回合不部署、不抽牌';
   else if (selected < 0 && !reconnectButton.disabled) status.textContent = '已无部署落点，可使用应急接入';
   else status.textContent = v.lesson?.prompt || '选牌，再点棋盘预演 · 再点当前格确认';
-  el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?ability.name:mode==='reconnect'?'应急接入':mode==='windup'?'起势':replay?'公开动作回放':v.phase==='ended'?'对局结束':'待选部件';
+  el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?ability.name:mode==='reconnect'?'应急接入':replay?'公开动作回放':v.phase==='ended'?'对局结束':'待选部件';
   el('selected-stats').textContent=cid?'接口 '+E.cards[cid].rank+' / 威力 '+(wire?E.cards[cid].power-1:E.cards[cid].power):mode==='ability'?'剩余 '+abilityCount:mode==='reconnect'?'剩余 '+reconnectCount:'';
-  const windupTarget = mode === 'windup' && tile >= 0 ? E.windupOptions(v, seat).find(option => option.ti === tile)?.target : undefined;
-  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?ability.text:mode==='reconnect'?'恢复己方 '+E.reconnectLevel+' 级接口，保护至你下次行动结束。':mode==='windup'? (windupTarget === undefined ? '先花一回合锁定前方敌牌；下一手在指定入口部署，击破原目标。' : '锁定「'+E.cards[v.board[windupTarget].card!.cid].name+'」。对手行动后，在此入口部署配件或禁装才能兑现击破。'):replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
+  el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?ability.text:mode==='reconnect'?'恢复己方 '+E.reconnectLevel+' 级接口，保护至你下次行动结束。':replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
   const last=playable && !cid && mode==='card' ? aiTurn.last : undefined;
   el('selected-name').classList.toggle('last-action',!!last);
   if(last){
@@ -382,7 +374,6 @@ function pick(ti: number) {
   tile = ti;
   if (mode === 'ability') preview = E.previewAbility(own(), seat, ti);
   else if (mode === 'reconnect') preview = E.previewReconnect(own(), seat, ti);
-  else if (mode === 'windup') preview = null;
   else preview = E.previewView(own(), seat, own().hand![selected], ti, wire);
   el('board-announcement').textContent=describeTile(ti)+'。预演：'+(preview?.lanes.flatMap((lane,row)=>lane.flatMap((n,side)=>n!==own().lanes[row][side]?[(side?'右':'左')+'方'+['上','中','下'][row]+'路威力'+own().lanes[row][side]+'变为'+n]:[])).join('，')||'已选择目标');
   paint(); return true;
@@ -695,7 +686,7 @@ export async function init(launch:Launch) {
   };
   ['quality', 'motion', 'glow', 'diagnostics', 'exposure', 'fx-strength', 'particles','background','screen-tone','screen-opacity'].forEach(id => el(id).onchange = options);
   ['exposure', 'fx-strength','screen-opacity'].forEach(id => el(id).oninput = options);
-  for (const action of ['ability', 'reconnect', 'windup']) {
+  for (const action of ['ability', 'reconnect']) {
     el(action).onclick = () => {
       const deselect = mode === action;
       resetSelection();

@@ -28,7 +28,6 @@ export class LocalFeedback {
   private material=new THREE.MeshBasicMaterial({color:'#ffffff'});
   private lights=[new THREE.PointLight('#ffffff',0,1.2,2),new THREE.PointLight('#ffffff',0,1.2,2)];
   private preview=new Map<number,string>();
-  private marks=new Map<number,string>();
   private pulse=new Map<number,{color:string;until:number}>();
   private active:number[]=[];
   private expansion=rangeMarker('expand');
@@ -59,15 +58,14 @@ export class LocalFeedback {
     this.placeMarkers(this.rangeFill,highlighted);
     highlighted.forEach((ti,i)=>this.rangeFill.setColorAt(i,affected.has(ti)?this.effect.material.color:this.expansion.material.color));
     if(this.rangeFill.instanceColor)this.rangeFill.instanceColor.needsUpdate=true;
-    this.preview=preview?this.changes(view,preview.board,preview.placement):new Map();this.marks.clear();
-    (preview?.windup||view.windup||[]).forEach((mark,side)=>{if(mark?.active){const color=side===0?'#b08a53':'#6194a1';this.marks.set(mark.ti,color);this.marks.set(mark.target,color);}});
+    this.preview=preview?this.changes(view,preview.board,preview.placement):new Map();
   }
   motion(motion:Motion){const until=performance.now()+700;for(const [ti,color]of this.changes(motion.before,motion.after.board,motion.preview.placement))this.pulse.set(ti,{color,until});}
   update(now:number,reduced:boolean,enabled:boolean,strength:number){
     const matrix=new THREE.Matrix4(),color=new THREE.Color();this.active=[];let lightIndex=0;
     for(let ti=0;ti<15;ti++){
       const pulse=this.pulse.get(ti);if(pulse&&pulse.until<=now)this.pulse.delete(ti);
-      const flashing=this.pulse.get(ti),hex=this.preview.get(ti)||flashing?.color||this.marks.get(ti);
+      const flashing=this.pulse.get(ti),hex=this.preview.get(ti)||flashing?.color;
       const intensity=enabled&&hex?(this.preview.has(ti)?1:flashing?(reduced?.65:Math.sin(Math.min(1,(flashing.until-now)/700)*Math.PI)):.28)*strength:0;
       const x=(ti%5-2)*1.82,z=(Math.floor(ti/5)-1)*2.28;
       if(intensity>.01){this.active.push(ti);color.set(hex!).multiplyScalar(.2+intensity*.55);if(lightIndex<2){const light=this.lights[lightIndex++];light.position.set(x,-.18,z+.08);light.color.set(hex!);light.intensity=.24*intensity;}}
@@ -77,7 +75,7 @@ export class LocalFeedback {
     this.strips.instanceMatrix.needsUpdate=true;if(this.strips.instanceColor)this.strips.instanceColor.needsUpdate=true;this.strips.computeBoundingSphere();
   }
   isAnimating(){return this.pulse.size>0;}
-  reset(){this.rangeFill.count=this.expansion.count=this.effect.count=0;this.preview.clear();this.marks.clear();this.pulse.clear();this.update(0,false,false,0);}
-  audit(){return {crossTileLinks:0,travelingDots:0,activeTiles:[...this.active],previewTiles:[...this.preview.keys()],markedTiles:[...this.marks.keys()],lightPool:2,activeLights:this.lights.filter(light=>light.intensity>0).length};}
+  reset(){this.rangeFill.count=this.expansion.count=this.effect.count=0;this.preview.clear();this.pulse.clear();this.update(0,false,false,0);}
+  audit(){return {crossTileLinks:0,travelingDots:0,activeTiles:[...this.active],previewTiles:[...this.preview.keys()],lightPool:2,activeLights:this.lights.filter(light=>light.intensity>0).length};}
   dispose(){for(const mesh of [this.expansion,this.effect,this.rangeFill]){mesh.dispose();mesh.geometry.dispose();mesh.material.dispose();}this.geometry.dispose();this.material.dispose();this.lights.forEach(light=>light.dispose());}
 }

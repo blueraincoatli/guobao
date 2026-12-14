@@ -52,7 +52,6 @@
 .slot.is-affected .hw-bevel { stroke: var(--effect); }
 .slot.is-legal:not(.occupied) .socket-ring{stroke:#b5ffe9;filter:drop-shadow(0 0 2px #68f7d2)}
 .slot.is-legal:not(.occupied) .socket-shell{stroke:#d1fff0}
-.slot.windup-entry .socket-ring { stroke: var(--cool); }
 .slot.was-removed::after { z-index: 7; }
 
 /* Edge decoration leaves square artwork, range cells, power and names intact. */

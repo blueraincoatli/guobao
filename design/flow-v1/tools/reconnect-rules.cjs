@@ -17,7 +17,6 @@ function reconnectOptions(state,actor,hand){
 }
 function applyReconnect(state,actor,index){
   state.powerChanges=[];
-  consumeWindup(state,actor,null,-1);
   releaseReconnect(state,actor);
   var tile=state.board[index];tile.owner=actor;tile.pawns=RECONNECT_LEVEL;tile.reconnectGuard=actor;
   if(!state.reconnectSpent)state.reconnectSpent=[0,0];
@@ -26,6 +25,6 @@ function applyReconnect(state,actor,index){
 function previewReconnect(view,actor,index,hand){
   if(!integer(index)||reconnectOptions(view,actor,hand).indexOf(index)<0)return null;
   var state=hydrate(view);applyReconnect(state,actor,index);
-  return {board:copy(state.board),lanes:scores(state.board),expanded:[index],affected:[],changed:{},removed:[],placement:null,windup:marksFor(state),powerChanges:[],reconnectSpent:state.reconnectSpent.slice()};
+  return {board:copy(state.board),lanes:scores(state.board),expanded:[index],affected:[],changed:{},removed:[],placement:null,powerChanges:[],reconnectSpent:state.reconnectSpent.slice()};
 }
 module.exports=[interfaceProtected,releaseReconnect,reconnectOptions,applyReconnect,previewReconnect];

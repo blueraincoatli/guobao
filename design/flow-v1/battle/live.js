@@ -51,9 +51,9 @@
   function control(){return !!current&&!pending&&!concealed&&!current.paused&&(current.seat===0||current.seat===1)&&((current.phase==='swap'&&!current.swapDone[current.seat])||(current.phase==='playing'&&current.turn===current.seat));}
   function showHand(){return !!current&&!concealed&&current.seat>=0&&current.phase!=='animating'&&!current.paused;}
   function notify(message){statusText=message||'';paintControls();}
-  function clearWork(){if(window.CharacterFeedback)window.CharacterFeedback.clear();epoch++;clearTimeout(timer);timer=0;pending=false;swap=[];document.querySelectorAll('.live-ability-active').forEach(function(node){node.classList.remove('live-ability-active');});if(window.BattleEffects)window.BattleEffects.clear();}
+  function clearWork(){if(window.CharacterFeedback)window.CharacterFeedback.clear();epoch++;clearTimeout(timer);timer=0;clearAI();pending=false;swap=[];document.querySelectorAll('.live-ability-active').forEach(function(node){node.classList.remove('live-ability-active');});if(window.BattleEffects)window.BattleEffects.clear();}
   function isLocalAI(){return !isRoom&&config&&config.mode==='ai';}
-  var controller={control:control,showHand:showHand,controls:paintControls,reconnect:function(ti){return perform({type:'reconnect',ti:ti});},ability:function(ti){return perform({type:'ability',ti:ti});},commit:function(hi,ti,wire){return perform({type:'place',hi:hi,ti:ti,wire:wire||''});},windup:function(ti){return perform({type:'windup',ti:ti});},reset:restart,toggleSwap:function(hi){
+  var controller={control:control,showHand:showHand,controls:paintControls,reconnect:function(ti){return perform({type:'reconnect',ti:ti});},ability:function(ti){return perform({type:'ability',ti:ti});},commit:function(hi,ti,wire){return perform({type:'place',hi:hi,ti:ti,wire:wire||''});},reset:restart,toggleSwap:function(hi){
     if(!control()||current.phase!=='swap'||hi<0||hi>=current.hand.length)return;
     var i=swap.indexOf(hi);if(i>=0)swap.splice(i,1);else swap.push(hi);paintControls();
   }};
@@ -91,9 +91,6 @@
     skillContent(reconnectButton,skillIcons.reconnect,'接入','应急接入',reconnects+'/'+engine.reconnectLimit,skillState(reconnects<=0,reconnectAvailable,reconnecting)||'无落点时可用');
     reconnectButton.title='没有合法部署或换装落点，且仍有己方在场牌与配件/禁装手牌时可用；空接口等级不足也可用。占一回合，不抽牌，可在中立或敌方未受保护的空格建立己方'+engine.reconnectLevel+'级接口，保护至你下次行动结束。';
     document.querySelectorAll('#hand .hand-card').forEach(function(card,i){card.classList.toggle('is-swap-mark',swap.indexOf(i)>=0);card.disabled=!control()&&phase==='swap';});
-    var options=current.phase==='playing'&&control()?engine.windupOptions(current,p):[];
-    document.getElementById('windup-toggle').hidden=!!current.lesson;document.getElementById('windup-toggle').disabled=!options.length;
-    document.getElementById('windup-toggle').setAttribute('aria-pressed',String(!!api.getState().windupPicking));
     document.getElementById('side-toggle').disabled=true;
     document.getElementById('reset').hidden=isRoom;
     document.getElementById('reset').textContent='重开';
@@ -135,14 +132,74 @@
     if(!response.ok){notify(response.error);return false;}
     swap=[];pushLocal(response.motion);return true;
   }
+  var center=document.querySelector('.battle-center'),callout=document.createElement('div');
+  callout.className='ai-call';callout.setAttribute('role','status');callout.hidden=true;center.appendChild(callout);
+  function clearAI(){
+    callout.hidden=true;callout.replaceChildren();
+    center.classList.remove('ai-showing');
+    center.querySelectorAll('.ai-target').forEach(function(tile){tile.classList.remove('ai-target');});
+    center.querySelectorAll('[data-ai-mark]').forEach(function(tile){delete tile.dataset.aiMark;});
+    center.querySelector('.ai-card')?.remove();
+  }
+  function showAI(action,commit){
+    var reduced=config.reducedMotion||params.get('motion')==='reduce'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var ti=action.ti,target=center.querySelector('[data-ti="'+ti+'"]'),fighter=current.fighters[1];
+    var title='轮空',detail='',icon='',floating;
+    if(target){
+      target.classList.add('ai-target');
+      detail=['上','中','下'][Math.floor(ti/5)]+'路第'+(ti%5+1)+'列';
+    }
+    if(action.type==='place'){
+      // 只亮出本次选中的牌。朝向、飞线和读数复用玩家预演的卡面。
+      var card=engine.flylineCard(api.cards[action.cid||match.view(1).hand[action.hi]],action.wire);
+      title=({unit:'部署',replace:'换装',spell:'注入',summon:'禁装'})[card.type]+' · '+card.name;
+      if(action.wire)detail+=action.wire==='up'?' · 斜上飞线':' · 斜下飞线';
+      var frame=center.querySelector('.board-frame'),box=frame.getBoundingClientRect(),slot=target.getBoundingClientRect();
+      var width=Math.min(176,box.width*.27,box.height*.48);
+      floating=document.createElement('div');
+      floating.className='placement-ghost ai-card';floating.dataset.side='1';floating.setAttribute('aria-hidden','true');
+      floating.innerHTML=api.cardFace(card,true);
+      floating.style.width=width+'px';
+      floating.style.setProperty('--hold-x',(ti%5<=2?75:40)+'%');
+      if(!reduced){
+        floating.classList.add('in-flight');
+        floating.style.setProperty('--aim-x',100*(slot.left+slot.width/2-box.left)/box.width+'%');
+        floating.style.setProperty('--aim-y',100*(slot.top+slot.height/2-box.top)/box.height+'%');
+        floating.style.setProperty('--fit',String(.93*Math.min(slot.width,slot.height*5/7)/width));
+      }
+      frame.appendChild(floating);
+    }else if(action.type==='ability'){
+      title='绝技 · '+engine.abilities[fighter].name;
+      var outcome=engine.previewAbility(current,1,ti),after=outcome.board[ti],delta=outcome.changed[ti];
+      var effect=after.card?(delta>0?'+':'')+delta:current.board[ti].card?'击破':after.pawns?after.pawns+'级':'拆除';
+      target.dataset.aiMark=effect;
+      detail+=' · '+(after.card?'威力 ':after.owner===1?'接为':'')+effect;
+      icon=skillIcons[fighter];
+    }else if(action.type==='reconnect'){
+      target.dataset.aiMark='护';
+      title='应急接入';detail+=' · 建立'+engine.reconnectLevel+'级受保护接口';icon=skillIcons.reconnect;
+    }
+    callout.innerHTML='<span>对手</span>'+(icon?'<svg viewBox="0 0 32 32" aria-hidden="true">'+icon+'</svg>':'')+'<strong>'+esc(title)+'</strong>'+esc(detail);
+    callout.hidden=false;center.classList.add('ai-showing');
+    // 首帧有时要等卡图解码，等牌实际落到格内再改动盘面。
+    var flight=floating?.getAnimations?.()[0];
+    if(flight)flight.onfinish=flight.oncancel=function(){if(floating.isConnected)commit();};
+    else timer=setTimeout(commit,reduced?950:floating?1650:1450);
+  }
   function queueLocal(){
     clearTimeout(timer);timer=0;if(!match)return;
     var v=match.view(-1),token=epoch,id=v.id;
+    if(v.phase!=='animating'&&!callout.hidden)clearAI();
     if(v.phase==='animating')timer=setTimeout(function(){if(token!==epoch||!match||match.view(-1).id!==id)return;match.finish();pushLocal();},1300);
     else if(isLocalAI()&&v.phase==='playing'&&v.turn===1)timer=setTimeout(function(){
       if(token!==epoch||!match||match.view(-1).id!==id)return;
       var move=match.chooseAction?null:match.choose(1),action=match.chooseAction?match.chooseAction(1):(move?{type:'place',hi:move.hi,ti:move.ti}:{type:'pass'});
-      var response=match.act(1,action,match.view(-1).revision);if(response.ok)pushLocal(response.motion);else notify(response.error);
+      showAI(action,function(){
+        if(token!==epoch||!match||match.view(-1).id!==id)return;
+        center.querySelector('.ai-card')?.remove();
+        var response=match.act(1,action,v.revision);
+        if(response.ok)pushLocal(response.motion);else{clearAI();notify(response.error);}
+      });
     },600);
   }
   function start(options){

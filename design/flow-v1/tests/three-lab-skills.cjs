@@ -81,7 +81,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || path.resolve(__dir
       if(width===1440){
         const fixture=await page.evaluate(()=>{
           const E=GuobaoEngine;
-          for(let seed=1;seed<=16;seed++){
+          for(const seed of [209,16]){
             const m=E.create({seed,decks:[E.decks[seed%3].cards,E.decks[(seed+1)%3].cards]});
             m.act(0,{type:'ready'});m.act(1,{type:'ready'});
             for(let turn=0;turn<90&&m.view(-1).phase==='playing';turn++){

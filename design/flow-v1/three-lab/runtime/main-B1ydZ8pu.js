@@ -1,5 +1,5 @@
 import { $ as e, A as t, At as n, B as r, Ct as i, D as a, Dt as o, Et as s, Ft as c, G as l, I as u, J as d, K as f, L as p, Lt as m, M as h, Mt as g, N as _, Nt as v, O as y, Pt as b, Q as x, R as ee, Rt as S, S as C, St as w, T, Tt as E, U as te, V as ne, W as re, X as D, Y as O, Z as k, _ as A, _t as ie, a as ae, at as oe, bt as se, c as ce, ct as j, dt as le, et as M, f as ue, ft as de, g as fe, h as pe, ht as me, i as he, it as ge, j as _e, jt as ve, k as ye, kt as be, l as xe, lt as N, m as P, mt as Se, n as Ce, nt as we, o as Te, ot as Ee, p as De, pt as Oe, r as ke, rt as Ae, s as je, st as Me, t as Ne, ut as Pe, v as Fe, vt as Ie, w as F, wt as Le, x as I, xt as L, y as Re, z as R, zt as ze } from "./BufferGeometryUtils-BQuKtyiE.js";
-import { a as Be, c as Ve, d as He, f as Ue, h as We, l as Ge, n as Ke, p as qe, r as Je, s as Ye, t as Xe, u as Ze } from "./opening-DhmMn8zJ.js";
+import { a as Be, c as Ve, d as He, f as Ue, h as We, l as Ge, n as Ke, p as qe, r as Je, s as Ye, t as Xe, u as Ze } from "./opening-BJmE_hEB.js";
 // src/workshop-atmosphere.ts
 var Qe = class {
 	group = new u();
@@ -1558,7 +1558,6 @@ var At = class {
 	material = new k({ color: "#ffffff" });
 	lights = [new N("#ffffff", 0, 1.2, 2), new N("#ffffff", 0, 1.2, 2)];
 	preview = /* @__PURE__ */ new Map();
-	marks = /* @__PURE__ */ new Map();
 	pulse = /* @__PURE__ */ new Map();
 	active = [];
 	expansion = kt("expand");
@@ -1593,12 +1592,7 @@ var At = class {
 		] : []);
 		this.placeMarkers(this.expansion, n), this.placeMarkers(this.effect, r);
 		let i = [.../* @__PURE__ */ new Set([...n, ...r])];
-		this.placeMarkers(this.rangeFill, i), i.forEach((e, t) => this.rangeFill.setColorAt(t, r.has(e) ? this.effect.material.color : this.expansion.material.color)), this.rangeFill.instanceColor && (this.rangeFill.instanceColor.needsUpdate = !0), this.preview = t ? this.changes(e, t.board, t.placement) : /* @__PURE__ */ new Map(), this.marks.clear(), (t?.windup || e.windup || []).forEach((e, t) => {
-			if (e?.active) {
-				let n = t === 0 ? "#b08a53" : "#6194a1";
-				this.marks.set(e.ti, n), this.marks.set(e.target, n);
-			}
-		});
+		this.placeMarkers(this.rangeFill, i), i.forEach((e, t) => this.rangeFill.setColorAt(t, r.has(e) ? this.effect.material.color : this.expansion.material.color)), this.rangeFill.instanceColor && (this.rangeFill.instanceColor.needsUpdate = !0), this.preview = t ? this.changes(e, t.board, t.placement) : /* @__PURE__ */ new Map();
 	}
 	motion(e) {
 		let t = performance.now() + 700;
@@ -1614,7 +1608,7 @@ var At = class {
 		for (let s = 0; s < 15; s++) {
 			let c = this.pulse.get(s);
 			c && c.until <= e && this.pulse.delete(s);
-			let l = this.pulse.get(s), u = this.preview.get(s) || l?.color || this.marks.get(s), d = n && u ? (this.preview.has(s) ? 1 : l ? t ? .65 : Math.sin(Math.min(1, (l.until - e) / 700) * Math.PI) : .28) * r : 0, f = (s % 5 - 2) * 1.82, p = (Math.floor(s / 5) - 1) * 2.28;
+			let l = this.pulse.get(s), u = this.preview.get(s) || l?.color, d = n && u ? (this.preview.has(s) ? 1 : l ? t ? .65 : Math.sin(Math.min(1, (l.until - e) / 700) * Math.PI) : .28) * r : 0, f = (s % 5 - 2) * 1.82, p = (Math.floor(s / 5) - 1) * 2.28;
 			if (d > .01 && (this.active.push(s), a.set(u).multiplyScalar(.2 + d * .55), o < 2)) {
 				let e = this.lights[o++];
 				e.position.set(f, -.18, p + .08), e.color.set(u), e.intensity = .24 * d;
@@ -1632,7 +1626,7 @@ var At = class {
 		return this.pulse.size > 0;
 	}
 	reset() {
-		this.rangeFill.count = this.expansion.count = this.effect.count = 0, this.preview.clear(), this.marks.clear(), this.pulse.clear(), this.update(0, !1, !1, 0);
+		this.rangeFill.count = this.expansion.count = this.effect.count = 0, this.preview.clear(), this.pulse.clear(), this.update(0, !1, !1, 0);
 	}
 	audit() {
 		return {
@@ -1640,7 +1634,6 @@ var At = class {
 			travelingDots: 0,
 			activeTiles: [...this.active],
 			previewTiles: [...this.preview.keys()],
-			markedTiles: [...this.marks.keys()],
 			lightPool: 2,
 			activeLights: this.lights.filter((e) => e.intensity > 0).length
 		};
@@ -3695,7 +3688,6 @@ var Zt = {
 			particleCapacity: 640,
 			mechanicalInstances: 15,
 			mechanicalDraws: this.mechanicalDraws,
-			windupObjects: this.localFeedback.audit().markedTiles.length,
 			crossTileLinks: 0,
 			travelingDots: 0,
 			lowQuality: this.isLow(),
@@ -3738,55 +3730,50 @@ var Zt = {
 	}
 }, un = window.GuobaoEngine, dn = (e) => "上中下"[Math.floor(e / 5)] + "路第" + (e % 5 + 1) + "列", fn = (e) => e * e * (3 - 2 * e), pn = 360, mn = 950, hn = 560;
 function gn(e, t) {
-	let { cid: n, ti: r, wire: i, target: a } = t, o = r === void 0 ? "" : dn(r), s = (t) => un.cards[e.board[t].card.cid].name;
+	let { cid: n, ti: r, wire: i } = t, a = r === void 0 ? "" : dn(r), o = (t) => un.cards[e.board[t].card.cid].name;
 	if (r !== void 0 && n) {
-		let t = un.cards[n], a = un.previewView(e, 1, n, r, i), c = t.type === "spell" ? "施放" : t.type === "replace" ? "换装" : "部署", l = [];
-		if (i && l.push(i === "up" ? "斜上飞线" : "斜下飞线"), a) {
-			let n = a.board[r].card, i = Object.keys(a.changed).map(Number).filter((e) => e !== a.placement && !a.removed.includes(e)), o = a.expanded.filter((t) => e.board[t].owner !== a.board[t].owner || e.board[t].pawns !== a.board[t].pawns);
-			if (t.type === "replace" && n) l.push("替换" + s(r) + "，新牌威力 " + n.power);
-			else if (a.removed.length) l.push("移除" + a.removed.map(s).join("、"));
+		let t = un.cards[n], s = un.previewView(e, 1, n, r, i), c = t.type === "spell" ? "施放" : t.type === "replace" ? "换装" : "部署", l = [];
+		if (i && l.push(i === "up" ? "斜上飞线" : "斜下飞线"), s) {
+			let n = s.board[r].card, i = Object.keys(s.changed).map(Number).filter((e) => e !== s.placement && !s.removed.includes(e)), a = s.expanded.filter((t) => e.board[t].owner !== s.board[t].owner || e.board[t].pawns !== s.board[t].pawns);
+			if (t.type === "replace" && n) l.push("替换" + o(r) + "，新牌威力 " + n.power);
+			else if (s.removed.length) l.push("移除" + s.removed.map(o).join("、"));
 			else if (i.length) {
-				let e = i[0], t = a.changed[e];
-				l.push(s(e) + " 威力 " + (t > 0 ? "+" : "") + t + (i.length > 1 ? " 等 " + i.length + " 处变化" : ""));
+				let e = i[0], t = s.changed[e];
+				l.push(o(e) + " 威力 " + (t > 0 ? "+" : "") + t + (i.length > 1 ? " 等 " + i.length + " 处变化" : ""));
 			} else if (t.eff?.type === "draw") {
 				let n = Math.min(e.deckCounts?.[1] ?? 0, 1 + (t.eff.amt ?? 0));
 				l.push(n ? "共抽 " + n + " 张牌" : "牌库已空");
 			} else if (t.eff?.type === "suppress") {
-				let t = a.affected.filter((t) => a.board[t].pawns < e.board[t].pawns).length;
+				let t = s.affected.filter((t) => s.board[t].pawns < e.board[t].pawns).length;
 				t && l.push(t + " 个接口降级");
 			}
-			o.length && l.push(o.length <= 2 && !l.length ? "接通" + o.map(dn).join("、") : "接通 " + o.length + " 个接口"), l.length || l.push(a.placement !== null && n ? "部署威力 " + n.power : "未命中目标");
+			a.length && l.push(a.length <= 2 && !l.length ? "接通" + a.map(dn).join("、") : "接通 " + a.length + " 个接口"), l.length || l.push(s.placement !== null && n ? "部署威力 " + n.power : "未命中目标");
 		}
 		return {
 			verb: c,
 			name: t.name,
-			location: o,
+			location: a,
 			detail: l.join(" · ")
 		};
 	}
 	if (t.type === "ability" && r !== void 0) {
-		let t = un.abilities[e.fighters[1]], n = un.previewAbility(e, 1, r), i = e.board[r].card, a = n?.board[r], c = t.text;
-		return a && (c = i ? s(r) + (a.card ? " 威力 " + i.power + " → " + a.card.power : " 被击破，接口归零") : a.owner === 1 ? "接通 " + a.pawns + " 级接口" : "拆除接口，恢复中立"), {
+		let t = un.abilities[e.fighters[1]], n = un.previewAbility(e, 1, r), i = e.board[r].card, s = n?.board[r], c = t.text;
+		return s && (c = i ? o(r) + (s.card ? " 威力 " + i.power + " → " + s.card.power : " 被击破，接口归零") : s.owner === 1 ? "接通 " + s.pawns + " 级接口" : "拆除接口，恢复中立"), {
 			verb: "绝技",
 			name: t.name,
-			location: o,
+			location: a,
 			detail: c
 		};
 	}
 	return t.type === "reconnect" ? {
 		verb: "使用",
 		name: "应急接入",
-		location: o,
+		location: a,
 		detail: "建立 " + un.reconnectLevel + " 级接口，保护至电脑下次行动结束"
-	} : t.type === "windup" && a !== void 0 ? {
-		verb: "发动",
-		name: "起势",
-		location: o,
-		detail: "锁定" + dn(a) + "的" + s(a) + "，下手可击破"
 	} : {
 		verb: "选择",
 		name: "轮空",
-		location: o,
+		location: a,
 		detail: "本回合不出牌"
 	};
 }
@@ -3796,7 +3783,6 @@ var _n = class {
 	showBoard;
 	panel = document.getElementById("ai-action");
 	target = document.getElementById("ai-target");
-	lock = document.getElementById("ai-lock");
 	frame = 0;
 	action;
 	last;
@@ -3831,7 +3817,8 @@ var _n = class {
 	}
 	layout() {
 		if (!this.action || this.panel.hidden) return;
-		let e = this.panel.parentElement.getBoundingClientRect(), t = (t, n) => {
+		let e = this.panel.parentElement.getBoundingClientRect();
+		((t, n) => {
 			if (n === void 0) {
 				t.removeAttribute("d"), delete t.dataset.ti;
 				return;
@@ -3841,16 +3828,12 @@ var _n = class {
 				let a = (e) => [(r[e].x - t) * .22, (r[e].y - n) * .22], [o, s] = a((i + 3) % 4);
 				return "M" + (t - e.left + o) + " " + (n - e.top + s) + "l" + -o + " " + -s + " " + a((i + 1) % 4).join(" ");
 			}).join(" "));
-		};
-		t(this.target, this.action.ti), t(this.lock, this.action.target);
-		let n = this.board.tileCorners(2)[0].y - e.top;
-		this.panel.style.setProperty("--board-top", n + "px");
+		})(this.target, this.action.ti);
+		let t = this.board.tileCorners(2)[0].y - e.top;
+		this.panel.style.setProperty("--board-top", t + "px");
 	}
 	hide() {
-		if (this.action) {
-			cancelAnimationFrame(this.frame), this.board.clearIncoming(), this.action = void 0, this.panel.hidden = !0, delete this.panel.dataset.stage;
-			for (let e of [this.target, this.lock]) e.removeAttribute("d"), delete e.dataset.ti;
-		}
+		this.action && (cancelAnimationFrame(this.frame), this.board.clearIncoming(), this.action = void 0, this.panel.hidden = !0, delete this.panel.dataset.stage, this.target.removeAttribute("d"), delete this.target.dataset.ti);
 	}
 }, vn = -18, yn = class {
 	host;
@@ -5283,7 +5266,6 @@ function _r() {
 	let e = Z();
 	if (K === "ability") return z.abilityOptions(e, Y);
 	if (K === "reconnect") return z.reconnectOptions(e, Y);
-	if (K === "windup") return z.windupOptions(e, Y).map((e) => e.ti);
 	let t = e.hand?.[Wn];
 	return t ? e.board.map((e, t) => t).filter((n) => z.legal(e, Y, t, n)) : [];
 }
@@ -5317,19 +5299,17 @@ function $() {
 		r.classList.toggle("player-badge", i), r.title = r.textContent = i ? e.names[t] : t ? "02" : "01", B(n).parentElement.classList.toggle("acting-seat", d && e.phase === "playing" && e.turn === t && !e.paused);
 	}
 	B("spectator-skills").hidden = !d, B("tactical-actions").querySelector(".tactical-buttons").hidden = d, d && (B("tactical-owner").textContent = "公共观战屏", B("spectator-skills").replaceChildren(...e.fighters.map((t, n) => {
-		let r = document.createElement("div"), i = window.FlowData.fighters.find((e) => e.id === t).name, a = e.windup?.[n]?.active ? "起势待兑现" : e.windupSpent?.[n] ? "起势已用" : "起势可用";
-		return r.textContent = (n ? "右席 " : "左席 ") + i + " · " + z.abilities[t].name + (e.abilitySpent?.[n] ? " 0/1" : " 1/1") + " · 接入 " + (z.reconnectLimit - (e.reconnectSpent?.[n] || 0)) + "/" + z.reconnectLimit + " · " + a, r;
+		let r = document.createElement("div"), i = window.FlowData.fighters.find((e) => e.id === t).name;
+		return r.textContent = (n ? "右席 " : "左席 ") + i + " · " + z.abilities[t].name + (e.abilitySpent?.[n] ? " 0/1" : " 1/1") + " · 接入 " + (z.reconnectLimit - (e.reconnectSpent?.[n] || 0)) + "/" + z.reconnectLimit, r;
 	})));
 	let f = B("reconnect");
 	f.hidden = !!e.lesson, f.disabled = !l;
 	let p = s + "/" + z.reconnectLimit, m = u(s <= 0, l, K === "reconnect", "无部署落点时可用");
-	f.dataset.spent = String(s <= 0), f.setAttribute("aria-pressed", String(K === "reconnect")), f.title = "剩余 " + p + " · " + m + "。有己方在场牌及部署手牌，但无合法部署或换装落点时可用；空接口等级不足也可用。可选中立或敌方未受保护的空格，建立己方二级接口。占一回合，不抽牌。", Hn.textContent = K === "ability" ? "确认绝技" : K === "reconnect" ? "确认接入" : K === "windup" ? "确认起势" : "确认部署", B("ability").hidden = !!e.lesson, B("windup").hidden = !!e.lesson, B("pass").hidden = !!e.lesson, B("ability").disabled = !c, B("windup").disabled = !n || !z.windupOptions(e, Y).length, B("pass").disabled = !n;
+	f.dataset.spent = String(s <= 0), f.setAttribute("aria-pressed", String(K === "reconnect")), f.title = "剩余 " + p + " · " + m + "。有己方在场牌及部署手牌，但无合法部署或换装落点时可用；空接口等级不足也可用。可选中立或敌方未受保护的空格，建立己方二级接口。占一回合，不抽牌。", Hn.textContent = K === "ability" ? "确认绝技" : K === "reconnect" ? "确认接入" : "确认部署", B("ability").hidden = !!e.lesson, B("pass").hidden = !!e.lesson, B("ability").disabled = !c, B("pass").disabled = !n;
 	let h = e.abilitySpent?.[Y] ? "0/1" : "1/1", g = u(!!e.abilitySpent?.[Y], c, K === "ability", "暂无可用目标");
-	B("ability").textContent = o.name, B("ability").dataset.spent = String(!!e.abilitySpent?.[Y]), B("ability").title = "绝技剩余 " + h + " · " + g + "。" + o.text + " 占一回合，不抽牌。", d && (B("windup").hidden = !0), B("windup").textContent = e.windup?.[Y]?.active ? "起势待兑现" : e.windupSpent?.[Y] ? "起势已用" : "起势·下手击破", B("windup").title = "占一回合锁定前方敌牌。下一手在指定入口部署配件或禁装，击破原目标。每局一次，不抽牌。", B("windup-help").hidden = !!e.lesson || !!q, B("ability").setAttribute("aria-pressed", String(K === "ability")), B("windup").setAttribute("aria-pressed", String(K === "windup")), Bn.textContent = q ? "公开动作回放 · " + q.title + " · 可从场景设置重播" : e.lesson?.completed ? e.lesson.success ? "这一手，接通了。可重开或切换局面。" : "再试一次，留意布线方向。" : e.phase === "ended" ? "终局 " + e.result?.total.join(" : ") + (J === "challenge" ? " · 街区对战" : "") : e.phase === "animating" ? "结算中" : n ? G >= 0 ? "预演" : K === "ability" ? "选择绝技目标 · 占整回合，不抽牌" : K === "reconnect" ? "选择空格预演接入 · 占一回合，不抽牌" : K === "windup" ? "选择入口锁定正前方敌牌 · 本回合不部署、不抽牌" : Wn < 0 && !f.disabled ? "已无部署落点，可使用应急接入" : e.lesson?.prompt || "选牌，再点棋盘预演 · 再点当前格确认" : hr(e), B("selected-name").textContent = a ? z.cards[a].name : K === "ability" ? o.name : K === "reconnect" ? "应急接入" : K === "windup" ? "起势" : q ? "公开动作回放" : e.phase === "ended" ? "对局结束" : "待选部件", B("selected-stats").textContent = a ? "接口 " + z.cards[a].rank + " / 威力 " + (Kn ? z.cards[a].power - 1 : z.cards[a].power) : K === "ability" ? "剩余 " + h : K === "reconnect" ? "剩余 " + p : "";
-	let _ = K === "windup" && G >= 0 ? z.windupOptions(e, Y).find((e) => e.ti === G)?.target : void 0;
-	B("card-effect").textContent = a ? window.CardCopy.text(z.cards[a]) : K === "ability" ? o.text : K === "reconnect" ? "恢复己方 " + z.reconnectLevel + " 级接口，保护至你下次行动结束。" : K === "windup" ? _ === void 0 ? "先花一回合锁定前方敌牌；下一手在指定入口部署，击破原目标。" : "锁定「" + z.cards[e.board[_].card.cid].name + "」。对手行动后，在此入口部署配件或禁装才能兑现击破。" : q ? q.title : e.phase === "ended" ? "三路威力已结算，可再来一局或从设置切换局面。" : "选中左侧手牌，查看部件功能与作用范围。";
-	let v = n && !a && K === "card" ? tr.last : void 0;
-	if (B("selected-name").classList.toggle("last-action", !!v), v && (B("selected-name").textContent = "电脑" + v.verb + " · " + v.name, B("selected-stats").textContent = v.location, B("card-effect").textContent = v.detail), yr(), !q && e.phase === "ended" && (e.result || e.lesson?.completed) && ir !== e.id && Pr(e), e.online && e.phase === "ended") {
+	B("ability").textContent = o.name, B("ability").dataset.spent = String(!!e.abilitySpent?.[Y]), B("ability").title = "绝技剩余 " + h + " · " + g + "。" + o.text + " 占一回合，不抽牌。", B("ability").setAttribute("aria-pressed", String(K === "ability")), Bn.textContent = q ? "公开动作回放 · " + q.title + " · 可从场景设置重播" : e.lesson?.completed ? e.lesson.success ? "这一手，接通了。可重开或切换局面。" : "再试一次，留意布线方向。" : e.phase === "ended" ? "终局 " + e.result?.total.join(" : ") + (J === "challenge" ? " · 街区对战" : "") : e.phase === "animating" ? "结算中" : n ? G >= 0 ? "预演" : K === "ability" ? "选择绝技目标 · 占整回合，不抽牌" : K === "reconnect" ? "选择空格预演接入 · 占一回合，不抽牌" : Wn < 0 && !f.disabled ? "已无部署落点，可使用应急接入" : e.lesson?.prompt || "选牌，再点棋盘预演 · 再点当前格确认" : hr(e), B("selected-name").textContent = a ? z.cards[a].name : K === "ability" ? o.name : K === "reconnect" ? "应急接入" : q ? "公开动作回放" : e.phase === "ended" ? "对局结束" : "待选部件", B("selected-stats").textContent = a ? "接口 " + z.cards[a].rank + " / 威力 " + (Kn ? z.cards[a].power - 1 : z.cards[a].power) : K === "ability" ? "剩余 " + h : K === "reconnect" ? "剩余 " + p : "", B("card-effect").textContent = a ? window.CardCopy.text(z.cards[a]) : K === "ability" ? o.text : K === "reconnect" ? "恢复己方 " + z.reconnectLevel + " 级接口，保护至你下次行动结束。" : q ? q.title : e.phase === "ended" ? "三路威力已结算，可再来一局或从设置切换局面。" : "选中左侧手牌，查看部件功能与作用范围。";
+	let _ = n && !a && K === "card" ? tr.last : void 0;
+	if (B("selected-name").classList.toggle("last-action", !!_), _ && (B("selected-name").textContent = "电脑" + _.verb + " · " + _.name, B("selected-stats").textContent = _.location, B("card-effect").textContent = _.detail), yr(), !q && e.phase === "ended" && (e.result || e.lesson?.completed) && ir !== e.id && Pr(e), e.online && e.phase === "ended") {
 		let t = B("ending-record"), n = e.ladder?.ranks?.[e.seat];
 		t.hidden = !1, t.textContent = n ? "在线天梯 · " + n.score + " 分（" + (n.delta > 0 ? "+" : "") + n.delta + "）" : e.ladder?.message || (e.ranked ? "天梯结算中…" : "友谊赛 · 不计排名");
 	}
@@ -5492,7 +5472,7 @@ function kr(e) {
 		}
 		return !1;
 	}
-	return G === e ? Ar() : (G = e, Gn = K === "ability" ? z.previewAbility(Z(), Y, e) : K === "reconnect" ? z.previewReconnect(Z(), Y, e) : K === "windup" ? null : z.previewView(Z(), Y, Z().hand[Wn], e, Kn), B("board-announcement").textContent = Or(e) + "。预演：" + (Gn?.lanes.flatMap((e, t) => e.flatMap((e, n) => e === Z().lanes[t][n] ? [] : [(n ? "右" : "左") + "方" + [
+	return G === e ? Ar() : (G = e, Gn = K === "ability" ? z.previewAbility(Z(), Y, e) : K === "reconnect" ? z.previewReconnect(Z(), Y, e) : z.previewView(Z(), Y, Z().hand[Wn], e, Kn), B("board-announcement").textContent = Or(e) + "。预演：" + (Gn?.lanes.flatMap((e, t) => e.flatMap((e, n) => e === Z().lanes[t][n] ? [] : [(n ? "右" : "左") + "方" + [
 		"上",
 		"中",
 		"下"
@@ -5789,11 +5769,7 @@ async function Ur(e) {
 		"fx-strength",
 		"screen-opacity"
 	].forEach((e) => B(e).oninput = Rr);
-	for (let e of [
-		"ability",
-		"reconnect",
-		"windup"
-	]) B(e).onclick = () => {
+	for (let e of ["ability", "reconnect"]) B(e).onclick = () => {
 		let t = K === e;
 		vr(), t || (K = e), $();
 	};

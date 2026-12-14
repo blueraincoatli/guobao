@@ -52,7 +52,7 @@ function createServer(options = {}) {
     const match = engine.create(config);
     for (const [seat,action] of actions) {
       if (match.view(-1).phase==='animating') match.finish();
-      if (!match.act(seat,action).ok) throw Error('行动记录无法重放');
+      if (!match.restoreAction(seat,action).ok) throw Error('行动记录无法重放');
     }
     if (saved.phase!=='animating' && match.view(-1).phase==='animating') match.finish();
     if (match.view(-1).phase!==saved.phase) throw Error('对局阶段不匹配');
@@ -97,7 +97,7 @@ function createServer(options = {}) {
     if (room.match) view = room.match.view(seat);
     else {
       const ps = publicPlayers(room);
-      view = { id:room.id, revision:room.revision, phase:'lobby', turn:0, swapDone:[false,false], board:[], lanes:[[0,0],[0,0],[0,0]], handCounts:[0,0], deckCounts:[15,15], seat, fighters:ps.map(p => p.fighter), names:ps.map(p => p.name), windup:[null,null], windupSpent:[false,false], result:null, notice:'' };
+      view = { id:room.id, revision:room.revision, phase:'lobby', turn:0, swapDone:[false,false], board:[], lanes:[[0,0],[0,0],[0,0]], handCounts:[0,0], deckCounts:[15,15], seat, fighters:ps.map(p => p.fighter), names:ps.map(p => p.name), result:null, notice:'' };
       if (seat >= 0) view.hand = [];
     }
     // Public 永远没有 hand；engine 的完整内部状态不通过网络发送。
@@ -216,7 +216,7 @@ function createServer(options = {}) {
       const p=room.players[client.seat];if(p.seen.has(m.actionId))return error(client,'此操作已经处理',m.actionId);
       if(m.matchId && m.matchId!==room.match.view(-1).id)return error(client,'这是上一局的操作，请刷新牌局',m.actionId);
       if(!Number.isInteger(m.revision)||m.revision!==room.match.view(-1).revision)return error(client,'牌局已变化，请按当前画面重新操作',m.actionId);
-      if(!m.action || !['swap','ready','place','pass','windup','ability','reconnect'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
+      if(!m.action || !['swap','ready','place','pass','ability','reconnect'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
       const before=room.eventId && packRoom(room);
       let result;
       try{result=room.match.act(client.seat,m.action,m.revision);}catch(e){return error(client,'本次操作无法执行',m.actionId);}
@@ -226,8 +226,8 @@ function createServer(options = {}) {
         const {type,hi,ti,wire,indices}=m.action;
         const action={type};
         if (type==='swap') action.indices=indices;
-        if (type==='place') Object.assign(action,{hi,ti,wire});
-        if (['windup','ability','reconnect'].includes(type)) action.ti=ti;
+        if (type==='place') Object.assign(action,{hi,ti,wire,rulesVersion:room.match.view(-1).rulesVersion});
+        if (['ability','reconnect'].includes(type)) action.ti=ti;
         room.journal.actions.push([client.seat,action]);
         try {saveRoom(room,before);} catch (err) {return error(client,err.message,m.actionId);}
       }

@@ -11,15 +11,24 @@ function fixture(){
   const actions=[[0,{type:'ready'}],[1,{type:'ready'}]];
   for(const [p,a] of actions)assert(m.act(p,a).ok);
   const boards=[];
+  // 固定旧存档的前 23 手，覆盖核心成长规则变更后旧锁定目标已消失的情况。
+  // 续局最后八手仍由当前电脑现场决定。
+  const history=[
+    [1,5],[3,9],[0,6],['ability',8],[4,1],[2,3],[1,0],[0,7],[1,11],[2,2],
+    [4,12],[2,8],[1,10],[2,9],['reconnect',4],['windup',2],[3,4],[3,2],
+    ['reconnect',14],[2,2],['ability',1],[3,2],[0,14]
+  ];
   while(m.view(-1).phase==='playing'){
-    const p=m.view(-1).turn,a=m.chooseAction(p);
-    actions.push([p,a]);
-    const outcome=m.act(p,a);
+    const p=m.view(-1).turn,step=history[boards.length];
+    const a=step?(typeof step[0]==='number'?{type:'place',hi:step[0],ti:step[1]}:{type:step[0],ti:step[1]}):m.chooseAction(p);
+    actions.push([p,!step&&a.type==='place'?{...a,rulesVersion:E.version}:a]);
+    const outcome=step?m.restoreAction(p,a):m.act(p,a);
     assert(outcome.ok);
     if(outcome.motion)m.finish();
     boards.push(m.view(-1).board);
     assert(actions.length<60);
   }
+  assert.equal(boards.length,history.length+8);
   const tail=actions.slice(-8);
   assert(tail.every(([p])=>p===1));
   assert.deepEqual(tail.filter(([,a])=>a.type==='reconnect').map(([,a])=>a.ti),[12,10]);

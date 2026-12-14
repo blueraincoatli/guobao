@@ -17,7 +17,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 10,
@@ -183,14 +183,6 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
-        ],
         "abilitySpent": [
           false,
           false
@@ -203,7 +195,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 11,
@@ -375,14 +367,6 @@ window.ThreeLabReplays=[
         "names": [
           "玩家一",
           "玩家二"
-        ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
         ],
         "abilitySpent": [
           false,
@@ -558,10 +542,6 @@ window.ThreeLabReplays=[
         },
         "removed": [],
         "placement": 7,
-        "windup": [
-          null,
-          null
-        ],
         "powerChanges": []
       }
     }
@@ -580,7 +560,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 14,
@@ -759,14 +739,6 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
-        ],
         "abilitySpent": [
           false,
           false
@@ -779,7 +751,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 15,
@@ -957,14 +929,6 @@ window.ThreeLabReplays=[
         "names": [
           "玩家一",
           "玩家二"
-        ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
         ],
         "abilitySpent": [
           true,
@@ -1145,10 +1109,6 @@ window.ThreeLabReplays=[
         },
         "removed": [],
         "placement": null,
-        "windup": [
-          null,
-          null
-        ],
         "powerChanges": [
           {
             "ti": 5,
@@ -1176,7 +1136,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 26,
@@ -1354,14 +1314,6 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
-        ],
         "abilitySpent": [
           true,
           false
@@ -1374,7 +1326,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 27,
@@ -1557,14 +1509,6 @@ window.ThreeLabReplays=[
         "names": [
           "玩家一",
           "玩家二"
-        ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
         ],
         "abilitySpent": [
           true,
@@ -1753,10 +1697,6 @@ window.ThreeLabReplays=[
         },
         "removed": [],
         "placement": 10,
-        "windup": [
-          null,
-          null
-        ],
         "powerChanges": [
           {
             "ti": 6,
@@ -1773,21 +1713,21 @@ window.ThreeLabReplays=[
     "title": "干扰减损",
     "source": {
       "seed": 1,
-      "revision": 43,
+      "revision": 48,
       "side": 1,
       "action": {
         "type": "place",
-        "hi": 2,
+        "hi": 1,
         "cid": "c13",
-        "ti": 7
+        "ti": 1
       }
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
-        "revision": 43,
+        "revision": 48,
         "phase": "playing",
         "turn": 1,
         "seat": -1,
@@ -1801,13 +1741,19 @@ window.ThreeLabReplays=[
             "c": 0,
             "owner": 1,
             "pawns": 2,
-            "card": null
+            "card": {
+              "cid": "c33",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-17"
+            }
           },
           {
             "r": 0,
             "c": 1,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -1815,7 +1761,13 @@ window.ThreeLabReplays=[
             "c": 2,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-15"
+            }
           },
           {
             "r": 0,
@@ -1840,7 +1792,7 @@ window.ThreeLabReplays=[
               "owner": 0,
               "power": 3,
               "bonus": 0,
-              "instance": "replay-1-card-15"
+              "instance": "replay-1-card-16"
             }
           },
           {
@@ -1958,15 +1910,16 @@ window.ThreeLabReplays=[
           {
             "r": 2,
             "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
+            "owner": 0,
+            "pawns": 2,
+            "card": null,
+            "reconnectGuard": 0
           }
         ],
         "lanes": [
           [
             3,
-            1
+            4
           ],
           [
             7,
@@ -1983,7 +1936,7 @@ window.ThreeLabReplays=[
         ],
         "deckCounts": [
           1,
-          2
+          0
         ],
         "fighters": [
           "baici",
@@ -1993,34 +1946,22 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          {
-            "ti": 7,
-            "target": 6,
-            "active": true
-          }
-        ],
-        "windupSpent": [
-          false,
-          true
-        ],
         "abilitySpent": [
           true,
           true
         ],
         "reconnectSpent": [
-          1,
+          2,
           0
         ],
         "result": null,
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
-        "revision": 44,
+        "revision": 49,
         "phase": "animating",
         "turn": 1,
         "seat": -1,
@@ -2034,21 +1975,39 @@ window.ThreeLabReplays=[
             "c": 0,
             "owner": 1,
             "pawns": 2,
-            "card": null
+            "card": {
+              "cid": "c33",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-17"
+            }
           },
           {
             "r": 0,
             "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-18"
+            }
           },
           {
             "r": 0,
             "c": 2,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-15"
+            }
           },
           {
             "r": 0,
@@ -2073,7 +2032,7 @@ window.ThreeLabReplays=[
               "owner": 0,
               "power": 3,
               "bonus": 0,
-              "instance": "replay-1-card-15"
+              "instance": "replay-1-card-16"
             }
           },
           {
@@ -2084,7 +2043,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c03",
               "owner": 0,
-              "power": 4,
+              "power": 3,
               "bonus": 0,
               "instance": "replay-1-card-1"
             }
@@ -2092,22 +2051,22 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 1,
-            "owner": 1,
+            "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
           },
           {
             "r": 1,
             "c": 2,
             "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-16"
-            }
+            "card": null
           },
           {
             "r": 1,
@@ -2156,7 +2115,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c04",
               "owner": 0,
-              "power": 2,
+              "power": 3,
               "bonus": 0,
               "instance": "replay-1-card-13",
               "wire": "up"
@@ -2191,32 +2150,33 @@ window.ThreeLabReplays=[
           {
             "r": 2,
             "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
+            "owner": 0,
+            "pawns": 2,
+            "card": null,
+            "reconnectGuard": 0
           }
         ],
         "lanes": [
           [
             3,
-            1
+            5
           ],
           [
-            4,
-            9
+            6,
+            8
           ],
           [
-            5,
+            6,
             0
           ]
         ],
         "handCounts": [
           5,
-          5
+          4
         ],
         "deckCounts": [
           1,
-          1
+          0
         ],
         "fighters": [
           "baici",
@@ -2226,20 +2186,12 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          true
-        ],
         "abilitySpent": [
           true,
           true
         ],
         "reconnectSpent": [
-          1,
+          2,
           0
         ],
         "result": null,
@@ -2247,8 +2199,8 @@ window.ThreeLabReplays=[
       },
       "placement": {
         "p": 1,
-        "hi": 2,
-        "ti": 7,
+        "hi": 1,
+        "ti": 1,
         "cid": "c13"
       },
       "preview": {
@@ -2258,21 +2210,39 @@ window.ThreeLabReplays=[
             "c": 0,
             "owner": 1,
             "pawns": 2,
-            "card": null
+            "card": {
+              "cid": "c33",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-17"
+            }
           },
           {
             "r": 0,
             "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-18"
+            }
           },
           {
             "r": 0,
             "c": 2,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c06",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-15"
+            }
           },
           {
             "r": 0,
@@ -2297,7 +2267,7 @@ window.ThreeLabReplays=[
               "owner": 0,
               "power": 3,
               "bonus": 0,
-              "instance": "replay-1-card-15"
+              "instance": "replay-1-card-16"
             }
           },
           {
@@ -2308,7 +2278,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c03",
               "owner": 0,
-              "power": 4,
+              "power": 3,
               "bonus": 0,
               "instance": "replay-1-card-1"
             }
@@ -2316,22 +2286,22 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 1,
-            "owner": 1,
+            "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
           },
           {
             "r": 1,
             "c": 2,
             "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-16"
-            }
+            "card": null
           },
           {
             "r": 1,
@@ -2380,7 +2350,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c04",
               "owner": 0,
-              "power": 2,
+              "power": 3,
               "bonus": 0,
               "instance": "replay-1-card-13",
               "wire": "up"
@@ -2415,51 +2385,42 @@ window.ThreeLabReplays=[
           {
             "r": 2,
             "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
+            "owner": 0,
+            "pawns": 2,
+            "card": null,
+            "reconnectGuard": 0
           }
         ],
         "lanes": [
           [
             3,
-            1
+            5
           ],
           [
-            4,
-            9
+            6,
+            8
           ],
           [
-            5,
+            6,
             0
           ]
         ],
-        "expanded": [
-          6
-        ],
+        "expanded": [],
         "removedInterfaces": [],
         "affected": [
-          1,
-          11
+          5
         ],
         "changed": {
-          "6": -3,
-          "11": -1
+          "5": -1
         },
-        "removed": [
-          6
-        ],
-        "placement": 7,
-        "windup": [
-          null,
-          null
-        ],
+        "removed": [],
+        "placement": 1,
         "powerChanges": [
           {
-            "ti": 11,
+            "ti": 5,
             "amount": -1,
             "kind": "damage",
-            "source": 7
+            "source": 1
           }
         ]
       }
@@ -2481,7 +2442,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 3956035897,
         "id": "replay-2",
         "revision": 22,
@@ -2672,14 +2633,6 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
-        ],
         "abilitySpent": [
           true,
           false
@@ -2692,7 +2645,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 3956035897,
         "id": "replay-2",
         "revision": 23,
@@ -2882,14 +2835,6 @@ window.ThreeLabReplays=[
         "names": [
           "玩家一",
           "玩家二"
-        ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
         ],
         "abilitySpent": [
           true,
@@ -3089,10 +3034,6 @@ window.ThreeLabReplays=[
           8
         ],
         "placement": 2,
-        "windup": [
-          null,
-          null
-        ],
         "powerChanges": [
           {
             "ti": 8,
@@ -3120,7 +3061,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 16,
@@ -3299,14 +3240,6 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
-        ],
         "abilitySpent": [
           true,
           false
@@ -3319,7 +3252,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 17,
@@ -3490,14 +3423,6 @@ window.ThreeLabReplays=[
         "names": [
           "玩家一",
           "玩家二"
-        ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
         ],
         "abilitySpent": [
           true,
@@ -3676,10 +3601,6 @@ window.ThreeLabReplays=[
           7
         ],
         "placement": null,
-        "windup": [
-          null,
-          null
-        ],
         "powerChanges": [
           {
             "ti": 7,
@@ -3707,7 +3628,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 8,
@@ -3873,14 +3794,6 @@ window.ThreeLabReplays=[
           "玩家一",
           "玩家二"
         ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
-        ],
         "abilitySpent": [
           false,
           false
@@ -3893,7 +3806,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.12",
+        "rulesVersion": "candidate-v15.13",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 9,
@@ -4058,14 +3971,6 @@ window.ThreeLabReplays=[
         "names": [
           "玩家一",
           "玩家二"
-        ],
-        "windup": [
-          null,
-          null
-        ],
-        "windupSpent": [
-          false,
-          false
         ],
         "abilitySpent": [
           false,
@@ -4232,10 +4137,6 @@ window.ThreeLabReplays=[
         "changed": {},
         "removed": [],
         "placement": 9,
-        "windup": [
-          null,
-          null
-        ],
         "powerChanges": []
       }
     }

@@ -33,7 +33,6 @@ body[data-background=industrial] .lab-world{background-image:linear-gradient(0de
 #ai-action p{margin:2px 0 0;font:14px/1.35 system-ui,sans-serif}
 #ai-aim{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;fill:none;stroke-width:3.5}
 #ai-target{stroke:#a6f6ff;filter:drop-shadow(0 1px 2px #00141d) drop-shadow(0 0 4px #02befb)}
-#ai-lock{stroke:#ffd199;filter:drop-shadow(0 1px 2px #261100) drop-shadow(0 0 4px #ff861c)}
 @keyframes ai-focus{from{opacity:.25;transform:scale(1.25)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:no-preference){
   body:not(.reduce-motion) #ai-aim path[data-ti]{transform-box:fill-box;transform-origin:center;animation:ai-focus .36s ease-out}
@@ -109,7 +108,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 #confirm:not(:disabled):hover{background:#e0cc99}#cancel{background:#1e262b}
 .lab-controls :is(#ability,#reconnect){color:#f3d59a;white-space:nowrap}
 .lab-controls :is(#ability,#reconnect):disabled{color:#c5c4bb;opacity:.74}
-#ability[aria-pressed=true],#reconnect[aria-pressed=true],#windup[aria-pressed=true]{border-color:var(--warm);color:var(--warm)}
+#ability[aria-pressed=true],#reconnect[aria-pressed=true]{border-color:var(--warm);color:var(--warm)}
 .interface-guard{position:absolute;transform:translate(-50%,-100%);border:1px solid #a5dfca;background:#152f28;color:#c9ffe9;padding:1px 4px;font:12px Guobao,sans-serif;pointer-events:none}
 /* The action keys share the console frame. The hand scrolls inside its own opening. */
 .lab-dock{--action-bank-width:clamp(94px,7.5vw,110px);--bank-gap:clamp(48px,calc(6vw + 2px),91px)}
@@ -134,10 +133,6 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 .tactical-buttons .tactical-button:disabled{opacity:1;color:#d4cabb;cursor:default}
 .tactical-buttons .tactical-button:not(:disabled):hover{background:transparent;color:#fff}
 .tactical-button:focus-visible{outline:2px solid #ffdda2;outline-offset:0}
-.windup-help{font-size:12px;color:#bdccc9}
-.windup-help summary{padding:6px 3px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
-.windup-help[open]{flex-basis:100%}
-.windup-help p{margin:3px 0 8px;padding:10px;border:1px solid #697c77;background:#101c20;font:12px/1.7 system-ui;color:#dde6df}
 #card-effect{min-height:36px;line-height:1.6;margin:0;font:14px/1.5 Guobao,monospace;color:var(--screen-ink)}
 #hand{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:20px;contain:size;min-height:calc(var(--card-width)*1.4);max-width:100%;overflow-x:auto;overflow-y:hidden;scroll-padding:14px}
 .lab-hand-card{position:relative;width:var(--card-width);height:calc(var(--card-width)*1.4);flex:0 0 var(--card-width);padding:0;background:none;border:0;display:flex;flex-direction:column;align-items:stretch;box-shadow:none;overflow:visible}

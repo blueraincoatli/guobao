@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "rulesVersion": "candidate-v15.12",
+  "rulesVersion": "candidate-v15.13",
   "passed": true,
   "checks": [
     {
@@ -12,7 +12,7 @@
       "ok": true
     },
     {
-      "name": "起势公开mark恢复锁定引用，重名替换目标不误击",
+      "name": "预演忽略旧锁定标记",
       "ok": true
     },
     {
@@ -36,7 +36,7 @@
       "ok": true
     },
     {
-      "name": "真实局面起势占行动且不抽牌，下一次部署准确击破原目标",
+      "name": "拒绝已移除的行动，旧存档已结算的击破可恢复，未结算的锁定不延续",
       "ok": true
     }
   ],
@@ -46,21 +46,21 @@
       "seed": 1,
       "left": 0,
       "right": 0,
-      "actions": 23,
+      "actions": 21,
       "total": [
-        12,
-        12
+        8,
+        14
       ],
-      "winner": -1
+      "winner": 1
     },
     {
       "seed": 1,
       "left": 0,
       "right": 1,
-      "actions": 28,
+      "actions": 22,
       "total": [
-        18,
-        9
+        15,
+        5
       ],
       "winner": 0
     },
@@ -68,23 +68,23 @@
       "seed": 1,
       "left": 0,
       "right": 2,
-      "actions": 28,
+      "actions": 25,
       "total": [
-        16,
-        11
+        10,
+        16
       ],
-      "winner": 0
+      "winner": 1
     },
     {
       "seed": 1,
       "left": 1,
       "right": 0,
-      "actions": 26,
+      "actions": 22,
       "total": [
-        13,
-        8
+        6,
+        13
       ],
-      "winner": 0
+      "winner": 1
     },
     {
       "seed": 1,
@@ -92,8 +92,8 @@
       "right": 1,
       "actions": 29,
       "total": [
-        16,
-        6
+        20,
+        7
       ],
       "winner": 0
     },
@@ -101,32 +101,32 @@
       "seed": 1,
       "left": 1,
       "right": 2,
-      "actions": 30,
-      "total": [
-        16,
-        11
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 1,
-      "left": 2,
-      "right": 0,
-      "actions": 30,
-      "total": [
-        10,
-        7
-      ],
-      "winner": 0
-    },
-    {
-      "seed": 1,
-      "left": 2,
-      "right": 1,
-      "actions": 34,
+      "actions": 28,
       "total": [
         14,
-        9
+        5
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 0,
+      "actions": 26,
+      "total": [
+        7,
+        7
+      ],
+      "winner": -1
+    },
+    {
+      "seed": 1,
+      "left": 2,
+      "right": 1,
+      "actions": 32,
+      "total": [
+        10,
+        4
       ],
       "winner": 0
     },
@@ -134,54 +134,54 @@
       "seed": 1,
       "left": 2,
       "right": 2,
-      "actions": 34,
+      "actions": 31,
       "total": [
-        6,
+        12,
         8
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 0,
-      "actions": 25,
-      "total": [
-        9,
-        19
-      ],
-      "winner": 1
-    },
-    {
-      "seed": 2,
-      "left": 0,
-      "right": 1,
-      "actions": 26,
-      "total": [
-        24,
-        7
       ],
       "winner": 0
     },
     {
       "seed": 2,
       "left": 0,
-      "right": 2,
-      "actions": 30,
+      "right": 0,
+      "actions": 21,
       "total": [
-        5,
+        11,
         16
       ],
       "winner": 1
     },
     {
       "seed": 2,
+      "left": 0,
+      "right": 1,
+      "actions": 24,
+      "total": [
+        22,
+        7
+      ],
+      "winner": 0
+    },
+    {
+      "seed": 2,
+      "left": 0,
+      "right": 2,
+      "actions": 26,
+      "total": [
+        7,
+        14
+      ],
+      "winner": 1
+    },
+    {
+      "seed": 2,
       "left": 1,
       "right": 0,
-      "actions": 27,
+      "actions": 25,
       "total": [
-        0,
-        27
+        9,
+        22
       ],
       "winner": 1
     },
@@ -200,21 +200,21 @@
       "seed": 2,
       "left": 1,
       "right": 2,
-      "actions": 33,
+      "actions": 27,
       "total": [
-        6,
-        15
+        7,
+        5
       ],
-      "winner": 1
+      "winner": 0
     },
     {
       "seed": 2,
       "left": 2,
       "right": 0,
-      "actions": 31,
+      "actions": 24,
       "total": [
-        14,
-        4
+        15,
+        5
       ],
       "winner": 0
     },
@@ -222,10 +222,10 @@
       "seed": 2,
       "left": 2,
       "right": 1,
-      "actions": 28,
+      "actions": 27,
       "total": [
-        18,
-        8
+        19,
+        0
       ],
       "winner": 0
     },
@@ -233,13 +233,13 @@
       "seed": 2,
       "left": 2,
       "right": 2,
-      "actions": 34,
+      "actions": 32,
       "total": [
-        14,
-        6
+        9,
+        12
       ],
-      "winner": 0
+      "winner": 1
     }
   ],
-  "searches": 522
+  "searches": 468
 }

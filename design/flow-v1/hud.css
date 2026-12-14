@@ -37,6 +37,6 @@ body[data-background=abstract] .result-world{background-image:linear-gradient(90
 .field-card .field-name{font-size:9px;letter-spacing:0}.field-power{font-size:clamp(23px,2.3vw,35px)}
 .sample-wrap .card-name{font-size:20px;bottom:18px}.sample-wrap .card-model{bottom:47px;font-size:9px}.sample-wrap .card-art img{padding:4%}
 .bus-hud{color:#839d8d;font:8px Consolas,monospace;letter-spacing:.15em;display:inline-flex;gap:7px;align-items:center;white-space:nowrap}.bus-hud i{height:4px;width:4px;background:var(--cool);box-shadow:0 0 6px #7ed9df8c}
-.board-underbar .turn-indicator{margin-right:auto;margin-left:12px}.board-underbar .bus-hud{order:0}.board-underbar .windup-button{margin-left:auto}
+.board-underbar .turn-indicator{margin-right:auto;margin-left:12px}.board-underbar .bus-hud{order:0}
 @media(max-width:760px){.lane-score{font-size:25px;min-width:20px}.lane-score:before{inset:-5px -3px}.bus-hud{font-size:6px;letter-spacing:.03em;gap:4px}.card-name{font-size:clamp(9px,2.4vw,13px);left:5px;right:15px;bottom:8px}.card-model{bottom:23px;left:5px;font-size:5px;letter-spacing:0}.sample-wrap .card-name{font-size:16px}.sample-wrap .card-model{bottom:42px;font-size:7px}.field-card .field-name{font-size:7px}.field-power{font-size:20px}.result-scoreboard{margin-left:0;padding:15px!important;width:100%}.eh-home-menu:before{margin-bottom:9px}.flow-header:after{left:42%;width:20%}}
 @media(prefers-reduced-motion:no-preference){.bus-hud i{animation:link-signal 3s steps(1,end) infinite}@keyframes link-signal{0%,94%{opacity:1}95%,99%{opacity:.35}}}

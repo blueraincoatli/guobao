@@ -59,13 +59,12 @@ check('40卡威力、摧毁和计分差分，独立按实际损失核对自适�
     assert.equal(json(s),before);report.probes++;
   }
 });
-check('起势公开mark恢复锁定引用，重名替换目标不误击',()=>{
+check('预演忽略旧锁定标记',()=>{
   const s={board:clone(context.makeBoard()),windup:[null,null],names:['甲','乙']};
   Object.assign(s.board[6],{owner:0,pawns:1,card:null});Object.assign(s.board[7],{owner:1,pawns:1,card:card('c04',1,3)});
-  s.windup[0]={ti:6,target:7,lockedCard:s.board[7].card};
   const pub={board:clone(s.board),windup:[{ti:6,target:7,active:true},null],names:s.names};
-  const next=E.previewView(pub,0,'c03',6),old=context.simulatePublicMove(s,0,'c03',6);
-  assert.equal(next.board[7].card,null);assert(next.removed.includes(7));assert.deepEqual(cleanBoard(next.board),cleanBoard(old.board));
+  const next=E.previewView(pub,0,'c03',6);
+  assert(next.board[7].card);assert(!next.removed.includes(7));
   pub.windup[0].active=false;assert(E.previewView(pub,0,'c03',6).board[7].card);
   const originalRandom=Math.random;Math.random=()=>{throw Error('预演不应调用随机');};
   try{E.previewView(pub,0,'c03',6);}finally{Math.random=originalRandom;}
@@ -122,26 +121,26 @@ check('三预组互打完整对局、守恒、合法轮空与真实结算',()=>{
 check('主动双轮空按真实盘面结算',()=>{
   const m=E.create({seed:9});m.act(0,{type:'ready'});m.act(1,{type:'ready'});assert(m.act(0,{type:'pass'}).ok);assert(m.act(1,{type:'pass'}).ok);assert.equal(m.view(-1).phase,'ended');assert.equal(m.view(-1).result.winner,-1);
 });
-check('真实局面起势占行动且不抽牌，下一次部署准确击破原目标',()=>{
-  let declared=false,hit=false;
-  for(let seed=1;seed<=12&&!hit;seed++){
-    const m=E.create({seed:seed*13});m.act(0,{type:'ready'});m.act(1,{type:'ready'});
-    for(let turn=0;turn<80&&m.view(-1).phase!=='ended'&&!hit;turn++){
-      const p=m.view(-1).turn,v=m.view(p),mark=v.windup[p];
-      if(mark?.active){
-        const hi=v.hand.findIndex(cid=>['unit','summon'].includes(E.cards[cid].type)&&E.legal(v,p,cid,mark.ti));
-        if(hi>=0){const preview=E.previewView(v,p,v.hand[hi],mark.ti);assert(preview.removed.includes(mark.target));assert(m.act(p,{type:'place',hi,ti:mark.ti},v.revision).ok);assert.equal(m.view(-1).windup[p],null);m.finish();hit=true;break;}
-      }
-      const option=E.windupOptions(v,p)[0];
-      if(option){
-        const hand=v.hand.slice(),decks=v.deckCounts.slice();assert(m.act(p,{type:'windup',ti:option.ti},v.revision).ok);assert.deepEqual(m.view(p).hand,hand);assert.deepEqual(m.view(p).deckCounts,decks);assert.equal(m.view(-1).turn,1-p);assert(m.view(-1).windupSpent[p]);declared=true;
-        assert(m.act(1-p,{type:'pass'}).ok);const active=m.view(p),hi=active.hand.findIndex(cid=>['unit','summon'].includes(E.cards[cid].type)&&E.legal(active,p,cid,option.ti));assert(hi>=0);
-        assert(E.previewView(active,p,active.hand[hi],option.ti).removed.includes(option.target));assert(m.act(p,{type:'place',hi,ti:option.ti}).ok);assert.equal(m.view(-1).windup[p],null);m.finish();hit=true;break;
-      }
-      const move=m.chooseAction(p,{depth:1});assert.notEqual(move.type,'pass');assert(m.act(p,move).ok);if(m.view(-1).phase==='animating')m.finish();
+check('拒绝已移除的行动，旧存档已结算的击破可恢复，未结算的锁定不延续',()=>{
+  assert.equal(E.windupOptions,undefined);
+  function resume(){
+    const m=E.create({seed:1,matchId:'gb-test-old'});
+    for(const p of [0,1])assert(m.act(p,{type:'ready'}).ok);
+    for(const [hi,ti] of [[1,0],[4,14],[0,6],[4,4],[1,1],[null,4],[3,2]]){
+      const a=hi===null?{type:'ability',ti}:{type:'place',hi,ti};
+      assert(m.restoreAction(m.view(-1).turn,a).ok);m.finish();
     }
+    const v=m.view(1),action={type:'windup',ti:3};
+    assert(!('windup' in v));assert(!('windupSpent' in v));
+    assert(!m.act(1,action,v.revision).ok);assert.deepEqual(m.view(1),v);
+    assert(m.restoreAction(1,action).ok);assert(m.restoreAction(0,{type:'pass'}).ok);
+    return m;
   }
-  assert(declared);assert(hit);
+  const old=resume(),live=resume(),reload=resume(),a={type:'place',hi:1,ti:3};
+  assert(old.restoreAction(1,a).ok);assert.equal(old.view(1).board[2].card,null);
+  assert(live.act(1,a).ok);assert.equal(live.view(1).board[2].card.cid,'c14');
+  assert(reload.restoreAction(1,{...a,rulesVersion:live.view(1).rulesVersion}).ok);
+  assert.deepEqual(reload.view(1),live.view(1));
 });
 report.passed=true;fs.writeFileSync(path.join(__dirname,'live-engine-results.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({passed:true,checks:report.checks.length,probes:report.probes,games:report.games.length,searches:report.searches}));

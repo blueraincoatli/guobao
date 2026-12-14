@@ -7,7 +7,7 @@ const smooth=(t:number)=>t*t*(3-2*t);
 const revealMs=360, hoverMs=950, moveMs=560;
 
 function describe(view:View, action:Action) {
-  const {cid,ti,wire,target}=action;
+  const {cid,ti,wire}=action;
   const location=ti===undefined?'':locationOf(ti);
   const nameAt=(i:number)=>engine.cards[view.board[i].card!.cid].name;
   if(ti!==undefined && cid){
@@ -48,8 +48,6 @@ function describe(view:View, action:Action) {
   }
   if(action.type==='reconnect')return {verb:'使用',name:'应急接入',location,
     detail:'建立 '+engine.reconnectLevel+' 级接口，保护至电脑下次行动结束'};
-  if(action.type==='windup' && target!==undefined)return {verb:'发动',name:'起势',location,
-    detail:'锁定'+locationOf(target)+'的'+nameAt(target)+'，下手可击破'};
   return {verb:'选择',name:'轮空',location,detail:'本回合不出牌'};
 }
 
@@ -57,7 +55,6 @@ function describe(view:View, action:Action) {
 export class AiTurn {
   private panel=document.getElementById('ai-action')!;
   private target=document.getElementById('ai-target')!;
-  private lock=document.getElementById('ai-lock')!;
   private frame=0;
   private action?:Action;
   last?:ReturnType<typeof describe>;
@@ -130,7 +127,6 @@ export class AiTurn {
       }).join(' '));
     };
     mark(this.target,this.action.ti);
-    mark(this.lock,this.action.target);
     const top=this.board.tileCorners(2)[0].y-bounds.top;
     this.panel.style.setProperty('--board-top',top+'px');
   }
@@ -142,9 +138,7 @@ export class AiTurn {
     this.action=undefined;
     this.panel.hidden=true;
     delete this.panel.dataset.stage;
-    for(const path of [this.target,this.lock]){
-      path.removeAttribute('d');
-      delete path.dataset.ti;
-    }
+    this.target.removeAttribute('d');
+    delete this.target.dataset.ti;
   }
 }

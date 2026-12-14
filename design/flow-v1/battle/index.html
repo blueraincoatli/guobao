@@ -78,19 +78,13 @@
             <div class="board-edge edge-bottom" aria-hidden="true"></div>
           </div>
           <div class="score-overlay" id="score-overlay" aria-label="逐路得分"></div>
-          <svg class="windup-line" id="windup-line" aria-hidden="true" preserveAspectRatio="none">
-            <defs><marker id="windup-arrow" markerWidth="9" markerHeight="9" refX="6" refY="4" orient="auto"><path d="M1 1 L6 4 L1 7" fill="none" stroke="currentColor" stroke-width="1.2"/></marker></defs>
-            <path id="windup-path" marker-end="url(#windup-arrow)"/>
-            <circle id="windup-source" r="4"/>
-          </svg>
         </div>
         <div class="board-underbar"><span class="bus-hud" aria-hidden="true">I/O LINK <i></i> 03-BUS / 15-NODE</span>
           <span class="turn-indicator" aria-label="林烬行动"><i></i><i></i><i></i></span>
-          <button class="windup-button" id="windup-toggle" type="button" aria-pressed="true"><span class="windup-mark" aria-hidden="true"></span>起势</button>
         </div>
       </div>
 
-      <figure class="fighter fighter-right is-wound" id="fighter-right">
+      <figure class="fighter fighter-right" id="fighter-right">
         <div class="fighter-light" aria-hidden="true"></div>
         <div class="fighter-visual">
           <img class="fighter-art" src="../assets/fighter-baici.png" alt="白瓷，银白短发与瓷白机械义腿，面向棋盘" draggable="false">

@@ -83,7 +83,8 @@ check('正常开局/有可部署的空接口/可换装/无配件/无在场牌/�
 });
 check('真实对局双方只剩低等级空位时均可接入并在下一回合部署二级手牌',()=>{
   const covered=new Set();
-  for(let seed=1;seed<=16&&covered.size<2;seed++){
+  // 现行 AI 在种子 16、209 分别让右席、左席只剩低等级空接口。
+  for(const seed of [16,209]){
     const m=E.create({seed,decks:[E.decks[seed%3].cards,E.decks[(seed+1)%3].cards]});
     m.act(0,{type:'ready'});m.act(1,{type:'ready'});
     for(let turn=0;turn<90&&m.view(-1).phase==='playing';turn++){
@@ -109,9 +110,9 @@ check('真实对局双方只剩低等级空位时均可接入并在下一回合�
   }
   assert.deepEqual([...covered].sort(),[0,1]);
 });
-check('自己下一次非接入行动结束即解除保护，轮空/绝技/起势均不能无限续盾',()=>{
+check('自己下一次非接入行动结束即解除保护，轮空/绝技均不能无限续盾',()=>{
   const v=blocked();Object.assign(v.board[6],{owner:0,pawns:3,reconnectGuard:0});v.fighters[0]='baici';v.abilitySpent[0]=false;
-  for(const action of [{type:'pass'},{type:'ability',ti:7},{type:'windup',ti:6,target:7}]){
+  for(const action of [{type:'pass'},{type:'ability',ti:7}]){
     const next=E.simulateAction(v,0,action);assert.equal(next.board[6].reconnectGuard,undefined);assert.equal(v.board[6].reconnectGuard,0);
   }
 });

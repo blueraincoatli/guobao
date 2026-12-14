@@ -166,47 +166,37 @@ function h(e, t, n) {
 // src/match-log.ts
 var g = "guobao_three_logs_v1", _ = 10, v = window.GuobaoEngine, y = (e) => window.FlowData.fighters.find((t) => t.id === e)?.name || e, b = (e) => v.cards[e]?.name || e, x = (e) => "上中下"[Math.floor(e / 5)] + (e % 5 + 1), S = (e) => e === 0 ? "左" : e === 1 ? "右" : "中立", C = (e) => S(e.owner) + e.pawns + "级" + (e.reconnectGuard === void 0 ? "" : "护");
 function w(e, t, n, r, i, a) {
-	let o = [], s = [], c = a?.placement.cid, l = i.ti, u = t.windup?.[r], d = (e) => y(t.fighters[e]), f = n.reconnectSpent, p = n.abilitySpent, m = "主动轮空";
+	let o = [], s = [], c = a?.placement.cid, l = i.ti, u = (e) => y(t.fighters[e]), d = n.reconnectSpent, f = n.abilitySpent, p = i.type === "pass" ? "主动轮空" : "旧版行动";
 	if (c) {
 		let e = v.cards[c].type;
-		m = (e === "spell" ? "施放" : e === "replace" ? "换装" : "部署") + b(c), i.wire && (m += i.wire === "up" ? " · 斜上飞线" : " · 斜下飞线");
-	} else if (i.type === "ability") m = "绝技 · " + v.abilities[t.fighters[r]].name;
-	else if (i.type === "reconnect") m = "应急接入 · 已用 " + f[r] + "/" + v.reconnectLimit;
-	else if (i.type === "windup") {
-		let e = n.windup?.[r]?.target;
-		m = e === void 0 ? "起势" : "起势 · 锁定" + x(e);
-	}
-	let h = d(r) + " · " + (l === void 0 ? "" : x(l) + " ") + m;
-	if (u) {
-		let e = u.active && u.ti === l && c && ["unit", "summon"].includes(v.cards[c].type);
-		o.push(e ? "起势击破 " + x(u.target) : "起势失效");
-	}
-	let g = a?.preview.expanded || [];
-	c && g.length && o.push("布线 " + g.map(x).join("、"));
-	let _ = a?.preview.powerChanges || [], S = {
+		p = (e === "spell" ? "施放" : e === "replace" ? "换装" : "部署") + b(c), i.wire && (p += i.wire === "up" ? " · 斜上飞线" : " · 斜下飞线");
+	} else i.type === "ability" ? p = "绝技 · " + v.abilities[t.fighters[r]].name : i.type === "reconnect" && (p = "应急接入 · 已用 " + d[r] + "/" + v.reconnectLimit);
+	let m = u(r) + " · " + (l === void 0 ? "" : x(l) + " ") + p, h = a?.preview.expanded || [];
+	c && h.length && o.push("布线 " + h.map(x).join("、"));
+	let g = a?.preview.powerChanges || [], _ = {
 		deathGrow: "回收成长",
 		grow: "被动成长",
 		buff: "强化",
 		damage: "减损",
 		ability: "绝技"
 	};
-	for (let e of _) o.push(x(e.ti) + " " + (S[e.kind] || e.kind) + " " + (e.amount > 0 ? "+" : "") + e.amount);
+	for (let e of g) o.push(x(e.ti) + " " + (_[e.kind] || e.kind) + " " + (e.amount > 0 ? "+" : "") + e.amount);
 	return n.board.forEach((e, n) => {
 		let r = t.board[n], i = r.card, a = e.card;
-		i && i.instance !== a?.instance && o.push(x(n) + " 移除 " + d(i.owner) + "的" + b(i.cid) + "（原威力 " + i.power + "）"), C(r) !== C(e) && o.push(x(n) + " 接口 " + C(r) + " → " + C(e));
-	}), n.phase === "playing" && n.turn === r ? (s.push(+(r === 0)), o.push(d(s[0]) + "无可用行动，自动轮空")) : n.phase === "ended" && (i.type === "pass" ? n.turn === r ? o.push("双方连续轮空，结算") : (s.push(n.turn), o.push(d(n.turn) + "无可用行动，自动轮空后结算")) : (s.push(+(r === 0), r), o.push("双方均无可用行动，自动轮空后结算"))), {
+		i && i.instance !== a?.instance && o.push(x(n) + " 移除 " + u(i.owner) + "的" + b(i.cid) + "（原威力 " + i.power + "）"), C(r) !== C(e) && o.push(x(n) + " 接口 " + C(r) + " → " + C(e));
+	}), n.phase === "playing" && n.turn === r ? (s.push(+(r === 0)), o.push(u(s[0]) + "无可用行动，自动轮空")) : n.phase === "ended" && (i.type === "pass" ? n.turn === r ? o.push("双方连续轮空，结算") : (s.push(n.turn), o.push(u(n.turn) + "无可用行动，自动轮空后结算")) : (s.push(+(r === 0), r), o.push("双方均无可用行动，自动轮空后结算"))), {
 		index: e,
 		seat: r,
-		title: h,
+		title: m,
 		events: o,
 		cid: c,
 		skipped: s,
 		board: n.board,
 		lanes: n.lanes,
-		reconnectSpent: f,
-		abilitySpent: p,
-		expanded: g,
-		powerChanges: _
+		reconnectSpent: d,
+		abilitySpent: f,
+		expanded: h,
+		powerChanges: g
 	};
 }
 function T() {
@@ -327,9 +317,12 @@ function N(e, t, n, r, i) {
 		}
 	};
 	function p(e, t, r, i) {
-		let a = o.view(-1), p = o.act(t, r, i);
+		let a = o.view(-1), p = u ? o.restoreAction(t, r) : o.act(t, r, i);
 		if (!p.ok) return p;
-		u || s.actions.push([t, r]);
+		u || s.actions.push([t, r.type === "place" ? {
+			...r,
+			rulesVersion: a.rulesVersion
+		} : r]);
 		let m = p.motion?.preview.placement == null ? void 0 : p.motion.placement.cid;
 		m && !u && (l[e] = { start: n(m) });
 		let h = () => {

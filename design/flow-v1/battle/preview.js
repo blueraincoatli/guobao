@@ -45,7 +45,6 @@
   var activeSide = 0;
   var selected = null, selectedWire='';
   var pickedTile = null;
-  var windupVisible = true;
   var sampleMirror = false;
   var selectedFighters = ['linjin', 'baici'];
   var selectedBackground = 'alley';
@@ -54,10 +53,9 @@
   var projectionFrame = 0;
   var overlayFrame = 0;
   var sceneGeometry = null;
-  var liveView = null, liveController = null, windupPicking = false,abilityPicking=false,reconnectPicking=false;
+  var liveView = null, liveController = null, abilityPicking=false,reconnectPicking=false;
 
   function canControl() { return !liveView || !!(liveController && liveController.control && liveController.control()); }
-  function liveMarks() { return liveView ? ((currentView() || {}).windup || liveView.windup || [null,null]) : [null,null]; }
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   function fitFighter(width, height, feet, naturalWidth, naturalHeight) {
@@ -191,10 +189,6 @@
     if(abilityPicking&&pickedTile!==null)return window.GuobaoEngine.previewAbility(liveView,activeSide,pickedTile);
     return selected !== null && pickedTile !== null ? previewRule(initialBoard, HAND[selected], pickedTile, activeSide) : null;
   }
-  function activeWindup(board) {
-    if(liveView)return (liveView.windup||[]).some(function(mark){return mark&&mark.active;});
-    return windupVisible && board[8].owner === 1 && !board[8].card && board[7].card && board[7].card.instance === 'opening-7';
-  }
   function watchAssets(scope) {
     if (!scope) return;
     scope.querySelectorAll('img').forEach(function (img) {
@@ -253,7 +247,7 @@
     var focused=document.activeElement&&document.activeElement.closest?document.activeElement.closest('#board [data-ti]'):null;
     var focusIndex=focused?focused.dataset.ti:null;
     var preview = currentView(), board = preview ? preview.board : initialBoard;
-    var laneScores = scores(board), baseScores = scores(initialBoard), html = '', wound = activeWindup(board);
+    var laneScores = scores(board), baseScores = scores(initialBoard), html = '';
     for (var r = 0; r < 3; r++) {
       html += '<div class="lane" role="group" aria-label="第' + (r + 1) + '行">';
       for (var side = 0; side <= 1; side++) {
@@ -263,7 +257,7 @@
           html += scoreHtml;
           for (var c = 0; c < 5; c++) {
             var index = r * 5 + c, tile = board[index];
-            var legal = canControl() && (reconnectPicking?window.GuobaoEngine.reconnectOptions(liveView,activeSide).indexOf(index)>=0:abilityPicking?window.GuobaoEngine.abilityOptions(liveView,activeSide).indexOf(index)>=0:windupPicking ? window.GuobaoEngine.windupOptions(liveView,activeSide).some(function(o){return o.ti===index;}) : selected !== null && isLegal(initialBoard, CARDS[HAND[selected]], index, activeSide));
+            var legal = canControl() && (reconnectPicking?window.GuobaoEngine.reconnectOptions(liveView,activeSide).indexOf(index)>=0:abilityPicking?window.GuobaoEngine.abilityOptions(liveView,activeSide).indexOf(index)>=0:selected !== null && isLegal(initialBoard, CARDS[HAND[selected]], index, activeSide));
             var removed = preview && preview.removed.indexOf(index) >= 0;
             var displayedCard = tile.card || (removed ? initialBoard[index].card : null);
             /* 待放牌只悬浮预演；空落点仍显示原来的接口，便于对照接头数量。 */
@@ -272,8 +266,6 @@
             if (preview && preview.expanded.indexOf(index) >= 0) classes += ' is-expanded';
             if (preview && preview.affected.indexOf(index) >= 0) classes += ' is-affected';
             if (removed) classes += ' was-removed';
-            if(liveView){liveMarks().forEach(function(mark){if(mark&&mark.active){if(mark.ti===index)classes+=' windup-entry';if(mark.target===index)classes+=' windup-target';}});}
-            else {if (wound && index === 8) classes += ' windup-entry';if (wound && index === 7) classes += ' windup-target';}
             html += '<button type="button" class="' + classes + '" data-ti="' + index + '" aria-label="第' + (r + 1) + '行第' + (c + 1) + '格' + (legal ? '，可预览' : '') + '"' + (!legal && !initialBoard[index].card ? ' aria-disabled="true"' : '') + '>';
             if (displayedCard && !(preview && preview.placement === index)) {
               var meta = CARDS[displayedCard.cid] || FIELD_CARDS[displayedCard.cid];
@@ -304,9 +296,6 @@
     }else root.innerHTML=html;
     root.querySelectorAll('[data-ti]').forEach(function (button) { if(button.placementBound)return;button.placementBound=true;button.addEventListener('click', function (event) { if(event.detail>0 && window.BattlePlacement && window.BattlePlacement.suppressClick())return; var index=Number(button.dataset.ti); if(index===pickedTile)commitAt(index);else previewAt(index); }); });
     if(focusIndex!==null){var focusTile=root.querySelector('[data-ti="'+focusIndex+'"]');if(focusTile)focusTile.focus({preventScroll:true});}
-    document.getElementById('fighter-right').classList.toggle('is-wound', !!wound);
-    if(liveView){var marks=liveMarks();document.getElementById('fighter-left').classList.toggle('is-wound',!!(marks[0]&&marks[0].active));document.getElementById('fighter-right').classList.toggle('is-wound',!!(marks[1]&&marks[1].active));}
-    document.getElementById('windup-toggle').setAttribute('aria-pressed', String(windupVisible));
     watchAssets(root);
     scheduleProjection();
   }
@@ -331,13 +320,12 @@
         overlayFrame = 0;
         positionFightersOnGround();
         positionProjectedScores();
-        renderWindup();
         if(window.BattlePlacement)window.BattlePlacement.position();
       });
     });
   }
   /* 脚锚点和立绘共用一个变换容器。先按contain的真实内容区放锚，再读变换后的点；
-     镜像/起势旋转后仍以两脚最低的实际点贴地，不用旋转后整图bbox猜鞋底。 */
+     镜像旋转后仍以两脚最低的实际点贴地，不用旋转后整图bbox猜鞋底。 */
   function positionFightersOnGround() {
     if (getComputedStyle(document.getElementById('game')).getPropertyValue('--phone-layout').trim()) return;
     var arena = document.querySelector('.arena'), arenaRect = arena.getBoundingClientRect();
@@ -446,33 +434,8 @@
     });
     overlay.replaceChildren(fragment);
   }
-  function renderWindup() {
-    if (!mounted) return;
-    if(liveView){
-      var marks=liveMarks(),svg=document.getElementById('windup-line'),frame=document.querySelector('.board-frame').getBoundingClientRect();
-      svg.style.display=marks.some(function(m){return m&&m.active;})?'':'none';
-      svg.setAttribute('viewBox','0 0 '+frame.width+' '+frame.height);
-      var group=svg.querySelector('.live-windup-lines');if(!group){group=document.createElementNS('http://www.w3.org/2000/svg','g');group.setAttribute('class','live-windup-lines');svg.appendChild(group);}
-      document.getElementById('windup-path').style.display='none';document.getElementById('windup-source').style.display='none';
-      group.innerHTML=marks.map(function(mark,p){if(!mark||!mark.active)return '';var a=document.querySelector('[data-ti="'+mark.ti+'"]').getBoundingClientRect(),b=document.querySelector('[data-ti="'+mark.target+'"]').getBoundingClientRect();return '<path style="color:'+(p===0?'#ffb15b':'#53d4ff')+'" marker-end="url(#windup-arrow)" d="M '+(a.left+a.width/2-frame.left)+' '+(a.top+a.height/2-frame.top)+' L '+(b.left+b.width/2-frame.left)+' '+(b.top+b.height/2-frame.top)+'"/>';}).join('');return;
-    }
-    var view = currentView(), wound = activeWindup(view ? view.board : initialBoard);
-    var svg = document.getElementById('windup-line'); svg.style.display = wound ? '' : 'none';
-    if (!wound) return;
-    var frame = document.querySelector('.board-frame').getBoundingClientRect();
-    var a = document.querySelector('[data-ti="8"]').getBoundingClientRect();
-    var b = document.querySelector('[data-ti="7"] .field-card').getBoundingClientRect();
-    var x1 = a.left + a.width / 2 - frame.left, y = a.top + a.height / 2 - frame.top;
-    var x2 = b.right + 5 - frame.left, y2 = b.top + b.height * .56 - frame.top;
-    var length = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y) * (y2 - y));
-    var startX = x1 + (x2 - x1) * Math.min(5 / length, .2), startY = y + (y2 - y) * Math.min(5 / length, .2);
-    svg.setAttribute('viewBox', '0 0 ' + frame.width + ' ' + frame.height);
-    document.getElementById('windup-path').setAttribute('d', 'M ' + startX + ' ' + startY + ' L ' + x2 + ' ' + y2);
-    document.getElementById('windup-source').setAttribute('cx', x1);
-    document.getElementById('windup-source').setAttribute('cy', y);
-  }
   function selectCard(index) {
-    if(liveView){if(!canControl())return false;if(liveView.phase==='swap'){if(liveController.toggleSwap)liveController.toggleSwap(index);return true;}if(liveView.phase!=='playing')return false;windupPicking=false;}
+    if(liveView){if(!canControl())return false;if(liveView.phase==='swap'){if(liveController.toggleSwap)liveController.toggleSwap(index);return true;}if(liveView.phase!=='playing')return false;}
     if (index < 0 || index >= HAND.length || index % 1) return false;
     selected = index;
     selectedWire='';abilityPicking=false;reconnectPicking=false;
@@ -483,7 +446,6 @@
     if(liveView&&!canControl())return false;
     if(reconnectPicking){if(window.GuobaoEngine.reconnectOptions(liveView,activeSide).indexOf(index)<0)return false;pickedTile=index;renderBoard();renderSelection();return clone(currentView());}
     if(abilityPicking){if(window.GuobaoEngine.abilityOptions(liveView,activeSide).indexOf(index)<0)return false;pickedTile=index;renderBoard();renderSelection();return clone(currentView());}
-    if(windupPicking){if(!window.GuobaoEngine.windupOptions(liveView,activeSide).some(function(o){return o.ti===index;}))return false;pickedTile=index;renderBoard();renderSelection();return true;}
     if (selected === null || !isLegal(initialBoard, CARDS[HAND[selected]], index, activeSide)) return false;
     pickedTile = index; renderBoard(); renderSelection(); return clone(currentView());
   }
@@ -492,7 +454,6 @@
       if(!canControl()||pickedTile!==index)return false;
       if(reconnectPicking)return liveController.reconnect(index);
       if(abilityPicking)return liveController.ability(index);
-      if(windupPicking){if(liveController.windup)liveController.windup(index);return true;}
       if(selected===null||!isLegal(initialBoard,CARDS[HAND[selected]],index,activeSide))return false;
       return liveController.commit(selected,index,selectedWire);
     }
@@ -505,12 +466,11 @@
     if(mounted)document.dispatchEvent(new CustomEvent('guobao-placement-committed',{detail:{index:index,side:activeSide}}));
     return true;
   }
-  function clearSelection() { selected = null; selectedWire='';pickedTile = null; windupPicking=false;abilityPicking=false;reconnectPicking=false;renderHand(); renderSelection(); renderBoard();if(liveController&&liveController.controls)liveController.controls(); }
+  function clearSelection() { selected = null; selectedWire='';pickedTile = null; abilityPicking=false;reconnectPicking=false;renderHand(); renderSelection(); renderBoard();if(liveController&&liveController.controls)liveController.controls(); }
   function toggleReconnect(){if(!liveView||!canControl()||liveView.phase!=='playing')return false;var enabled=!reconnectPicking;clearSelection();reconnectPicking=enabled&&window.GuobaoEngine.reconnectOptions(liveView,activeSide).length>0;renderHand();renderBoard();renderSelection();if(liveController.controls)liveController.controls();return reconnectPicking;}
   function toggleAbility(){if(!liveView||!canControl()||liveView.phase!=='playing')return false;var enabled=!abilityPicking;clearSelection();abilityPicking=enabled&&window.GuobaoEngine.abilityOptions(liveView,activeSide).length>0;renderHand();renderBoard();renderSelection();if(liveController.controls)liveController.controls();return abilityPicking;}
   function setWire(value){if(!liveView||!canControl()||selected===null||!window.GuobaoEngine.flylineCard(CARDS[HAND[selected]],value))return false;selectedWire=value;renderHand();renderSelection();renderBoard();return true;}
-  function reset() { if(liveView){if(liveController.reset)liveController.reset();return;}initialBoard=clone(fixedBoard);HAND.splice.apply(HAND,[0,HAND.length].concat(fixedHand)); selected = null; pickedTile = null; windupVisible = true; renderHand(); renderSelection(); renderBoard(); }
-  function toggleWindup(value) { if(liveView){if(!canControl()||liveView.phase!=='playing')return false;abilityPicking=false;reconnectPicking=false;windupPicking=!windupPicking;selected=null;pickedTile=null;renderHand();renderBoard();renderSelection();if(liveController.controls)liveController.controls();return windupPicking;}windupVisible = typeof value === 'boolean' ? value : !windupVisible; renderBoard(); return windupVisible; }
+  function reset() { if(liveView){if(liveController.reset)liveController.reset();return;}initialBoard=clone(fixedBoard);HAND.splice.apply(HAND,[0,HAND.length].concat(fixedHand)); selected = null; pickedTile = null;  renderHand(); renderSelection(); renderBoard(); }
   function renderSamples() {
     if (!mounted) return;
     var root = document.getElementById('sample-grid');
@@ -570,7 +530,7 @@
     liveView=clone(view);liveController=controller||liveController;
     activeSide=view.seat===0||view.seat===1?view.seat:view.turn||0;
     initialBoard=clone(view.board);HAND.splice.apply(HAND,[0,HAND.length].concat(view.hand||[]));
-    if(!same||!canControl()){selected=null;selectedWire='';pickedTile=null;windupPicking=false;abilityPicking=false;reconnectPicking=false;}
+    if(!same||!canControl()){selected=null;selectedWire='';pickedTile=null;abilityPicking=false;reconnectPicking=false;}
     (view.fighters||[]).forEach(function(id,side){if(selectedFighters[side]!==id&&FIGHTERS.some(function(f){return f.id===id;}))setFighter(side,id);});
     renderHand();renderBoard();renderSelection();
     document.getElementById('side-toggle').textContent=(view.names||selectedFighters)[view.turn||0]+'行动';
@@ -578,7 +538,7 @@
   }
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('demo')!=='1'){
     initialBoard=initialBoard.map(function(t){return {r:t.r,c:t.c,owner:t.c===0?0:t.c===4?1:-1,pawns:t.c===0||t.c===4?1:0,card:null};});
-    HAND.length=0;windupVisible=false;
+    HAND.length=0;
   }
   var api = {
     cards: clone(CARDS), fighters: clone(FIGHTERS), hand: HAND.slice(), initialBoard: clone(initialBoard),
@@ -586,17 +546,16 @@
     backgrounds: clone(BACKGROUNDS), mapScene: mapScene, castFootShadow: castFootShadow,
     getSceneGeometry: function () { return sceneGeometry ? clone(sceneGeometry) : null; },
     isLegal: isLegal, scores: scores, previewRule: previewRule, rangeCells: rangeCells, rangeGrid: rangeGrid,
-    selectCard: selectCard, previewAt: previewAt, commitAt: commitAt, clearSelection: clearSelection, cardFace: cardFace, reset: reset, toggleWindup: toggleWindup, setFighter: setFighter, setBackground: setBackground,
+    selectCard: selectCard, previewAt: previewAt, commitAt: commitAt, clearSelection: clearSelection, cardFace: cardFace, reset: reset, setFighter: setFighter, setBackground: setBackground,
     setSide: setSide, renderSamples: renderSamples,
     setLiveView:setLiveView,setWire:setWire,toggleAbility:toggleAbility,toggleReconnect:toggleReconnect,
-    getState: function () { return { activeSide: activeSide, hand: HAND.slice(), selected: selected, wire: selectedWire, pickedTile: pickedTile, windup: windupVisible, windupPicking:windupPicking,abilityPicking:abilityPicking,reconnectPicking:reconnectPicking,live:liveView?{id:liveView.id,revision:liveView.revision,phase:liveView.phase,seat:liveView.seat}:null,fighters: selectedFighters.slice(), background: selectedBackground, board: clone(initialBoard), preview: currentView() }; }
+    getState: function () { return { activeSide: activeSide, hand: HAND.slice(), selected: selected, wire: selectedWire, pickedTile: pickedTile, abilityPicking:abilityPicking,reconnectPicking:reconnectPicking,live:liveView?{id:liveView.id,revision:liveView.revision,phase:liveView.phase,seat:liveView.seat}:null,fighters: selectedFighters.slice(), background: selectedBackground, board: clone(initialBoard), preview: currentView() }; }
   };
   if (typeof window !== 'undefined') window.BattlePreview = api;
   if (typeof document === 'undefined') return;
   mounted = true;
   document.getElementById('background-toggle').addEventListener('click', function () { setBackground(selectedBackground === 'alley' ? 'abstract' : 'alley'); });
   document.getElementById('reset').addEventListener('click', reset);
-  document.getElementById('windup-toggle').addEventListener('click', function () { toggleWindup(); });
   document.getElementById('samples-open').addEventListener('click', function () { renderSamples(); document.getElementById('samples-dialog').showModal(); });
   document.getElementById('samples-close').addEventListener('click', function () { document.getElementById('samples-dialog').close(); });
   document.getElementById('side-toggle').addEventListener('click', function () { setSide(1-activeSide); });

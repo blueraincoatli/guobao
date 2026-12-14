@@ -23,11 +23,11 @@ check('主动拆解触发成长，回收臂仍继承受害牌的原威力',()=>{
   const v=view();v.board[0].card=card('c33',0);v.board[2].card=card('c04',0,5);
   const next=E.previewView(v,0,'c27',6);assert.equal(next.board[0].card.power,3);assert.equal(next.board[2].card,null);assert.equal(next.board[6].card.power,7);
 });
-check('敌方直接摧毁、减分协议与起势击破都触发',()=>{
+check('敌方直接摧毁与减分协议触发成长，旧标记不触发',()=>{
   const v=view();v.board[0].card=card('c33',0);v.board[7].card=card('c04',0,7);v.board[9].owner=1;
   assert.equal(E.previewView(v,1,'c17',9).board[0].card.power,3);
   v.board[7].card.power=2;v.board[8].owner=1;assert.equal(E.previewView(v,1,'s02',8).board[0].card.power,3);
-  v.windup=[null,{ti:8,target:7,active:true}];assert.equal(E.previewView(v,1,'c01',8).board[0].card.power,3);
+  v.windup=[null,{ti:8,target:7,active:true}];assert.equal(E.previewView(v,1,'c01',8).board[0].card.power,2);
 });
 check('核心与其他友军同次被消灭时不会靠成长复活，存活核心累加两次',()=>{
   const v=view();v.board[0].card=card('c33',0);v.board[3].card=card('c04',0,1);v.board[8].card=card('c33',0,2);

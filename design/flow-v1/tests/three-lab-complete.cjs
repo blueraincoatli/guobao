@@ -23,6 +23,7 @@ async function playtest(browser, origin) {
   const view = p => p.evaluate(() => ThreeLab.getView());
   const playing = p => p.waitForFunction(() => window.ThreeLab?.getView()?.phase === 'playing');
   async function deploy(p) {
+    await p.waitForFunction(()=>ThreeLab.ready);
     const move = await p.evaluate(() => {
       const v=ThreeLab.getView();
       for(let hi=0;hi<v.hand.length;hi++) for(let ti=0;ti<15;ti++) if(GuobaoEngine.legal(v,v.seat,v.hand[hi],ti)) return {hi,ti,point:ThreeLab.tileScreen(ti)};
@@ -91,7 +92,7 @@ async function playtest(browser, origin) {
       await local.waitForFunction(() => {
         const points = Array.from({length:15},(_,i)=>ThreeLab.tileCorners(i)).flat();
         const left=Math.min(...points.map(p=>p.x)),right=Math.max(...points.map(p=>p.x));
-        const margin = innerWidth>760 ? 27 : 20;
+        const margin = parseFloat(getComputedStyle(document.querySelector('.lab-score')).getPropertyValue('--gauge-width')) + 3;
         return Math.abs(left-margin)<0.6 && Math.abs(innerWidth-right-margin)<0.6;
       });
       const bounds=await local.evaluate(()=> {
@@ -100,6 +101,7 @@ async function playtest(browser, origin) {
       });
       const top=await local.locator('.lab-left').boundingBox();
       const first=await local.evaluate(()=>ThreeLab.tileCorners(0)[0].y);
+      if(width===390)assert(Math.abs(bounds.width-320)<1,'390px 竖屏棋盘应保留 320px 宽度');
       assert(top && top.y+top.height<=first && top.height>=70 && await local.locator('.hand-bay').evaluate(n=>n.getBoundingClientRect().top)>first);
       console.log(width+'px 竖屏五列棋格',bounds);
       await local.screenshot({path:path.join(shots,'portrait-'+width+'.png')});
@@ -121,7 +123,8 @@ async function playtest(browser, origin) {
     assert(last.x>=tray.x && last.x+last.width<=tray.x+tray.width+1);
     await local.locator('#cancel').click();
     await strip.evaluate(n=>{n.scrollLeft=0;});
-    for(const selector of ['#pass','#hand','#windup']){
+    assert.equal(await local.locator('#windup,#windup-help,#ai-lock').count(),0);
+    for(const selector of ['#pass','#hand']){
       const box = await local.locator(selector).boundingBox();
       assert(box && box.y+box.height<=640 && box.x>=0 && box.x+box.width<=320,'手机首屏 '+selector+' '+JSON.stringify(box));
     }

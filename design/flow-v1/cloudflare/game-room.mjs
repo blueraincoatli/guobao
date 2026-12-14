@@ -26,7 +26,6 @@ function gameAction(input) {
     case 'pass': return { type };
     case 'swap': return Array.isArray(indices) && indices.length <= 5 ? { type, indices } : null;
     case 'place': return [undefined, '', 'up', 'down'].includes(wire) ? { type, hi, ti, wire } : null;
-    case 'windup':
     case 'ability':
     case 'reconnect': return { type, ti };
     default: return null;
@@ -58,7 +57,7 @@ export class GameRoom {
     this.match = engine.create(this.room.config);
     for (const row of this.sql.exec('SELECT seat, data FROM actions ORDER BY rowid')) {
       if (this.match.view(-1).phase === 'animating') this.match.finish();
-      const result = this.match.act(row.seat, JSON.parse(row.data));
+      const result = this.match.restoreAction(row.seat, JSON.parse(row.data));
       if (!result.ok) throw Error('房间行动记录无法恢复');
     }
     if (this.match.view(-1).phase === 'animating' && !this.room.finishAt) this.match.finish();
@@ -113,7 +112,7 @@ export class GameRoom {
       id: this.room.id, revision: this.room.revision, phase: 'lobby', turn: 0, seat, hand: [],
       swapDone: [false, false], board: [], lanes: [[0, 0], [0, 0], [0, 0]],
       handCounts: [0, 0], deckCounts: [15, 15], names: players.map(p => p.name),
-      fighters: players.map(p => p.fighter), windup: [null, null], windupSpent: [false, false],
+      fighters: players.map(p => p.fighter),
       result: null, notice: players[seat].configured ? '装配已就绪，等待另一位玩家。' : ''
     };
     return { ...view, online: true, ranked:!!this.room.ranked, ladder:this.room.ladder, paused: !!this.match && players.some(p => !p.connected), players };
@@ -216,7 +215,7 @@ export class GameRoom {
     this.room.finishAt = result.motion ? Date.now() + animationTime : null;
     this.prepareRanking();
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec('INSERT INTO actions(seat,action_id,data,revision) VALUES(?,?,?,?)', seat, actionId, JSON.stringify(action), result.revision);
+      this.sql.exec('INSERT INTO actions(seat,action_id,data,revision) VALUES(?,?,?,?)', seat, actionId, JSON.stringify(action.type==='place' ? {...action,rulesVersion:current.rulesVersion} : action), result.revision);
       this.save();
     });
     // 先排入可靠闹钟，再把已持久化的一手发送给客户端。休眠后仍会推进动画。

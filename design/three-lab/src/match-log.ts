@@ -25,25 +25,17 @@ interface Report {
 // Use only committed actions. The settled view includes automatic passes after the animation.
 export function describeStep(index:number, before:View, after:View, seat:Side, action:Action, motion?:Motion):Step {
   const events:string[]=[], skipped:Side[]=[];
-  const cid=motion?.placement.cid, ti=action.ti, mark=before.windup?.[seat];
+  const cid=motion?.placement.cid, ti=action.ti;
   const who=(p:number)=>fighter(before.fighters[p]);
   const reconnectSpent=after.reconnectSpent!, abilitySpent=after.abilitySpent!;
-  let label='主动轮空';
+  let label=action.type==='pass'?'主动轮空':'旧版行动';
   if(cid){
     const kind=engine.cards[cid].type;
     label=(kind==='spell'?'施放':kind==='replace'?'换装':'部署')+card(cid);
     if(action.wire)label+=action.wire==='up'?' · 斜上飞线':' · 斜下飞线';
   }else if(action.type==='ability')label='绝技 · '+engine.abilities[before.fighters[seat]].name;
   else if(action.type==='reconnect')label='应急接入 · 已用 '+reconnectSpent[seat]+'/'+engine.reconnectLimit;
-  else if(action.type==='windup'){
-    const target=after.windup?.[seat]?.target;
-    label=target===undefined?'起势':'起势 · 锁定'+pos(target);
-  }
   const title=who(seat)+' · '+(ti===undefined?'':pos(ti)+' ')+label;
-  if(mark){
-    const hit=mark.active && mark.ti===ti && cid && ['unit','summon'].includes(engine.cards[cid].type);
-    events.push(hit?'起势击破 '+pos(mark.target):'起势失效');
-  }
   const expanded=motion?.preview.expanded || [];
   if(cid && expanded.length)events.push('布线 '+expanded.map(pos).join('、'));
   const powerChanges=motion?.preview.powerChanges || [];

@@ -32,4 +32,4 @@
 .reconnect-button[aria-pressed="true"]{background:#285f4b;border-color:#b0f4d6}
 .reconnect-protection{position:absolute;right:2px;top:2px;z-index:8;pointer-events:none;background:#153b30;color:#d3ffe8;border:1px solid #87d8b8;font:700 11px/1.4 sans-serif;padding:0 3px}
 .board-underbar{height:auto;min-height:36px}
-@media(max-width:520px){.board-underbar{flex-wrap:wrap;gap:6px;padding:8px 0}.board-underbar .windup-button{margin-left:0}.reconnect-button{font-size:11px;padding:5px}.reconnect-protection{font-size:9px;padding:0 2px}}
+@media(max-width:520px){.board-underbar{flex-wrap:wrap;gap:6px;padding:8px 0}.reconnect-button{font-size:11px;padding:5px}.reconnect-protection{font-size:9px;padding:0 2px}}

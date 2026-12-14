@@ -27,7 +27,7 @@ function fixtures() {
       samples[sample] = {history: history.slice(), action, before, applied, after: match.view(0)};
     }
     history.push([seat, action]);
-    if (samples.place && samples.spell && samples.replace && samples.ability && samples.windup && samples.reconnect) return samples;
+    if (samples.place && samples.spell && samples.replace && samples.ability && samples.reconnect) return samples;
   }
   assert.fail('砾山对游隼的局面未覆盖全部待测行动');
 }
@@ -75,7 +75,7 @@ async function verify(browser, origin, samples, phone) {
     await page.goto(origin + '/three-lab/index.html?scenario=ai');
     await page.waitForFunction(() => window.ThreeLab?.ready);
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 10000));
-    const kinds = phone ? ['place', 'reconnect'] : ['place', 'spell', 'replace', 'ability', 'windup', 'reconnect'];
+    const kinds = phone ? ['place', 'reconnect'] : ['place', 'spell', 'replace', 'ability', 'reconnect'];
     for (const kind of kinds) {
       const sample = samples[kind], {action, before, applied, after} = sample;
       const moves = action.type === 'place' && !phone;
@@ -97,18 +97,17 @@ async function verify(browser, origin, samples, phone) {
       }), '电脑行动提示应在首屏内');
       const text = await banner.innerText();
       if (action.cid) assert(text.includes(E.cards[action.cid].name));
-      if (kind === 'spell') assert.match(text, /施放[\s\S]*威力 -2/);
+      if (kind === 'spell') {
+        const preview=E.previewView(before,1,action.cid,action.ti);
+        assert.match(text,/施放/);
+        if(preview.removed.length){
+          for(const ti of preview.removed)assert(text.includes('移除'+E.cards[before.board[ti].card.cid].name));
+        }else assert.match(text,/威力 -2/);
+      }
       if (kind === 'replace') assert(text.includes(E.cards[before.board[action.ti].card.cid].name));
       if (kind === 'ability') {
         assert(text.includes(E.abilities[before.fighters[1]].name));
         assert.match(text, /接口|[二2]\s*级|接通/);
-      }
-      if (kind === 'windup') {
-        assert.match(text, /起势/);
-        assert(text.includes(E.cards[before.board[action.target].card.cid].name));
-        const lock = page.locator('#ai-lock');
-        assert(await lock.isVisible());
-        assert.equal(await lock.getAttribute('data-ti'), String(action.target));
       }
       if (kind === 'reconnect') {
         assert.match(text, /应急接入/);
@@ -117,7 +116,7 @@ async function verify(browser, origin, samples, phone) {
       assert.deepEqual(await view(), before, '亮牌时不能提前改盘、消耗技能或抽牌');
       assert(await page.evaluate(() => !('hand' in ThreeLab.getPublicView()) && !ThreeLab.getPreview() &&
         !ThreeLab.select(0) && !ThreeLab.commit() &&
-        [...document.querySelectorAll('#hand button, #ability, #windup, #pass, #reconnect, #confirm')].every(b => b.disabled)));
+        [...document.querySelectorAll('#hand button, #ability, #pass, #reconnect, #confirm')].every(b => b.disabled)));
       await shot(kind);
       if (action.type === 'place') {
         const card = await incoming();

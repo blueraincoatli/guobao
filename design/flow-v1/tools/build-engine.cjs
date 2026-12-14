@@ -28,7 +28,7 @@ const theme = Object.fromEntries(context.window.FlowData.cards.map(c => [c.id, c
 const cards = context.CARDS.map(c => ({ ...c, ...patch.cards[c.id], original: c.name, name: theme[c.id].name, sym: '' }));
 cards.push(...(patch.addedCards||[]).map(c=>({...c,sym:''})));
 const decks = context.STYLE_DECKS.map(d => ({ ...d, ...patch.decks[d.id], name: context.window.FlowData.decks.find(t => t.id === d.id)?.name || d.name }));
-const names = ['isDeployCard','canPlaceAt','makeBoard','liveWindup','consumeWindup','resolvePlacement','resolveSkill','clonePublicState','simulatePublicMove','laneScores','aiSafetyValue','aiLaneValue','aiBoardValue','aiThreatValue','movesForState','aiStateValue','aiPublicReplies','aiChooseMove'];
+const names = ['isDeployCard','canPlaceAt','makeBoard','resolvePlacement','resolveSkill','clonePublicState','simulatePublicMove','laneScores','aiSafetyValue','aiLaneValue','aiBoardValue','movesForState','aiStateValue','aiPublicReplies','aiChooseMove'];
 function extract(name) {
   const start = source.indexOf('function ' + name + '(');
   if (start < 0) throw Error('缺少规则函数 ' + name);
@@ -73,19 +73,7 @@ function factory() {
     return { valid: errors.length === 0, errors: errors };
   }
   function hydrate(view) {
-    var board = copy(view.board), marks = (view.windup || [null,null]).map(function(mark) {
-      if (!mark || !integer(mark.ti) || !integer(mark.target) || !board[mark.target] || mark.active === false) return null;
-      var original = view.board[mark.target].card;
-      if (!original) return null;
-      if (mark.active !== true && mark.lockedCard !== original) return null;
-      return { ti: mark.ti, target: mark.target, lockedCard: board[mark.target].card };
-    });
-    return { phase:view.phase||'playing',board: board, windup: marks, names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(),reconnectSpent:(view.reconnectSpent||[0,0]).slice(), log: [] };
-  }
-  function marksFor(state) {
-    return (state.windup || [null,null]).map(function(mark,p) {
-      return mark ? { ti: mark.ti, target: mark.target, active: liveWindup(state,p) } : null;
-    });
+    return { phase:view.phase||'playing',board: copy(view.board), names: (view.names || ['左方','右方']).slice(),fighters:(view.fighters||['linjin','baici']).slice(),abilitySpent:(view.abilitySpent||[false,false]).slice(),reconnectSpent:(view.reconnectSpent||[0,0]).slice(), log: [] };
   }
   function legal(view, seat, cid, ti) {
     if (!view || !Array.isArray(view.board) || !isSeat(seat) || !integer(ti) || ti < 0 || ti > 14 || !view.board[ti] || !CMAP[cid]) return false;
@@ -110,7 +98,7 @@ function factory() {
     return { board: copy(after.board), lanes: scores(after.board), expanded: copy(after.expandedTargets||[]),
       removedInterfaces: removed.filter(function(i){return before.board[i].owner!==-1&&after.board[i].owner===-1;}),
       affected: range(ti,card.R,seat), changed: changed, removed: removed, placement: card.type === 'spell' ? null : ti,
-      windup: marksFor(after), powerChanges: copy(after.powerChanges||[]) };
+      powerChanges: copy(after.powerChanges||[]) };
   }
   function previewView(view, seat, cid, ti) {
     if (!legal(view,seat,cid,ti)) return null;
@@ -127,24 +115,6 @@ function factory() {
     if(!card||['c04','c08'].indexOf(card.id)<0||['up','down'].indexOf(wire)<0)return null;
     return Object.assign({},card,{power:card.power-1,Y:[[wire==='up'?-1:1,1]]});
   }
-  function optionsFor(state,seat,hand,spent) {
-    if (!isSeat(seat) || spent && spent[seat]) return [];
-    var units = hand.map(function(id) { return CMAP[id]; }).filter(isDeployCard), step = seat === 0 ? 1 : -1;
-    var options = [];
-    state.board.forEach(function(entry,ti) {
-      if (entry.c + step < 0 || entry.c + step >= 5 || !units.some(function(c) { return canPlaceAt(seat,c,entry); })) return;
-      var target = state.board[ti + step].card;
-      if (!target || target.owner === seat) return;
-      var eff = CMAP[target.cid].eff;
-      if (!eff || eff.type !== 'shield') options.push({ ti: ti, target: ti + step });
-    });
-    return options;
-  }
-  function windupOptions(view,seat) {
-    if (!view || view.phase === 'ended' || view.phase === 'animating' || view.phase === 'swap') return [];
-    var hand = view.seat === seat ? view.hand || [] : view.hands ? view.hands[seat] : [];
-    return optionsFor(view,seat,hand,view.windupSpent);
-  }
   function abilityOptions(view,seat){
     if(!view||!isSeat(seat)||view.phase!=='playing'||view.abilitySpent&&view.abilitySpent[seat])return [];
     var fighter=(view.fighters||['linjin','baici'])[seat];
@@ -159,7 +129,6 @@ function factory() {
   }
   function applyAbility(state,seat,ti){
     state.powerChanges=[];
-    consumeWindup(state,seat,null,-1);
     var fighter=state.fighters[seat],target=state.board[ti];
     if(fighter==='linjin'){changePower(state,ti,-3,'ability',ti);if(target.card.power<=0)destroyCard(state,ti,seat);}
     if(fighter==='baici')changePower(state,ti,3,'ability',ti);
@@ -175,7 +144,7 @@ function factory() {
     view.board.forEach(function(tile,index){var old=tile.card,next=state.board[index].card;
       if(old&&!next){changed[index]=-old.power;removed.push(index);}else if(old&&next&&old.power!==next.power)changed[index]=next.power-old.power;
     });
-    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,windup:marksFor(state),powerChanges:copy(state.powerChanges||[])};
+    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,powerChanges:copy(state.powerChanges||[])};
   }
   function seeded(seed) {
     var x = typeof seed === 'number' ? seed >>> 0 : String(seed).split('').reduce(function(a,c) { return (Math.imul(a,31) + c.charCodeAt(0)) >>> 0; },2166136261);
@@ -193,10 +162,10 @@ function factory() {
     var fighters = Array.isArray(config.fighters) && config.fighters.length === 2 ? config.fighters.map(function(id,i) { return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i]; }) : ['linjin','baici'];
     var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
-      swapDone: [false,false], windup: [null,null], windupSpent: [false,false],abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
+      swapDone: [false,false], abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
     var lesson=config.practice?lessonState(config.practice):null;
     if(config.practice&&!lesson)throw Error('无法识别的练习');
-    if(lesson){state.board=lesson.board;state.windup=lesson.windup;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.windupSpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
+    if(lesson){state.board=lesson.board;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
     function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
     function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
     function finishResult() {
@@ -210,23 +179,26 @@ function factory() {
       var skipped = [];
       while (!movesForState(state,state.turn,state.hands[state.turn]).length&&!abilityOptions(state,state.turn).length&&!reconnectOptions(state,state.turn,state.hands[state.turn]).length) {
         skipped.push(state.names[state.turn] + '没有可用出牌，轮空');
-        consumeWindup(state,state.turn,null,-1);releaseReconnect(state,state.turn); state.passes++;
+        replayLocks[state.turn]=null;releaseReconnect(state,state.turn); state.passes++;
         if (state.passes >= 2) { finishResult(); return; }
         state.turn = 1 - state.turn;
       }
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.12',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:'candidate-v15.13',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
-        deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), windup: marksFor(state),
-        windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
+        deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
       if(lesson)output.lesson={id:lesson.id,title:lesson.title,prompt:lesson.prompt,completed:state.phase==='ended',success:state.phase==='ended'?!!lessonOutcome(state,lesson.id):false};
       if (isSeat(seat)) output.hand = state.hands[seat].slice();
       return output;
     }
     function fail(message) { return { ok: false, error: message, revision: state.revision }; }
-    function act(seat, action, revision) {
+    // 仅重放旧版已存档的行动。新提交不能建立或兑现旧锁定。
+    var replayLocks=[null,null];
+    function act(seat,action,revision){return apply(seat,action,revision,false);}
+    function restoreAction(seat,action){return apply(seat,action,undefined,true);}
+    function apply(seat, action, revision, restoring) {
       if (!isSeat(seat) || !action || typeof action !== 'object') return fail('无效玩家或行动');
       if (revision !== undefined && (!integer(revision) || revision !== state.revision)) return fail('局面已更新，请重试');
       if (state.phase === 'ended') return fail('对局已经结束');
@@ -247,6 +219,17 @@ function factory() {
         state.revision++; return { ok: true, revision: state.revision };
       }
       if (state.turn !== seat) return fail('还没有轮到你');
+      var oldLock=restoring && !action.rulesVersion && replayLocks[seat];
+      if(restoring && type==='windup'){
+        var target=action.ti+(seat===0?1:-1),tile=state.board[target];
+        if(!integer(action.ti)||!tile||!state.board[action.ti]||tile.r!==state.board[action.ti].r)return fail('旧记录的入口无效');
+        // 早期存档的核心成长规则不同，重演到此处时原目标可能已消失。保留已花的回合。
+        replayLocks[seat]=tile.card&&tile.card.owner!==seat?{ti:action.ti,target:target,card:tile.card}:null;
+        releaseReconnect(state,seat);
+        state.notice='';state.passes=0;state.turn=1-seat;ensureTurn();state.revision++;
+        return {ok:true,revision:state.revision};
+      }
+      replayLocks[seat]=null;
       if(type==='reconnect'){
         var reconnectBefore=view(seat),reconnectPreview=previewReconnect(reconnectBefore,seat,action.ti);
         if(!reconnectPreview)return fail('仅被封锁且没有部署落点时可应急接入，每局最多两次，只能选择空格');
@@ -266,6 +249,7 @@ function factory() {
         if(!card)return fail('这张牌不能使用该飞线方向');
         state.notice = '';
         state.hands[seat].splice(hi,1); state.played[seat].push(cid);
+        if(oldLock && oldLock.ti===ti && isDeployCard(card) && state.board[oldLock.target].card===oldLock.card)destroyCard(state,oldLock.target,seat);
         resolvePlacement(state,seat,card,ti); addInstances();
         if(action.wire&&state.board[ti].card)state.board[ti].card.wire=action.wire;
         if (card.type === 'spell' && card.eff && card.eff.type === 'draw') for (var extra = 0; extra < card.eff.amt; extra++) draw(seat);
@@ -275,17 +259,10 @@ function factory() {
         var after = view(-1), preview = diff(before,state,cid,ti,seat);
         return { ok: true, revision: state.revision, motion: { before: before, after: after, placement: { p: seat, hi: hi, ti: ti, cid: cid }, preview: preview } };
       }
-      if (type === 'windup') {
-        var option = optionsFor(state,seat,state.hands[seat],state.windupSpent).find(function(o) { return o.ti === action.ti; });
-        if (!option) return fail('此格不能起势');
-        state.notice = '';
-        state.windup[seat] = { ti: option.ti, target: option.target, lockedCard: state.board[option.target].card }; state.windupSpent[seat] = true; state.passes = 0;
-      } else if (type === 'pass') {
-        state.notice = '';
-        consumeWindup(state,seat,null,-1);releaseReconnect(state,seat); state.passes++;
-        if (state.passes >= 2) { finishResult(); state.revision++; return { ok: true, revision: state.revision }; }
-      } else return fail('未知行动');
-      if(type!=='reconnect')releaseReconnect(state,seat);
+      if(type!=='pass')return fail('未知行动');
+      state.notice='';
+      releaseReconnect(state,seat);state.passes++;
+      if(state.passes>=2){finishResult();state.revision++;return {ok:true,revision:state.revision};}
       state.turn = 1 - seat; ensureTurn(); state.revision++; return { ok: true, revision: state.revision };
     }
     function finish() {
@@ -307,11 +284,11 @@ function factory() {
     function debugState() {
       var publicCopy = clonePublicState(state);
       return Object.assign(publicCopy,{ id: id, revision: state.revision, phase: state.phase, turn: state.turn, hands: copy(state.hands), decks: copy(state.decks),
-        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), windupSpent: state.windupSpent.slice(),abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
+        played: copy(state.played), passes: state.passes, swapDone: state.swapDone.slice(), abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), fighters: state.fighters.slice(), result: state.result ? copy(state.result) : null });
     }
-    return { view: view, act: act, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
+    return { view: view, act: act, restoreAction:restoreAction, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.12',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, windupOptions: windupOptions, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:'candidate-v15.13',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 }
 function currentRule(name){
   let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');
@@ -324,9 +301,11 @@ function currentRule(name){
       .replace('t.card=null;','destroyCard(state,ti,p);')
       .replace('var q=state.board[rr*5+cc];','var q=state.board[rr*5+cc];if(q.card||interfaceProtected(q,p))return;state.expandedTargets.push(rr*5+cc);');
   }
-  if(name==='consumeWindup')rule=rule.replace('state.board[mark.target].card=null;','destroyCard(state,mark.target,p);');
   if(name==='resolveSkill')rule=rule.replaceAll('q.card=null;','destroyCard(state,rr*5+cc,p);').replace('alliedBest.card=null;','destroyCard(state,alliedBest.r*5+alliedBest.c,p);').replace('q.card.power+=eff.amt;',"changePower(state,rr*5+cc,eff.amt,'buff',t.r*5+t.c);").replaceAll('q.card.power-=eff.amt;',"changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);").replace('if(eff.type==="suppress"){','if(eff.type==="suppress"){if(q.card||interfaceProtected(q,p))return;');
-  if(name==='clonePublicState')rule=rule.replace('mark.lockedCard!==source.board[mark.target].card', "(mark.active!==true&&mark.lockedCard!==source.board[mark.target].card)").replace('card:t.card?', 'reconnectGuard:t.reconnectGuard,card:t.card?').replace('return {board:board,windup:marks,', "return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),windupSpent:(source.windupSpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,windup:marks,");
+  if(name==='clonePublicState')rule=rule.replace(/  var marks=[\s\S]*?return \{board:board,windup:marks,/, "  return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,").replace('card:t.card?', 'reconnectGuard:t.reconnectGuard,card:t.card?');
+  // 历史规则源同时用于差分测试，只从本版生成的对局及 AI 中移除旧机制。
+  rule=rule.replace(/  consumeWindup\([^;]+;\n|consumeWindup\([^;]+;|  state\.windupActive=[^;]+;|  var threat=state\.windup[^;]+;|  if\(threat&&liveWindup[^;]+;/g,'');
+  if(/windup/i.test(rule))throw Error('仍含旧版行动：'+name);
   if(name==='aiBoardValue')rule=rule.replace('eff.type==="grow"','(eff.type==="grow"||eff.type==="deathGrow")');
   return rule;
 }

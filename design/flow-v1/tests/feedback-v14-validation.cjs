@@ -18,14 +18,14 @@ check('四角色技能双向、免疫、无效目标、预演不改盘面',()=>{
     v.abilitySpent[p]=true;assert.equal(E.abilityOptions(v,p).length,0);assert.equal(E.previewAbility(v,p,ti),null);report.abilities++;
   }
 });
-check('绝技真实提交、每局一次、占回合、不消耗或抽牌、取消自己的起势',()=>{
+check('绝技真实提交、每局一次、占回合、不消耗或抽牌',()=>{
   for(const fighter of Object.keys(E.abilities)){
     let tested=false;
     for(let seed=1;seed<10&&!tested;seed++){
       const m=E.create({fighters:[fighter,'baici'],seed});m.act(0,{type:'ready'});m.act(1,{type:'ready'});
       for(let turn=0;turn<30&&m.view(-1).phase!=='ended';turn++){
         const v=m.view(-1),p=v.turn,targets=E.abilityOptions(v,p);
-        if(p===0&&targets.length){const hand=m.view(0).hand.slice(),counts=v.deckCounts.slice(),preview=E.previewAbility(v,p,targets[0]),r=m.act(p,{type:'ability',ti:targets[0]},v.revision);assert(r.ok);assert.equal(m.view(-1).phase,'animating');assert.deepEqual(m.view(0).hand,hand);assert.deepEqual(m.view(-1).deckCounts,counts);assert.deepEqual(m.view(-1).board,preview.board);assert(m.view(-1).abilitySpent[p]);assert.equal(m.view(-1).windup[p],null);assert(!m.act(p,{type:'ability',ti:targets[0]}).ok);m.finish();assert.equal(E.abilityOptions(m.view(-1),p).length,0);tested=true;break;}
+        if(p===0&&targets.length){const hand=m.view(0).hand.slice(),counts=v.deckCounts.slice(),preview=E.previewAbility(v,p,targets[0]),r=m.act(p,{type:'ability',ti:targets[0]},v.revision);assert(r.ok);assert.equal(m.view(-1).phase,'animating');assert.deepEqual(m.view(0).hand,hand);assert.deepEqual(m.view(-1).deckCounts,counts);assert.deepEqual(m.view(-1).board,preview.board);assert(m.view(-1).abilitySpent[p]);assert(!m.act(p,{type:'ability',ti:targets[0]}).ok);m.finish();assert.equal(E.abilityOptions(m.view(-1),p).length,0);tested=true;break;}
         const action=m.chooseAction(p,{depth:1});assert(m.act(p,action).ok);if(m.view(-1).phase==='animating')m.finish();
       }
     }
@@ -72,7 +72,7 @@ check('10000个随机合法回合的牌张守恒、实例唯一与正常结束',
   let rnd=177;function random(n){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;return rnd%n;}
   let games=0;
   while(report.randomTurns<10000){const decks=[E.decks[games%3].cards,E.decks[(games+1)%3].cards],fighters=Object.keys(E.abilities),m=E.create({decks,seed:games,fighters:[fighters[games%4],fighters[(games+1)%4]]});m.act(0,{type:'ready'});m.act(1,{type:'ready'});let n=0;
-    while(m.view(-1).phase!=='ended'&&n++<90){const v=m.view(m.view(-1).turn),p=v.seat,actions=[];for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(E.legal(v,p,v.hand[hi],ti)){actions.push({type:'place',hi,ti});if(['c04','c08'].includes(v.hand[hi]))for(const wire of ['up','down'])actions.push({type:'place',hi,ti,wire});}E.abilityOptions(v,p).forEach(ti=>actions.push({type:'ability',ti}));E.reconnectOptions(v,p).forEach(ti=>actions.push({type:'reconnect',ti}));E.windupOptions(v,p).forEach(o=>actions.push({type:'windup',ti:o.ti}));assert(actions.length);assert(m.act(p,actions[random(actions.length)]).ok);invariant(m,decks);if(m.view(-1).phase==='animating')m.finish();report.randomTurns++;}
+    while(m.view(-1).phase!=='ended'&&n++<90){const v=m.view(m.view(-1).turn),p=v.seat,actions=[];for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(E.legal(v,p,v.hand[hi],ti)){actions.push({type:'place',hi,ti});if(['c04','c08'].includes(v.hand[hi]))for(const wire of ['up','down'])actions.push({type:'place',hi,ti,wire});}E.abilityOptions(v,p).forEach(ti=>actions.push({type:'ability',ti}));E.reconnectOptions(v,p).forEach(ti=>actions.push({type:'reconnect',ti}));assert(actions.length);assert(m.act(p,actions[random(actions.length)]).ok);invariant(m,decks);if(m.view(-1).phase==='animating')m.finish();report.randomTurns++;}
     assert.equal(m.view(-1).phase,'ended');games++;
   }
   report.randomGames=games;
