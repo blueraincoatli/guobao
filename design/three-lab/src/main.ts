@@ -167,7 +167,7 @@ function paint() {
   el('ability').title = '绝技剩余 ' + abilityCount + ' · ' + abilityState + '。' + ability.text + ' 占一回合，不抽牌。';
   el('ability').setAttribute('aria-pressed',String(mode==='ability'));
   if (replay) status.textContent = '公开动作回放 · ' + replay.title + ' · 可从场景设置重播';
-  else if (v.lesson?.completed) status.textContent = v.lesson.success ? '这一手，接通了。可重开或切换局面。' : '再试一次，留意布线方向。';
+  else if (v.lesson?.completed) status.textContent = v.lesson.success ? '训练完成' : '再试一次';
   else if (v.phase === 'ended') status.textContent = '终局 ' + v.result?.total.join(' : ') + (playMode==='challenge'?' · 街区对战':'');
   else if (v.phase === 'animating') status.textContent = '结算中';
   else if (!playable) status.textContent = turnLabel(v);
@@ -175,7 +175,7 @@ function paint() {
   else if (mode === 'ability') status.textContent = '选择绝技目标 · 占整回合，不抽牌';
   else if (mode === 'reconnect') status.textContent = '选择空格预演接入 · 占一回合，不抽牌';
   else if (selected < 0 && !reconnectButton.disabled) status.textContent = '已无部署落点，可使用应急接入';
-  else status.textContent = v.lesson?.prompt || '选牌，再点棋盘预演 · 再点当前格确认';
+  else status.textContent = v.lesson?.prompt || (v.trainingMap && v.trainingMap.title+' · 你的回合') || '选牌，再点棋盘预演 · 再点当前格确认';
   el('selected-name').textContent=cid?E.cards[cid].name:mode==='ability'?ability.name:mode==='reconnect'?'应急接入':replay?'公开动作回放':v.phase==='ended'?'对局结束':'待选部件';
   el('selected-stats').textContent=cid?'接口 '+E.cards[cid].rank+' / 威力 '+(wire?E.cards[cid].power-1:E.cards[cid].power):mode==='ability'?'剩余 '+abilityCount:mode==='reconnect'?'剩余 '+reconnectCount:'';
   el('card-effect').textContent = cid ? window.CardCopy.text(E.cards[cid]) : mode==='ability'?ability.text:mode==='reconnect'?'恢复己方 '+E.reconnectLevel+' 级接口，保护至你下次行动结束。':replay?replay.title:v.phase==='ended'?'三路威力已结算，可再来一局或从设置切换局面。':'选中左侧手牌，查看部件功能与作用范围。';
@@ -441,19 +441,25 @@ function showEnding(view: View) {
   el('ending-replay').hidden=!!lesson || !view.result || view.result.winner<0;
   el('ending-log').hidden=!(playMode==='solo'||inStreet);
   edit.href='three-lab/index.html?'+(lesson?'menu=practice':inStreet?'menu=challenge':'edit='+(playMode==='shared'?'shared':'solo'));
-  edit.textContent=lesson?'返回练习列表':inStreet?'返回街区征战':'调整牌组';
+  edit.textContent=lesson?'返回训练场':inStreet?'返回街区征战':'调整牌组';
   again.hidden=!!room && room.player && !view.online;
   if (view.online) {
     edit.href='/online.html';
     edit.textContent='返回双人房间';
   }
-  again.textContent=lesson?'重试本课':'再来一局';
-  el('ending-score').hidden=el('ending-breakdown').hidden=!!lesson;
+  again.textContent=lesson?(lesson.kind==='map'?'再战此图':lesson.kind==='puzzle'?'重试残局':'重试本课'):'再来一局';
+  el('ending-score').hidden=el('ending-breakdown').hidden=!view.result;
   note.hidden=true;el('ending-collection').hidden=true;
   if(lesson){
-    if(lesson.success)window.GuobaoProfile.completeLesson(lesson.id);
-    el('ending-title').textContent=lesson.title+' · '+(lesson.success?'练习完成':'再试一次');
-    note.textContent=lesson.prompt;note.hidden=false;panel.hidden=false;return;
+    const reward=lesson.success?window.GuobaoProfile.finishTraining(lesson.id):'';
+    el('ending-title').textContent=lesson.title+' · '+(lesson.success?'练习完成':view.result?.winner===-1?'平局':'再试一次');
+    if(view.result){
+      el('ending-score').textContent=view.result.total.join(' : ');
+      renderScores(el('ending-breakdown'),view);
+    }
+    const summary=lesson.kind==='map'?'地图挑战不计入战绩和段位。':lesson.explain||lesson.prompt;
+    note.textContent=reward?reward+'。 '+summary:summary;
+    note.hidden=false;panel.hidden=false;return;
   }
   if(playMode==='solo' || inStreet){
     const npc=inStreet?encounter!.npc:window.GuobaoChallenges.findIndex(n=>n.fighter===view.fighters[1]);
@@ -553,7 +559,14 @@ function start(scenario = scenarioInput.value) {
     ['c01','c01','c02','c34','c03','c39','c14','c09','c04','c06','c13','c38','c24','s02','c18'],
     ['c01','c04','c04','c03','c03','c25','c05','c05','c11','c12','c09','c06','c13','s02','s01']
   ]:undefined;
-  match = E.create(ai ? { decks:demoDecks,seed: blocked?3:showHandPorts?740:731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : { practice: scenario, seed: 731 });
+  const practiceParams=new URLSearchParams(location.search);
+  const map=E.training.some(x=>x.id===scenario&&x.kind==='map');
+  const player=map?window.GuobaoProfile.trainingDeck(practiceParams.get('slot')):null;
+  match = E.create(ai ? { decks:demoDecks,seed: blocked?3:showHandPorts?740:731, fighters: [el<HTMLSelectElement>('fighter-left').value,el<HTMLSelectElement>('fighter-right').value] } : {
+    practice:scenario,seed:map?undefined:731,
+    ...(player?{decks:[player.cards,window.GuobaoCampaign.starter],names:[window.GuobaoProfile.playerName(0),'电脑'],
+      fighters:[practiceParams.get('fighter')||lineup(0).fighter,'baici']}: {})
+  });
   if (ai) { match.act(0, { type: 'ready' }); match.act(1, { type: 'ready' }); }
   if (blocked) {
     // 六手真实部署耗尽左方空接口，随后由玩家接管。
@@ -734,6 +747,9 @@ export async function init(launch:Launch) {
     };
     el('performance').textContent = '卡图最慢请求 '+peak('guobao-card-fetch:')+' · 载入后解码等待 '+peak('guobao-card-decode:')+' · 棋盘首帧提交 '+peak('guobao-webgl-first-frame')+' · 帧间隔 ' + d.averageMs.toFixed(1) + 'ms · draw ' + d.calls + ' · 粒子 ' + d.activeParticles + '/640 · DPR ' + d.pixelRatio; } }, 250);
   window.ThreeLab = { getView: () => room ? room.view : own(), getPublicView: () => room ? room.publicView : publicView(), getPreview: () => preview, select, pick, commit, start, cancel: () => { resetSelection(); paint(); }, tileScreen: (ti: number) => renderer.tileScreen(ti), tileCorners: (ti: number) => renderer.tileCorners(ti), diagnostics: () => renderer.diagnostics(), geometryAudit: () => renderer.geometryAudit(), surfaceAudit: () => renderer.surfaceAudit(), interfaceAudit: () => renderer.interfaceAudit(), feedbackAudit: () => renderer.feedbackAudit(), consoleAudit: () => consoleRenderer.audit(), fighterAudit: () => renderer.fighterAudit(), loseConsoleContext: () => consoleRenderer.context()?.loseContext(), loseContext: () => renderer.context()?.loseContext(), restoreContext: () => renderer.context()?.restoreContext(), get ready() { return renderer.surfaceAudit().markings.loaded === 5 && consoleRenderer.audit().faceTextureLoaded && (consoleRenderer.audit().glassPanes > 0 || !!room?.publicView && !room.player || !!replay); } };
+  for(const item of E.training){
+    if(item.kind!=='basic')scenarioInput.add(new Option((item.kind==='map'?'地图 · ':'残局 · ')+item.title,item.id));
+  }
   const scenario=params.get('scenario');
   window.ThreeLab.energyAudit=()=>({board:renderer.energyAudit(),console:consoleRenderer.energyAudit()});
   window.ThreeLab.cardDeviceAudit=()=>renderer.cardDeviceAudit();

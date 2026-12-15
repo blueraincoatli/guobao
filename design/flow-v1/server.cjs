@@ -227,6 +227,7 @@ function createServer(options = {}) {
         const action={type};
         if (type==='swap') action.indices=indices;
         if (type==='place') Object.assign(action,{hi,ti,wire,rulesVersion:room.match.view(-1).rulesVersion});
+        if (type==='ability') action.rulesVersion=room.match.view(-1).rulesVersion;
         if (['ability','reconnect'].includes(type)) action.ti=ti;
         room.journal.actions.push([client.seat,action]);
         try {saveRoom(room,before);} catch (err) {return error(client,err.message,m.actionId);}

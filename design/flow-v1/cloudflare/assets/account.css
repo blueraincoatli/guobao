@@ -1,0 +1,14 @@
+.eh-home .eh-secondary-actions { flex-wrap:wrap; column-gap:12px; row-gap:0 }
+.eh-home .eh-secondary-actions [data-account].btn { color:var(--gold); font-weight:700 }
+.account-form { display:grid; gap:14px; font-size:14px; line-height:1.6; min-width:0 }
+.account-form p { margin:0; color:#c3cec6; overflow-wrap:anywhere }
+.account-form strong { color:var(--gold); overflow-wrap:anywhere }
+#dialog-body .account-form label { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; min-width:0; margin:0 }
+.account-form input { font:inherit; font-size:16px; color:var(--ink); background:#0b1310; width:100%; min-width:0; border:1px solid #637368; padding:10px }
+.account-form input:focus-visible { outline:2px solid var(--gold) }
+.account-form .btn { min-height:44px; white-space:normal; height:auto }
+.account-form [role=status] { color:#f4c18d; font-size:13px }
+.account-form [role=status]:empty { display:none }
+.account-form .account-options { display:flex; gap:8px; flex-wrap:wrap }
+.account-options .btn { flex:1 1 132px }
+@media(max-width:480px){.eh-home .eh-secondary-actions{column-gap:8px}}

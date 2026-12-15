@@ -1,5 +1,5 @@
 import { $ as e, A as t, At as n, B as r, Ct as i, D as a, Dt as o, Et as s, Ft as c, G as l, I as u, J as d, K as f, L as p, Lt as m, M as h, Mt as g, N as _, Nt as v, O as y, Pt as b, Q as x, R as S, Rt as C, S as w, St as T, T as E, Tt as D, U as ee, V as te, W as ne, X as O, Y as k, Z as A, _ as j, _t as re, a as ie, at as ae, bt as oe, c as se, ct as M, dt as ce, et as N, f as le, ft as ue, g as de, h as fe, ht as pe, i as me, it as he, j as ge, jt as _e, k as ve, kt as ye, l as be, lt as xe, m as P, mt as Se, n as Ce, nt as we, o as Te, ot as Ee, p as De, pt as Oe, r as ke, rt as Ae, s as je, st as Me, t as Ne, ut as Pe, v as Fe, vt as Ie, w as F, wt as Le, x as I, xt as L, y as Re, z as R, zt as ze } from "./BufferGeometryUtils-BQuKtyiE.js";
-import { _ as Be, d as Ve, f as He, h as Ue, i as We, l as Ge, m as Ke, p as qe, r as Je, s as Ye, t as Xe, u as Ze } from "./opening-CyQrh0RF.js";
+import { _ as Be, d as Ve, f as He, h as Ue, i as We, l as Ge, m as Ke, p as qe, r as Je, s as Ye, t as Xe, u as Ze } from "./opening-B-OAZos8.js";
 // src/workshop-atmosphere.ts
 var Qe = class {
 	group = new u();
@@ -5303,7 +5303,7 @@ function $() {
 	let p = s + "/" + z.reconnectLimit, m = u(s <= 0, l, K === "reconnect", "无部署落点时可用");
 	f.dataset.spent = String(s <= 0), f.setAttribute("aria-pressed", String(K === "reconnect")), f.title = "剩余 " + p + " · " + m + "。有己方在场牌及部署手牌，但无合法部署或换装落点时可用；空接口等级不足也可用。可选中立或敌方未受保护的空格，建立己方二级接口。占一回合，不抽牌。", Hn.textContent = K === "ability" ? "确认绝技" : K === "reconnect" ? "确认接入" : "确认部署", B("ability").hidden = !!e.lesson, B("pass").hidden = !!e.lesson, B("ability").disabled = !c, B("pass").disabled = !n;
 	let h = e.abilitySpent?.[Y] ? "0/1" : "1/1", g = u(!!e.abilitySpent?.[Y], c, K === "ability", "暂无可用目标");
-	B("ability").textContent = o.name, B("ability").dataset.spent = String(!!e.abilitySpent?.[Y]), B("ability").title = "绝技剩余 " + h + " · " + g + "。" + o.text + " 占一回合，不抽牌。", B("ability").setAttribute("aria-pressed", String(K === "ability")), Bn.textContent = q ? "公开动作回放 · " + q.title + " · 可从场景设置重播" : e.lesson?.completed ? e.lesson.success ? "这一手，接通了。可重开或切换局面。" : "再试一次，留意布线方向。" : e.phase === "ended" ? "终局 " + e.result?.total.join(" : ") + (J === "challenge" ? " · 街区对战" : "") : e.phase === "animating" ? "结算中" : n ? G >= 0 ? "预演" : K === "ability" ? "选择绝技目标 · 占整回合，不抽牌" : K === "reconnect" ? "选择空格预演接入 · 占一回合，不抽牌" : Wn < 0 && !f.disabled ? "已无部署落点，可使用应急接入" : e.lesson?.prompt || "选牌，再点棋盘预演 · 再点当前格确认" : hr(e), B("selected-name").textContent = a ? z.cards[a].name : K === "ability" ? o.name : K === "reconnect" ? "应急接入" : q ? "公开动作回放" : e.phase === "ended" ? "对局结束" : "待选部件", B("selected-stats").textContent = a ? "接口 " + z.cards[a].rank + " / 威力 " + (Kn ? z.cards[a].power - 1 : z.cards[a].power) : K === "ability" ? "剩余 " + h : K === "reconnect" ? "剩余 " + p : "", B("card-effect").textContent = a ? window.CardCopy.text(z.cards[a]) : K === "ability" ? o.text : K === "reconnect" ? "恢复己方 " + z.reconnectLevel + " 级接口，保护至你下次行动结束。" : q ? q.title : e.phase === "ended" ? "三路威力已结算，可再来一局或从设置切换局面。" : "选中左侧手牌，查看部件功能与作用范围。";
+	B("ability").textContent = o.name, B("ability").dataset.spent = String(!!e.abilitySpent?.[Y]), B("ability").title = "绝技剩余 " + h + " · " + g + "。" + o.text + " 占一回合，不抽牌。", B("ability").setAttribute("aria-pressed", String(K === "ability")), Bn.textContent = q ? "公开动作回放 · " + q.title + " · 可从场景设置重播" : e.lesson?.completed ? e.lesson.success ? "训练完成" : "再试一次" : e.phase === "ended" ? "终局 " + e.result?.total.join(" : ") + (J === "challenge" ? " · 街区对战" : "") : e.phase === "animating" ? "结算中" : n ? G >= 0 ? "预演" : K === "ability" ? "选择绝技目标 · 占整回合，不抽牌" : K === "reconnect" ? "选择空格预演接入 · 占一回合，不抽牌" : Wn < 0 && !f.disabled ? "已无部署落点，可使用应急接入" : e.lesson?.prompt || e.trainingMap && e.trainingMap.title + " · 你的回合" || "选牌，再点棋盘预演 · 再点当前格确认" : hr(e), B("selected-name").textContent = a ? z.cards[a].name : K === "ability" ? o.name : K === "reconnect" ? "应急接入" : q ? "公开动作回放" : e.phase === "ended" ? "对局结束" : "待选部件", B("selected-stats").textContent = a ? "接口 " + z.cards[a].rank + " / 威力 " + (Kn ? z.cards[a].power - 1 : z.cards[a].power) : K === "ability" ? "剩余 " + h : K === "reconnect" ? "剩余 " + p : "", B("card-effect").textContent = a ? window.CardCopy.text(z.cards[a]) : K === "ability" ? o.text : K === "reconnect" ? "恢复己方 " + z.reconnectLevel + " 级接口，保护至你下次行动结束。" : q ? q.title : e.phase === "ended" ? "三路威力已结算，可再来一局或从设置切换局面。" : "选中左侧手牌，查看部件功能与作用范围。";
 	let _ = n && !a && K === "card" ? tr.last : void 0;
 	if (B("selected-name").classList.toggle("last-action", !!_), _ && (B("selected-name").textContent = "电脑" + _.verb + " · " + _.name, B("selected-stats").textContent = _.location, B("card-effect").textContent = _.detail), yr(), !q && e.phase === "ended" && (e.result || e.lesson?.completed) && ir !== e.id && Pr(e), e.online && e.phase === "ended") {
 		X?.updateRematch(e);
@@ -5533,8 +5533,11 @@ function Nr(e) {
 function Pr(e) {
 	ir = e.id;
 	let t = B("ending-edit"), n = B("ending-again"), r = B("ending"), i = B("ending-record"), a = J === "challenge" && !!fr, o = e.lesson;
-	if (B("ending-replay").hidden = !!o || !e.result || e.result.winner < 0, B("ending-log").hidden = !(J === "solo" || a), t.href = "three-lab/index.html?" + (o ? "menu=practice" : a ? "menu=challenge" : "edit=" + (J === "shared" ? "shared" : "solo")), t.textContent = o ? "返回练习列表" : a ? "返回街区征战" : "调整牌组", n.hidden = !!X && X.player && !e.online, e.online && (t.href = "/online.html", t.textContent = "返回双人房间"), n.textContent = o ? "重试本课" : "再来一局", B("ending-score").hidden = B("ending-breakdown").hidden = !!o, i.hidden = !0, B("ending-collection").hidden = !0, o) {
-		o.success && window.GuobaoProfile.completeLesson(o.id), B("ending-title").textContent = o.title + " · " + (o.success ? "练习完成" : "再试一次"), i.textContent = o.prompt, i.hidden = !1, r.hidden = !1;
+	if (B("ending-replay").hidden = !!o || !e.result || e.result.winner < 0, B("ending-log").hidden = !(J === "solo" || a), t.href = "three-lab/index.html?" + (o ? "menu=practice" : a ? "menu=challenge" : "edit=" + (J === "shared" ? "shared" : "solo")), t.textContent = o ? "返回训练场" : a ? "返回街区征战" : "调整牌组", n.hidden = !!X && X.player && !e.online, e.online && (t.href = "/online.html", t.textContent = "返回双人房间"), n.textContent = o ? o.kind === "map" ? "再战此图" : o.kind === "puzzle" ? "重试残局" : "重试本课" : "再来一局", B("ending-score").hidden = B("ending-breakdown").hidden = !e.result, i.hidden = !0, B("ending-collection").hidden = !0, o) {
+		let t = o.success ? window.GuobaoProfile.finishTraining(o.id) : "";
+		B("ending-title").textContent = o.title + " · " + (o.success ? "练习完成" : e.result?.winner === -1 ? "平局" : "再试一次"), e.result && (B("ending-score").textContent = e.result.total.join(" : "), Mn(B("ending-breakdown"), e));
+		let n = o.kind === "map" ? "地图挑战不计入战绩和段位。" : o.explain || o.prompt;
+		i.textContent = t ? t + "。 " + n : n, i.hidden = !1, r.hidden = !1;
 		return;
 	}
 	if (J === "solo" || a) {
@@ -5637,14 +5640,19 @@ function Lr(e = V.value) {
 		"c13",
 		"s02",
 		"s01"
-	]] : void 0;
+	]] : void 0, o = new URLSearchParams(location.search), s = z.training.some((t) => t.id === e && t.kind === "map"), c = s ? window.GuobaoProfile.trainingDeck(o.get("slot")) : null;
 	if (W = z.create(i ? {
 		decks: a,
 		seed: r ? 3 : n ? 740 : 731,
 		fighters: [B("fighter-left").value, B("fighter-right").value]
 	} : {
 		practice: e,
-		seed: 731
+		seed: s ? void 0 : 731,
+		...c ? {
+			decks: [c.cards, window.GuobaoCampaign.starter],
+			names: [window.GuobaoProfile.playerName(0), "电脑"],
+			fighters: [o.get("fighter") || Je(0).fighter, "baici"]
+		} : {}
 	}), i && (W.act(0, { type: "ready" }), W.act(1, { type: "ready" })), r) for (let [e, t, n] of [
 		["c14", 0],
 		["c25", 4],
@@ -5830,6 +5838,7 @@ async function Ur(e) {
 			return H.surfaceAudit().markings.loaded === 5 && U.audit().faceTextureLoaded && (U.audit().glassPanes > 0 || !!X?.publicView && !X.player || !!q);
 		}
 	};
+	for (let e of z.training) e.kind !== "basic" && V.add(new Option((e.kind === "map" ? "地图 · " : "残局 · ") + e.title, e.id));
 	let c = t.get("scenario");
 	if (window.ThreeLab.energyAudit = () => ({
 		board: H.energyAudit(),

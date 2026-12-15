@@ -12,7 +12,8 @@
     var raw=read(LEGACY);c=C.migrate(parse(raw));
     try{if(!read('guobao_before_campaign_v1'))storage.setItem('guobao_before_campaign_v1',JSON.stringify({profileRaw:read(KEY),legacyRaw:raw}));storage.setItem(CAMPAIGN,JSON.stringify(c));}catch(e){error='成长档案保存失败，请先导出备份';}return c;
   }
-  function updateCampaign(fn){var c=campaign(),result=fn(c);try{storage.setItem(CAMPAIGN,JSON.stringify(c));}catch(e){throw Error('本机保存失败，本次操作未完成');}return result;}
+  function changed(){if(typeof window!=='undefined')window.dispatchEvent(new Event('guobao-save'));}
+  function updateCampaign(fn){var c=campaign(),result=fn(c);try{storage.setItem(CAMPAIGN,JSON.stringify(c));}catch(e){throw Error('本机保存失败，本次操作未完成');}changed();return result;}
   function playerName(side){
     try{
       var c=campaign();
@@ -38,12 +39,55 @@
     catch(e){error='本机保存失败，请导出备份。';return false;}
   }
   var threeKeys=['guobao_three_lineup_0','guobao_three_lineup_1','guobao_three_display'];
-  var lessons=['wiring','counter','recycle'];
+  var lessons=['wiring','counter','recycle','margin','salvage','surge','outpost','divide','reactor'];
+  function gameEngine(){return globalThis.GuobaoEngine||require('./engine.js');}
+  function trainingRewards(){
+    var c=campaign(),before=c.transactions.length;
+    var groups=C.trainingRewards(c,masteredLessons(),gameEngine().cards);
+    if(c.transactions.length!==before){
+      storage.setItem(CAMPAIGN,JSON.stringify(c));
+      changed();
+    }
+    return groups;
+  }
+  function finishTraining(id){
+    if(!lessons.includes(id))return '无法识别的训练项目';
+    try{
+      storage.setItem(lessonKey(id),'1');
+      var item=gameEngine().training.find(function(x){return x.id===id;});
+      var reward=item.kind==='basic'?null:trainingRewards()[item.kind];
+      changed();
+      if(!reward)return '';
+      if(reward.fresh)return '首次全通奖已到账 · '+reward.label;
+      return reward.received?'已领取 · '+reward.label:'通关 '+reward.count+'/3 · 全通奖励 '+reward.label;
+    }catch(e){
+      changed();
+      return '未能保存全部进度，请检查存储空间并返回训练场重试。';
+    }
+  }
+  // 地图只借用已保存且合法的收藏牌组，不写入草稿或切换当前槽位。
+  function trainingDecks(){
+    var options=[{id:'starter',name:'入门牌组',cards:C.starter.slice()}];
+    try{
+      var c=campaign(),owned=C.owned(c),engine=gameEngine();
+      c.slots.forEach(function(slot,index){
+        if(index===0&&slot.name==='牌组1'&&slot.cards.join()===C.starter.join())return;
+        if(engine.validateDeck(slot.cards).valid&&slot.cards.every(function(id){return owned.includes(id);})){
+          options.push({id:String(index),name:(index+1)+' · '+slot.name,cards:slot.cards.slice(),active:index===c.slot});
+        }
+      });
+    }catch(e){/* 档案不可用时仍可用入门牌组挑战。 */}
+    return options;
+  }
+  function trainingDeck(id){
+    var options=trainingDecks();
+    return options.find(function(d){return id==null?d.active:d.id===id;})||options[0];
+  }
   function lessonKey(id){return 'guobao_practice_done_'+id;}
   function masteredLessons(){return lessons.filter(id=>read(lessonKey(id))==='1');}
   function completeLesson(id){
     if(!lessons.includes(id))return false;
-    try{storage.setItem(lessonKey(id),'1');return true;}catch(e){return false;}
+    finishTraining(id);return masteredLessons().includes(id);
   }
   function backup(){
     var raw=read(CAMPAIGN),c=parse(raw),three={};
@@ -60,6 +104,15 @@
       (!draft.namedDecks||Array.isArray(draft.namedDecks)&&draft.namedDecks.length===6&&draft.namedDecks.every(slot=>slot===null||slot&&typeof slot.name==='string'&&slot.name.length<=24&&ids(slot.cards)))&&
       (draft.activeDeck==null||Number.isInteger(draft.activeDeck)&&draft.activeDeck>=0&&draft.activeDeck<6)&&
       (draft.soloOpponent===undefined||['linjin','baici','youzhun','lishan'].includes(draft.soloOpponent));
+  }
+  // 云端只传可移植的成长、牌组和练习记录。旧版原文和设备设置仍留在本机。
+  function validCloud(value){
+    try{
+      return value?.version===1 && C.valid(value.campaign) &&
+        Array.isArray(value.mastered) && value.mastered.every(id=>lessons.includes(id)) &&
+        value.three && typeof value.three==='object' && !Array.isArray(value.three) &&
+        Object.entries(value.three).every(([key,draft])=>threeKeys.slice(0,2).includes(key)&&validThree(key,draft));
+    }catch(_){return false;}
   }
   function restore(raw,validate,chooseIncoming){
     var data=parse(raw);
@@ -102,5 +155,5 @@
     catch(e){for(const [k,value] of rollback){try{if(value===null)storage.removeItem(k);else storage.setItem(k,value);}catch(_){}}throw Error('浏览器无法保存导入档案，请保留备份文件');}
     error='';if(mergedCampaign)campaignError='';return data.profile;
   }
-  return {playerName,rename,masteredLessons:masteredLessons,completeLesson:completeLesson,load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};
+  return {lessonIds:lessons.slice(),trainingRewards,finishTraining,trainingDecks,trainingDeck,validCloud,playerName,rename,masteredLessons:masteredLessons,completeLesson:completeLesson,load:load,save:save,campaign:campaign,updateCampaign:updateCampaign,backup:backup,restore:restore,error:function(){return campaignError||error;}};
 });

@@ -239,7 +239,7 @@ export class GameRoom {
     this.room.finishAt = result.motion ? Date.now() + animationTime : null;
     this.prepareRanking();
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec('INSERT INTO actions(seat,action_id,data,revision) VALUES(?,?,?,?)', seat, actionId, JSON.stringify(action.type==='place' ? {...action,rulesVersion:current.rulesVersion} : action), result.revision);
+      this.sql.exec('INSERT INTO actions(seat,action_id,data,revision) VALUES(?,?,?,?)', seat, actionId, JSON.stringify(['place','ability'].includes(action.type) ? {...action,rulesVersion:current.rulesVersion} : action), result.revision);
       this.save();
     });
     // 先排入可靠闹钟，再把已持久化的一手发送给客户端。休眠后仍会推进动画。

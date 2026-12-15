@@ -20,7 +20,7 @@ const shots=path.join(root,'.cache/menu-feedback');
       const size=await ui.locator('body').evaluate(()=>({height:innerHeight,scroll:document.documentElement.scrollHeight,width:innerWidth,wide:document.documentElement.scrollWidth}));
       assert(size.scroll<=size.height+1,label+' 页面超高 '+JSON.stringify(size));assert(size.wide<=size.width+1,label+' 页面超宽');
     };
-    assert.equal(await ui.locator('[data-eh-route=practice]').count(),0);
+    assert.equal(await ui.locator('[data-eh-route=practice]').count(),1);
     assert.equal(await ui.locator('[data-home-fighter]').count(),4);
     assert.equal(await ui.locator('[data-eh-mode=ai].home-primary').count(),0);
     assert.equal(await ui.locator('[data-online-match]').getAttribute('href'),'https://play.heedvice.com/online.html');

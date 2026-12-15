@@ -20,11 +20,12 @@
           140
         ],
         "cardId": "c18",
+        "owner": 0,
         "power": 5,
         "wire": "",
         "facing": 1,
         "rank": 3,
-        "artHash": "c9790378",
+        "artHash": "f3db96f5",
         "nameHash": "c8e2e04e",
         "scoreHash": "f257e8ae",
         "sourceParts": 59,
@@ -40,7 +41,7 @@
           "housingLayers": 4
         }
       },
-      "drawCalls": 90,
+      "drawCalls": 97,
       "errors": []
     },
     {
@@ -62,15 +63,16 @@
           140
         ],
         "cardId": "c18",
+        "owner": 0,
         "power": 5,
         "wire": "",
         "facing": 1,
         "rank": 3,
-        "artHash": "c9790378",
+        "artHash": "f3db96f5",
         "nameHash": "c8e2e04e",
         "scoreHash": "f257e8ae",
         "sourceParts": 59,
-        "batches": 15,
+        "batches": 13,
         "counts": {
           "cards": 1,
           "ordinaryPorts": 3,
@@ -82,7 +84,7 @@
           "housingLayers": 4
         }
       },
-      "drawCalls": 39,
+      "drawCalls": 42,
       "errors": []
     },
     {
@@ -104,15 +106,16 @@
           140
         ],
         "cardId": "c18",
+        "owner": 0,
         "power": 5,
         "wire": "",
         "facing": 1,
         "rank": 3,
-        "artHash": "c9790378",
+        "artHash": "f3db96f5",
         "nameHash": "c8e2e04e",
         "scoreHash": "f257e8ae",
         "sourceParts": 59,
-        "batches": 15,
+        "batches": 13,
         "counts": {
           "cards": 1,
           "ordinaryPorts": 3,
@@ -124,7 +127,7 @@
           "housingLayers": 4
         }
       },
-      "drawCalls": 38,
+      "drawCalls": 40,
       "errors": []
     }
   ]

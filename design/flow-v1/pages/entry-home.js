@@ -34,7 +34,7 @@
 
   function showRules() {
     Flow.showDialog('街区规则',
-      '<div class="eh-rules">' + '<p><a href="help.html#battle" target="_blank">打开完整帮助 →</a></p><button class="btn" data-review-lessons>重温新手练习</button>' +
+      '<div class="eh-rules">' + '<p><a href="help.html#battle" target="_blank">打开完整帮助 →</a></p><button class="btn" data-review-lessons>训练场 · 教程、残局与特殊地图</button>' +
       '<p class="eyebrow">STREET RULES / 01</p>' +
       '<p class="eh-dialog-lead">用十五张牌，在三条路上争出高下。</p>' +
       '<ol><li><strong>找到接口</strong><span>硬件底座上的1—3个通电插座表示接口等级；达到配件需求，即可装入。</span></li>' +
@@ -60,6 +60,7 @@
       '<label class="sound-level">音效音量<input type="range" min="0" max="100" step="5" data-sound-volume><output></output></label>' +
       '<p class="muted eh-dialog-note">角色、双方牌组、组牌草稿和设置会自动保存在本机浏览器。</p>' +
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
+      (!Flow.threeSetup?.enterRoom?'<p class="muted eh-dialog-note">要跨设备继续，请先导出备份，再到<a href="https://play.heedvice.com/" target="_blank" rel="noopener">公网版</a>的场景设置导入，回首页绑定邮箱。</p>':'')+
       '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。单人对战使用已解锁卡牌，全卡自由试打可在街区征战中进入。')+'</p></div>');
     if (!dialog || !dialog.querySelectorAll) return;
     window.GuobaoSound.syncControls();
@@ -148,19 +149,20 @@
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button></div>' +
       '<div class="eh-personal-actions"><button class="btn eh-profile" data-rename><strong></strong><small>修改昵称</small></button><button class="btn eh-record-button" data-record-book>天梯与战绩<small></small></button><button class="btn" data-eh-route="collection">收藏与商店</button></div>' +
-      '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button>' +
+      '<div class="eh-secondary-actions"><button class="btn text" data-eh-route="practice">训练场</button><span aria-hidden="true">/</span><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button>' +
       (Flow.threeSetup?.replayIntro?'<span aria-hidden="true">/</span><button class="btn text" data-play-intro>播放开场</button>':'') + '</div>' +
       '</div>' +
       '<div class="eh-home-bottom"><span>义体过保之后，照样上场。</span><span class="eyebrow">NO WARRANTY. ALL FIGHT.</span></div></section>';
     const player=root.querySelector('[data-rename]');
     player.querySelector('strong').textContent=GuobaoProfile.playerName(0);
     player.onclick=()=>Flow.editPlayer(0,player.querySelector('strong'));
+    if(Flow.threeSetup)window.parent.GuobaoAccount?.attach(window);
     try {
       const rank=GuobaoCampaign.soloRank(archive||GuobaoProfile.campaign());
       root.querySelector('[data-record-book] small').textContent='单人 '+rank.tier.name+' · '+rank.score;
     } catch(_) { /* 战绩册内显示损坏存档的恢复提示 */ }
     const actions = root.querySelector('.eh-main-actions');
-    const completed=window.GuobaoProfile.masteredLessons();
+    const completed=window.GuobaoProfile.masteredLessons().filter(id=>['wiring','counter','recycle'].includes(id));
     const nextLesson=['wiring','counter','recycle'].find(id=>!completed.includes(id));
     if(nextLesson){
       const first=document.createElement('button');first.type='button';first.className='btn first-lesson';

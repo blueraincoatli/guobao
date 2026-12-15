@@ -39,9 +39,9 @@ check('所有直接加减威力牌：左右方/15锚点/牌归属与接口归属
     assert.deepEqual(next.affected,targets);assert.deepEqual(next.lanes,totals(next.board));report.probes++;
   }
 });
-check('协议锚点上的回收核死亡成长不能漏报，也不能归因为协议直接强化',()=>{
+check('协议击破仅触发锚点上的自适应核，回收核不成长',()=>{
   for(const p of [0,1]){
-    const v=view(p);put(v,7,'c33',p,2);put(v,8,'c01',p,1);put(v,0,'c33',p,2);
+    const v=view(p);put(v,7,'c25',p,2);put(v,8,'c01',p,1);put(v,0,'c33',p,2);
     // 脚下接口属于施法者，锚点上的牌可以属于另一方。
     v.board[7].card.power=4;v.board[8].card.owner=1-p;
     put(v,6,'c01',1-p,1);put(v,9,'c01',1-p,1);
@@ -50,8 +50,8 @@ check('协议锚点上的回收核死亡成长不能漏报，也不能归因为�
     v.board[7].card.owner=1-p;v.board[0].card.owner=1-p;
     const next=E.previewView(v,p,'s02',7);
     assert.equal(next.board[7].card.power,5);assert.equal(next.changed[7],1);
-    assert.equal(next.changed[0],1);
-    assert.deepEqual(next.powerChanges.filter(x=>x.ti===7).map(x=>x.kind),['deathGrow']);
+    assert(!next.changed[0]);
+    assert.deepEqual(next.powerChanges.filter(x=>x.ti===7).map(x=>x.kind),['grow']);
   }
 });
 check('侧步/前推/强扭只布线或提供自身威力，普通落牌不会触发自适应核',()=>{

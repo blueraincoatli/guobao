@@ -29,8 +29,8 @@ module.exports={
   },
   addedCards:[{
     id:'c33',name:'余烬回收核',original:'余烬回收核',model:'RC-02 余烬回收核心',type:'unit',typeLabel:'配件',
-    rank:2,power:2,rar:'rare',sym:'',Y:[[0,1]],R:[],eff:{type:'deathGrow',amt:1},
-    flavor:'此牌在场时，每有一张其他己方牌被摧毁，本牌威力 +1；换装献祭、主动拆解和敌方消灭均计入。',art:'assets/parts-boost.png'
+    rank:2,power:2,rar:'rare',sym:'',Y:[[0,1]],R:[],eff:{type:'deathGrow',amt:2},
+    flavor:'在场时，己方每完成一次换装或主动拆解，本牌威力 +2。被敌方击破或过载误伤不触发。',art:'assets/parts-boost.png'
   },
   {id:'c34',name:'下沉接头',model:'DN-01 下折接头',type:'unit',typeLabel:'配件',rank:1,power:1,rar:'common',Y:[[1,0],[0,2]],R:[],flavor:'向下方一格和正前方两格布线。',art:'assets/cards-v3/c34.webp'},
   {id:'c35',name:'上托支架',model:'BR-02 上托支架',type:'unit',typeLabel:'配件',rank:2,power:4,rar:'rare',Y:[[0,1],[-1,0]],R:[],flavor:'向正前方和上方各布线一格。',art:'assets/cards-v3/c35.webp'},
@@ -41,6 +41,6 @@ module.exports={
   decks:{
     territory:{cards:['c01','c01','c02','c34','c03','c39','c14','c09','c04','c04','c13','c38','c08','c25','c19'],desc:'用抬升或下沉接头争夺入口，交叉分线器从中路连接四角，跨路中继从边路接到对面边路。'},
     enhance:{cards:['c01','c04','c04','c03','c03','c25','c05','c05','c11','c12','c09','c06','c13','s02','s01'],desc:'用增益强化主力，同时带上低阶干扰和减分协议；群体供能改为每张加1。'},
-    rebuild:{cards:['c33','c01','c02','c03','c03','c14','c04','c06','c13','r01','r02','r03','s02','c17','c09'],desc:'先装余烬回收核，己方旧牌被献祭、拆解或消灭时积累威力；换装重新展开，干扰牌拆解敌方主力。'}
+    rebuild:{cards:['c33','c01','c02','c03','c03','c14','c04','c06','c13','r01','r02','r03','s02','c17','c09'],desc:'先装余烬回收核，每次换装让它获得 2 点威力。用干扰牌削弱敌方主力。'}
   }
 };

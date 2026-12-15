@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-14",
-  "rulesVersion": "candidate-v15.13",
+  "date": "2026-12-15",
+  "rulesVersion": "candidate-v15.14",
   "passed": true,
   "checks": [
     {
@@ -104,7 +104,7 @@
       "actions": 28,
       "total": [
         14,
-        5
+        6
       ],
       "winner": 0
     },
@@ -134,12 +134,12 @@
       "seed": 1,
       "left": 2,
       "right": 2,
-      "actions": 31,
+      "actions": 33,
       "total": [
         12,
-        8
+        16
       ],
-      "winner": 0
+      "winner": 1
     },
     {
       "seed": 2,
@@ -233,13 +233,13 @@
       "seed": 2,
       "left": 2,
       "right": 2,
-      "actions": 32,
+      "actions": 29,
       "total": [
-        9,
-        12
+        8,
+        13
       ],
       "winner": 1
     }
   ],
-  "searches": 468
+  "searches": 467
 }

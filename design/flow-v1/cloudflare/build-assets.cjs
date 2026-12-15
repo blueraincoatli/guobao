@@ -90,6 +90,7 @@ function combine(html, name) {
   const script=bundle(name,'js',scripts.join('\n;\n'));
   return bundled.replace('</title>','</title><script defer src="/'+script+'"></script>');
 }
+const accountFile=name=>fs.readFileSync(path.join(__dirname,'assets',name),'utf8');
 let menu=combine(asset('index.html'),'menu');
 const sheets=[];
 menu=menu.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
@@ -97,7 +98,7 @@ menu=menu.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
     'url("'+new URL(url,'https://local/'+file).pathname+'")'));
   return '';
 });
-const menuStyle=bundle('menu','css',sheets.join('\n'));
+const menuStyle=bundle('menu','css',sheets.join('\n')+'\n'+accountFile('account.css'));
 fs.writeFileSync(path.join(output,'index.html'),menu.replace('</head>','<link rel="stylesheet" href="/'+menuStyle+'"></head>'));
 // Start fetching the opening before the game bundle executes. Reuse this exact
 // media element so the browser can keep its buffered bytes and range requests.
@@ -130,13 +131,14 @@ function preloadIntro(){
   document.documentElement.dataset.introPending='true';
 }
 const entry=combine(scene,'entry').replace('</title>', '</title><script>('+preloadIntro.toString()+')()</script>');
+const account=bundle('account','js',accountFile('account.js'));
 const runtime=fs.readdirSync(path.join(output,'three-lab/runtime'));
 const menuFiles=[menuStyle,...Array.from(asset('index.html').matchAll(/src="\/(bundle\/[^"]+\.js)"/g),m=>m[1])];
 const imports=runtime.filter(name=>asset('three-lab/runtime/scene.js').includes('from "./'+name+'"')).map(name=>
   '<link rel="modulepreload" href="/three-lab/runtime/'+name+'">');
 for(const file of menuFiles) imports.push('<link rel="preload" as="'+(file.endsWith('.js')?'script':'style')+'" href="/'+file+'">');
 imports.push('<script>if(new URLSearchParams(location.search).has("room")){const link=document.createElement("link");Object.assign(link,{rel:"preload",as:"fetch",crossOrigin:"anonymous",href:"/three-lab/assets/hand.bin"});document.head.append(link);}</script>');
-fs.writeFileSync(scenePath,entry.replace('</head>',imports.join('')+'</head>'));
+fs.writeFileSync(scenePath,entry.replace('</head>',imports.join('')+'<script defer src="/'+account+'"></script></head>'));
 fs.writeFileSync(path.join(output,'three-lab/style.css'),styles(asset('three-lab/style.css')));
 fs.writeFileSync(path.join(output,'_headers'),[
   '/bundle/*',...runtime.filter(file=>file!=='scene.js').map(file=>'/three-lab/runtime/'+file)

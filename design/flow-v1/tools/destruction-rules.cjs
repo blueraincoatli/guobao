@@ -1,12 +1,14 @@
 /* 注入共用引擎的摧毁事件结算；所有移除路径必须经过同一入口。 */
 'use strict';
-function destroyCard(state,index,actor){
+function destroyCard(state,index,actor,cause){
   var tile=state.board[index],victim=tile.card;
   if(!victim)return;
+  // 过载也可能移除己方牌，只有换装献祭和成功拆解属于主动回收。
+  var recover=state.legacyRecovery||(actor===victim.owner&&(cause==='replace'||cause==='devour'));
   var watchers=state.board.map(function(tile){return tile.card;}).filter(function(card){
     var effect=card&&CMAP[card.cid].eff;
     return card&&card!==victim&&card.owner===victim.owner&&card.power>0&&effect&&
-      (effect.type==='grow'||effect.type==='deathGrow');
+      (effect.type==='grow'||(recover&&effect.type==='deathGrow'));
   });
   tile.card=null;
   if(actor===1-victim.owner){
@@ -27,13 +29,14 @@ function flushDestructionGrowth(state){
     var index=state.board.findIndex(function(tile){return tile.card===card;});
     if(index<0||card.power<=0)return;
     var meta=CMAP[card.cid],effect=meta.eff;
-    changePower(state,index,effect.amt,effect.type,index);
+    var amount=state.legacyRecovery&&effect.type==='deathGrow'?1:effect.amt;
+    changePower(state,index,amount,effect.type,index);
     if(effect.type==='grow'){
       // 只累计自适应核的被动增量，供检视和日志显示。
-      card.growth=(card.growth||0)+effect.amt;
-      state.log.push(meta.name+' 威力+'+effect.amt+'（被动成长 +'+card.growth+'）');
+      card.growth=(card.growth||0)+amount;
+      state.log.push(meta.name+' 威力+'+amount+'（被动成长 +'+card.growth+'）');
     }else{
-      state.log.push('　回收成长：'+meta.name+' 威力+'+effect.amt+'（现'+card.power+'）');
+      state.log.push('　回收成长：'+meta.name+' 威力+'+amount+'（现'+card.power+'）');
     }
   });});
 }

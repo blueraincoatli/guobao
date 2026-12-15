@@ -49,6 +49,7 @@ function extract(name) {
 }
 function factory() {
   'use strict';
+  var RULES_VERSION='candidate-v15.14';
   var RECONNECT_LIMIT=2,RECONNECT_LEVEL=2;
   /* INJECT_RULES */
   var serial = 0;
@@ -137,9 +138,9 @@ function factory() {
     flushDestructionGrowth(state);
     releaseReconnect(state,seat);
   }
-  function previewAbility(view,seat,ti){
+  function previewAbility(view,seat,ti,legacyRecovery){
     if(!integer(ti)||abilityOptions(view,seat).indexOf(ti)<0)return null;
-    var state=hydrate(view);applyAbility(state,seat,ti);
+    var state=hydrate(view);state.legacyRecovery=legacyRecovery;applyAbility(state,seat,ti);
     var changed={},removed=[];
     view.board.forEach(function(tile,index){var old=tile.card,next=state.board[index].card;
       if(old&&!next){changed[index]=-old.power;removed.push(index);}else if(old&&next&&old.power!==next.power)changed[index]=next.power-old.power;
@@ -152,7 +153,11 @@ function factory() {
   }
   function create(config) {
     config = config || {};
+    var activity=config.practice&&trainingCatalog().find(function(x){return x.id===config.practice;});
+    if(config.practice&&!activity)throw Error('无法识别的练习');
+    var map=activity&&activity.kind==='map'?activity:null,lesson=map?null:activity;
     var chosen = config.decks || [DECKS[0].cards,DECKS[1].cards];
+    if(map)chosen=[chosen[0],Array.isArray(map.deck)?map.deck:DECKS[map.deck].cards];
     if (!Array.isArray(chosen) || chosen.length !== 2 || !chosen.every(function(ids) { return validateDeck(ids).valid; })) throw Error('两副牌组都必须是合法的15张');
     var id = (typeof config.matchId==='string' && /^gb-[a-z0-9-]{1,80}$/.test(config.matchId) ? config.matchId : null) || 'gb-' + Date.now().toString(36) + '-' + (++serial), random = seeded(config.seed == null ? Date.now() + serial : config.seed), instance = 0;
     function shuffle(ids) { var a = ids.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -163,9 +168,13 @@ function factory() {
     var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
       swapDone: [false,false], abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
-    var lesson=config.practice?lessonState(config.practice):null;
-    if(config.practice&&!lesson)throw Error('无法识别的练习');
-    if(lesson){state.board=lesson.board;state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
+    if(activity)state.board=trainingBoard(activity);
+    if(map){
+      state.fighters[1]=map.fighter;
+      state.names[1]='电脑 · '+map.opponent;
+      state.swapDone=[true,true];state.phase='playing';
+    }
+    if(lesson){state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
     function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
     function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
     function finishResult() {
@@ -186,18 +195,29 @@ function factory() {
       if (skipped.length) state.notice = skipped.join('；');
     }
     function view(seat) {
-      var output = { rulesVersion:'candidate-v15.13',presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
+      var output = { rulesVersion:RULES_VERSION,presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
-      if(lesson)output.lesson={id:lesson.id,title:lesson.title,prompt:lesson.prompt,completed:state.phase==='ended',success:state.phase==='ended'?!!lessonOutcome(state,lesson.id):false};
+      if(map)output.trainingMap={id:map.id,title:map.title,prompt:map.prompt};
+      if(lesson||(map&&state.phase==='ended')){
+        var done=state.phase==='ended';
+        output.lesson={id:activity.id,kind:activity.kind,title:activity.title,prompt:activity.prompt,completed:done,success:done&&!!lessonOutcome(state,activity.id)};
+        if(done)output.lesson.explain=activity.explain||activity.prompt;
+      }
       if (isSeat(seat)) output.hand = state.hands[seat].slice();
       return output;
     }
     function fail(message) { return { ok: false, error: message, revision: state.revision }; }
     // 仅重放旧版已存档的行动。新提交不能建立或兑现旧锁定。
     var replayLocks=[null,null];
+    if(map)ensureTurn();
     function act(seat,action,revision){return apply(seat,action,revision,false);}
-    function restoreAction(seat,action){return apply(seat,action,undefined,true);}
+    function restoreAction(seat,action){
+      // 仅重演旧日志时沿用回收核原来的全场损失 +1，续局新行动用当前规则。
+      state.legacyRecovery=!!action&&(!action.rulesVersion||action.rulesVersion==='candidate-v15.13');
+      try{return apply(seat,action,undefined,true);}
+      finally{delete state.legacyRecovery;}
+    }
     function apply(seat, action, revision, restoring) {
       if (!isSeat(seat) || !action || typeof action !== 'object') return fail('无效玩家或行动');
       if (revision !== undefined && (!integer(revision) || revision !== state.revision)) return fail('局面已更新，请重试');
@@ -237,7 +257,7 @@ function factory() {
         return {ok:true,revision:state.revision,motion:{before:reconnectPublic,after:view(-1),placement:{p:seat,ti:action.ti,reconnect:true},preview:reconnectPreview}};
       }
       if(type==='ability'){
-        var abilityBefore=view(-1),abilityPreview=previewAbility(abilityBefore,seat,action.ti);
+        var abilityBefore=view(-1),abilityPreview=previewAbility(abilityBefore,seat,action.ti,state.legacyRecovery);
         if(!abilityPreview)return fail('此格不能发动绝技，或本局绝技已使用');
         state.notice='';applyAbility(state,seat,action.ti);state.abilitySpent[seat]=true;state.passes=0;state.phase='animating';state.revision++;
         return {ok:true,revision:state.revision,motion:{before:abilityBefore,after:view(-1),placement:{p:seat,ti:action.ti,ability:state.fighters[seat]},preview:abilityPreview}};
@@ -267,7 +287,7 @@ function factory() {
     }
     function finish() {
       if (state.phase !== 'animating') return fail('没有待完成的动画');
-      if(lesson){state.phase='ended';state.revision++;return {ok:true,revision:state.revision};}
+      if(lesson){if(lesson.kind==='puzzle')finishResult();else state.phase='ended';state.revision++;return {ok:true,revision:state.revision};}
       state.phase = 'playing'; state.turn = 1 - state.turn; state.notice = ''; ensureTurn(); state.revision++;
       return { ok: true, revision: state.revision };
     }
@@ -288,7 +308,10 @@ function factory() {
     }
     return { view: view, act: act, restoreAction:restoreAction, finish: finish, choose: choose, chooseAction: chooseAction, debugState: debugState };
   }
-  return { version:'candidate-v15.13',cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  var training=trainingCatalog().map(function(x){
+    return {id:x.id,kind:x.kind,title:x.title,prompt:x.prompt,opponent:x.opponent,board:trainingBoard(x)};
+  });
+  return { version:RULES_VERSION,training:training,cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 }
 function currentRule(name){
   let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');
@@ -298,10 +321,10 @@ function currentRule(name){
     if(legacy<0||!rule.slice(legacy).includes('cq.eff.type==="grow"'))throw Error('未找到旧版部署成长逻辑');
     rule=(rule.slice(0,legacy)+'}')
       .replace('function resolvePlacement(','function resolvePlacementBase(')
-      .replace('t.card=null;','destroyCard(state,ti,p);')
+      .replace('t.card=null;',"destroyCard(state,ti,p,'replace');")
       .replace('var q=state.board[rr*5+cc];','var q=state.board[rr*5+cc];if(q.card||interfaceProtected(q,p))return;state.expandedTargets.push(rr*5+cc);');
   }
-  if(name==='resolveSkill')rule=rule.replaceAll('q.card=null;','destroyCard(state,rr*5+cc,p);').replace('alliedBest.card=null;','destroyCard(state,alliedBest.r*5+alliedBest.c,p);').replace('q.card.power+=eff.amt;',"changePower(state,rr*5+cc,eff.amt,'buff',t.r*5+t.c);").replaceAll('q.card.power-=eff.amt;',"changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);").replace('if(eff.type==="suppress"){','if(eff.type==="suppress"){if(q.card||interfaceProtected(q,p))return;');
+  if(name==='resolveSkill')rule=rule.replaceAll('q.card=null;','destroyCard(state,rr*5+cc,p);').replace('alliedBest.card=null;',"destroyCard(state,alliedBest.r*5+alliedBest.c,p,'devour');").replace('q.card.power+=eff.amt;',"changePower(state,rr*5+cc,eff.amt,'buff',t.r*5+t.c);").replaceAll('q.card.power-=eff.amt;',"changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);").replace('if(eff.type==="suppress"){','if(eff.type==="suppress"){if(q.card||interfaceProtected(q,p))return;');
   if(name==='clonePublicState')rule=rule.replace(/  var marks=[\s\S]*?return \{board:board,windup:marks,/, "  return {phase:'playing',fighters:(source.fighters||['linjin','baici']).slice(),abilitySpent:(source.abilitySpent||[false,false]).slice(),reconnectSpent:(source.reconnectSpent||[0,0]).slice(),board:board,").replace('card:t.card?', 'reconnectGuard:t.reconnectGuard,card:t.card?');
   // 历史规则源同时用于差分测试，只从本版生成的对局及 AI 中移除旧机制。
   rule=rule.replace(/  consumeWindup\([^;]+;\n|consumeWindup\([^;]+;|  state\.windupActive=[^;]+;|  var threat=state\.windup[^;]+;|  if\(threat&&liveWindup[^;]+;/g,'');

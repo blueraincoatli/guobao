@@ -319,7 +319,7 @@ function N(e, t, n, r, i) {
 	function p(e, t, r, i) {
 		let a = o.view(-1), p = u ? o.restoreAction(t, r) : o.act(t, r, i);
 		if (!p.ok) return p;
-		u || s.actions.push([t, r.type === "place" ? {
+		u || s.actions.push([t, ["place", "ability"].includes(r.type) ? {
 			...r,
 			rulesVersion: a.rulesVersion
 		} : r]);
@@ -634,12 +634,11 @@ function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		leave() {
 			location.assign("three-lab/index.html?menu=home");
 		},
-		practice(e) {
-			[
-				"recycle",
-				"counter",
-				"wiring"
-			].includes(e) && location.assign("three-lab/index.html?scenario=" + e);
+		practice(e, t, n) {
+			let r = window.GuobaoEngine.training.find((t) => t.id === e);
+			if (!r) return;
+			let i = new URLSearchParams({ scenario: e });
+			r.kind === "map" && t && i.set("slot", t), n && i.set("fighter", n), location.assign("three-lab/index.html?" + i);
 		},
 		finish(n, r, i, a) {
 			let o = r.map((e) => ({

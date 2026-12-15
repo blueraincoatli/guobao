@@ -80,7 +80,7 @@
       ' · 历史最高 '+rank.peak+' 分</section>'+
       '<p>单人对战和收藏征战计分，胜 +25，负 −15，平局不变，最低 0 分。全卡试打只记战绩。</p>'+
       '<h3>在线天梯 · 前 50 名</h3><div class="ladder" aria-live="polite"></div>'+
-      '<details><summary>排位规则</summary><p>双方勾选后公开昵称与战绩。初始 1000 分，按对手分数和胜负用 Elo 计算，战胜高分对手加分更多。同一对手每天最多计 3 局，北京时间零点重置。天梯身份保存在当前浏览器的 Cookie 中，清除后无法恢复。</p></details>'+
+      '<details><summary>排位规则</summary><p>双方勾选后公开昵称与战绩。初始 1000 分，按对手分数和胜负用 Elo 计算，战胜高分对手加分更多。同一对手每天最多计 3 局，北京时间零点重置。游客天梯身份保存在浏览器 Cookie 中，绑定邮箱后可在其他设备登录恢复。</p></details>'+
       '<h3>我的战绩册</h3><p>本机单人对战与街区征战</p>'+
       '<dl>'+stat('累计得分',book.points)+stat('单局最高',book.best===null?'—':book.best)+
       stat('已记录对局',book.played)+stat('胜局',book.wins)+'</dl>'+

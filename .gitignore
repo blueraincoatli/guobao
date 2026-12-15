@@ -1,6 +1,8 @@
 # Dependencies and generated runtime output
 node_modules/
 .cache/
+.cloudflare/
+.wrangler/
 coverage/
 playwright-report/
 test-results/

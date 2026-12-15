@@ -16,17 +16,17 @@ const identity=d=>Object.fromEntries(['model','size','cardId','power','wire','fa
     if(example.wire)await page.locator('#wire').selectOption(example.wire);await idle();
     const before=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),held=await page.evaluate(e=>ThreeLab.consoleAudit().deviceModels.find(d=>d.cardId===ThreeLab.getView().hand[e.hi]),example);assert(held);
     await page.evaluate(e=>ThreeLab.pick(e.ti),example);await idle();
-    const preview=await page.evaluate(ti=>ThreeLab.cardDeviceAudit().cards.find(d=>d.ti===ti),example.ti);assert(preview);assert.deepEqual(identity(preview),identity(held));assert.notEqual(preview.artHash,held.artHash);
+    const preview=await page.evaluate(ti=>ThreeLab.cardDeviceAudit().cards.find(d=>d.ti===ti),example.ti);assert(preview);assert.deepEqual(identity(preview),identity(held));assert.equal(preview.artHash,held.artHash,'同一牌主的手牌与预演应显示相同插画和范围');
     assert.equal(await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),before);
     assert(preview.bounds.max[0]-preview.bounds.min[0]<1.7&&preview.bounds.max[2]-preview.bounds.min[2]<2.1);assert(preview.batches<preview.sourceParts);
-    if(example.scenario==='recycle'&&!example.wire){const core=await page.evaluate(()=>ThreeLab.cardDeviceAudit().cards.find(d=>d.cardId==='c33'));assert.equal(core.power,3);if(name==='desktop')await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-shared-card-preview.png'),fullPage:true});}
+    if(example.scenario==='recycle'&&!example.wire){const core=await page.evaluate(()=>ThreeLab.cardDeviceAudit().cards.find(d=>d.cardId==='c33'));assert.equal(core.power,4);if(name==='desktop')await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-shared-card-preview.png'),fullPage:true});}
     assert(await page.evaluate(()=>ThreeLab.commit()));await page.waitForFunction(()=>ThreeLab.getView().phase!=='animating');await idle();
     const placed=await page.evaluate(ti=>ThreeLab.cardDeviceAudit().cards.find(d=>d.ti===ti),example.ti);assert.deepEqual(identity(placed),identity(held));assert.equal(placed.artHash,preview.artHash);
     if(example.wire)assert.equal(placed.power,2);
     if(example.scenario==='recycle'&&!example.wire)await page.screenshot({path:path.join(__dirname,'../screenshots/three-lab-shared-card-'+name+'.png'),fullPage:true});
     checks.push(example.scenario+(example.wire?'飞线':'')+'：手牌/预演/落牌的模型、插画范围、牌名与读数完全一致');
    }
-   await page.evaluate(()=>ThreeLab.start('replay:flyline'));await page.waitForFunction(()=>ThreeLab.getPublicView().board.some(t=>t.card?.owner===1&&t.card.wire));await idle();
+   await page.evaluate(()=>ThreeLab.start('replay:corebreak'));await page.waitForFunction(()=>ThreeLab.getPublicView().board.some(t=>t.card?.owner===1&&t.card.wire));await idle();
    const mirrored=await page.evaluate(()=>ThreeLab.cardDeviceAudit().cards.filter(d=>d.facing===-1));assert(mirrored.length);for(const card of mirrored){assert.equal(card.model,'gb-card-device-v1');assert(card.batches<card.sourceParts);}checks.push('敌方公开牌同款硬件，范围按牌主镜像，飞线保留');
    await page.evaluate(()=>ThreeLab.start('hand-ports'));await idle();const rank3=await page.evaluate(()=>ThreeLab.consoleAudit().deviceModels.find(d=>d.rank===3));assert(rank3);assert.equal(rank3.counts.ordinaryPorts,3);checks.push('三级牌保留三个实体接口及共用总成');
    for(const scenario of ['wiring','counter','recycle','replay:corebreak']){await page.evaluate(s=>ThreeLab.start(s),scenario);await idle();}

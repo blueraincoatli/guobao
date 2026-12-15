@@ -47,7 +47,7 @@
       {npc:state.challengeIndex,campaign:state.campaign,team:state.campaign?activeLineup():null} : null);return;}
     if(room||(route!=='setup'&&route!=='battle')||location.hash!=='#'+route)return;
     var page={route:route,mode:state.mode,setupSeat:state.setupSeat,challengeIndex:state.challengeIndex||0,challengeMatch:!!state.challengeMatch,
-      practice:state.practice||null,campaignLineup:state.campaign?activeLineup():null};
+      practice:state.practice||null,practiceSlot:state.practiceSlot,practiceFighter:state.practiceFighter,campaignLineup:state.campaign?activeLineup():null};
     history.replaceState({matchPage:page},'');
   }
   function restorePage(){
@@ -57,7 +57,7 @@
     state.setupSeat=page.setupSeat;
     state.challengeIndex=page.challengeIndex;
     state.challengeMatch=!!page.challengeMatch;
-    state.practice=page.practice;
+    state.practice=page.practice;state.practiceSlot=page.practiceSlot;state.practiceFighter=page.practiceFighter;
     state.campaign=!!page.campaignLineup;
     Object.assign(state,clone(page.campaignLineup||state.lineups[state.setupSeat]));
   }
@@ -95,13 +95,13 @@
     if(summons>1)errors.push('禁装合计最多1张');return {valid:!errors.length,errors:errors};
   }
   function buildConfig(){
-    if(state.practice)return {mode:'ai',practice:state.practice,decks:[GuobaoEngine.decks[0].cards,GuobaoEngine.decks[1].cards],fighters:['linjin','baici'],names:['林烬','白瓷'],background:state.background,reducedMotion:!!state.reducedMotion};
+    if(state.practice)return {mode:'ai',practice:state.practice,decks:[GuobaoProfile.trainingDeck(state.practiceSlot).cards,GuobaoEngine.decks[1].cards],fighters:[state.practiceFighter||'linjin','baici'],names:[GuobaoProfile.playerName(0),'电脑'],background:state.background,reducedMotion:!!state.reducedMotion};
     rememberSeat();var opponent=state.threeChallenge||state.challengeMatch?window.GuobaoChallenges[state.challengeIndex||0]:window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
     return {campaign:!!state.campaign,challenge:!!state.challengeMatch,npc:window.GuobaoChallenges.indexOf(opponent),mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':GuobaoProfile.playerName(i))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
   }
   function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();clearShopReturn();state.challengeMatch=false;state.threeChallenge=false;state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.mode==='ai')enterProgression();persist();go('setup');}
   function startChallenge(index,borrowed,compareCard){state.compareOwned=compareCard||null;rememberSeat();clearShopReturn();state.challengeMatch=true;state.threeChallenge=!!threeSetup;state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign)enterProgression();go('setup');}
-  function startPractice(id){if(threeSetup){threeSetup.practice(id);return;}rememberSeat();Object.assign(state,clone(state.lineups[0]));state.setupSeat=0;state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
+  function startPractice(id,slot){if(threeSetup){threeSetup.practice(id,slot,state.fighter);return;}state.practiceSlot=slot;state.practiceFighter=state.fighter;rememberSeat();Object.assign(state,clone(state.lineups[0]));state.setupSeat=0;state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
   function loadRoomClient(){return new Promise(function(resolve,reject){if(window.GuobaoRoom){resolve();return;}var script=document.createElement('script');script.src='game/room-client.js';script.onload=resolve;script.onerror=function(){reject(Error('连接组件未能载入，请刷新重试'));};document.head.appendChild(script);});}
   function configureRoom(){
     if(pendingRoom)return pendingRoom;
@@ -226,14 +226,14 @@
       else{
         var config=buildConfig(),invalid=config.decks.findIndex(function(ids){return !validateCards(ids).valid;});
         if(invalid>=0){state.setupSeat=invalid;update(clone(state.lineups[invalid]));history.replaceState(null,'','#setup');render();return;}
-        state.liveConfig=config;state.activeMatchId='';state.result=null;saveResult();
+        state.liveConfig=config;state.activeMatchId='';state.result=null;if(!state.practice)saveResult();
       }
       screen.innerHTML='<section class="battle-route" aria-label="真实牌局"><iframe allowfullscreen title="义体过保 · 对局" src="'+src+'"></iframe><div class="battle-bridge"><button class="btn back-setup" type="button" id="battle-back">返回配置</button><button class="btn text" type="button" id="battle-fullscreen">全屏棋盘</button></div></section>';
       document.getElementById('battle-back').textContent=state.practice?'返回练习':'返回配置';document.getElementById('battle-back').onclick=function(){go(state.practice?'practice':'setup');};
       GuobaoDisplay.bindButton(document.getElementById('battle-fullscreen'));
       updateRoomControls();
     }else if(window.FlowPages[route])window.FlowPages[route](screen);else screen.innerHTML='<div class="screen-inner"><h1 class="page-title">义体过保</h1><p>页面正在载入。</p></div>';
-    document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算',challenge:'街区征战',collection:'收藏与兑换',practice:'先打一手'}[route]);
+    document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算',challenge:'街区征战',collection:'收藏与兑换',practice:'训练场'}[route]);
     rememberPage();
     window.scrollTo(0,0);screen.focus({preventScroll:true});
   }

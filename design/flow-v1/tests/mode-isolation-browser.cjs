@@ -19,7 +19,7 @@ const assert=require('node:assert/strict'),{createServer}=require('../server.cjs
   await page.locator('[data-challenge="2"]').click();
   await page.locator('[data-action="fighter"][data-id="lishan"]').click();
   await page.reload();
-  await page.locator('[data-slot]').waitFor();
+  await page.locator('#setup-saved-deck').waitFor();
   assert.deepEqual(await page.evaluate(()=>[Flow.state.mode,Flow.state.challengeIndex,Flow.state.fighter]),['ai',2,'lishan']);
   await page.locator('.setup-start').click();
   await page.locator('#battle-back').waitFor();

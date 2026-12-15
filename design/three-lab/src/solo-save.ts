@@ -35,7 +35,7 @@ export function soloMatch(mode:Saved['mode'],teams:Lineup[],artStatus:(id:string
     const before=match.view(-1);
     const result=restoring?match.restoreAction(seat,action):match.act(seat,action,revision);
     if(!result.ok)return result;
-    if(!restoring)journal.actions.push([seat,action.type==='place'?{...action,rulesVersion:before.rulesVersion}:action]);
+    if(!restoring)journal.actions.push([seat,['place','ability'].includes(action.type)?{...action,rulesVersion:before.rulesVersion}:action]);
     const cid=result.motion?.preview.placement!=null?result.motion.placement.cid:undefined;
     if(cid && !restoring)art[index]={start:artStatus(cid)};
     const settle=()=>{

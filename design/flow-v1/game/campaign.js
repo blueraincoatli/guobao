@@ -46,6 +46,32 @@
     var tx={id:key,reward:true,npc:npc,winner:winner,dust:winner===0?60+difficulty[npc]*20:winner===1?15:30,cards:cards};c.transactions.push(tx);return tx;
   }
   function price(card){return card.type==='summon'?500:({common:80,rare:180,epic:350})[card.rar];}
+  // 固定交易 ID 让重练、导入和跨设备合并只计算一次，不写入比赛或首胜。
+  function trainingRewards(c,mastered,cards){
+    var groups=[
+      {kind:'puzzle',ids:['margin','salvage','surge'],preferred:'c26'},
+      {kind:'map',ids:['outpost','divide','reactor'],preferred:'c38'}
+    ];
+    var rare=Object.values(cards).filter(function(card){return card.rar==='rare';});
+    var result={};
+    groups.forEach(function(group){
+      var key='training:'+group.kind,prior=c.transactions.find(function(t){return t.id===key;});
+      var count=group.ids.filter(function(id){return mastered.includes(id);}).length;
+      var tx=prior;
+      if(!tx){
+        var have=owned(c),pool=rare.filter(function(card){return !have.includes(card.id);});
+        var card=pool.find(function(x){return x.id===group.preferred;})||pool.find(function(x){
+          return !groups.some(function(g){return g.preferred===x.id;})&&!rewards.includes(x.id);
+        })||pool[0];
+        tx={id:key,dust:card?0:price(cards[group.preferred]),cards:card?[card.id]:[]};
+        if(count===group.ids.length)c.transactions.push(tx);
+      }
+      var received=!!prior||count===group.ids.length;
+      result[group.kind]={count:count,received:received,fresh:received&&!prior,cid:tx.cards[0],
+        label:tx.cards.length?'稀有卡「'+cards[tx.cards[0]].name+'」':tx.dust+' 信用点（稀有卡已集齐）'};
+    });
+    return result;
+  }
   function purchase(c,cards,cid,random){
     random=random||Math.random;var have=owned(c),pool=cards.filter(function(card){return have.indexOf(card.id)<0;}),cost=cid?price(cards.find(function(card){return card.id===cid;})||{}):160;
     if(!Number.isFinite(cost))throw Error('无法识别卡牌');if(balance(c)<cost)throw Error('信用点不足，还需 '+(cost-balance(c)));if(!pool.length)throw Error('已集齐全部卡牌');
@@ -115,5 +141,5 @@
     book.recent=book.recent.slice(0,5);
     return book;
   }
-  return {validName,soloRank,rankText,starter:STARTER.slice(),rewards:rewards,difficulty:difficulty,migrate:migrate,valid:valid,merge:merge,balance:balance,owned:owned,first:first,wins:wins,claim:claim,price:price,purchase:purchase,recordSolo:recordSolo,recordBook:recordBook};
+  return {trainingRewards,validName,soloRank,rankText,starter:STARTER.slice(),rewards:rewards,difficulty:difficulty,migrate:migrate,valid:valid,merge:merge,balance:balance,owned:owned,first:first,wins:wins,claim:claim,price:price,purchase:purchase,recordSolo:recordSolo,recordBook:recordBook};
 });

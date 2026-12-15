@@ -1,6 +1,35 @@
 import { playerId } from './ladder.mjs';
 export { Ladder } from './ladder.mjs';
 export { GameRoom } from './game-room.mjs';
+export { Accounts } from './accounts.mjs';
+
+async function accountRequest(request, env, url) {
+  const action = url.pathname.slice('/api/account/'.length);
+  if (!['me','code','verify','save','logout'].includes(action)) return error('没有这个接口。',404);
+  if (request.method !== (action==='me'?'GET':'POST')) return error('请求方式错误',405);
+  if (request.method==='POST') {
+    if (request.headers.get('Origin')!==url.origin || request.headers.get('Content-Type')?.split(';')[0]!=='application/json') return error('请从游戏页面操作',403);
+    const limit=action==='code'?2048:1024*1024;
+    const length=Number(request.headers.get('Content-Length'));
+    if (!length || length>limit) return error('存档过大或请求为空，请导出本机备份',413);
+    if (action==='code'||action==='verify') {
+      const ip=request.headers.get('CF-Connecting-IP')||'local';
+      if (!(await env.CODE_LIMIT.limit({key:action+':'+ip})).success) return error('操作太频繁，请稍后再试',429);
+    }
+    const payload=await request.clone().json().catch(()=>null);
+    if(!payload || typeof payload!=='object'||Array.isArray(payload)) return error('请求格式错误',400);
+  }
+  return env.ACCOUNTS.getByName('global').fetch(request);
+}
+
+async function rankedRequest(request,env) {
+  const headers = new Headers(request.headers);
+  const internal = new URL('/internal/rank',request.url);
+  const response=await env.ACCOUNTS.getByName('global').fetch(internal,{headers:{Cookie:headers.get('Cookie')||''}});
+  const {id}=await response.json();
+  headers.set('Cookie',id?'gb_player='+id:'');
+  return new Request(request,{headers});
+}
 
 function error(message, status) {
   return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -9,9 +38,10 @@ function error(message, status) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/account/')) return accountRequest(request,env,url);
     if (url.pathname === '/api/ladder') {
       if (request.method !== 'GET') return error('仅支持查询天梯。',405);
-      return env.LADDER.getByName('global').fetch(request);
+      return env.LADDER.getByName('global').fetch(await rankedRequest(request,env));
     }
     if (url.pathname === '/three-lab/index.html' && request.method==='GET' && !playerId(request)) {
       const asset = await env.ASSETS.fetch(request);
@@ -55,7 +85,7 @@ export default {
       if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
         return error('需要游戏页面发起的 WebSocket 连接。', 426);
       }
-      return env.ROOMS.getByName(match[1] ? 'number:' + match[1] : room).fetch(request);
+      return env.ROOMS.getByName(match[1] ? 'number:' + match[1] : room).fetch(await rankedRequest(request,env));
     }
     if (url.pathname.startsWith('/api/')) return error('没有这个接口。', 404);
     if (!['GET', 'HEAD'].includes(request.method)) return error('不支持的请求。', 405);

@@ -17,7 +17,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 10,
@@ -195,7 +195,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 11,
@@ -560,7 +560,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 14,
@@ -751,7 +751,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 15,
@@ -1136,7 +1136,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 26,
@@ -1326,7 +1326,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 27,
@@ -1724,7 +1724,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 48,
@@ -1958,7 +1958,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 49,
@@ -2442,7 +2442,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 3956035897,
         "id": "replay-2",
         "revision": 22,
@@ -2645,7 +2645,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 3956035897,
         "id": "replay-2",
         "revision": 23,
@@ -3061,7 +3061,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 16,
@@ -3252,7 +3252,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 17,
@@ -3628,7 +3628,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 8,
@@ -3806,7 +3806,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.13",
+        "rulesVersion": "candidate-v15.14",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 9,

@@ -60,6 +60,7 @@
   function paintControls(){
     if(!current){footer.innerHTML='<span class="live-turn" role="status">'+esc(statusText||'正在连接')+'</span>';return;}
     var p=current.seat,phase=current.phase,names=current.names||['玩家一','玩家二'],text=statusText||current.notice||'',picking=api.getState().abilityPicking,reconnecting=api.getState().reconnectPicking;
+    if(current.trainingMap&&!text&&phase==='playing'&&control())text=current.trainingMap.title+' · 你的回合';
     if(current.lesson&&!text)text=current.lesson.title+' · '+current.lesson.prompt;
     if(picking)text=engine.abilities[current.fighters[p]].text+' 点目标预演，再点确认。';
     if(reconnecting)text='应急接入：占一回合，恢复'+engine.reconnectLevel+'级接口，保护至你下次行动结束。点空格预演，再点确认。';
@@ -218,8 +219,14 @@
     start(config);
   }
   function showLessonResult(view){
-    if(view.lesson.success)window.GuobaoProfile.completeLesson(view.lesson.id);
-    result.hidden=false;result.innerHTML='<div class="live-result-box"><h2>'+ (view.lesson.success?'这一手，接通了':'再看一次布线')+'</h2><p>'+esc(view.lesson.success?'目标完成。':view.lesson.prompt)+'</p><button type="button" data-lesson-retry>重试这一课</button><a href="../index.html#practice" target="_parent">返回练习</a></div>';result.querySelector('[data-lesson-retry]').onclick=function(){start(config);};
+    var reward=view.lesson.success?window.GuobaoProfile.finishTraining(view.lesson.id):'';
+    var l=view.lesson;
+    var title=l.success?'练习完成':view.result&&view.result.winner===-1?'平局':'再试一次';
+    var totals=view.result?'<strong>'+view.result.total.join(' : ')+'</strong><div class="live-result-lanes">'+view.lanes.map(function(row,i){return '<p>'+'上中下'[i]+'路　'+row.join(' : ')+'</p>';}).join('')+'</div>':'';
+    var note=l.kind==='map'?'地图挑战不计入战绩和段位。':l.explain||l.prompt;
+    result.hidden=false;
+    result.innerHTML='<div class="live-result-box"><h2>'+esc(l.title+' · '+title)+'</h2>'+totals+(reward?'<p class="training-earned">'+esc(reward)+'</p>':'')+'<p>'+esc(note)+'</p><button type="button" data-lesson-retry>重新挑战</button><a href="../index.html#practice" target="_parent">返回训练场</a></div>';
+    result.querySelector('[data-lesson-retry]').onclick=function(){start(config);};
   }
   function showResult(view){
     if(!view.result)return;

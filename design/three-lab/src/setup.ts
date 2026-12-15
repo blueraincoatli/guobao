@@ -102,8 +102,13 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
       } catch { return false; }
     },
     leave() { location.assign('three-lab/index.html?menu=home'); },
-    practice(id:string) {
-      if(['recycle','counter','wiring'].includes(id))location.assign('three-lab/index.html?scenario='+id);
+    practice(id:string,slot?:string,fighter?:string) {
+      const item=window.GuobaoEngine.training.find(x=>x.id===id);
+      if(!item)return;
+      const query=new URLSearchParams({scenario:id});
+      if(item.kind==='map'&&slot)query.set('slot',slot);
+      if(fighter)query.set('fighter',fighter);
+      location.assign('three-lab/index.html?'+query);
     },
     finish(mode:string, lineups:Lineup[], settings:Display, encounter?:Encounter) {
       const teams = lineups.map(team => ({fighter:team.fighter,cards:[...team.cards]}));
