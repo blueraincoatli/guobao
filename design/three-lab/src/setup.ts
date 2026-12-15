@@ -22,6 +22,16 @@ const key = (side: Side) => 'guobao_three_lineup_' + side;
 function read(key:string) {
   try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; }
 }
+export function bindMotionSetting() {
+  const input=document.querySelector<HTMLInputElement>('#motion')!;
+  const key='guobao_three_display';
+  input.checked=read(key)?.reducedMotion===true;
+  input.addEventListener('change',()=>{
+    try {
+      localStorage.setItem(key,JSON.stringify({background:'alley',...read(key),reducedMotion:input.checked}));
+    } catch { /* 本机存储不可用时，仍保留本局选择。 */ }
+  });
+}
 function draft(side: Side): Draft {
   const base: Draft = {fighter:side ? 'baici' : 'linjin',cards:window.GuobaoCampaign.starter.slice(),
     deck:'starter',setupInitialized:true,setupCustom:false,setupDrafts:{},namedDecks:Array(6).fill(null),activeDeck:null,soloOpponent:'baici'};
@@ -86,6 +96,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
         if (display.background !== settings.background || display.reducedMotion !== settings.reducedMotion) {
           localStorage.setItem('guobao_three_display',JSON.stringify(settings));
           Object.assign(display,settings);
+          (window as Window & {GuobaoGlitch?:{refresh():void}}).GuobaoGlitch?.refresh();
         }
         return true;
       } catch { return false; }
@@ -110,6 +121,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   opening.className='loading-curtain';
   opening.innerHTML='<div class="loading-readout"><progress aria-label="页面载入进度"></progress></div>';
   frame.addEventListener('load',()=>{
+    delete document.documentElement.dataset.introReduced;
     opening.remove();
     if(route==='home' && params.get('ladder')==='1')frame.contentDocument?.querySelector<HTMLButtonElement>('[data-record-book]')?.click();
   },{once:true});

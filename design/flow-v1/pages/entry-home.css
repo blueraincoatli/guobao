@@ -82,7 +82,7 @@
 .eh-setting-scenes input:checked+.eh-scene-thumb{border:2px solid #e5c36e;box-shadow:0 0 0 2px #e5c36e22}
 .eh-setting-scenes input:focus-visible+.eh-scene-thumb{outline:2px solid #7ed9df;outline-offset:4px}
 .eh-motion-setting{border-top:1px solid #3b4437;border-bottom:1px solid #3b4437;padding:17px 0;display:flex;justify-content:space-between;align-items:center;gap:15px;cursor:pointer}
-.eh-motion-setting strong{font-size:13px;display:block}.eh-motion-setting small{display:block;color:#8e9a86;font-size:11px;margin-top:6px}.eh-motion-setting input{accent-color:#e5c36e;width:20px;height:20px;flex-shrink:0}
+.eh-motion-setting strong{font-size:13px;display:block}.eh-motion-setting small{display:block;color:#b8c5b3;font:12px/1.6 system-ui,sans-serif;text-wrap:balance;margin-top:6px}.eh-motion-setting input{accent-color:#e5c36e;width:20px;height:20px;flex-shrink:0}
 .eh-scene .btn:focus-visible{outline:3px solid #7ed9df;outline-offset:5px}
 .eh-still *{transition:none!important;animation:none!important}
 @media(min-width:1600px){.eh-enter{padding-left:10%}.eh-enter-art{right:6%}.eh-home{padding-left:12%;padding-right:13%}.eh-home-art{padding-right:50px}.eh-figure-home{width:470px}.eh-home-menu{max-width:510px}.eh-home-menu h1{font-size:62px}.eh-figure-enter{height:790px}}

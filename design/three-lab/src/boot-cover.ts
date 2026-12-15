@@ -82,7 +82,10 @@ export async function showBootCover(mode:'auto'|'play'|'webgl', onPlaying:()=>vo
         if(!video.src)video.src='compact/intro-'+orientation+'.mp4';
         const arm=(ms:number)=>{
           clearTimeout(timeout);
-          timeout=window.setTimeout(finish,ms);
+          timeout=window.setTimeout(()=>{
+            if(loading.hidden)finish();
+            else offerRetry();
+          },ms);
         };
         const firstFrame=()=>{
           // A paused video can present its poster frame even when autoplay
@@ -103,14 +106,37 @@ export async function showBootCover(mode:'auto'|'play'|'webgl', onPlaying:()=>vo
             const response=await fetch('compact/intro-lite-'+orientation+'.mp4',{signal:request.signal});
             if(!response.ok)return;
             const blob=await response.blob();
-            if(closed || loading.hidden || video.currentTime>0)return;
+            if(closed || loading.hidden || video.currentTime>0 || video.src.includes('intro-lite-'))return;
             liteUrl=URL.createObjectURL(blob);
             video.src=liteUrl;
             playClip();
           } catch { /* The original request can still complete before the deadline. */ }
         }
+        function playSmallDirect(){
+          if(liteUrl)URL.revokeObjectURL(liteUrl);
+          liteUrl='';
+          video.src='compact/intro-lite-'+orientation+'.mp4';
+          arm(5500);
+          playClip();
+        }
+        function offerRetry(){
+          if(closed || loading.hidden)return;
+          clearTimeout(timeout);
+          const retry=document.createElement('button');
+          retry.type='button';
+          retry.textContent='开场加载较慢，点击重试';
+          retry.onclick=()=>{
+            loading.textContent='义体过保';
+            playSmallDirect();
+          };
+          loading.replaceChildren(retry);
+        }
         function failed(){
-          if(liteUrl || loading.hidden)finish();
+          if(closed)return;
+          if(loading.hidden)finish();
+          // Some WebKit media backends can only decode MP4 over HTTP.
+          else if(liteUrl)playSmallDirect();
+          else if(video.src.includes('intro-lite-'))offerRetry();
           else void loadSmallClip();
         }
         function playClip(){
@@ -120,7 +146,7 @@ export async function showBootCover(mode:'auto'|'play'|'webgl', onPlaying:()=>vo
             if(closed || source!==video.src)return;
             if(error.name!=='NotAllowedError'){failed();return;}
             clearTimeout(fallbackTimer);
-            if(mode==='play')clearTimeout(timeout);
+            clearTimeout(timeout);
             const play=document.createElement('button');
             play.type='button';
             play.textContent='点击播放开场';
@@ -145,7 +171,7 @@ export async function showBootCover(mode:'auto'|'play'|'webgl', onPlaying:()=>vo
           if(document.hidden || closed)return;
           document.removeEventListener('visibilitychange',begin);
           arm(5500);
-          fallbackTimer=window.setTimeout(loadSmallClip,2500);
+          fallbackTimer=window.setTimeout(loadSmallClip,700);
           playClip();
         };
         document.addEventListener('visibilitychange',begin,{signal:request.signal});

@@ -9,7 +9,7 @@ async function test(agent){
   const desktop=agent===chromium;
   const browser=await agent.launch(desktop?{executablePath:process.env.CHROMIUM_EXECUTABLE||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader']}:{});
   try{
-    const context=await browser.newContext({viewport:desktop?{width:1280,height:800}:{width:390,height:844},isMobile:!desktop,hasTouch:!desktop});
+    const context=await browser.newContext({viewport:desktop?{width:1280,height:800}:{width:390,height:844},isMobile:!desktop,hasTouch:!desktop,reducedMotion:'no-preference'});
     context.setDefaultTimeout(45000);
     const errors=[];
     context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
@@ -46,6 +46,20 @@ async function test(agent){
     await page.screenshot({path:path.join(root,'.cache','intro-link-'+agent.name()+'-lobby.png')});
     await replay.click();
     await verifyMovie(page,'menu');
+    const menu=page.frameLocator('#setup iframe');
+    await menu.locator('[data-eh-settings]').click();
+    const preference=menu.locator('[name="eh-reduced-motion"]');
+    await preference.check();
+    assert.match(await menu.locator('#eh-motion-note').innerText(),/自动跳过开场动画并关闭屏幕闪烁效果/);
+    await page.screenshot({path:path.join(root,'.cache','intro-link-'+agent.name()+'-settings.png')});
+    const quiet=await openLink('home');
+    await quiet.locator('#setup[open]').waitFor();
+    assert(await quiet.evaluate(()=>performance.getEntriesByName('guobao-intro-reduced').length===1 &&
+      !performance.getEntriesByType('resource').some(e=>e.name.includes('/compact/intro-'))));
+    await quiet.close();
+    await page.bringToFront();
+    await preference.uncheck();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('guobao_three_display')).reducedMotion),false);
     await page.close();
 
     // 模拟打开链接时宿主恢复旧的首页状态并将导航报告为刷新。

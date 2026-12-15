@@ -111,10 +111,14 @@ function preloadIntro(){
     if(navigation==='reload'||navigation==='back_forward'||history.state?.threeSetup?.route)return;
   }
   if(intro!=='play'){
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    let reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
     try{
-      if(JSON.parse(localStorage.getItem('guobao_three_display')||'{}')?.reducedMotion)return;
+      reduced ||= !!JSON.parse(localStorage.getItem('guobao_three_display')||'{}')?.reducedMotion;
     }catch{}
+    if(reduced){
+      document.documentElement.dataset.introReduced='true';
+      return;
+    }
   }
   const video=document.createElement('video');
   if(!video.canPlayType('video/mp4; codecs="avc1.42E01E"'))return;

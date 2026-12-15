@@ -54,7 +54,9 @@
       '<label><input type="radio" name="eh-background" value="alley"' + (Flow.state.background !== 'abstract' ? ' checked' : '') + '><span class="eh-scene-thumb eh-scene-alley"></span><span>后巷赛场</span></label>' +
       '<label><input type="radio" name="eh-background" value="abstract"' + (Flow.state.background === 'abstract' ? ' checked' : '') + '><span class="eh-scene-thumb eh-scene-abstract"></span><span>工业光场</span></label>' +
       '</div></fieldset>' +
-      '<label class="eh-motion-setting"><span><strong>减少动态</strong><small>减少界面中的非必要过渡</small></span><input type="checkbox" name="eh-reduced-motion"' + (Flow.state.reducedMotion ? ' checked' : '') + '></label>' +
+      '<label class="eh-motion-setting"><span><strong>减少动态</strong><small id="eh-motion-note">勾选后，自动跳过开场动画并关闭屏幕闪烁效果。</small>' +
+      (matchMedia('(prefers-reduced-motion: reduce)').matches ? '<small>系统已开启减少动态，取消勾选后仍会生效。</small>' : '') +
+      '</span><input type="checkbox" name="eh-reduced-motion" aria-describedby="eh-motion-note"' + (Flow.state.reducedMotion ? ' checked' : '') + '></label>' +
       '<label class="sound-level">音效音量<input type="range" min="0" max="100" step="5" data-sound-volume><output></output></label>' +
       '<p class="muted eh-dialog-note">角色、双方牌组、组牌草稿和设置会自动保存在本机浏览器。</p>' +
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +

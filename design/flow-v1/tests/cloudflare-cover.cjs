@@ -104,6 +104,16 @@ const options = {viewport:{width:390,height:844},isMobile:true,hasTouch:true,red
       await retry.goto(origin+'/',{waitUntil:'domcontentloaded'});
       await retry.waitForFunction(()=>document.querySelector('.boot-loading')?.hidden);
       await retry.close();
+      const stalled=await browser.newPage(options);
+      await stalled.route('**/intro*.mp4',route=>route.abort());
+      await stalled.goto(origin+'/',{waitUntil:'domcontentloaded'});
+      const tryAgain=stalled.getByRole('button',{name:'开场加载较慢，点击重试'});
+      await tryAgain.waitFor({timeout:10000});
+      assert.equal(await stalled.locator('#setup[open]').count(),0);
+      await stalled.unrouteAll();
+      await tryAgain.click();
+      await stalled.waitForFunction(()=>document.querySelector('.boot-cover video')?.currentTime>.3);
+      await stalled.close();
     }
     console.log('封面播放、卡图预载、跨页面复用、再次进入与弱网跳过通过');
   }finally{await browser.close();}

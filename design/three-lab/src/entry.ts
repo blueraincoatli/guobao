@@ -1,4 +1,4 @@
-import { setup, type PlayMode, type Lineup, type Encounter } from './setup';
+import { bindMotionSetting, setup, type PlayMode, type Lineup, type Encounter } from './setup';
 import { readSolo } from './solo-save';
 import { RoomSession } from './room';
 import { finishLoading, warmOpening } from './battle-loading';
@@ -13,6 +13,7 @@ export interface Launch {
 }
 
 async function launch() {
+  bindMotionSetting();
   const params = new URLSearchParams(location.search);
   const state: Launch = {teams:[],resume:null};
   if (!params.has('room') && params.has('continue') && (state.resume=readSolo())) {

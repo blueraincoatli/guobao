@@ -382,15 +382,17 @@ async function F(e, t, n) {
 	}
 	let x = !1, S = 0;
 	try {
-		await new Promise((t, n) => {
-			let h = () => t();
-			if (i.querySelector("button").onclick = h, i.oncancel = (e) => {
-				e.preventDefault(), h();
-			}, a.addEventListener("webglcontextlost", h, { once: !0 }), r.addEventListener("change", h, { once: !0 }), i.addEventListener("close", () => r.removeEventListener("change", h), { once: !0 }), _) {
-				let t = matchMedia("(orientation:portrait)").matches ? "portrait" : "landscape";
-				g.muted = !0, g.playsInline = !0, g.disablePictureInPicture = !0, g.setAttribute("aria-hidden", "true"), g.preload = "auto", a.replaceWith(g), g.src ||= "compact/intro-" + t + ".mp4";
-				let n = (e) => {
-					clearTimeout(d), d = window.setTimeout(h, e);
+		await new Promise((e, t) => {
+			let n = () => e();
+			if (i.querySelector("button").onclick = n, i.oncancel = (e) => {
+				e.preventDefault(), n();
+			}, a.addEventListener("webglcontextlost", n, { once: !0 }), r.addEventListener("change", n, { once: !0 }), i.addEventListener("close", () => r.removeEventListener("change", n), { once: !0 }), _) {
+				let e = matchMedia("(orientation:portrait)").matches ? "portrait" : "landscape";
+				g.muted = !0, g.playsInline = !0, g.disablePictureInPicture = !0, g.setAttribute("aria-hidden", "true"), g.preload = "auto", a.replaceWith(g), g.src ||= "compact/intro-" + e + ".mp4";
+				let t = (e) => {
+					clearTimeout(d), d = window.setTimeout(() => {
+						o.hidden ? n() : l();
+					}, e);
 				}, r = () => {
 					x || o.hidden || g.paused || (clearTimeout(f), clearTimeout(d), u.abort(), y());
 				}, i = !1;
@@ -398,51 +400,62 @@ async function F(e, t, n) {
 					if (!(x || o.hidden || i)) {
 						i = !0;
 						try {
-							let e = await fetch("compact/intro-lite-" + t + ".mp4", { signal: u.signal });
-							if (!e.ok) return;
-							let n = await e.blob();
-							if (x || o.hidden || g.currentTime > 0) return;
-							p = URL.createObjectURL(n), g.src = p, l();
+							let t = await fetch("compact/intro-lite-" + e + ".mp4", { signal: u.signal });
+							if (!t.ok) return;
+							let n = await t.blob();
+							if (x || o.hidden || g.currentTime > 0 || g.src.includes("intro-lite-")) return;
+							p = URL.createObjectURL(n), g.src = p, h();
 						} catch {}
 					}
 				}
 				function c() {
-					p || o.hidden ? h() : s();
+					p && URL.revokeObjectURL(p), p = "", g.src = "compact/intro-lite-" + e + ".mp4", t(5500), h();
 				}
 				function l() {
-					let t = g.src;
-					g.requestVideoFrameCallback?.(r), g.play().catch((r) => {
-						if (x || t !== g.src) return;
-						if (r.name !== "NotAllowedError") {
-							c();
+					if (x || o.hidden) return;
+					clearTimeout(d);
+					let e = document.createElement("button");
+					e.type = "button", e.textContent = "开场加载较慢，点击重试", e.onclick = () => {
+						o.textContent = "义体过保", c();
+					}, o.replaceChildren(e);
+				}
+				function m() {
+					x || (o.hidden ? n() : p ? c() : g.src.includes("intro-lite-") ? l() : s());
+				}
+				function h() {
+					let e = g.src;
+					g.requestVideoFrameCallback?.(r), g.play().catch((n) => {
+						if (x || e !== g.src) return;
+						if (n.name !== "NotAllowedError") {
+							m();
 							return;
 						}
-						clearTimeout(f), e === "play" && clearTimeout(d);
-						let i = document.createElement("button");
-						i.type = "button", i.textContent = "点击播放开场", i.onclick = () => {
-							i.disabled = !0, n(5500), f = window.setTimeout(s, 2500), l();
-						}, o.replaceChildren(i);
+						clearTimeout(f), clearTimeout(d);
+						let r = document.createElement("button");
+						r.type = "button", r.textContent = "点击播放开场", r.onclick = () => {
+							r.disabled = !0, t(5500), f = window.setTimeout(s, 2500), h();
+						}, o.replaceChildren(r);
 					});
 				}
 				g.onplaying = () => {
 					o.hidden && clearTimeout(d);
 				}, g.onwaiting = () => {
-					o.hidden && n(3500);
+					o.hidden && t(3500);
 				}, g.ontimeupdate = () => {
 					g.currentTime > 0 && g.videoWidth && r(), b(g.currentTime);
-				}, g.onended = h, g.onerror = c;
-				let m = () => {
-					document.hidden || x || (document.removeEventListener("visibilitychange", m), n(5500), f = window.setTimeout(s, 2500), l());
+				}, g.onended = n, g.onerror = m;
+				let _ = () => {
+					document.hidden || x || (document.removeEventListener("visibilitychange", _), t(5500), f = window.setTimeout(s, 700), h());
 				};
-				document.addEventListener("visibilitychange", m, { signal: u.signal }), m();
+				document.addEventListener("visibilitychange", _, { signal: u.signal }), _();
 				return;
 			}
-			d = window.setTimeout(h, 3500), m = Promise.all([
+			d = window.setTimeout(n, 3500), m = Promise.all([
 				"foundry-radiance.webp",
 				"enclosure.webp",
 				"machining.webp",
 				"service-bay.jpg"
-			].map((e) => P(e, u.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: t, loadBootLook: r }, i]) => {
+			].map((e) => P(e, u.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: n, loadBootLook: r }, i]) => {
 				if (x) return;
 				performance.mark("guobao-intro-assets");
 				let o = r(i);
@@ -454,31 +467,31 @@ async function F(e, t, n) {
 								antialias: !1,
 								alpha: !1,
 								powerPreference: "low-power"
-							}), c = t(s, o), performance.mark("guobao-intro-scene"), S = requestAnimationFrame(D);
+							}), c = n(s, o), performance.mark("guobao-intro-scene"), S = requestAnimationFrame(E);
 						} catch (e) {
-							n(e);
+							t(e);
 						}
 					});
 				});
-			}).catch(n), document.fonts.load("60px Guobao", "义体过保析断接校核码失格").catch(() => {});
-			let v, C = !1, w = 0, T = 0, E = -1;
-			function D(e) {
+			}).catch(t), document.fonts.load("60px Guobao", "义体过保析断接校核码失格").catch(() => {});
+			let h, v = !1, C = 0, w = 0, T = -1;
+			function E(e) {
 				try {
-					C && (v ??= e);
-					let t = v === void 0 ? 0 : (e - v) / 1e3, n = Math.floor(t * 30);
-					if (C && n === E) {
-						S = requestAnimationFrame(D);
+					v && (h ??= e);
+					let t = h === void 0 ? 0 : (e - h) / 1e3, r = Math.floor(t * 30);
+					if (v && r === T) {
+						S = requestAnimationFrame(E);
 						return;
 					}
-					E = n;
-					let r = i.clientWidth, a = i.clientHeight;
-					if (r !== w || a !== T) {
+					T = r;
+					let a = i.clientWidth, o = i.clientHeight;
+					if (a !== C || o !== w) {
 						let e = matchMedia("(pointer:coarse)").matches ? 691200 : 921600;
-						s.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (r * a)))), s.setSize(r, a, !1), w = r, T = a;
+						s.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (a * o)))), s.setSize(a, o, !1), C = a, w = o;
 					}
-					c.render(t, r, a), C || y(), b(t), C = !0, t >= 7 ? h() : S = requestAnimationFrame(D);
+					c.render(t, a, o), v || y(), b(t), v = !0, t >= 7 ? n() : S = requestAnimationFrame(E);
 				} catch {
-					h();
+					n();
 				}
 			}
 		});
@@ -495,7 +508,19 @@ function R(e) {
 		return null;
 	}
 }
-function z(e) {
+function z() {
+	let e = document.querySelector("#motion"), t = "guobao_three_display";
+	e.checked = R(t)?.reducedMotion === !0, e.addEventListener("change", () => {
+		try {
+			localStorage.setItem(t, JSON.stringify({
+				background: "alley",
+				...R(t),
+				reducedMotion: e.checked
+			}));
+		} catch {}
+	});
+}
+function B(e) {
 	let t = {
 		fighter: e ? "baici" : "linjin",
 		cards: window.GuobaoCampaign.starter.slice(),
@@ -535,14 +560,14 @@ function z(e) {
 		soloOpponent: s
 	};
 }
-function B(e) {
-	let t = z(e);
+function V(e) {
+	let t = B(e);
 	return {
 		fighter: t.fighter,
 		cards: window.GuobaoEngine.validateDeck(t.cards).valid ? t.cards : window.GuobaoCampaign.starter.slice()
 	};
 }
-async function V() {
+async function H() {
 	let e = await fetch("/api/rooms", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -551,7 +576,7 @@ async function V() {
 	if (!e.ok) throw Error(t.error || "创建客厅失败");
 	sessionStorage.setItem("guobao_three_host_" + t.roomId, JSON.stringify(t)), location.assign("three-lab/index.html?room=" + encodeURIComponent(t.roomId) + "&role=host");
 }
-function H(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
+function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	let s = document.querySelector("#setup"), c = document.createElement("iframe");
 	c.title = t ? (n ? "右席" : "左席") + "赛前装配" : "后巷首页与赛前装配";
 	let l = history.state?.threeSetup, u = new URLSearchParams(location.search), d = u.get("edit"), f = l?.route || u.get("menu"), p = t || d ? "setup" : [
@@ -584,9 +609,9 @@ function H(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		canContinue: !!j(),
 		continueGame: () => location.assign("three-lab/index.html?continue=1"),
 		side: +(m === "pvp" && l?.side === 1),
-		load: z,
+		load: B,
 		display: g,
-		createRoom: V,
+		createRoom: H,
 		resume: p === "setup" && !t ? l?.encounter : null,
 		remember(e, n, r, i) {
 			t || history.replaceState({
@@ -601,7 +626,7 @@ function H(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		},
 		save(e, t, n) {
 			try {
-				return localStorage.setItem(L(e), JSON.stringify(t)), (g.background !== n.background || g.reducedMotion !== n.reducedMotion) && (localStorage.setItem("guobao_three_display", JSON.stringify(n)), Object.assign(g, n)), !0;
+				return localStorage.setItem(L(e), JSON.stringify(t)), (g.background !== n.background || g.reducedMotion !== n.reducedMotion) && (localStorage.setItem("guobao_three_display", JSON.stringify(n)), Object.assign(g, n), window.GuobaoGlitch?.refresh()), !0;
 			} catch {
 				return !1;
 			}
@@ -630,11 +655,11 @@ function H(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	Object.assign(c, { threeSetup: _ }), c.src = (s.dataset.menuPage || "index.html") + "?ui=three#" + p;
 	let v = document.createElement("div");
 	v.className = "loading-curtain", v.innerHTML = "<div class=\"loading-readout\"><progress aria-label=\"页面载入进度\"></progress></div>", c.addEventListener("load", () => {
-		v.remove(), p === "home" && u.get("ladder") === "1" && c.contentDocument?.querySelector("[data-record-book]")?.click();
+		delete document.documentElement.dataset.introReduced, v.remove(), p === "home" && u.get("ladder") === "1" && c.contentDocument?.querySelector("[data-record-book]")?.click();
 	}, { once: !0 }), s.replaceChildren(c, v), s.oncancel = (e) => e.preventDefault(), r.then(() => s.showModal());
 }
 // src/opening.ts
-function U(e, t, n) {
+function W(e, t, n) {
 	let r = document.createElement("fieldset");
 	r.className = "opening-cards";
 	let i = document.createElement("legend");
@@ -672,4 +697,4 @@ function U(e, t, n) {
 		});
 	}, r.append(c), r;
 }
-export { F as a, N as c, u as d, r as f, e as g, p as h, H as i, k as l, s as m, B as n, M as o, a as p, I as r, j as s, U as t, i as u };
+export { e as _, U as a, j as c, i as d, u as f, p as g, s as h, I as i, N as l, a as m, z as n, F as o, r as p, V as r, M as s, W as t, k as u };
