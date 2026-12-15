@@ -346,16 +346,156 @@ function N(e, t, n, r, i) {
 		r.motion && m.finish();
 	}), u = !1, f(), m;
 }
+// src/boot-cover.ts
+async function P(e, t) {
+	let n = document.documentElement.hasAttribute("data-hosted") && matchMedia("(pointer:coarse)").matches && (e === "machining.webp" || e === "foundry-radiance.webp") ? "compact/" + e : "three-lab/assets/boot/" + e, r = await fetch(n, { signal: t });
+	if (!r.ok) throw Error("无法读取开场材质");
+	return createImageBitmap(await r.blob(), {
+		colorSpaceConversion: "none",
+		premultiplyAlpha: "none",
+		imageOrientation: e.endsWith(".jpg") ? "flipY" : "none"
+	});
+}
+async function F(e, t, n) {
+	delete document.documentElement.dataset.introPending;
+	let r = matchMedia("(prefers-reduced-motion: reduce)");
+	if (e === "auto") {
+		let e = r.matches;
+		try {
+			e ||= !!JSON.parse(localStorage.getItem("guobao_three_display") || "{}")?.reducedMotion;
+		} catch {}
+		if (e) {
+			performance.mark("guobao-intro-reduced");
+			return;
+		}
+	}
+	let i = document.createElement("dialog");
+	i.className = "boot-cover", i.setAttribute("aria-label", "义体过保 · 开场"), i.innerHTML = "<canvas aria-hidden=\"true\"></canvas><div class=\"boot-loading\" role=\"status\">义体过保</div><button type=\"button\" autofocus>跳过开场</button>", document.body.append(i), i.showModal(), i.addEventListener("keydown", () => i.classList.add("keyboard"), { once: !0 });
+	let a = i.querySelector("canvas"), o = i.querySelector(".boot-loading"), s, c, l, u = new AbortController(), d = 0, f = 0, p = "", m, h = window, g = h.guobaoIntroClip || document.createElement("video");
+	delete h.guobaoIntroClip;
+	let _ = e !== "webgl" && document.documentElement.hasAttribute("data-hosted") && !!g.canPlayType("video/mp4; codecs=\"avc1.42E01E\""), v = !1;
+	function y() {
+		o.hidden || (o.hidden = !0, performance.mark("guobao-intro-playing"), t());
+	}
+	function b(e) {
+		!v && e >= 3.5 && (v = !0, n());
+	}
+	let x = !1, S = 0;
+	try {
+		await new Promise((t, n) => {
+			let h = () => t();
+			if (i.querySelector("button").onclick = h, i.oncancel = (e) => {
+				e.preventDefault(), h();
+			}, a.addEventListener("webglcontextlost", h, { once: !0 }), r.addEventListener("change", h, { once: !0 }), i.addEventListener("close", () => r.removeEventListener("change", h), { once: !0 }), _) {
+				let t = matchMedia("(orientation:portrait)").matches ? "portrait" : "landscape";
+				g.muted = !0, g.playsInline = !0, g.disablePictureInPicture = !0, g.setAttribute("aria-hidden", "true"), g.preload = "auto", a.replaceWith(g), g.src ||= "compact/intro-" + t + ".mp4";
+				let n = (e) => {
+					clearTimeout(d), d = window.setTimeout(h, e);
+				}, r = () => {
+					x || o.hidden || g.paused || (clearTimeout(f), clearTimeout(d), u.abort(), y());
+				}, i = !1;
+				async function s() {
+					if (!(x || o.hidden || i)) {
+						i = !0;
+						try {
+							let e = await fetch("compact/intro-lite-" + t + ".mp4", { signal: u.signal });
+							if (!e.ok) return;
+							let n = await e.blob();
+							if (x || o.hidden || g.currentTime > 0) return;
+							p = URL.createObjectURL(n), g.src = p, l();
+						} catch {}
+					}
+				}
+				function c() {
+					p || o.hidden ? h() : s();
+				}
+				function l() {
+					let t = g.src;
+					g.requestVideoFrameCallback?.(r), g.play().catch((r) => {
+						if (x || t !== g.src) return;
+						if (r.name !== "NotAllowedError") {
+							c();
+							return;
+						}
+						clearTimeout(f), e === "play" && clearTimeout(d);
+						let i = document.createElement("button");
+						i.type = "button", i.textContent = "点击播放开场", i.onclick = () => {
+							i.disabled = !0, n(5500), f = window.setTimeout(s, 2500), l();
+						}, o.replaceChildren(i);
+					});
+				}
+				g.onplaying = () => {
+					o.hidden && clearTimeout(d);
+				}, g.onwaiting = () => {
+					o.hidden && n(3500);
+				}, g.ontimeupdate = () => {
+					g.currentTime > 0 && g.videoWidth && r(), b(g.currentTime);
+				}, g.onended = h, g.onerror = c;
+				let m = () => {
+					document.hidden || x || (document.removeEventListener("visibilitychange", m), n(5500), f = window.setTimeout(s, 2500), l());
+				};
+				document.addEventListener("visibilitychange", m, { signal: u.signal }), m();
+				return;
+			}
+			d = window.setTimeout(h, 3500), m = Promise.all([
+				"foundry-radiance.webp",
+				"enclosure.webp",
+				"machining.webp",
+				"service-bay.jpg"
+			].map((e) => P(e, u.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: t, loadBootLook: r }, i]) => {
+				if (x) return;
+				performance.mark("guobao-intro-assets");
+				let o = r(i);
+				clearTimeout(d), l = o, S = requestAnimationFrame(() => {
+					S = requestAnimationFrame(() => {
+						try {
+							s = new e({
+								canvas: a,
+								antialias: !1,
+								alpha: !1,
+								powerPreference: "low-power"
+							}), c = t(s, o), performance.mark("guobao-intro-scene"), S = requestAnimationFrame(D);
+						} catch (e) {
+							n(e);
+						}
+					});
+				});
+			}).catch(n), document.fonts.load("60px Guobao", "义体过保析断接校核码失格").catch(() => {});
+			let v, C = !1, w = 0, T = 0, E = -1;
+			function D(e) {
+				try {
+					C && (v ??= e);
+					let t = v === void 0 ? 0 : (e - v) / 1e3, n = Math.floor(t * 30);
+					if (C && n === E) {
+						S = requestAnimationFrame(D);
+						return;
+					}
+					E = n;
+					let r = i.clientWidth, a = i.clientHeight;
+					if (r !== w || a !== T) {
+						let e = matchMedia("(pointer:coarse)").matches ? 691200 : 921600;
+						s.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(e / (r * a)))), s.setSize(r, a, !1), w = r, T = a;
+					}
+					c.render(t, r, a), C || y(), b(t), C = !0, t >= 7 ? h() : S = requestAnimationFrame(D);
+				} catch {
+					h();
+				}
+			}
+		});
+	} catch {} finally {
+		x = !0, clearTimeout(d), clearTimeout(f), u.abort(), cancelAnimationFrame(S), _ && (g.onplaying = g.onwaiting = g.ontimeupdate = g.onended = g.onerror = null, g.pause(), g.removeAttribute("src"), g.load(), p && URL.revokeObjectURL(p)), c?.dispose(), l ? l.dispose() : m?.then((e) => e.forEach((e) => e?.close())), s?.dispose(), s?.forceContextLoss(), i.close(), i.remove(), performance.mark("guobao-intro-closed");
+	}
+}
 // src/setup.ts
-var P = [!0, !0], F = (e) => "guobao_three_lineup_" + e;
-function I(e) {
+var I = [!0, !0], L = (e) => "guobao_three_lineup_" + e;
+function R(e) {
 	try {
 		return JSON.parse(localStorage.getItem(e) || "null");
 	} catch {
 		return null;
 	}
 }
-function L(e) {
+function z(e) {
 	let t = {
 		fighter: e ? "baici" : "linjin",
 		cards: window.GuobaoCampaign.starter.slice(),
@@ -373,7 +513,7 @@ function L(e) {
 		].fill(null),
 		activeDeck: null,
 		soloOpponent: "baici"
-	}, n = I(F(e)), r = (e) => Array.isArray(e) && e.length <= 15 && e.every((e) => typeof e == "string" && Object.hasOwn(window.GuobaoEngine.cards, e));
+	}, n = R(L(e)), r = (e) => Array.isArray(e) && e.length <= 15 && e.every((e) => typeof e == "string" && Object.hasOwn(window.GuobaoEngine.cards, e));
 	if (!n || !window.FlowData.fighters.some((e) => e.id === n.fighter) || !r(n.cards)) return t;
 	let i = {};
 	for (let [e, t] of Object.entries(n.setupDrafts || {})) ["starter", "custom"].includes(e) && r(t) && (i[e] = t);
@@ -395,14 +535,14 @@ function L(e) {
 		soloOpponent: s
 	};
 }
-function R(e) {
-	let t = L(e);
+function B(e) {
+	let t = z(e);
 	return {
 		fighter: t.fighter,
 		cards: window.GuobaoEngine.validateDeck(t.cards).valid ? t.cards : window.GuobaoCampaign.starter.slice()
 	};
 }
-async function z() {
+async function V() {
 	let e = await fetch("/api/rooms", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -411,7 +551,7 @@ async function z() {
 	if (!e.ok) throw Error(t.error || "创建客厅失败");
 	sessionStorage.setItem("guobao_three_host_" + t.roomId, JSON.stringify(t)), location.assign("three-lab/index.html?room=" + encodeURIComponent(t.roomId) + "&role=host");
 }
-function B(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
+function H(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	let s = document.querySelector("#setup"), c = document.createElement("iframe");
 	c.title = t ? (n ? "右席" : "左席") + "赛前装配" : "后巷首页与赛前装配";
 	let l = history.state?.threeSetup, u = new URLSearchParams(location.search), d = u.get("edit"), f = l?.route || u.get("menu"), p = t || d ? "setup" : [
@@ -419,11 +559,12 @@ function B(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		"challenge",
 		"collection",
 		"practice"
-	].includes(f) ? f : "home", m = t ? "room" : (d || l?.mode) === "shared" ? "pvp" : "ai", g = I("guobao_three_display") || {
+	].includes(f) ? f : "home", m = t ? "room" : (d || l?.mode) === "shared" ? "pvp" : "ai", g = R("guobao_three_display") || {
 		background: "alley",
 		reducedMotion: !1
 	}, _ = {
 		showLogs: k,
+		replayIntro: t ? void 0 : () => F("play", () => {}, () => {}),
 		warmLineup(e, t, n) {
 			h(e.slice(), t, n);
 		},
@@ -438,14 +579,14 @@ function B(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		online: i,
 		roomNumber: a,
 		ranked: !1,
-		reviewHand: P,
+		reviewHand: I,
 		rewardCard: u.get("card"),
 		canContinue: !!j(),
 		continueGame: () => location.assign("three-lab/index.html?continue=1"),
 		side: +(m === "pvp" && l?.side === 1),
-		load: L,
+		load: z,
 		display: g,
-		createRoom: z,
+		createRoom: V,
 		resume: p === "setup" && !t ? l?.encounter : null,
 		remember(e, n, r, i) {
 			t || history.replaceState({
@@ -460,7 +601,7 @@ function B(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		},
 		save(e, t, n) {
 			try {
-				return localStorage.setItem(F(e), JSON.stringify(t)), (g.background !== n.background || g.reducedMotion !== n.reducedMotion) && (localStorage.setItem("guobao_three_display", JSON.stringify(n)), Object.assign(g, n)), !0;
+				return localStorage.setItem(L(e), JSON.stringify(t)), (g.background !== n.background || g.reducedMotion !== n.reducedMotion) && (localStorage.setItem("guobao_three_display", JSON.stringify(n)), Object.assign(g, n)), !0;
 			} catch {
 				return !1;
 			}
@@ -493,7 +634,7 @@ function B(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	}, { once: !0 }), s.replaceChildren(c, v), s.oncancel = (e) => e.preventDefault(), r.then(() => s.showModal());
 }
 // src/opening.ts
-function V(e, t, n) {
+function U(e, t, n) {
 	let r = document.createElement("fieldset");
 	r.className = "opening-cards";
 	let i = document.createElement("legend");
@@ -531,4 +672,4 @@ function V(e, t, n) {
 		});
 	}, r.append(c), r;
 }
-export { M as a, k as c, r as d, a as f, e as h, B as i, i as l, p as m, R as n, j as o, s as p, P as r, N as s, V as t, u };
+export { F as a, N as c, u as d, r as f, e as g, p as h, H as i, k as l, s as m, B as n, M as o, a as p, I as r, j as s, U as t, i as u };

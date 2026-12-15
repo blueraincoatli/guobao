@@ -1,6 +1,7 @@
 import { warmLineup } from './battle-loading';
 import {readSolo} from './solo-save';
 import {showLogs} from './match-log';
+import { showBootCover } from './boot-cover';
 import type { Side } from './types';
 
 export const reviewHand=[true,true];
@@ -63,6 +64,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
   const display:Display = read('guobao_three_display') || {background:'alley',reducedMotion:false};
   const entry = {
     showLogs,
+    replayIntro:roomPlayer?undefined:()=>showBootCover('play',()=>{},()=>{}),
     warmLineup(cards:string[],fighter:string,reduced:boolean){
       warmLineup(cards.slice(),fighter,reduced);
     },

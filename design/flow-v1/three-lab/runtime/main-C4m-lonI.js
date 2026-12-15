@@ -1,5 +1,5 @@
 import { $ as e, A as t, At as n, B as r, Ct as i, D as a, Dt as o, Et as s, Ft as c, G as l, I as u, J as d, K as f, L as p, Lt as m, M as h, Mt as g, N as _, Nt as v, O as y, Pt as b, Q as x, R as S, Rt as C, S as w, St as T, T as E, Tt as D, U as ee, V as te, W as ne, X as O, Y as k, Z as A, _ as j, _t as re, a as ie, at as ae, bt as oe, c as se, ct as M, dt as ce, et as N, f as le, ft as ue, g as de, h as fe, ht as pe, i as me, it as he, j as ge, jt as _e, k as ve, kt as ye, l as be, lt as xe, m as P, mt as Se, n as Ce, nt as we, o as Te, ot as Ee, p as De, pt as Oe, r as ke, rt as Ae, s as je, st as Me, t as Ne, ut as Pe, v as Fe, vt as Ie, w as F, wt as Le, x as I, xt as L, y as Re, z as R, zt as ze } from "./BufferGeometryUtils-BQuKtyiE.js";
-import { a as Be, c as Ve, d as He, f as Ue, h as We, l as Ge, n as Ke, p as qe, r as Je, s as Ye, t as Xe, u as Ze } from "./opening-DlsYRXws.js";
+import { c as Be, d as Ve, f as He, g as Ue, l as We, m as Ge, n as Ke, o as qe, p as Je, r as Ye, t as Xe, u as Ze } from "./opening-kfB5hJCH.js";
 // src/workshop-atmosphere.ts
 var Qe = class {
 	group = new u();
@@ -5228,7 +5228,7 @@ var Nn = class {
 	spell: "assets/parts-boost.png",
 	replace: "assets/parts-replace.png",
 	summon: "assets/parts-overdrive.png"
-}, Ln = Object.fromEntries(window.FlowData.cards.map((e) => [e.id, We[e.id] || e.art || In[e.type]])), Rn, zn = B("hand"), Bn = B("status"), Vn = B("wire"), V = B("scenario"), Hn = B("confirm"), Un = B("cancel"), H, U, W, Wn = -1, G = -1, Gn = null, Kn = "", qn = 0, Jn = 0, K = "card", Yn = 0, Xn = {}, Zn = !1, Qn = -1, $n = null, er = 0, tr;
+}, Ln = Object.fromEntries(window.FlowData.cards.map((e) => [e.id, Ue[e.id] || e.art || In[e.type]])), Rn, zn = B("hand"), Bn = B("status"), Vn = B("wire"), V = B("scenario"), Hn = B("confirm"), Un = B("cancel"), H, U, W, Wn = -1, G = -1, Gn = null, Kn = "", qn = 0, Jn = 0, K = "card", Yn = 0, Xn = {}, Zn = !1, Qn = -1, $n = null, er = 0, tr;
 function nr(e, t = !1) {
 	window.GuobaoSound.motion(e, or() ? .1 : .31), H.motion(e, t), Nr(e), clearTimeout(er), $n = or() ? null : e, $n && (er = window.setTimeout(() => {
 		if ($n = null, Q().id === e.after.id && Q().revision === e.after.revision) for (let t of B("scores").querySelectorAll("[data-row]")) {
@@ -5544,7 +5544,7 @@ function Pr(e) {
 				tx: r.recordSolo(i, e.id, t, e.result, n),
 				rank: n ? r.rankText(r.soloRank(i, e.id)) : ""
 			})), c = B("ending-collection");
-			c.hidden = !o.cards.length, o.cards.length && (c.href = "three-lab/index.html?menu=collection&card=" + encodeURIComponent(o.cards[0])), Be(e.id);
+			c.hidden = !o.cards.length, o.cards.length && (c.href = "three-lab/index.html?menu=collection&card=" + encodeURIComponent(o.cards[0])), qe(e.id);
 			let l = o.cards.map((e) => z.cards[e]?.name || e);
 			i.textContent = n ? s + " · 信用点 +" + o.dust + (l.length ? " · 解锁 " + l.join("、") : "") : "已记入战绩册";
 		} catch (e) {
@@ -5589,7 +5589,7 @@ function Lr(e = V.value) {
 			names: [0, 1].map((e) => window.GuobaoProfile.playerName(e)),
 			fighters: [t.fighter, n.fighter],
 			decks: [t.cards, n.cards]
-		}) : (W = Ye(e === "challenge" ? "challenge" : "solo", [t, n], Rn.status, fr, ur || void 0), Rn.warm(n.cards)), ur) {
+		}) : (W = Be(e === "challenge" ? "challenge" : "solo", [t, n], Rn.status, fr, ur || void 0), Rn.warm(n.cards)), ur) {
 			if (ur = null, Q().phase === "swap") {
 				Q().swapDone?.[1] || W.act(1, { type: "ready" }), wr();
 				return;
@@ -5597,7 +5597,7 @@ function Lr(e = V.value) {
 			$(), Sr();
 			return;
 		}
-		for (let e of [0, 1]) (!Je[e] || e === 1 && J !== "shared") && W.act(e, { type: "ready" });
+		for (let e of [0, 1]) (!Ye[e] || e === 1 && J !== "shared") && W.act(e, { type: "ready" });
 		if (Q().phase === "swap") {
 			wr(!0);
 			return;
@@ -5676,17 +5676,17 @@ function Rr() {
 	document.body.dataset.background = n, H.lightPreset(n), yr(), B("performance").hidden = !B("diagnostics").checked;
 }
 function zr(e) {
-	Ge(), B("reload-game").hidden = !1, B("reload-game").onclick = () => location.reload(), B("fallback-message").textContent = e, B("fallback").hidden = !1, B("restore-graphics").hidden = !(H?.isContextLost() || U?.audit().contextLost);
+	Ze(), B("reload-game").hidden = !1, B("reload-game").onclick = () => location.reload(), B("fallback-message").textContent = e, B("fallback").hidden = !1, B("restore-graphics").hidden = !(H?.isContextLost() || U?.audit().contextLost);
 }
 var Br;
 async function Vr(e) {
 	B("lab").hidden = !1, Rn = await e, Rn.setRefresh(() => {
 		H && (W || X?.publicView || rr) && (H.sync(Q(), Gn, _r()), yr());
-	}), Xn = Rn.images, He(1), await Ue(), performance.mark("guobao-webgl-start"), H = new ln(B("viewport"), z.cards, Xn), He(2), await Ue(), U = new yn(document.querySelector(".lab-dock")), He(3), await Ue();
+	}), Xn = Rn.images, He(1), await Je(), performance.mark("guobao-webgl-start"), H = new ln(B("viewport"), z.cards, Xn), He(2), await Je(), U = new yn(document.querySelector(".lab-dock")), He(3), await Je();
 }
 async function Hr() {
 	if (!Br) {
-		Br = Vr(Ze().assets);
+		Br = Vr(Ve().assets);
 		try {
 			await Br, performance.mark("guobao-graphics-prepared"), H.warmShaders();
 		} catch (e) {
@@ -5696,7 +5696,7 @@ async function Hr() {
 }
 async function Ur(e) {
 	let t = new URLSearchParams(location.search), n = e.mode;
-	dr = e.teams, fr = e.encounter, ur = e.resume, performance.mark("guobao-battle-start"), await (Br ??= Vr(e.room?.assets || (n ? Ze().assets : qe(Ln, () => {})))), tr = new _n(H, or, () => {
+	dr = e.teams, fr = e.encounter, ur = e.resume, performance.mark("guobao-battle-start"), await (Br ??= Vr(e.room?.assets || (n ? Ve().assets : Ge(Ln, () => {})))), tr = new _n(H, or, () => {
 		Zn && Fr(null), B("viewport").dataset.zoomed === "true" && H.resetZoom();
 	}), H.onPick = kr, H.onFailure = zr, H.onLayout = br, U.onFailure = () => zr("控制台图形中断，可恢复图形继续当前对局。"), U.onRestored = () => {
 		B("fallback").hidden = !0, yr();
@@ -5737,7 +5737,7 @@ async function Ur(e) {
 	}), B("ending-replay").onclick = () => {
 		let e = Z();
 		e.phase === "ended" && e.result && e.result.winner >= 0 && cr.play(e, () => B("ending-replay").focus({ preventScroll: !0 }), !0);
-	}, B("ending-again").onclick = () => X ? X.restart() : Lr(Z().lesson?.id || (J === "scenario" ? "ai" : J)), B("ending-log").onclick = Ve, B("preview-move").onclick = () => {
+	}, B("ending-again").onclick = () => X ? X.restart() : Lr(Z().lesson?.id || (J === "scenario" ? "ai" : J)), B("ending-log").onclick = We, B("preview-move").onclick = () => {
 		let e = B("sample-move").value;
 		if (o.open = !1, e === "taunt") lr.forEach((e) => e.play("taunt"));
 		else {
@@ -5849,8 +5849,8 @@ async function Ur(e) {
 	} else Lr(n || V.value);
 	r = V.value;
 	let l = t.get("bay");
-	if (l !== null && /^(?:[0-9]|1[0-4])$/.test(l) && Fr(Number(l)), !X) for (; B("fallback").hidden && (!H.hasDrawn || !U.presented);) await Ue();
-	performance.mark("guobao-battle-interactive"), He(4), Ge();
+	if (l !== null && /^(?:[0-9]|1[0-4])$/.test(l) && Fr(Number(l)), !X) for (; B("fallback").hidden && (!H.hasDrawn || !U.presented);) await Je();
+	performance.mark("guobao-battle-interactive"), He(4), Ze();
 }
 window.addEventListener("pagehide", () => {
 	clearTimeout(er), cr.cancel(), Jn++, clearTimeout(qn), tr?.hide(), ar.forEach(clearTimeout), clearInterval(Yn), lr.forEach((e) => e.reset()), sr.dispose(), H?.dispose(), U?.dispose();

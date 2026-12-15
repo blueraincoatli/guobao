@@ -103,13 +103,19 @@ fs.writeFileSync(path.join(output,'index.html'),menu.replace('</head>','<link re
 // media element so the browser can keep its buffered bytes and range requests.
 function preloadIntro(){
   const params=new URLSearchParams(location.search);
-  const navigation=performance.getEntriesByType('navigation')[0]?.type;
-  if(navigation==='reload'||navigation==='back_forward')return;
-  if(['room','continue','scenario','bay','edit','menu','ladder','intro'].some(key=>params.has(key))
-    ||history.state?.threeSetup?.route||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  try{
-    if(JSON.parse(localStorage.getItem('guobao_three_display')||'{}')?.reducedMotion)return;
-  }catch{}
+  if(['room','continue','scenario','bay','edit','menu','ladder'].some(key=>params.has(key)))return;
+  const intro=params.get('intro');
+  if(intro==='1')return; // WebGL replay
+  if(intro!=='play' && intro!=='auto'){
+    const navigation=performance.getEntriesByType('navigation')[0]?.type;
+    if(navigation==='reload'||navigation==='back_forward'||history.state?.threeSetup?.route)return;
+  }
+  if(intro!=='play'){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    try{
+      if(JSON.parse(localStorage.getItem('guobao_three_display')||'{}')?.reducedMotion)return;
+    }catch{}
+  }
   const video=document.createElement('video');
   if(!video.canPlayType('video/mp4; codecs="avc1.42E01E"'))return;
   video.preload='auto';

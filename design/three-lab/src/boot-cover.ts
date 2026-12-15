@@ -12,13 +12,19 @@ async function bootImage(name:string,signal:AbortSignal) {
     imageOrientation:name.endsWith('.jpg')?'flipY':'none'});
 }
 
-export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfway:()=>void) {
+export async function showBootCover(mode:'auto'|'play'|'webgl', onPlaying:()=>void, onHalfway:()=>void) {
   delete document.documentElement.dataset.introPending;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  if(motion.matches) return;
-  try {
-    if(JSON.parse(localStorage.getItem('guobao_three_display') || '{}')?.reducedMotion) return;
-  } catch { /* Storage is optional for the title sequence. */ }
+  if(mode==='auto'){
+    let reduced=motion.matches;
+    try {
+      reduced ||= !!JSON.parse(localStorage.getItem('guobao_three_display') || '{}')?.reducedMotion;
+    } catch { /* Storage is optional for the title sequence. */ }
+    if(reduced){
+      performance.mark('guobao-intro-reduced');
+      return;
+    }
+  }
 
   const dialog=document.createElement('dialog');
   dialog.className='boot-cover';
@@ -38,7 +44,7 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
   const host=window as Window & {guobaoIntroClip?:HTMLVideoElement};
   const video=host.guobaoIntroClip || document.createElement('video');
   delete host.guobaoIntroClip;
-  const useClip=!replay && document.documentElement.hasAttribute('data-hosted') &&
+  const useClip=mode!=='webgl' && document.documentElement.hasAttribute('data-hosted') &&
     !!video.canPlayType('video/mp4; codecs="avc1.42E01E"');
   let halfway=false;
   function playing(){
@@ -79,7 +85,9 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
           timeout=window.setTimeout(finish,ms);
         };
         const firstFrame=()=>{
-          if(closed || loading.hidden)return;
+          // A paused video can present its poster frame even when autoplay
+          // was denied. Keep the user gesture button visible in that case.
+          if(closed || loading.hidden || video.paused)return;
           clearTimeout(fallbackTimer);
           clearTimeout(timeout);
           request.abort();
@@ -111,10 +119,17 @@ export async function showBootCover(replay:boolean, onPlaying:()=>void, onHalfwa
           void video.play().catch(error=>{
             if(closed || source!==video.src)return;
             if(error.name!=='NotAllowedError'){failed();return;}
+            clearTimeout(fallbackTimer);
+            if(mode==='play')clearTimeout(timeout);
             const play=document.createElement('button');
             play.type='button';
             play.textContent='点击播放开场';
-            play.onclick=()=>{play.disabled=true;void video.play().catch(failed);};
+            play.onclick=()=>{
+              play.disabled=true;
+              arm(5500);
+              fallbackTimer=window.setTimeout(loadSmallClip,2500);
+              playClip();
+            };
             loading.replaceChildren(play);
           });
         }

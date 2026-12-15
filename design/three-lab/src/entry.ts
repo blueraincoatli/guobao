@@ -20,11 +20,16 @@ async function launch() {
     Object.assign(state,{mode,teams,encounter});
   }
   if (!state.mode && !params.has('room') && !params.has('scenario') && !params.has('bay')) {
-    const replay=params.get('intro')==='1';
-    // 新窗口可能继承来源标签页的 sessionStorage。只按本次导航判断是否播放。
-    const navigation = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
-    const playIntro = replay || (navigation !== 'reload' && navigation !== 'back_forward' &&
-      !['edit','menu','ladder','continue'].some(key=>params.has(key)) && !history.state?.threeSetup?.route);
+    const requested=params.get('intro');
+    const direct=!['edit','menu','ladder','continue'].some(key=>params.has(key));
+    const oneShot=direct && (requested==='auto'||requested==='play'||requested==='1');
+    if(oneShot){
+      const clean=new URL(location.href);
+      clean.searchParams.delete('intro');
+      history.replaceState({...history.state,threeSetup:null},'',clean);
+    }
+    const navigation=(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+    const playIntro=oneShot || (direct && navigation!=='reload' && navigation!=='back_forward' && !history.state?.threeSetup?.route);
     let started=false, scheduled=false, entered=false;
     const load=()=>{
       if(started)return;
@@ -44,7 +49,7 @@ async function launch() {
       if(window.requestIdleCallback) window.requestIdleCallback(warm,{timeout:1200});
       else window.setTimeout(warm,150);
     };
-    const intro=playIntro ? showBootCover(replay,load,schedule) : Promise.resolve();
+    const intro=playIntro ? showBootCover(requested==='1'?'webgl':requested==='play'?'play':'auto',load,schedule) : Promise.resolve();
     warmOpening();
     void intro.then(schedule);
     await new Promise<void>(resolve=>setup((mode,teams,encounter)=>{

@@ -71,8 +71,13 @@ export default {
       return env.ASSETS.fetch(new Request(url, request));
     }
     if (url.pathname === '/') {
+      // Mark a visit to the public address just once. The client consumes the
+      // marker before opening the menu, so refreshes keep their normal behavior.
+      if (!['room','continue','scenario','bay','edit','menu','ladder','intro'].some(key=>url.searchParams.has(key))) {
+        url.searchParams.set('intro','auto');
+      }
       url.pathname = '/three-lab/index.html';
-      return Response.redirect(url.href, 302);
+      return new Response(null,{status:302,headers:{Location:url.href,'Cache-Control':'no-store'}});
     }
     return env.ASSETS.fetch(request);
   }
