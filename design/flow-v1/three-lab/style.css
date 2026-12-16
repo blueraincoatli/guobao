@@ -581,3 +581,13 @@ html[data-intro-pending] #battle-loading::before{content:'义体过保';color:va
 @media(max-width:480px){#match-log form button{padding:7px}#match-log summary{font-size:14px}#match-log li{padding-inline:2px}}
 
 .opening-card img[src^="blob:"]{aspect-ratio:210/266}
+
+.wire-drag{position:fixed;inset:0;pointer-events:none;z-index:45;color:#8bffed}
+.wire-drag[hidden],.wire-drag button[hidden]{display:none}
+.wire-drag path{stroke:currentColor;stroke-width:2.5;stroke-dasharray:6 5;fill:none;filter:drop-shadow(0 1px 3px #00161b)}
+.wire-drag button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;user-select:none;padding:0;min-width:0;min-height:0;color:#eafffc;background:#062a33ad;border:2px dashed #8bffed;box-shadow:0 0 10px #26f8dd61,inset 0 0 12px #26f8dd44}
+.wire-drag .wire-ghost{cursor:grab;border-radius:8px;font:bold clamp(11px,1.1vw,14px) system-ui;z-index:2;text-shadow:0 1px 3px black}
+.wire-ghost:active{cursor:grabbing}
+.wire-drag .wire-ghost[data-snap=true]{border-style:solid;background:#105c54bf}
+.wire-drag .wire-port{width:32px;height:32px;border-radius:50%;cursor:pointer}
+.wire-port:after{content:"";position:absolute;inset:9px;background:#8bffed;border-radius:50%}

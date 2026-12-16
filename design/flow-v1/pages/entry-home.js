@@ -148,8 +148,8 @@
       '<button class="btn eh-deck-button" data-eh-mode="pvp"><span><small>TWO PLAYERS</small>电脑同屏双人</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button></div>' +
-      '<div class="eh-personal-actions"><button class="btn eh-profile" data-rename><strong></strong><small>修改昵称</small></button><button class="btn eh-record-button" data-record-book>天梯与战绩<small></small></button><button class="btn" data-eh-route="collection">收藏与商店</button></div>' +
-      '<div class="eh-secondary-actions"><button class="btn text" data-eh-route="practice">训练场</button><span aria-hidden="true">/</span><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button>' +
+      '<div class="eh-personal-actions"><button class="btn eh-profile" data-rename><strong></strong><small>修改昵称</small></button><button class="btn eh-record-button" data-record-book>天梯与战绩<small></small></button><button class="btn" data-eh-route="collection">收藏与商店</button><button class="btn" data-eh-route="practice">训练场</button></div>' +
+      '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button>' +
       (Flow.threeSetup?.replayIntro?'<span aria-hidden="true">/</span><button class="btn text" data-play-intro>播放开场</button>':'') + '</div>' +
       '</div>' +
       '<div class="eh-home-bottom"><span>义体过保之后，照样上场。</span><span class="eyebrow">NO WARRANTY. ALL FIGHT.</span></div></section>';

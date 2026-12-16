@@ -176,7 +176,18 @@ function factory() {
     }
     if(lesson){state.hands=[lesson.hand,[]];state.decks=[[],[]];state.phase='playing';state.turn=0;state.swapDone=[true,true];state.abilitySpent=[true,true];state.reconnectSpent=[RECONNECT_LIMIT,RECONNECT_LIMIT];}
     function addInstances() { state.board.forEach(function(t) { if (t.card && !t.card.instance) t.card.instance = id + '-card-' + (++instance); }); }
-    function draw(seat) { var pile = state.decks[seat]; if (!pile.length) return null; var cid = pile.splice(Math.floor(random() * pile.length),1)[0]; state.hands[seat].push(cid); return cid; }
+    // 保留原随机抽牌序列，沉底区按放入顺序抽取。
+    var bottom=[0,0], regroupStreak=0;
+    function takeCard(seat) {
+      var pile=state.decks[seat], fresh=pile.length-bottom[seat];
+      if(fresh) return pile.splice(Math.floor(random()*fresh),1)[0];
+      bottom[seat]--;
+      return pile.shift();
+    }
+    function regroupLimit(seat) {
+      return lesson || regroupStreak>=2 ? 0 : Math.min(3,state.hands[seat].length,state.decks[seat].length);
+    }
+    function draw(seat) { if (!state.decks[seat].length) return null; var cid = takeCard(seat); state.hands[seat].push(cid); return cid; }
     function finishResult() {
       var lanes = laneScores(state.board), total = [0,0];
       lanes.forEach(function(l) { if (l.win >= 0) total[l.win] += l.s[l.win]; });
@@ -187,6 +198,8 @@ function factory() {
       if (state.phase !== 'playing') return;
       var skipped = [];
       while (!movesForState(state,state.turn,state.hands[state.turn]).length&&!abilityOptions(state,state.turn).length&&!reconnectOptions(state,state.turn,state.hands[state.turn]).length) {
+        if(regroupLimit(state.turn) && movesForState(state,state.turn,state.decks[state.turn]).length) break;
+        regroupStreak=0;
         skipped.push(state.names[state.turn] + '没有可用出牌，轮空');
         replayLocks[state.turn]=null;releaseReconnect(state,state.turn); state.passes++;
         if (state.passes >= 2) { finishResult(); return; }
@@ -204,7 +217,7 @@ function factory() {
         output.lesson={id:activity.id,kind:activity.kind,title:activity.title,prompt:activity.prompt,completed:done,success:done&&!!lessonOutcome(state,activity.id)};
         if(done)output.lesson.explain=activity.explain||activity.prompt;
       }
-      if (isSeat(seat)) output.hand = state.hands[seat].slice();
+      if (isSeat(seat)) { output.hand = state.hands[seat].slice(); output.regroupLimit=regroupLimit(seat); }
       return output;
     }
     function fail(message) { return { ok: false, error: message, revision: state.revision }; }
@@ -253,13 +266,13 @@ function factory() {
       if(type==='reconnect'){
         var reconnectBefore=view(seat),reconnectPreview=previewReconnect(reconnectBefore,seat,action.ti);
         if(!reconnectPreview)return fail('仅被封锁且没有部署落点时可应急接入，每局最多两次，只能选择空格');
-        var reconnectPublic=view(-1);applyReconnect(state,seat,action.ti);state.passes=0;state.phase='animating';state.notice='应急接入已建立，保护至你下次行动结束';state.revision++;
+        var reconnectPublic=view(-1);applyReconnect(state,seat,action.ti);regroupStreak=0;state.passes=0;state.phase='animating';state.notice='应急接入已建立，保护至你下次行动结束';state.revision++;
         return {ok:true,revision:state.revision,motion:{before:reconnectPublic,after:view(-1),placement:{p:seat,ti:action.ti,reconnect:true},preview:reconnectPreview}};
       }
       if(type==='ability'){
         var abilityBefore=view(-1),abilityPreview=previewAbility(abilityBefore,seat,action.ti,state.legacyRecovery);
         if(!abilityPreview)return fail('此格不能发动绝技，或本局绝技已使用');
-        state.notice='';applyAbility(state,seat,action.ti);state.abilitySpent[seat]=true;state.passes=0;state.phase='animating';state.revision++;
+        state.notice='';applyAbility(state,seat,action.ti);state.abilitySpent[seat]=true;regroupStreak=0;state.passes=0;state.phase='animating';state.revision++;
         return {ok:true,revision:state.revision,motion:{before:abilityBefore,after:view(-1),placement:{p:seat,ti:action.ti,ability:state.fighters[seat]},preview:abilityPreview}};
       }
       if (type === 'place') {
@@ -275,13 +288,26 @@ function factory() {
         if (card.type === 'spell' && card.eff && card.eff.type === 'draw') for (var extra = 0; extra < card.eff.amt; extra++) draw(seat);
         draw(seat);
         if (card.type !== 'spell' && card.eff && card.eff.type === 'draw') draw(seat);
-        state.passes = 0; state.phase = 'animating'; state.revision++;
+        regroupStreak=0; state.passes = 0; state.phase = 'animating'; state.revision++;
         var after = view(-1), preview = diff(before,state,cid,ti,seat);
         return { ok: true, revision: state.revision, motion: { before: before, after: after, placement: { p: seat, hi: hi, ti: ti, cid: cid }, preview: preview } };
       }
+      if(type==='regroup'){
+        var picks=action.indices,hand=state.hands[seat];
+        if(!Array.isArray(picks)||!picks.length||picks.length>regroupLimit(seat)||new Set(picks).size!==picks.length||
+          !Array.from(picks).every(function(i){return integer(i)&&i>=0&&i<hand.length;}))return fail('无效的重组选择');
+        var outgoing=picks.map(function(i){var old=hand[i];hand[i]=takeCard(seat);return old;});
+        state.decks[seat].push.apply(state.decks[seat],outgoing);
+        bottom[seat]+=picks.length;
+        regroupStreak++;
+        releaseReconnect(state,seat);
+        state.passes=0;state.notice=state.names[seat]+'重组了'+picks.length+'张手牌';
+        state.turn=1-seat;ensureTurn();state.revision++;
+        return {ok:true,revision:state.revision};
+      }
       if(type!=='pass')return fail('未知行动');
       state.notice='';
-      releaseReconnect(state,seat);state.passes++;
+      regroupStreak=0;releaseReconnect(state,seat);state.passes++;
       if(state.passes>=2){finishResult();state.revision++;return {ok:true,revision:state.revision};}
       state.turn = 1 - seat; ensureTurn(); state.revision++; return { ok: true, revision: state.revision };
     }
@@ -298,7 +324,11 @@ function factory() {
     }
     function chooseAction(seat, options) {
       if (!isSeat(seat) || state.phase !== 'playing' || seat !== state.turn) return null;
-      return analyzeAction(state,seat,state.hands[seat],options).action;
+      var choice=analyzeAction(state,seat,state.hands[seat],options).action;
+      if(choice.type==='pass' && regroupLimit(seat)){
+        return {type:'regroup',indices:[0,1,2].slice(0,regroupLimit(seat))};
+      }
+      return choice;
     }
 
     function debugState() {

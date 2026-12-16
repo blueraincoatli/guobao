@@ -24,6 +24,7 @@ function gameAction(input) {
   switch (type) {
     case 'ready':
     case 'pass': return { type };
+    case 'regroup': return Array.isArray(indices) && indices.length <= 3 ? {type,indices} : null;
     case 'swap': return Array.isArray(indices) && indices.length <= 5 ? { type, indices } : null;
     case 'place': return [undefined, '', 'up', 'down'].includes(wire) ? { type, hi, ti, wire } : null;
     case 'ability':

@@ -1,3 +1,4 @@
+import { createWireDrag } from './wire-drag';
 import { BoardRenderer } from './renderer';
 import { AiTurn } from './ai-turn';
 import { ConsoleRenderer } from './console-renderer';
@@ -21,6 +22,11 @@ const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&a
 const paths: Record<string, string> = { unit: 'assets/parts-step.png', spell: 'assets/parts-boost.png', replace: 'assets/parts-replace.png', summon: 'assets/parts-overdrive.png' };
 const cardArt = Object.fromEntries(window.FlowData.cards.map(card => [card.id, CARD_ART[card.id] || card.art || paths[card.type]]));
 let battleAssets:Awaited<ReturnType<typeof prepareBattleAssets>>;
+const wireDrag=createWireDrag(i=>renderer.tileScreen(i),direction=>{
+  if(!canAct()||tile<0)return;
+  wireInput.value=direction;
+  wireInput.dispatchEvent(new Event('change'));
+});
 const hand = el('hand'), status = el('status'), wireInput = el<HTMLSelectElement>('wire'), scenarioInput = el<HTMLSelectElement>('scenario');
 const confirmButton = el<HTMLButtonElement>('confirm'), cancelButton = el<HTMLButtonElement>('cancel');
 let renderer: BoardRenderer, consoleRenderer:ConsoleRenderer, match: Match, selected = -1, tile = -1, preview: Preview | null = null, wire = '', timer = 0, generation = 0, mode = 'card', diagnosticsTimer = 0;
@@ -112,7 +118,16 @@ function paint() {
       <span class="hand-gauge" aria-hidden="true" style="--gauge-length:${gauge.length}">${esc(gauge)}</span>
       <small>接口 ${card.rank} · 威力 ${power}</small></button>`;
   }).join('');
-  const cid = v.hand?.[selected]; wireInput.hidden = mode !== 'card' || !cid || !['c04', 'c08'].includes(cid);
+  const cid = v.hand?.[selected]; const canWire = playable && mode==='card' && !!cid && ['c04','c08'].includes(cid);
+  wireInput.hidden = !canWire || tile>=0;
+  const targets = canWire && tile>=0 ? [{index:tile,direction:''}] : [];
+  if(targets.length && cid){
+    for(const direction of ['up','down']){
+      const index=E.previewView(v,seat,cid,tile,direction)?.expanded[0];
+      if(index!==undefined)targets.push({index,direction});
+    }
+  }
+  wireDrag.show(targets,wire);
   confirmButton.disabled = !playable || tile < 0; cancelButton.disabled = mode === 'card' && selected < 0;
   const ability = E.abilities[v.fighters[seat]];
   const remaining = E.reconnectLimit - (v.reconnectSpent?.[seat] ?? 0);
@@ -203,6 +218,7 @@ function syncConsole(){
   consoleRenderer.sync((own().hand||[]).map((cid,hi)=>({card:E.cards[cid],owner:seat,facing:seat ? -1 : 1,image:consoleArt[cid]||consoleArt[E.cards[cid].type],selected:hi===selected,wire:hi===selected?wire:''})),{tone,opacity:Number(el<HTMLInputElement>('screen-opacity').value)/100,quality:el<HTMLSelectElement>('quality').value,reduced:isReduced()});
 }
 function layoutScores() {
+  wireDrag.layout();
   aiTurn.layout();
   const rect=el('lab').getBoundingClientRect(),anchors:[number,number][][]=[[],[]];
   const scores = el('scores'), rail = el('protected-interfaces').parentElement!;
@@ -372,6 +388,9 @@ function describeTile(ti:number){
 function pick(ti: number) {
   if (!legalTiles().includes(ti)) {const view=publicView(),entry=view.board[ti];if(entry?.card){const c=E.cards[entry.card.cid];el('inspector-title').textContent=c.name;el('inspector-body').innerHTML='<div class="lab-hand-art inspector-art"><img src="'+esc(cardArt[c.id]||paths[c.type])+'" alt="">'+rangeMarkup(c.id,entry.card.wire||'',entry.card.owner===0?1:-1)+'</div><p>牌主：'+(entry.card.owner===0?'左方':'右方')+' · 威力 '+entry.card.power+(c.eff?.type==='grow'?' · 被动成长 +'+(entry.card.growth||0):'')+'</p><p>接口：'+(entry.owner<0?'中立':entry.owner===0?'左方':'右方')+' '+entry.pawns+'级</p><p>'+esc(window.CardCopy.text(c))+'</p><a href="help.html#card-'+c.id+'" target="_blank">完整规则</a>';const dialog=el<HTMLDialogElement>('card-inspector');dialog.dataset.snapshot=view.id+':'+view.revision;dialog.showModal();}return false;}
   if (tile === ti) return commit();
+  if(wire && !E.previewView(own(),seat,own().hand![selected],ti,wire)?.expanded.length){
+    wire=wireInput.value='';
+  }
   tile = ti;
   if (mode === 'ability') preview = E.previewAbility(own(), seat, ti);
   else if (mode === 'reconnect') preview = E.previewReconnect(own(), seat, ti);
@@ -715,7 +734,13 @@ export async function init(launch:Launch) {
       paint();
     };
   }
-  el('pass').onclick = () => { if (confirm('轮空本回合？双方连续轮空将结算。')) perform({ type: 'pass' }); };
+  el('pass').onclick = () => {
+    if (!canAct()) return;
+    const snapshot = own();
+    (window as Window & {openRegroup?: (v: View, submit: (a: Action)=>void)=>void}).openRegroup!(snapshot, action=>{
+      if (own().id===snapshot.id && own().revision===snapshot.revision) perform(action);
+    });
+  };
   el('inspector-close').onclick=()=>el<HTMLDialogElement>('card-inspector').close();
   el('restore-graphics').onclick = () => {if(renderer.isContextLost())renderer.context()?.restoreContext();if(consoleRenderer?.audit().contextLost)consoleRenderer.context()?.restoreContext();};
   document.addEventListener('keydown', event => {

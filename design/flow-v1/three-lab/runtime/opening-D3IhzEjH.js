@@ -166,7 +166,7 @@ function h(e, t, n) {
 // src/match-log.ts
 var g = "guobao_three_logs_v1", _ = 10, v = window.GuobaoEngine, y = (e) => window.FlowData.fighters.find((t) => t.id === e)?.name || e, b = (e) => v.cards[e]?.name || e, x = (e) => "上中下"[Math.floor(e / 5)] + (e % 5 + 1), S = (e) => e === 0 ? "左" : e === 1 ? "右" : "中立", C = (e) => S(e.owner) + e.pawns + "级" + (e.reconnectGuard === void 0 ? "" : "护");
 function w(e, t, n, r, i, a) {
-	let o = [], s = [], c = a?.placement.cid, l = i.ti, u = (e) => y(t.fighters[e]), d = n.reconnectSpent, f = n.abilitySpent, p = i.type === "pass" ? "主动轮空" : "旧版行动";
+	let o = [], s = [], c = a?.placement.cid, l = i.ti, u = (e) => y(t.fighters[e]), d = n.reconnectSpent, f = n.abilitySpent, p = i.type === "pass" ? "主动轮空" : i.type === "regroup" ? "战术重组" : "旧版行动";
 	if (c) {
 		let e = v.cards[c].type;
 		p = (e === "spell" ? "施放" : e === "replace" ? "换装" : "部署") + b(c), i.wire && (p += i.wire === "up" ? " · 斜上飞线" : " · 斜下飞线");

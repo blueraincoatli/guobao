@@ -146,11 +146,11 @@
 .eh-home .eh-main-actions>.eh-online-button{grid-column:1/-1;background:#343c2b;border-color:#b2a16a;color:#f1dfa9;min-height:48px}
 .eh-home .first-lesson{width:100%;min-height:48px;justify-content:space-between;margin-bottom:8px;background:#413c24;border-color:#b6a264;color:#f2dfa6;font-size:15px}
 .eh-home .first-lesson small{display:block;font-size:10px;color:#c0b48b}
-.eh-personal-actions{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:10px}
-.eh-personal-actions .btn{min-height:44px;padding:6px 10px;font-size:12px}
+.eh-personal-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.08fr) minmax(0,.82fr);gap:8px;margin-top:10px}
+.eh-personal-actions .btn{min-width:0;min-height:44px;padding:6px 4px;letter-spacing:0;font-size:12px}
 .eh-personal-actions :is(.eh-profile,.eh-record-button).btn{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px;padding:4px 8px;letter-spacing:0}
 .eh-personal-actions .eh-profile strong{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eh-personal-actions small{font-size:10px;color:#b7c5bd;font-weight:400}
+.eh-personal-actions small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#b7c5bd;font-weight:400}
 .eh-personal-actions .eh-record-button{color:var(--gold);border-color:#b9a366;background:#3a352566;justify-content:space-between}
 .eh-home .eh-secondary-actions{margin-top:3px}
 .eh-home .eh-secondary-actions .btn.text{min-height:32px;padding:4px 0}

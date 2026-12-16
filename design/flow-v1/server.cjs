@@ -216,7 +216,7 @@ function createServer(options = {}) {
       const p=room.players[client.seat];if(p.seen.has(m.actionId))return error(client,'此操作已经处理',m.actionId);
       if(m.matchId && m.matchId!==room.match.view(-1).id)return error(client,'这是上一局的操作，请刷新牌局',m.actionId);
       if(!Number.isInteger(m.revision)||m.revision!==room.match.view(-1).revision)return error(client,'牌局已变化，请按当前画面重新操作',m.actionId);
-      if(!m.action || !['swap','ready','place','pass','ability','reconnect'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
+      if(!m.action || !['swap','ready','place','pass','regroup','ability','reconnect'].includes(m.action.type))return error(client,'不支持的操作',m.actionId);
       const before=room.eventId && packRoom(room);
       let result;
       try{result=room.match.act(client.seat,m.action,m.revision);}catch(e){return error(client,'本次操作无法执行',m.actionId);}
@@ -225,7 +225,7 @@ function createServer(options = {}) {
       if (room.journal) {
         const {type,hi,ti,wire,indices}=m.action;
         const action={type};
-        if (type==='swap') action.indices=indices;
+        if (type==='swap'||type==='regroup') action.indices=indices;
         if (type==='place') Object.assign(action,{hi,ti,wire,rulesVersion:room.match.view(-1).rulesVersion});
         if (type==='ability') action.rulesVersion=room.match.view(-1).rulesVersion;
         if (['ability','reconnect'].includes(type)) action.ti=ti;

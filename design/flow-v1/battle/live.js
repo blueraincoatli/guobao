@@ -79,7 +79,7 @@
     if(phase==='playing'&&control()&&!current.lesson)buttons=(picking||reconnecting?'<button type="button" data-live-action="cancel-ability">取消'+(reconnecting?'接入':'绝技')+'</button>':'')+'<button type="button" data-live-action="pass">轮空</button>';
     if(phase==='lobby'&&role==='host'&&!viewer&&current.canStart)buttons='<button type="button" data-live-action="start">开始对局</button>';
     footer.innerHTML='<span class="live-turn" role="status">'+esc(text)+'</span><span class="live-counts">'+(p>=0?'牌库 '+current.deckCounts[p]+' · 手牌 '+current.handCounts[p]:'')+'</span><div class="live-actions">'+buttons+'</div>';
-    footer.querySelectorAll('[data-live-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.liveAction;if(action==='cancel-ability'){api.clearSelection();return;}if(action==='start'){client.send({type:'start'});return;}if(action==='pass'&&!confirm('确认本回合轮空？双方连续轮空将结束对局。'))return;perform(action==='swap'?{type:'swap',indices:swap.slice()}:{type:action});};});
+    footer.querySelectorAll('[data-live-action]').forEach(function(button){button.onclick=function(){var action=button.dataset.liveAction;if(action==='cancel-ability'){api.clearSelection();return;}if(action==='start'){client.send({type:'start'});return;}if(action==='pass')return openPass();perform(action==='swap'?{type:'swap',indices:swap.slice()}:{type:action});};});
     var skillSeat=p>=0?p:current.turn,fighter=(current.fighters||[])[skillSeat],ability=engine.abilities[fighter],spent=(current.abilitySpent||[])[skillSeat];
     skillRail.hidden=!!current.lesson||!ability||role==='host'&&isRoom;skillRail.dataset.side=String(skillSeat);skillRail.querySelector('.fighter-skills-owner').textContent=names[skillSeat]+' / 技能';skillRail.setAttribute('aria-label',names[skillSeat]+'的角色技能');
     var abilityAvailable=control()&&engine.abilityOptions(current,p).length>0;
@@ -125,6 +125,12 @@
     display(view,motion);
     queueLocal();
   }
+  function openPass(){
+    var snapshot=current;
+    window.openRegroup(snapshot,function(action){
+      if(current && current.id===snapshot.id && current.revision===snapshot.revision)perform(action);
+    });
+  }
   function perform(action){
     if(!control())return false;
     statusText='';
@@ -145,7 +151,7 @@
   function showAI(action,commit){
     var reduced=config.reducedMotion||params.get('motion')==='reduce'||matchMedia('(prefers-reduced-motion:reduce)').matches;
     var ti=action.ti,target=center.querySelector('[data-ti="'+ti+'"]'),fighter=current.fighters[1];
-    var title='轮空',detail='',icon='',floating;
+    var title=action.type==='regroup'?'战术重组':'轮空',detail='',icon='',floating;
     if(target){
       target.classList.add('ai-target');
       detail=['上','中','下'][Math.floor(ti/5)]+'路第'+(ti%5+1)+'列';
@@ -251,7 +257,7 @@
   }
   window.addEventListener('message',function(event){if(event.source!==window.parent||isRoom||!embedded)return;var data=event.data;if(data&&data.type==='guobao-live-config'&&!match)start(data.config);});
   window.addEventListener('pagehide',function(){clearWork();if(client)client.close();});
-  document.addEventListener('keydown',function(event){if(!current||!control()||document.querySelector('dialog[open]'))return;if(event.key==='p'||event.key==='P'){event.preventDefault();if(confirm('确认本回合轮空？'))perform({type:'pass'});}});
+  document.addEventListener('keydown',function(event){if(!current||!control()||document.querySelector('dialog[open]'))return;if(event.key==='p'||event.key==='P'){event.preventDefault();openPass();}});
   window.GuobaoLive={start:start,act:perform,reveal:function(){concealed=false;pushLocal();},getView:function(){return current?JSON.parse(JSON.stringify(current)):null;},getMode:function(){return isRoom?'room':config&&config.mode||'pvp';}};
   paintControls();
   if(isRoom)connectRoom();

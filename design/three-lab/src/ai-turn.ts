@@ -48,6 +48,7 @@ function describe(view:View, action:Action) {
   }
   if(action.type==='reconnect')return {verb:'使用',name:'应急接入',location,
     detail:'建立 '+engine.reconnectLevel+' 级接口，保护至电脑下次行动结束'};
+  if(action.type==='regroup')return {verb:'选择',name:'战术重组',location,detail:'替换手牌，结束本回合'};
   return {verb:'选择',name:'轮空',location,detail:'本回合不出牌'};
 }
 

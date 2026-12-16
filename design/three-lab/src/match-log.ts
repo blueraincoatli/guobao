@@ -28,7 +28,7 @@ export function describeStep(index:number, before:View, after:View, seat:Side, a
   const cid=motion?.placement.cid, ti=action.ti;
   const who=(p:number)=>fighter(before.fighters[p]);
   const reconnectSpent=after.reconnectSpent!, abilitySpent=after.abilitySpent!;
-  let label=action.type==='pass'?'主动轮空':'旧版行动';
+  let label=action.type==='pass'?'主动轮空':action.type==='regroup'?'战术重组':'旧版行动';
   if(cid){
     const kind=engine.cards[cid].type;
     label=(kind==='spell'?'施放':kind==='replace'?'换装':'部署')+card(cid);

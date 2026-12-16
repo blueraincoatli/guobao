@@ -11,7 +11,7 @@ const identity=d=>Object.fromEntries(['model','size','cardId','power','wire','fa
   const idle=()=>page.waitForFunction(()=>{const a=ThreeLab.energyAudit();return !a.board.pending&&!a.console.pending;},null,{timeout:20000});
   try{
    await page.goto('http://127.0.0.1:'+address.port+'/three-lab/index.html?scenario=recycle');await page.waitForFunction(()=>window.ThreeLab?.ready&&ThreeLab.fighterAudit().every(f=>f.status==='ready'),null,{timeout:30000});await idle();
-   for(const example of [{scenario:'wiring',hi:0,ti:6},{scenario:'counter',hi:0,ti:6},{scenario:'recycle',hi:0,ti:6},{scenario:'recycle',hi:1,ti:0,wire:'down'}]){
+   for(const example of [{scenario:'wiring',hi:0,ti:6},{scenario:'counter',hi:0,ti:6},{scenario:'recycle',hi:0,ti:6},{scenario:'counter',hi:1,ti:6,wire:'down'}]){
     await page.evaluate(e=>{ThreeLab.start(e.scenario);ThreeLab.select(e.hi);},example);
     if(example.wire)await page.locator('#wire').selectOption(example.wire);await idle();
     const before=await page.evaluate(()=>JSON.stringify(ThreeLab.getPublicView())),held=await page.evaluate(e=>ThreeLab.consoleAudit().deviceModels.find(d=>d.cardId===ThreeLab.getView().hand[e.hi]),example);assert(held);
