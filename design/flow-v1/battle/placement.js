@@ -31,7 +31,7 @@
     deltas.innerHTML=view?Object.keys(view.changed).map(function(key){
       var value=view.changed[key],tile=board.querySelector('[data-ti="'+key+'"]');if(!tile||!value)return '';
       var r=tile.getBoundingClientRect();
-      return '<span class="effect-floater'+(value<0?' is-loss':'')+'" data-effect-tile="'+key+'" style="left:'+(r.left+r.width/2)+'px;top:'+(r.top-8)+'px">'+(window.BattleEffects?window.BattleEffects.changeLabel(view,key):(value>0?'+':'')+value)+'</span>';
+      return '<span class="effect-floater'+(value<0?' is-loss':'')+'" data-effect-tile="'+key+'" style="left:'+(r.left+r.width/2)+'px;top:'+(value<0?r.top+r.height*.24:r.top-8)+'px">'+(window.BattleEffects?window.BattleEffects.changeLabel(view,key):(value>0?'+':'')+value)+'</span>';
     }).join(''):'';
   }
   function position(){

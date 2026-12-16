@@ -99,7 +99,7 @@ function factory() {
     return { board: copy(after.board), lanes: scores(after.board), expanded: copy(after.expandedTargets||[]),
       removedInterfaces: removed.filter(function(i){return before.board[i].owner!==-1&&after.board[i].owner===-1;}),
       affected: range(ti,card.R,seat), changed: changed, removed: removed, placement: card.type === 'spell' ? null : ti,
-      powerChanges: copy(after.powerChanges||[]) };
+      powerChanges: copy(after.powerChanges||[]), blocked: copy(after.blocked||[]) };
   }
   function previewView(view, seat, cid, ti) {
     if (!legal(view,seat,cid,ti)) return null;
@@ -345,6 +345,11 @@ function factory() {
 }
 function currentRule(name){
   let rule=extract(name).replace('q.pawns+1','q.pawns+(card.socketBoost||1)');
+  if(name==='resolveSkill'){
+    // 只记录被屏蔽实际拦下的效果，范围命中本身不代表免伤。
+    if(rule.split('if(prot){').length!==4)throw Error('请核对屏蔽触发路径');
+    rule=rule.replaceAll('if(prot){','if(prot){state.blocked.push({ti:rr*5+cc,kind:eff.type,amount:eff.amt||0});');
+  }
   if(name==='resolvePlacement'){
     // 旧版末尾按部署次数成长。两种核心现在都只监听 destroyCard。
     const legacy=rule.lastIndexOf('  state.board.forEach(function(q,qi){');

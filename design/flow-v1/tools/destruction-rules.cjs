@@ -42,6 +42,7 @@ function flushDestructionGrowth(state){
 }
 function resolvePlacement(state,p,card,ti){
   state.powerChanges=[];
+  state.blocked=[];
   state.expandedTargets=[];
   resolvePlacementBase(state,p,card,ti);
   flushDestructionGrowth(state);

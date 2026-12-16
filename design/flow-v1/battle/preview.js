@@ -262,7 +262,7 @@
             var displayedCard = tile.card || (removed ? initialBoard[index].card : null);
             /* 待放牌只悬浮预演；空落点仍显示原来的接口，便于对照接头数量。 */
             var occupied = displayedCard && (!(preview && preview.placement === index) || initialBoard[index].card);
-            var classes = 'slot ground-' + tile.owner + (occupied ? ' occupied' : '') + (legal ? ' is-legal' : '') + (pickedTile === index ? ' is-picked' : '');
+            var classes = 'slot ground-' + tile.owner + (occupied ? ' occupied' : '') + (occupied && CARDS[displayedCard.cid]?.eff?.type==='shield' ? ' has-shield' : '') + (legal ? ' is-legal' : '') + (pickedTile === index ? ' is-picked' : '');
             if (preview && preview.expanded.indexOf(index) >= 0) classes += ' is-expanded';
             if (preview && preview.affected.indexOf(index) >= 0) classes += ' is-affected';
             if (removed) classes += ' was-removed';

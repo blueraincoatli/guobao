@@ -29,7 +29,7 @@
 .slot.is-picked{outline:2px solid #f2d783;outline-offset:3px}
 #effect-floaters{position:fixed;inset:0;z-index:25;pointer-events:none}
 .effect-floater{position:absolute;transform:translate(-50%,-100%);font:800 30px/1.15 Doto,Consolas,monospace;color:#eaffac;text-shadow:0 0 3px #fff,0 0 10px #baff508c,0 0 22px #d5ff6270,-1px 2px 2px #00110b;white-space:nowrap}
-.effect-floater.is-loss{color:#ff9986;text-shadow:0 0 3px #ffc1ab,0 0 12px #ff542eaa,0 0 20px #e3493970,-1px 2px 2px #170606}
+.effect-floater.is-loss{transform:translate(-50%,-50%);color:#ff9986;text-shadow:0 0 3px #ffc1ab,0 0 12px #ff542eaa,0 0 20px #e3493970,-1px 2px 2px #170606}
 .has-card-inspection .preview-change{visibility:hidden}
 .score-delta{font-weight:800;color:#eaffac;text-shadow:0 0 7px #d8ff6580}
 @media(max-width:850px){.game{--scene-headroom:32px}.hand{gap:16px}}

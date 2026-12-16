@@ -1448,7 +1448,7 @@ function resolveSkill(state,p,card,placed,t,mirror){
       state.log.push("　技能：友方 "+c2.name+" 威力+"+eff.amt+"（现"+q.card.power+"）");
     }
     if(eff.type==="debuff"&&q.card.owner===1-p){
-      if(prot){state.log.push("　技能：敌方 "+c2.name+" 的圣盾抵消了减益。");return;}
+      if(prot){state.blocked.push({ti:rr*5+cc,kind:eff.type,amount:eff.amt||0});state.log.push("　技能：敌方 "+c2.name+" 的圣盾抵消了减益。");return;}
       changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);
       if(q.card.power<=0){
         state.log.push("　技能：敌方 "+c2.name+" 威力归零，被摧毁！");
@@ -1458,12 +1458,12 @@ function resolveSkill(state,p,card,placed,t,mirror){
       }
     }
     if(eff.type==="destroy"&&q.card.owner===1-p){
-      if(prot){state.log.push("　技能：敌方 "+c2.name+" 的圣盾免疫了吞噬。");return;}
+      if(prot){state.blocked.push({ti:rr*5+cc,kind:eff.type,amount:eff.amt||0});state.log.push("　技能：敌方 "+c2.name+" 的圣盾免疫了吞噬。");return;}
       state.log.push("　技能：敌方 "+c2.name+" 被黑洞吞噬！");
       destroyCard(state,rr*5+cc,p);
     }
     if(eff.type==="nova"){
-      if(prot){state.log.push("　技能："+c2.name+" 的圣盾抵挡了超新星。");return;}
+      if(prot){state.blocked.push({ti:rr*5+cc,kind:eff.type,amount:eff.amt||0});state.log.push("　技能："+c2.name+" 的圣盾抵挡了超新星。");return;}
       changePower(state,rr*5+cc,-eff.amt,'damage',t.r*5+t.c);
       if(q.card.power<=0){state.log.push("　技能：超新星吞没 "+c2.name+"！");destroyCard(state,rr*5+cc,p);}
       else state.log.push("　技能："+c2.name+" 受超新星冲击，威力-"+eff.amt+"（现"+q.card.power+"）");
@@ -1729,6 +1729,7 @@ function flushDestructionGrowth(state){
 
 function resolvePlacement(state,p,card,ti){
   state.powerChanges=[];
+  state.blocked=[];
   state.expandedTargets=[];
   resolvePlacementBase(state,p,card,ti);
   flushDestructionGrowth(state);
@@ -1896,7 +1897,7 @@ function lessonOutcome(state,id){
     return { board: copy(after.board), lanes: scores(after.board), expanded: copy(after.expandedTargets||[]),
       removedInterfaces: removed.filter(function(i){return before.board[i].owner!==-1&&after.board[i].owner===-1;}),
       affected: range(ti,card.R,seat), changed: changed, removed: removed, placement: card.type === 'spell' ? null : ti,
-      powerChanges: copy(after.powerChanges||[]) };
+      powerChanges: copy(after.powerChanges||[]), blocked: copy(after.blocked||[]) };
   }
   function previewView(view, seat, cid, ti) {
     if (!legal(view,seat,cid,ti)) return null;

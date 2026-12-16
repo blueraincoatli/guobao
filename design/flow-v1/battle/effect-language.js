@@ -6,7 +6,7 @@
   if (!board || !api) return;
 
   var lastPreview = null, active = null, timer = 0, epoch = 0;
-  var kinds = ['destroy', 'loss', 'gain', 'expand', 'range'];
+  var kinds = ['shield', 'destroy', 'loss', 'gain', 'expand', 'range'];
 
   function fingerprint(value) { return JSON.stringify(value); }
   function slot(index) { return board.querySelector('[data-ti="' + index + '"]'); }
@@ -18,6 +18,7 @@
     var map = {};
     if (!view) return map;
     (view.affected || []).forEach(function (i) { map[i] = 'range'; });
+    (view.blocked || []).forEach(function (hit) { map[hit.ti] = 'shield'; });
     (view.expanded || []).forEach(function (i) { map[i] = 'expand'; });
     Object.keys(view.changed || {}).forEach(function (i) {
       if (view.changed[i] > 0) map[i] = 'gain';
@@ -55,7 +56,10 @@
       if (phase === 'commit') tile.classList.add('effect-commit');
       var overlay = document.createElement('span');
       overlay.className = 'effect-cell-overlay';
-      overlay.setAttribute('aria-hidden', 'true');
+      if(map[index]==='shield'){
+        overlay.textContent='屏蔽生效';
+        overlay.setAttribute('role','status');
+      }else overlay.setAttribute('aria-hidden', 'true');
       tile.appendChild(overlay);
     });
   }

@@ -34,7 +34,9 @@ let consoleArt:Record<string,HTMLImageElement>={};
 let inspecting = false, keyboardTile = -1;
 let scoreMotion:Motion|null=null, scoreTimer=0;
 let aiTurn:AiTurn;
+let shieldMotion:Motion|null=null;
 function playMotion(motion:Motion, landed=false){
+  shieldMotion=motion.preview.blocked?.length?motion:null;
   window.GuobaoSound.motion(motion, isReduced() ? .10 : .31);
   renderer.motion(motion,landed);characterMotion(motion);
   clearTimeout(scoreTimer);scoreMotion=isReduced()?null:motion;
@@ -100,9 +102,16 @@ function paint() {
   }).join('')).join('');
   const phase=replay?'公开回放':v.phase==='ended'?'终局':preview?'预演':v.phase==='animating'?'结算中':v.lesson?'训练':turnLabel(v);
   el('lab-phase').textContent=phase;el('lab').dataset.preview=String(!!preview);
+  const blocked=preview ? preview.blocked :
+    shieldMotion?.after.id===v.id && shieldMotion.after.revision===v.revision ? shieldMotion.preview.blocked : undefined;
   el('protected-interfaces').innerHTML = (preview?.board || v.board).map((cell, i) =>
     cell.reconnectGuard === undefined ? '' : '<span class="interface-guard" data-guard-tile="' + i + '" aria-label="应急接口保护">护</span>'
-  ).join('');
+  ).join('') + (blocked||[]).map(hit=>{
+    const label=hit.kind==='destroy'?'免疫摧毁':'抵挡 '+hit.amount;
+    const phase=preview?'preview':'commit';
+    return '<span class="shield-block" data-block-tile="'+hit.ti+'" data-phase="'+phase+'" aria-label="'+'上中下'[Math.floor(hit.ti/5)]+'路屏蔽生效，'+label+'">'+
+      '<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 18 4V10Q18 16 10 21Q2 16 2 10V4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5 14 6.5V10Q14 14 10 16Z" fill="currentColor"/></svg>'+label+'</span>';
+  }).join('');
   battleAssets.request([...(v.hand || []), ...(preview?.board || v.board).flatMap(cell=>cell.card?[cell.card.cid]:[])]);
   renderer.sync(publicView(), preview, legalTiles());
   paintFighters(publicView());
@@ -186,6 +195,11 @@ function paint() {
   else if (v.phase === 'ended') status.textContent = '终局 ' + v.result?.total.join(' : ') + (playMode==='challenge'?' · 街区对战':'');
   else if (v.phase === 'animating') status.textContent = '结算中';
   else if (!playable) status.textContent = turnLabel(v);
+  else if (tile >= 0 && blocked?.length) {
+    const hit=blocked[0], name=E.cards[v.board[hit.ti].card!.cid].name;
+    status.textContent=blocked.length>1?blocked.length+' 张牌触发屏蔽，威力不变':
+      '上中下'[Math.floor(hit.ti/5)]+'路'+name+(hit.kind==='destroy'?'免疫摧毁':'抵挡 '+hit.amount+' 点伤害');
+  }
   else if (tile >= 0) status.textContent = '预演';
   else if (mode === 'ability') status.textContent = '选择绝技目标 · 占整回合，不抽牌';
   else if (mode === 'reconnect') status.textContent = '选择空格预演接入 · 占一回合，不抽牌';
@@ -228,6 +242,13 @@ function layoutScores() {
   const actor = document.querySelector<HTMLElement>('.lab-fighter')!.getBoundingClientRect();
   rail.style.clipPath = zoomed ? 'inset('+Math.max(0,actor.bottom-rect.top+4)+'px 0 '+Math.max(0,rect.bottom-viewport.bottom)+'px 0)' : '';
   const dimensions = getComputedStyle(rail);
+  rail.querySelectorAll<HTMLElement>('[data-block-tile]').forEach(badge=>{
+    const ti=Number(badge.dataset.blockTile),point=renderer.tileScreen(ti);
+    const [a,b,,d]=renderer.tileCorners(ti);
+    badge.style.left=point.x-rect.left+'px';
+    badge.style.top=point.y-rect.top-(d.y-a.y)*.16+'px';
+    badge.style.fontSize=Math.max(10,Math.min(18,(b.x-a.x)*.15))+'px';
+  });
   const halfWidth = parseFloat(dimensions.getPropertyValue('--gauge-width')) / 2;
   const halfHeight = parseFloat(dimensions.getPropertyValue('--gauge-height')) / 2;
   el('protected-interfaces').querySelectorAll<HTMLElement>('[data-guard-tile]').forEach(badge => {
@@ -528,7 +549,7 @@ function clearScene() {
   generation++; clearTimeout(timer); renderer.reset(); resetSelection();
   fighterMoves.forEach(player => player.reset());
   reactionTimers.forEach(clearTimeout);reactionTimers=[];endingKey='';el('ending').hidden=true;document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>{delete f.dataset.action;delete f.dataset.finale;});
-  replay = null; replayView = null;
+  replay = null; replayView = null; shieldMotion=null;
   el<HTMLDialogElement>('handover').close();el<HTMLDialogElement>('local-opening').close();
   passingDevice = false; seat = 0;
 }

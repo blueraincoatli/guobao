@@ -10,12 +10,12 @@
       case 'debuff': return trigger + (card.id==='c06'||card.id==='s02'?'仅正前1格':card.id==='c13'?'仅上、下斜前2格':'范围内')+'敌牌威力 −' + n + '，击破后该格变为中立零级。'+(card.id==='c13'?'正前格不减威力。':card.id==='s02'?'不布线，不夺地。':'');
       case 'destroy': return trigger + '摧毁范围内敌牌，被击破的格子变为中立零级。';
       case 'suppress': return trigger + '范围内敌方空接口降1级；有牌格无效。';
-      case 'nova': return trigger + '范围内所有牌威力 −' + n + '，归零摧毁。';
+      case 'nova': return trigger + '范围内敌我牌威力 −' + n + '，归零摧毁。屏蔽牌免疫。';
       case 'mimic': return trigger + '范围内每有1张敌牌，本牌威力 +' + n + '。';
       case 'devour': return trigger + '拆解范围内威力最高的1张友牌，获得其威力。';
       case 'grow': return '在场时，每失去一张其他己方场上牌，威力 +' + n + '，不限距离，成长无上限。献祭、拆解也计入，单纯落牌不触发。';
       case 'deathGrow': return '在场时，己方每完成一次换装或主动拆解，本牌威力 +'+n+'。敌方击破和过载误伤不触发。';
-      case 'shield': return '免疫敌方减益、摧毁及双方过载伤害。';
+      case 'shield': return '免疫敌方减益和摧毁，也免疫双方的爆闪线圈与过载。';
       case 'inherit': return '继承被换装牌的当前威力，再加基础威力 '+card.power+'。'+(card.id==='r03'?'向上、下布线，不向前。':'向前布线。');
       case 'lane': return '赢下本路时，总分 +' + n + '。';
       case 'laneEcho': return '部署时，同路每张其他友牌使本牌威力 +1。';

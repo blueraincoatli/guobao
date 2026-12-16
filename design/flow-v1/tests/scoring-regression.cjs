@@ -39,6 +39,26 @@ check('所有直接加减威力牌：左右方/15锚点/牌归属与接口归属
     assert.deepEqual(next.affected,targets);assert.deepEqual(next.lanes,totals(next.board));report.probes++;
   }
 });
+check('屏蔽提示仅在伤害或摧毁被抵挡时出现，预演与结算一致',()=>{
+  for(const p of [0,1]){
+    const v=view(p),front=p?6:8;
+    put(v,front,'c26',p,3);
+    assert.deepEqual(E.previewView(v,p,'c06',7).blocked,[]);
+    assert.deepEqual(E.previewView(v,p,'s01',7).blocked,[]);
+    assert.deepEqual(E.previewView(v,p,'u01',7).blocked,[{ti:front,kind:'nova',amount:2}]);
+    v.board[front].card.owner=1-p;
+    assert.deepEqual(E.previewView(v,p,'s02',7).blocked,[{ti:front,kind:'debuff',amount:2}]);
+    put(v,front+(p?-1:1),'c32',1-p,4);
+    assert.equal(E.previewView(v,p,'c17',7).blocked[0].kind,'destroy');
+    put(v,front+5,'c36',p,3);
+    assert.deepEqual(E.previewView(v,p,'c28',7).blocked.map(hit=>hit.ti),[front,front+5]);
+  }
+  const m=E.create({practice:'surge'}),v=m.view(0),a=E.previewView(v,0,'c28',6);
+  assert.deepEqual(a.blocked,[{ti:2,kind:'nova',amount:2}]);
+  const r=m.act(0,{type:'place',hi:1,ti:6});
+  assert.deepEqual(r.motion.preview.blocked,a.blocked);m.finish();
+  assert.equal(m.view(0).board[2].card.power,3);assert.deepEqual(m.view(0).result.total,[7,6]);
+});
 check('协议击破仅触发锚点上的自适应核，回收核不成长',()=>{
   for(const p of [0,1]){
     const v=view(p);put(v,7,'c25',p,2);put(v,8,'c01',p,1);put(v,0,'c33',p,2);

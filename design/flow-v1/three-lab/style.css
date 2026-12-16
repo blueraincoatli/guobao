@@ -581,6 +581,9 @@ html[data-intro-pending] #battle-loading::before{content:'义体过保';color:va
 @media(max-width:480px){#match-log form button{padding:7px}#match-log summary{font-size:14px}#match-log li{padding-inline:2px}}
 
 .opening-card img[src^="blob:"]{aspect-ratio:210/266}
+.shield-block{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.22em;white-space:nowrap;pointer-events:none;line-height:1.1;font-family:Guobao,sans-serif;color:#dcfff7;border:1px solid #69ffda;background:#032922f5;box-shadow:0 0 10px #19f2b958,inset 0 0 6px #4fd3ab26;border-radius:.3em;padding:.26em .38em;z-index:4}
+.shield-block svg{width:1em;height:1.12em;color:#73ffdc}
+@media(max-width:510px){.shield-block{padding:.18em .2em;gap:.1em}}
 
 .wire-drag{position:fixed;inset:0;pointer-events:none;z-index:45;color:#8bffed}
 .wire-drag[hidden],.wire-drag button[hidden]{display:none}
