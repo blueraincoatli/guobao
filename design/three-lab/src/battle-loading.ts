@@ -132,7 +132,7 @@ export function warmLineup(cards:string[], fighter:string, reduced:boolean){
     if(!reduced && !matchMedia('(prefers-reduced-motion:reduce)').matches &&
       !(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData &&
       window.FlowData.fighters.some(f=>f.id===fighter)){
-      prefetchImage('three-lab/assets/moves/'+fighter+'-idle.webp');
+      prefetchImage('three-lab/assets/fighters-v2/guard/'+fighter+'.webp');
     }
   },180);
 }

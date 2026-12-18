@@ -1,4 +1,4 @@
-import { a as e, c as t, d as n, f as r, g as i, n as a, o, t as s } from "./opening-D3IhzEjH.js";
+import { a as e, c as t, d as n, f as r, g as i, n as a, o, t as s } from "./opening-DfNdDzxh.js";
 // src/room.ts
 var c = (e) => document.getElementById(e), l = class {
 	view;
@@ -171,12 +171,12 @@ async function u() {
 			}, "", e);
 		}
 		let c = performance.getEntriesByType("navigation")[0]?.type, l = s || a && c !== "reload" && c !== "back_forward" && !history.state?.threeSetup?.route, u = !1, d = !1, f = !1, p = () => {
-			u || (u = !0, import("./main-CzMLJRc0.js").catch(() => {}));
+			u || (u = !0, import("./main-CV2ubkWP.js").catch(() => {}));
 		}, m = () => {
 			if (d) return;
 			d = !0, p();
 			let e = () => {
-				f || document.hidden || import("./main-CzMLJRc0.js").then((e) => {
+				f || document.hidden || import("./main-CV2ubkWP.js").then((e) => {
 					if (!f) return e.preloadGraphics();
 				}).catch(() => {});
 			};
@@ -201,7 +201,7 @@ async function u() {
 			ready: !1
 		};
 	}
-	await (await import("./main-CzMLJRc0.js")).init(r);
+	await (await import("./main-CV2ubkWP.js")).init(r);
 }
 u().catch((e) => {
 	for (let e of document.querySelectorAll("dialog[open]")) e.close();

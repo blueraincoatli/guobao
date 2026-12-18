@@ -6,7 +6,8 @@ import { CARD_ART } from './card-art';
 import { FighterLight } from './fighter-light';
 import { Knockout } from './knockout';
 import { renderScores } from './score-count';
-import { FighterMoves, idleOutlines } from './fighter-moves';
+import { FighterMoves, idleOutlines, staticFeet } from './fighter-moves';
+import type { Move } from './fighter-duel';
 import { readSolo, soloMatch, forgetSolo } from './solo-save';
 import { showLogs } from './match-log';
 import { openingControls } from './opening';
@@ -58,8 +59,8 @@ let endingKey = '', reactionTimers: number[] = [];
 const isReduced = () => el<HTMLInputElement>('motion').checked || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fighterLight = new FighterLight(el('viewport'));
 const knockout = new Knockout(fighterLight, el('viewport'));
-const fighterMoves = Array.from(document.querySelectorAll<HTMLElement>('.lab-fighter'), figure => new FighterMoves(figure, fighterLight));
-document.addEventListener('visibilitychange', () => {fighterMoves.forEach(player => player.visibility()); fighterLight.wake();});
+const fighterMoves = new FighterMoves();
+document.addEventListener('visibilitychange', () => fighterLight.wake());
 let resume:ReturnType<typeof readSolo>=null;
 let playMode: PlayMode | 'scenario' = 'scenario';
 let teams: Lineup[] = [];
@@ -327,7 +328,7 @@ function layoutScores() {
   layoutFeet();
 }
 function layoutFeet(){
-  const feet:Record<string,number[][]>={linjin:[[14.16,96.16],[84.86,99.67]],baici:[[26.66,97.92],[76.76,92.77]],youzhun:[[19.43,98.24],[81.84,99.15]],lishan:[[21.78,98.70],[75.34,98.37]]};
+  const feet=staticFeet;
   document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(figure=>{const image=figure.querySelector('img')!,points=feet[figure.dataset.fighter||'linjin'];if(!image.naturalWidth||!figure.clientWidth)return;const scale=Math.min(figure.clientWidth/image.naturalWidth,figure.clientHeight/image.naturalHeight)*(Number.parseFloat(getComputedStyle(image).scale)||1),w=image.naturalWidth*scale,h=image.naturalHeight*scale,mirror=image.style.getPropertyValue('--facing')==='-1';
     points.forEach((point,i)=>{let shadow=figure.querySelector<HTMLElement>('[data-foot="'+i+'"]');if(!shadow){shadow=document.createElement('i');shadow.className='lab-foot';shadow.dataset.foot=String(i);figure.appendChild(shadow);}shadow.style.left=(figure.clientWidth-w)/2+(mirror?100-point[0]:point[0])/100*w+'px';shadow.style.top=figure.clientHeight-h+point[1]/100*h+'px';shadow.style.width=w*.17+'px';shadow.style.height=Math.max(6,w*.035)+'px';});
   });
@@ -442,12 +443,12 @@ function paintFighters(view: View) {
     if(image.getAttribute('src')!==fighter.art){image.onload=layoutFeet;image.src=fighter.art;}
     const facing = (side === 0 ? 1 : -1) === facings[fighter.id] ? 1 : -1;
     image.style.setProperty('--facing', String(facing));
-    fighterMoves[side].sync(fighter.id, facing, isReduced());
     el(side===0?'fighter-name-left':'fighter-name-right').textContent=fighter.name;
     figure.dataset.fighter=fighter.id;figure.dataset.model='portrait';figure.style.setProperty('--recoil',(side===0?-5:5)+'px');figure.style.setProperty('--strike',(side===0?4:-4)+'px');let rig=document.getElementById('fighter-rig-'+side);if(!rig){rig=document.createElement('span');rig.id='fighter-rig-'+side;rig.className='avatar-rig';rig.setAttribute('aria-hidden','true');el(side===0?'fighter-name-left':'fighter-name-right').parentElement!.appendChild(rig);}
     rig.innerHTML=installed[side].lanes.map(n=>'<i class="'+(n?'lit':'')+'" style="--installed:'+n+'"></i>').join('')+'<b class="'+(installed[side].cores?'lit':'')+'"></b>';
   });
   layoutFeet();
+  fighterMoves.sync(view.fighters,isReduced());
 }
 function characterMotion(motion: Motion) {
   const actor = motion.placement.p;
@@ -463,13 +464,11 @@ function characterMotion(motion: Motion) {
     reactionTimers.push(window.setTimeout(() => { delete figure.dataset.action; }, 900));
   });
   if (!offensive) return;
-  const exchange = Promise.all([
-    fighterMoves[actor].play('attack'), fighterMoves[opponent].play('hit', motion.before.fighters[actor]),
-  ]);
-  if (damage === 'core-break') exchange.then(completed => {
-    if (token !== generation || !completed.every(Boolean)) return;
+  const exchange = fighterMoves.attack(actor, damage);
+  if (damage === 'core-break') void exchange.then(completed => {
+    if (!completed || token !== generation) return;
     const phase = publicView().phase;
-    if (phase === 'playing' || (replay && phase !== 'ended')) fighterMoves[actor].play('taunt');
+    if (phase === 'playing' || (replay && phase !== 'ended')) void fighterMoves.play(actor, 'taunt');
   });
 }
 function showEnding(view: View) {
@@ -527,7 +526,7 @@ function showEnding(view: View) {
   if(view.online && winner>=0)el('ending-title').textContent=winner===view.seat?'你赢了':'惜败';
   renderScores(el('ending-breakdown'), view);
   document.querySelectorAll<HTMLElement>('.lab-fighter').forEach((f,i)=>f.dataset.finale=finale.poses[i]);
-  fighterMoves.forEach(player => player.play('idle'));
+  fighterMoves.reset();
   if (isReduced() || view.lesson || view.rematch?.[view.seat!]) { panel.hidden = false; return; }
   knockout.play(view, () => {
     panel.hidden = false;
@@ -547,7 +546,7 @@ function clearScene() {
   knockout.cancel();
   if(inspecting)inspectBay(null);
   generation++; clearTimeout(timer); renderer.reset(); resetSelection();
-  fighterMoves.forEach(player => player.reset());
+  fighterMoves.reset(true);
   reactionTimers.forEach(clearTimeout);reactionTimers=[];endingKey='';el('ending').hidden=true;document.querySelectorAll<HTMLElement>('.lab-fighter').forEach(f=>{delete f.dataset.action;delete f.dataset.finale;});
   replay = null; replayView = null; shieldMotion=null;
   el<HTMLDialogElement>('handover').close();el<HTMLDialogElement>('local-opening').close();
@@ -731,13 +730,18 @@ export async function init(launch:Launch) {
   el('preview-move').onclick = () => {
     const move = el<HTMLSelectElement>('sample-move').value;
     settings.open = false;
-    if (move === 'taunt') fighterMoves.forEach(player => player.play('taunt'));
-    else {
-      const actor = Number(move);
-      fighterMoves[actor].play('attack');
-      fighterMoves[1 - actor].play('hit', publicView().fighters[actor]);
-    }
+    if (move === 'taunt') void fighterMoves.play(0, 'taunt', false, true);
+    else void fighterMoves.play(move==='0'?0:1, el<HTMLSelectElement>('impact-mode').value as Move);
   };
+  for (const winner of [0,1] as const) {
+    el('impact-end-'+winner).onclick = () => {
+      if (isReduced()) return;
+      settings.open = false;
+      fighterMoves.reset();
+      // 练习只试播影片，禁止向对局、战绩或玩家档案写入模拟胜负。
+      knockout.play({...publicView(),result:{winner,total:[0,0]}},()=>{},true);
+    };
+  }
   el('inspect').onclick = () => {
     if(inspecting){inspectBay(null);return;}
     const board=preview?.board??publicView().board;
@@ -826,4 +830,4 @@ export async function init(launch:Launch) {
   loadStage(4);
   finishLoading();
 }
-window.addEventListener('pagehide', () => { clearTimeout(scoreTimer);knockout.cancel(); generation++; clearTimeout(timer); aiTurn?.hide(); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); fighterMoves.forEach(player=>player.reset());fighterLight.dispose();renderer?.dispose();consoleRenderer?.dispose(); });
+window.addEventListener('pagehide', () => { clearTimeout(scoreTimer);knockout.cancel(); generation++; clearTimeout(timer); aiTurn?.hide(); reactionTimers.forEach(clearTimeout); clearInterval(diagnosticsTimer); fighterMoves.dispose();fighterLight.dispose();renderer?.dispose();consoleRenderer?.dispose(); });

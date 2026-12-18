@@ -1,152 +1,205 @@
-import { FighterLight, type LightPoint } from './fighter-light';
+import type { Side } from './types';
+import { draw, layout, pattern, preload, stance, type Move, type Plan } from './fighter-duel';
+import * as sound from './fighter-sound';
 
-type Move = 'idle' | 'attack' | 'hit' | 'taunt';
+// 站姿的分段轮廓供原有的窄屏计分器布局使用。静态立绘与活动图集分别接地。
+export const idleOutlines: Record<string,{left:number[];right:number[]}> = {"linjin":{"left":[0.276,0.266,0.254,0.236,0.203,0.204,0.214,0.217,0.188,0.193,0.187,0.121],"right":[0.275,0.19,0.18,0.18,0.167,0.229,0.229,0.195,0.226,0.226,0.208,0.082]},"baici":{"left":[0.204,0.145,0.163,0.171,0.168,0.129,0.1,0.132,0.145,0.145,0.145,0.1],"right":[0.21,0.184,0.16,0.158,0.116,0.137,0.134,0.168,0.158,0.137,0.093,0.09]},"youzhun":{"left":[0.258,0.258,0.203,0.192,0.159,0.137,0.184,0.203,0.226,0.201,0.147,0.045],"right":[0.261,0.198,0.232,0.254,0.252,0.207,0.185,0.21,0.215,0.215,0.2,0.136]},"lishan":{"left":[0.234,0.193,0.191,0.234,0.227,0.194,0.165,0.203,0.211,0.206,0.154,0.095],"right":[0.238,0.204,0.204,0.297,0.31,0.256,0.209,0.194,0.207,0.204,0.179,0.076]}};
+export const staticFeet: Record<string,number[][]> = {"linjin":[[18.16,99.09],[78.91,99.15]],"baici":[[24.12,98.7],[71.88,98.37]],"youzhun":[[21.39,98.5],[76.07,98.57]],"lishan":[[21.68,98.96],[76.76,98.96]]};
 
-// 拳架首帧在 1024 方形画布里的中心、鞋底及身高。四种动作共用同一坐标系。
-const guards: Record<string, [number, number, number]> = {
-  linjin: [405, 974, 890], baici: [680, 960, 880],
-  youzhun: [406, 990, 932], lishan: [619, 966, 888],
-};
-// 待机图集全部37帧的可见边界。每段为身高的1/12，由鞋底向头部排列，数值为距站姿中心的比例。
-export const idleOutlines:Record<string,{left:number[];right:number[]}> = {
-  linjin:{
-    left:[.272,.254,.254,.257,.244,.223,.198,.216,.239,.239,.175,.144],
-    right:[.274,.220,.194,.194,.148,.145,.112,.153,.158,.171,.171,.048],
-  },
-  baici:{
-    left:[.214,.203,.177,.167,.131,.112,.115,.177,.183,.149,.110,.107],
-    right:[.214,.203,.146,.149,.141,.131,.128,.144,.167,.164,.089,.066],
-  },
-  youzhun:{
-    left:[.261,.254,.237,.229,.205,.187,.158,.187,.219,.214,.185,.094],
-    right:[.258,.197,.206,.216,.219,.211,.199,.216,.229,.226,.221,.172],
-  },
-  lishan:{
-    left:[.228,.192,.197,.187,.177,.184,.164,.195,.200,.174,.135,.092],
-    right:[.229,.180,.185,.172,.157,.162,.134,.193,.196,.180,.172,.064],
-  },
-};
-const duration = { idle: 3050, attack: 1300, hit: 1300, taunt: 3050 };
-// 7 列 6 行图集，原片每两帧取一帧，最后一格停留一个采样间隔。
-const frames = Array.from({length: 37}, (_, i) => ({
-  backgroundPosition: (i % 7) * 100 / 6 + '% ' + Math.floor(i / 7) * 20 + '%',
-  offset: i / 37, easing: 'steps(1, end)',
-}));
-frames.push({...frames[36], offset: 1});
+const field = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
+const attacks:Move[] = ['first','double','second','third','triple'];
 
-// 逐帧标记攻击图集上的拳峰（白瓷为靴尖）。坐标以单帧宽高的百分比表示。
-type StrikeTrack = { first: number; points: LightPoint[] };
-const strikes: Record<string, StrikeTrack> = {
-  linjin: { first: 12, points: [
-    [47, 25, .26], [49, 24, .58], [64, 20, .90], [71, 20, 1],
-    [71, 20, 1], [71, 20, .98], [70, 21, .94], [70, 21, .87],
-    [70, 21, .76], [70, 21, .63], [70, 21, .48], [70, 21, .32], [70, 21, .16],
-  ] },
-  baici: { first: 13, points: [
-    [73, 67, .26], [48, 49, .56], [12, 25, .85], [9, 10, 1],
-    [9, 11, 1], [9, 13, .98], [8, 13, .91], [8, 13, .82],
-    [9, 30, .64], [35, 60, .43], [64, 77, .20],
-  ] },
-  youzhun: { first: 13, points: [
-    [25, 29, .38], [60, 18, .78], [78, 17, .95], [77, 18, 1],
-    [77, 18, 1], [77, 18, .98], [77, 18, .92], [77, 18, .82],
-    [73, 18, .67], [62, 21, .45], [52, 24, .22],
-  ] },
-  lishan: { first: 12, points: [
-    [51, 24, .36], [28, 21, .84], [28, 21, 1], [28, 21, .95],
-    [28, 21, 1], [28, 21, .98], [30, 22, .93], [30, 22, .88],
-    [30, 22, .77], [30, 22, .65], [32, 22, .49], [37, 22, .32], [49, 24, .15],
-  ] },
-};
-
-const chest: Record<string,number> = {linjin:38, baici:64, youzhun:38, lishan:61};
-const impactLight = [.12, .42, .84, 1, 1, .98, .94, .86, .77, .67, .55, .43, .31, .2, .1];
-
+// 只关心公开的拳手和出招方，棋盘、计分器和手牌保持独立。
 export class FighterMoves {
-  private layer = document.createElement('div');
-  private sprite = document.createElement('i');
-  private fighter = '';
-  private facing = 1;
+  private viewport = field('viewport');
+  private lab = field('lab');
+  private figures = Array.from(this.viewport.querySelectorAll<HTMLElement>('.lab-fighter'));
+  private stage = document.createElement('canvas');
+  private context = this.stage.getContext('2d');
+  private view?: ReturnType<typeof layout>;
+  private observer = new ResizeObserver(() => this.resize());
+  private ids:string[] = [];
+  private version = 0;
+  private ticket = 0;
+  private load?: Promise<void>;
+  private ready = false;
   private reduced = false;
+  private turns = [0,0];
+  private clock = 0;
+  private previous = 0;
+  private pose = '';
   private request = 0;
-  private animation?: Animation;
+  private plan:Plan|null = null;
+  private done?: (ok:boolean)=>void;
+  private side: Side = 0;
+  private at = 0;
+  private speed = 1;
 
-  constructor(private figure: HTMLElement, private light: FighterLight) {
-    this.layer.className = 'fighter-move-layer';
-    this.layer.append(this.sprite);
-    figure.append(this.layer);
+  constructor() {
+    this.stage.id = 'impact-stage';
+    this.stage.hidden = true;
+    this.stage.setAttribute('aria-hidden','true');
+    this.viewport.after(this.stage);
+    this.observer.observe(this.viewport);
+    this.observer.observe(this.figures[0]);
+    window.addEventListener('resize', this.resize);
+    document.addEventListener('visibilitychange', this.visibility);
+    document.addEventListener('pointerdown', sound.unlock, {passive:true});
+    document.addEventListener('keydown', sound.unlock);
+    window.addEventListener('guobao-volume', this.playSound);
   }
-
-  sync(id: string, facing: number, reduced: boolean) {
-    this.facing = facing;
-    this.layer.style.transform = 'scaleX(' + facing + ')';
-    if (this.fighter === id && this.reduced === reduced) return;
-    this.clear();
-    this.fighter = id;
+  sync(pair:string[], reduced:boolean) {
+    document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('[data-impact-option]').forEach(b=>b.disabled=reduced);
+    if (pair.join()===this.ids.join() && reduced===this.reduced) return;
+    const version = ++this.version;
+    this.reset(true);
+    this.ids = pair.slice();
+    this.ready = false;
     this.reduced = reduced;
-    if (!guards[id] || reduced) return;
-    const [center, floor, height] = guards[id];
-    this.sprite.style.width = 'calc(min(150cqw, 100cqh) * ' + 1024 / height + ')';
-    this.sprite.style.translate = (-center / 1024 * 100) + '% ' + ((1024 - floor) / 1024 * 100) + '%';
-    this.play('idle');
+    this.stage.hidden = true;
+    this.lab.classList.remove('impact-on');
+    this.setMoves();
+    if (reduced || !this.context || pair.length!==2) return;
+    this.load = preload(pair).then(()=>{
+      if (this.version!==version) return;
+      this.ready = true;
+      this.stage.hidden = false;
+      this.lab.classList.add('impact-on');
+      this.resize();
+      this.setMoves();
+      this.schedule();
+    }).catch(()=>{ /* 下载中断或资源缺失时保留本席与对席的静态图。 */ });
   }
-
-  async play(move: Move, attacker?: string): Promise<boolean> {
-    if (!guards[this.fighter] || this.reduced) return false;
-    const request = ++this.request;
-    const image = new Image();
-    const clip = move === 'taunt' ? 'win' : move;
-    image.src = 'three-lab/assets/moves/' + this.fighter + '-' + clip + '.webp';
-    try {
-      await image.decode();
-    } catch {
-      if (this.request === request) {
-        this.clear();
-        if (move !== 'idle') this.play('idle');
-      }
-      return false;
+  private resize = () => {
+    if (!this.ready || !this.context) return;
+    const box=this.viewport.getBoundingClientRect();
+    const portrait=matchMedia('(orientation:portrait)').matches;
+    const fighter=this.figures[0].getBoundingClientRect();
+    const w=box.width;
+    let h=box.height;
+    if (portrait) h=fighter.bottom-box.top+2;
+    else if (innerWidth>760) h=Math.min(h,innerHeight);
+    if (w<1 || h<1) return;
+    // 屏幕已经足以显示 448 像素原画时不再额外分配大画布。
+    const scale=Math.min(2, devicePixelRatio||1, Math.max(1,1920/w));
+    const rw=Math.round(w*scale),rh=Math.round(h*scale);
+    if (rw!==this.stage.width || rh!==this.stage.height) {
+      this.stage.width=rw;
+      this.stage.height=rh;
     }
-    if (this.request !== request) return false;
-    this.animation?.cancel();
-    this.sprite.style.backgroundImage = 'url("' + image.src + '")';
-    this.figure.dataset.move = move;
-    this.animation = this.sprite.animate(frames, {
-      duration: duration[move], iterations: move === 'idle' ? Infinity : 1, fill: 'forwards',
+    Object.assign(this.stage.style,{
+      top:this.viewport.offsetTop+'px',left:this.viewport.offsetLeft+'px',width:w+'px',height:h+'px'
     });
-    if (move === 'attack' || move === 'hit') {
-      const track: StrikeTrack = move === 'attack' ? strikes[this.fighter] : {
-        first: 14, points: impactLight.map(power => [chest[this.fighter], 32, power]),
-      };
-      this.light.play({sprite:this.sprite, animation:this.animation, kind:move,
-        source:attacker ?? this.fighter, facing:this.facing, frameMs:duration[move]/37, ...track});
+    this.context.setTransform(rw/w,0,0,rh/h,0,0);
+    this.view=layout(w,h,portrait,portrait?fighter.top-box.top:Math.min(h*.24,113));
+    this.paint();
+  };
+  private setMoves() {
+    this.figures.forEach((figure,index)=>{
+      if (!this.ready || this.reduced) {
+        delete figure.dataset.move;
+      } else if (!this.plan || this.plan.kind==='idle') {
+        figure.dataset.move='idle';
+      } else if (this.plan.kind==='taunt') {
+        figure.dataset.move=this.plan.both || index===this.side?'taunt':'idle';
+      } else {
+        figure.dataset.move=index===this.side?'attack':'hit';
+      }
+    });
+  }
+  private paint() {
+    if (!this.ready || !this.view || !this.context) return;
+    const {w,h}=this.view;
+    this.context.clearRect(0,0,w,h);
+    const fx=field<HTMLInputElement>('particles').checked?
+      Math.sqrt(+field<HTMLInputElement>('fx-strength').value/100):0;
+    draw(this.context,this.view,this.ids,this.side,this.plan,this.at,{fx,clock:this.clock});
+  }
+  private schedule(){
+    if (this.ready && !this.request && !document.hidden) this.request=requestAnimationFrame(this.tick);
+  }
+  private tick = (now:number) => {
+    this.request=0;
+    if (!this.ready || document.hidden) return;
+    const dt=this.previous?Math.max(0,now-this.previous)*.06:0;
+    this.previous=now;
+    this.clock+=dt;
+    if (this.plan) {
+      this.at+=dt*this.speed;
+      if (this.at>=this.plan.end) this.stop(true);
+      this.paint();
+    } else {
+      const pose=this.ids.map((id,i)=>stance(id,this.clock+20*i).guard).join(',');
+      if (pose!==this.pose) {
+        this.pose=pose;
+        this.paint();
+      }
     }
-    if (document.hidden) this.animation.pause();
-    if (move === 'idle') return true;
-    try {
-      await this.animation.finished;
-    } catch {
-      return false; // 换人、重开或被新动作打断。
+    this.schedule();
+  };
+  private playSound = () => {
+    if (this.plan) sound.play(this.plan,this.side,this.speed,this.at);
+  };
+  private visibility = () => {
+    this.previous=0;
+    if (document.hidden) {
+      sound.stop();
+      cancelAnimationFrame(this.request);
+      this.request=0;
+    } else {
+      this.schedule();
+      this.playSound();
     }
-    if (this.request !== request) return false;
-    this.play('idle');
-    return true;
+  };
+  private stop(completed=false){
+    this.done?.(completed);
+    this.done=undefined;
+    this.plan=null;
+    this.pose='';
+    this.setMoves();
+    sound.stop();
   }
-
-  visibility() {
-    if (!this.animation || this.animation.playState === 'finished') return;
-    if (document.hidden) this.animation.pause(); else this.animation.play();
+  reset(restart=false){
+    this.ticket++;
+    this.stop();
+    if (restart) {
+      this.turns=[0,0];
+      this.clock=0;
+      this.previous=0;
+    }
+    this.paint();
   }
-
-  clear() {
-    this.request++;
-    this.animation?.cancel();
-    this.animation = undefined;
-    this.sprite.style.backgroundImage = '';
-    delete this.figure.dataset.move;
+  async play(side:Side, kind:Move, inMatch=false, both=false){
+    if (this.reduced || this.ids.length!==2) return false;
+    const ticket=++this.ticket;
+    if (!this.ready) await this.load;
+    if (!this.ready || ticket!==this.ticket) return false;
+    this.stop();
+    this.side=side;
+    this.at=0;
+    this.plan={...pattern(this.ids[side],kind),both};
+    this.speed=inMatch?this.plan.seconds/1.30:1;
+    this.setMoves();
+    this.paint();
+    this.playSound();
+    this.previous=performance.now();
+    this.schedule();
+    return new Promise<boolean>(resolve=>{this.done=resolve});
   }
-
-  reset() {
-    this.clear();
-    this.fighter = '';
+  attack(side:Side,damage:string){
+    const kind=damage==='core-break'?'triple':damage==='remove'?'double':attacks[this.turns[side]++%attacks.length];
+    return this.play(side,kind,true);
+  }
+  dispose(){
+    this.reset();
+    this.version++;
+    this.ready=false;
+    cancelAnimationFrame(this.request);
+    this.observer.disconnect();
+    window.removeEventListener('resize',this.resize);
+    document.removeEventListener('visibilitychange',this.visibility);
+    document.removeEventListener('pointerdown',sound.unlock);
+    document.removeEventListener('keydown',sound.unlock);
+    window.removeEventListener('guobao-volume',this.playSound);
   }
 }

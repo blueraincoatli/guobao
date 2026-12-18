@@ -160,7 +160,7 @@ function p() {
 var m = 0;
 function h(e, t, n) {
 	clearTimeout(m), m = window.setTimeout(() => {
-		u().assets.then((t) => t.warm(e)), !n && !matchMedia("(prefers-reduced-motion:reduce)").matches && !navigator.connection?.saveData && window.FlowData.fighters.some((e) => e.id === t) && f("three-lab/assets/moves/" + t + "-idle.webp");
+		u().assets.then((t) => t.warm(e)), !n && !matchMedia("(prefers-reduced-motion:reduce)").matches && !navigator.connection?.saveData && window.FlowData.fighters.some((e) => e.id === t) && f("three-lab/assets/fighters-v2/guard/" + t + ".webp");
 	}, 180);
 }
 // src/match-log.ts

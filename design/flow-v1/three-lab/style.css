@@ -223,9 +223,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 /* 只压实工坊背景的背光层次，灯芯保留亮部；不影响WebGL与HUD。 */
 .lab-world{filter:contrast(1.08) saturate(1.15);isolation:isolate}
 .lab-world::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(114deg,transparent 56%,#12c6f49c 91%);mix-blend-mode:color}
-.fighter-move-layer{position:absolute;inset:0;container-type:size;pointer-events:none}
-.fighter-move-layer i{position:absolute;left:50%;bottom:0;aspect-ratio:1;background-size:700% 600%;background-repeat:no-repeat}
-.lab-fighter[data-fighter=linjin]>img,.lab-fighter[data-fighter=linjin]>.fighter-move-layer{scale:.88;transform-origin:50% 100%}
+.lab-fighter[data-fighter=linjin]>img{scale:.88;transform-origin:50% 100%}
 .fighter-light-field{position:absolute;top:0;left:0;width:100%;z-index:1;pointer-events:none;mix-blend-mode:screen}
 #knockout{
   --ink:#ffc96c;position:fixed;inset:0;margin:0;width:100%;height:100%;
@@ -285,6 +283,7 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 .ko-stage[data-role=defeat]{--ink:#ff997e}
 .ko-standin{position:absolute;inset:0;background:radial-gradient(ellipse at 55% 70%,#493a30,#12171e 70%)}
 .ko-stage[data-role=defeat] .ko-standin{background:radial-gradient(ellipse at 55% 70%,#512d2c,#12171e 70%)}
+.ko-standin canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .ko-standin img{width:100%;height:100%;object-fit:contain}
 .ko-standin[data-move] img{visibility:hidden}
 .ko-caption{
@@ -308,7 +307,6 @@ body.reduce-motion *{animation:none!important;transition:none!important}
 @media(orientation:portrait){.ko-caption{top:100%;bottom:auto;left:7%;padding-top:14px}.ko-caption strong{font-size:clamp(52px,14vw,108px)}}
 .lab-fighter[data-move]{z-index:2}
 .lab-fighter[data-move]>img{opacity:0}
-.lab-fighter[data-finale=lose] .fighter-move-layer{filter:grayscale(.5) brightness(.75)}
 
 @media(orientation:portrait){
   #viewport{--portrait-header:112px;--portrait-gauge:74px;--stance-height:clamp(110px,32vw,170px);
@@ -594,3 +592,58 @@ html[data-intro-pending] #battle-loading::before{content:'义体过保';color:va
 .wire-drag .wire-ghost[data-snap=true]{border-style:solid;background:#105c54bf}
 .wire-drag .wire-port{width:32px;height:32px;border-radius:50%;cursor:pointer}
 .wire-port:after{content:"";position:absolute;inset:9px;background:#8bffed;border-radius:50%}
+
+/* 场边出拳时计分器壳体在拳脚后方，数字与指示灯仍在前方。 */
+@media (orientation:landscape) {
+ #viewport:has(.lab-fighter[data-move="attack"]){z-index:auto}
+ #lab>.fighter-light-field{z-index:4}
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score{z-index:auto}
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score .score-spines{z-index:2}
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score .lane-value{
+    transform:none;background:none;clip-path:none;box-shadow:none;
+    margin-left:calc(var(--gauge-width)*-.5);margin-top:calc(var(--gauge-height)*-.5);
+ }
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score .lane-value:before{
+    z-index:2;inset:0;padding:6px 7px 10px;border:0;clip-path:var(--cut);
+    background:linear-gradient(#080d10,#111a1e) content-box,linear-gradient(140deg,#555b5e,#252a2d 20%,#3b4245 78%,#181d20);
+    box-shadow:inset 0 1px #acb4b6,inset 0 -2px #12171a;
+ }
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score .lane-value:after{z-index:2}
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score :is(.lane-number,.lane-delta){position:relative;z-index:5}
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score .lane-indicator{z-index:5}
+ #viewport:has(.lab-left[data-move="attack"])~.lab-score .lane-value[data-side="0"] .lane-number,
+ #viewport:has(.lab-right[data-move="attack"])~.lab-score .lane-value[data-side="1"] .lane-number{
+   text-shadow:0 0 2px #080d10,0 0 5px #080d10,0 0 8px #080d10;
+   background:#080d10d9;box-shadow:0 0 0 3px #080d10d9;
+ }
+}
+@media (orientation:landscape) and (max-width:760px){
+ #viewport:has(.lab-fighter[data-move="attack"])~.lab-score .lane-value:before{padding:4px 3px 8px}
+}
+@media (orientation:landscape) and (min-width:761px) and (max-height:430px){
+  #viewport .lab-fighter[data-model="portrait"]{
+    bottom:max(1.5%,calc(100% - 100svh + 10px));
+    height:min(75%,calc(100svh - 122px));
+  }
+}
+/* 图层不接收点击，保留正式版牌桌与计分器的布局。 */
+#impact-stage{position:absolute;z-index:2;pointer-events:none}
+#lab.impact-on .lab-fighter{visibility:hidden}
+.inspecting #impact-stage,#impact-stage[hidden]{display:none!important}
+#lab:has(.lab-fighter[data-move="attack"]) #impact-stage{z-index:3}
+#settings-practice button[data-impact-option]{width:100%;margin-top:5px}
+.ko-caption:not([hidden]){max-width:48%}
+.ko-caption strong{font-size:clamp(32px,min(9vw,15.5dvh),148px)}
+.ko-stage[data-framing=portrait]{width:min(100%,56.25dvh);aspect-ratio:9/16;container-type:inline-size}
+.ko-stage[data-framing=portrait] .ko-caption{
+ top:auto;bottom:8%;left:7%;max-width:88%;padding-top:0;transform-origin:left bottom;
+}
+.ko-stage[data-framing=portrait] .ko-caption strong{
+ font-size:clamp(28px,16cqw,105px);letter-spacing:.025em;color:var(--ink);
+}
+.ko-stage[data-framing=portrait] .ko-caption span{
+ margin:4px 0 0 .4em;padding:3px 10px;border-color:var(--ink);font-size:clamp(11px,4cqw,20px);
+}
+.ko-stage[data-framing=portrait][data-role=victory]{--ink:#ffe4ae}
+.ko-stage[data-framing=portrait][data-role=defeat]{--ink:#ff8868}
+.ko-stage[data-framing=landscape] .ko-caption{top:auto;bottom:7%;padding-top:0}

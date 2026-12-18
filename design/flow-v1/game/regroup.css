@@ -1,0 +1,70 @@
+/* 轮空与战术重组。卡片依照手牌顺序排列，选中与禁用均保持原位。 */
+dialog.regroup-dialog {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto;
+  width:min(960px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 28px);
+  padding:clamp(14px,2vw,26px); overflow:auto; overscroll-behavior:contain;
+  background:linear-gradient(140deg,#1a292f,#101b20 56%,#10191f);
+  border:1px solid #62777c; border-radius:8px; color:#eff5f3;
+  box-shadow:inset 0 1px #cce4df20,0 24px 64px #030709aa;
+  font:15px/1.45 system-ui,sans-serif; text-align:left;
+}
+.regroup-dialog::backdrop{background:rgba(2,7,10,.68)}
+.regroup-dialog:has(.regroup-hand[hidden]){width:min(460px,calc(100vw - 24px))}
+.regroup-dialog [hidden]{display:none!important}
+.regroup-heading,.regroup-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.regroup-dialog .regroup-title{margin:0;padding:0 0 0 12px;border-left:3px solid #e9ba7b;color:#f2f2e9;font:750 clamp(18px,2vw,23px)/1.2 system-ui,sans-serif}
+.regroup-count{font-weight:700;font-variant-numeric:tabular-nums;color:#f9d89f;white-space:nowrap}
+.regroup-dialog p{font-size:14px;line-height:1.45;color:#bdcccf;text-align:left}
+.regroup-dialog .regroup-hint{margin:9px 0 16px}
+.regroup-dialog .regroup-note{margin:13px 0;min-height:1.45em}
+.regroup-hand{display:flex;align-items:stretch;justify-content:center;gap:clamp(6px,1vw,14px);flex-wrap:wrap}
+.regroup-dialog button{
+  box-sizing:border-box;position:relative;display:block;width:auto;min-width:0;min-height:42px;height:auto;
+  border:1px solid #526369;border-radius:5px;padding:0;margin:0;cursor:pointer;
+  background:#223239;color:#eef5f4;box-shadow:none;font:inherit;text-align:center;touch-action:manipulation;
+}
+.regroup-dialog button:focus-visible{outline:2px solid #fff3cb;outline-offset:2px}
+.regroup-dialog .regroup-card{
+  flex:1 1 0;max-width:177px;overflow:hidden;background:linear-gradient(#0a1216,#17262d);
+  border:1px solid #536368;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+}
+.regroup-face,.regroup-fallback{width:100%;height:auto;aspect-ratio:5/7;max-height:43dvh;object-fit:contain;user-select:none}
+.regroup-fallback{display:grid;place-items:center;white-space:pre-line;font-size:13px}
+.regroup-mark{display:flex;align-items:center;justify-content:center;gap:6px;min-height:31px;background:#223037;color:#bac8ca;font-size:13px;border-top:1px solid #39494e}
+.regroup-mark::before{content:"";width:11px;height:11px;border:1px solid #82969a;border-radius:2px}
+.regroup-dialog .regroup-card[aria-pressed=true]{border-color:#ffca80;box-shadow:inset 0 0 0 2px #ffca80;background:#483525}
+.regroup-card[aria-pressed=true] .regroup-mark{background:#ffca80;color:#261d14;border-color:#ffca80;font-weight:750}
+.regroup-card[aria-pressed=true] .regroup-mark::before{width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);border-radius:0}
+.regroup-dialog .regroup-card:disabled{opacity:.55;filter:saturate(.45);cursor:default}
+.regroup-actions{justify-content:flex-end;padding-top:14px;border-top:1px solid #3b4b51}
+.regroup-actions button{min-width:112px;min-height:44px;padding:6px 16px;font-weight:650}
+.regroup-actions .regroup-confirm{min-width:190px;background:#116c65;border-color:#479088;color:#f1fffb}
+@media(hover:hover){
+  .regroup-dialog button:not(:disabled):hover{border-color:#f9d59b;filter:brightness(1.13)}
+}
+@media(max-width:625px) and (min-height:475px){
+  dialog.regroup-dialog{width:calc(100vw - 18px);padding:13px}
+  .regroup-hand{gap:7px}
+  .regroup-dialog .regroup-card{flex:0 1 calc((100% - 14px) / 3);max-width:calc(22dvh + 2px)}
+  .regroup-face,.regroup-fallback{max-height:min(27dvh,calc(50dvh - 137px))}
+  .regroup-dialog .regroup-title{font-size:18px;padding-left:8px}
+  .regroup-dialog p,.regroup-count{font-size:13px}
+  .regroup-dialog .regroup-hint,.regroup-dialog .regroup-note{margin:9px 0}
+  .regroup-mark{min-height:26px;font-size:12px}
+  .regroup-actions{gap:8px;padding-top:10px}
+  .regroup-actions button{min-width:0;padding-inline:6px;flex:1}
+  .regroup-actions .regroup-confirm{min-width:0;flex:1.7}
+}
+@media(max-height:474px),(min-width:440px) and (max-height:560px){
+  dialog.regroup-dialog{width:min(850px,calc(100vw - 16px));max-height:calc(100dvh - 12px);padding:9px 14px}
+  .regroup-dialog .regroup-title{font-size:17px}
+  .regroup-dialog p,.regroup-count{font-size:12px}
+  .regroup-dialog .regroup-hint,.regroup-dialog .regroup-note{margin:5px 0}
+  .regroup-dialog .regroup-card{flex:1 1 0}
+  .regroup-mark{min-height:22px;font-size:11px}
+  .regroup-face,.regroup-fallback{max-height:calc(100dvh - 180px)}
+  .regroup-dialog .regroup-card{max-width:calc((100dvh - 180px)*.75)}
+  .regroup-actions{gap:8px;padding-top:6px}
+  .regroup-actions button{min-width:0;flex:1;min-height:38px;font-size:14px}
+  .regroup-actions .regroup-confirm{flex:1.5;min-width:0}
+}

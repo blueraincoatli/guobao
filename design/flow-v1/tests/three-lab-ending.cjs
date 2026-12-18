@@ -23,7 +23,7 @@ async function verifyEndings(browser, origin) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    if(sample.offline)await page.route('**/knockout/*-defeat.mp4',route=>route.abort());
+    if(sample.offline)await page.route(/\/knockout\/(?:portrait\/)?[^/]+-defeat\.mp4(?:\?.*)?$/,route=>route.abort());
     await page.goto(origin + '/three-lab/index.html?scenario=ai');
     await page.waitForFunction(() => window.ThreeLab?.ready);
     const result = await page.evaluate(({draw, baici}) => {
@@ -103,7 +103,7 @@ async function verifyEndings(browser, origin) {
           else{
             const film=page.locator('#knockout video').first();
             assert(await film.isVisible());
-            assert((await film.evaluate(v=>v.currentSrc)).endsWith(loser+'-defeat.mp4'));
+            assert((await film.evaluate(v=>new URL(v.currentSrc).pathname)).endsWith(loser+'-defeat.mp4'));
             assert(await film.evaluate(v=>v.currentTime>=.6 && v.videoWidth>0));
           }
           await page.screenshot({path:path.join(os.tmpdir(),'guobao-defeat-'+sample.name+'.png')});
@@ -112,9 +112,10 @@ async function verifyEndings(browser, origin) {
           if (sample.name === 'phone') {
             assert.equal(result.fighters[result.result.winner], 'baici');
             const victory = page.locator('#knockout video').last();
-            assert.match(await victory.evaluate(video => video.currentSrc), /baici-victory\.mp4$/);
+            assert.match(await victory.evaluate(video => new URL(video.currentSrc).pathname), /baici-victory\.mp4$/);
             const duration = await victory.evaluate(video => video.duration);
-            assert(Math.abs(duration - 32 / 30) < 1 / 60, '白瓷的胜利片段应保留到鞋底遮脸前一帧');
+            assert(Math.abs(duration - 92 / 30) < 1 / 60, '白瓷胜出应完整播放 92 帧');
+            assert.deepEqual(await victory.evaluate(v=>[v.videoWidth,v.videoHeight]),[720,1280]);
           }
           const word = page.locator('.ko-caption strong');
           assert.equal(await word.innerText(), 'WINNER');

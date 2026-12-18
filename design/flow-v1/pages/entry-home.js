@@ -11,13 +11,17 @@
     return Flow.fighter() || { id: 'linjin', name: '林烬', art: 'assets/fighter-player.webp', tag: '余烬未熄', line: '保修期结束，才轮到我上场。', number: '01' };
   }
 
+  function portrait(id, size) {
+    return 'assets/portraits/' + (size ? size + '/' : '') + encodeURIComponent(id) + '.webp';
+  }
+
   function visual(fighter, variant) {
-    var feet = {
-      linjin: [[14.16, 96.16], [84.86, 99.67]],
-      baici: [[26.66, 97.92], [76.76, 92.77]],
-      youzhun: [[19.43, 98.24], [81.84, 99.15]],
-      lishan: [[21.78, 98.70], [75.34, 98.37]]
-    };
+    if (variant === 'home') {
+      return '<picture><source media="(max-width: 760px)" srcset="' + portrait(fighter.id, 'mobile') + '">' +
+        '<img class="eh-figure-home" data-portrait="' + esc(fighter.id) + '" fetchpriority="high" alt="" draggable="false" src="' +
+        portrait(fighter.id) + '"></picture>';
+    }
+    var feet = {"linjin":[[18.16,99.09],[78.91,99.15]],"baici":[[24.12,98.7],[71.88,98.37]],"youzhun":[[21.39,98.5],[76.07,98.57]],"lishan":[[21.68,98.96],[76.76,98.96]]};
     var contacts = feet[fighter.id] || feet.linjin;
     return '<div class="eh-figure eh-figure-' + variant + '" aria-hidden="true">' +
       '<div class="eh-figure-halo"></div>' +
@@ -142,7 +146,7 @@
       '<div class="eh-home-menu"><p class="eyebrow eh-kicker"><span class="eh-live-mark"></span>后巷公开赛 · 随时上场</p>' +
       '<h1 id="eh-home-title">今晚，<br>打出你的路。</h1>' +
       '<p class="eh-home-quote">' + esc(fighter.line || '下一场，轮到你。') + '</p>' +
-      '<div class="eh-current-loadout"><div class="eh-loadout-heading"><span>选择拳手 · ' + esc(fighter.name) + '</span><button class="btn text" data-eh-route="setup">装配牌组 → <span class="eh-deck-count">' + cardCount + ' 张</span></button></div><div class="eh-fighter-picker" aria-label="选择拳手">' + Flow.data.fighters.map(function(f){return '<button type="button" data-home-fighter="'+esc(f.id)+'" aria-pressed="'+(f.id===fighter.id)+'"><img src="'+esc(f.art)+'" alt=""><span>'+esc(f.name)+'</span></button>';}).join('') + '</div></div>' +
+      '<div class="eh-current-loadout"><div class="eh-loadout-heading"><span>选择拳手 · ' + esc(fighter.name) + '</span><button class="btn text" data-eh-route="setup">装配牌组 → <span class="eh-deck-count">' + cardCount + ' 张</span></button></div><div class="eh-fighter-picker" aria-label="选择拳手">' + Flow.data.fighters.map(function(f){return '<button type="button" data-home-fighter="'+esc(f.id)+'" aria-pressed="'+(f.id===fighter.id)+'"><img src="'+portrait(f.id,'thumbs')+'" alt=""><span>'+esc(f.name)+'</span></button>';}).join('') + '</div></div>' +
       '<div class="eh-main-actions"><a class="btn eh-online-button" href="https://play.heedvice.com/online.html" target="_top" data-online-match><span><small>ONLINE MATCH</small>在线双人对战</span><b aria-hidden="true">→</b></a>' +
       '<a class="btn primary eh-fight-button" href="room.html" data-local-room><span><small>LIVING ROOM</small>三设备客厅</span><b aria-hidden="true">→</b></a>' +
       '<button class="btn eh-deck-button" data-eh-mode="pvp"><span><small>TWO PLAYERS</small>电脑同屏双人</span><b aria-hidden="true">→</b></button>' +

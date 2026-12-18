@@ -1,9 +1,14 @@
 import { FighterLight } from './fighter-light';
-import { FighterMoves } from './fighter-moves';
+import { standin } from './fighter-duel';
 import { ScoreCount } from './score-count';
 import type { View } from './types';
 
-// 受击段约 0.68 秒命中。胜者亮相的最后一拍叠加判词。
+// 横竖版按同一条 30 fps 时间线输出。在最后一镜起始后 3 帧叠加判词。
+const revealFrames:Record<string,number[]> = {
+  linjin:[60,62], baici:[57,59], youzhun:[55,53], lishan:[68,75]
+};
+const hitTime = 19 / 30;
+
 export class Knockout {
   private dialog = document.querySelector<HTMLDialogElement>('#knockout')!;
   private frame = this.dialog.querySelector<HTMLElement>('.ko-frame')!;
@@ -13,14 +18,17 @@ export class Knockout {
   private stage = this.dialog.querySelector<HTMLElement>('.ko-stage')!;
   private scoreCount = new ScoreCount(this.scoreStage.querySelector<HTMLElement>('.score-breakdown')!);
   private standin = this.frame.querySelector<HTMLElement>('.ko-standin')!;
-  private moves: FighterMoves;
+  private canvas = document.createElement('canvas');
+  private fallbackFrame = 0;
   private completed?: () => void;
   private watchdog = 0;
   private pulse?: Animation;
   private transition?: Animation;
 
   constructor(private light: FighterLight, private board: HTMLElement) {
-    this.moves = new FighterMoves(this.standin,light);
+    this.canvas.width=896;
+    this.canvas.height=896;
+    this.standin.append(this.canvas);
     this.dialog.querySelector('button')!.onclick = () => this.finish();
     this.dialog.oncancel = event => { event.preventDefault(); this.finish(); };
   }
@@ -34,6 +42,8 @@ export class Knockout {
     this.stage.hidden = true;
     this.dialog.dataset.phase = 'scores';
     this.dialog.showModal();
+    const portrait = matchMedia('(orientation:portrait)').matches;
+    this.stage.dataset.framing = portrait?'portrait':'landscape';
     // 计分期间只预取本局两位拳手的片段，任一段出错仍可播放另一段。
     if (winner >= 0) {
       this.videos.forEach((video, index) => {
@@ -41,7 +51,8 @@ export class Knockout {
         try { video.volume = window.GuobaoSound.volume / 100; } catch { /* 部分手机只允许系统控制音量。 */ }
         video.muted = !window.GuobaoSound.volume;
         const role = index === 0 ? 'defeat' : 'victory';
-        video.src = 'three-lab/assets/knockout/' + fighters[index === 0 ? 1-winner : winner] + '-' + role + '.mp4';
+        video.src = 'three-lab/assets/knockout/' + (portrait?'portrait/':'') +
+          fighters[index === 0 ? 1-winner : winner] + '-' + role + '.mp4?v=2';
         video.load();
       });
     }
@@ -89,7 +100,7 @@ export class Knockout {
       this.watchdog=window.setTimeout(()=>{if(this.completed===done)fn();},ms);
     };
     const advance=()=>{
-      this.moves.reset();
+      this.resetStandin();
       this.standin.hidden=true;
       if(defeat){this.playClip(view,1);return;}
       this.transition=this.dialog.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});
@@ -105,32 +116,62 @@ export class Knockout {
         video.hidden=true;
         this.standin.hidden=false;
         this.standin.querySelector('img')!.src=fighter.art;
-        this.moves.sync(fighter.id,1,false);
-        void this.moves.play(defeat?'hit':'taunt',view.fighters[winner]);
+        this.playStandin(fighter.id, defeat);
       }
       later(failed?1800:defeat?350:1100,advance);
     };
     video.onerror=()=>end(true);
     video.onended=()=>end(false);
-    video.onplaying=()=>{if(active())later(5000,()=>end(true));};
-    video.ontimeupdate=()=>{
-      if(!active())return;
-      if(defeat && video.currentTime>=.64 && !this.pulse){
-        this.caption.hidden=false;
+    video.onplaying=()=>{if(active())later(6200,()=>end(true));};
+    const reveal = (revealFrames[fighter.id]?.[index] ?? 60) / 30;
+    const cue = (time:number) => {
+      if (!active()) return;
+      if (time+.001 >= reveal) this.caption.hidden=false;
+      if (defeat && time+.001 >= hitTime && !this.pulse) {
         this.pulse=this.frame.animate([{opacity:1},{opacity:1}],{duration:360});
         this.light.play({sprite:this.frame,animation:this.pulse,source:view.fighters[winner],kind:'hit',
           facing:1,frameMs:60,first:0,points:[[50,40,.44],[50,40,.55],[50,40,.33],[50,40,.18],[50,40,.09],[50,40,0]]});
       }
-      if(!defeat && video.currentTime>=video.duration-Math.min(1.3,video.duration/2))this.caption.hidden=false;
     };
+    // timeupdate 在部分手机上每秒只有四次，优先使用实际呈现帧的时间。
+    video.ontimeupdate=()=>cue(video.currentTime);
+    if (typeof video.requestVideoFrameCallback==='function') {
+      const onFrame=(_:number, frame:VideoFrameCallbackMetadata)=>{
+        if (!active()) return;
+        cue(frame.mediaTime);
+        if (frame.mediaTime<reveal) video.requestVideoFrameCallback(onFrame);
+      };
+      video.requestVideoFrameCallback(onFrame);
+    }
     if(video.error){end(true);return;}
-    later(1300,()=>end(true));
+    later(3200,()=>end(true));
     void video.play().catch(error=>{
       if(!active())return;
       if(error.name!=='NotAllowedError'){end(true);return;}
       video.muted=true;
       void video.play().catch(()=>end(true));
     });
+  }
+
+  private resetStandin(){
+    cancelAnimationFrame(this.fallbackFrame);
+    delete this.standin.dataset.move;
+    this.canvas.hidden=true;
+  }
+
+  private playStandin(id:string,defeat:boolean){
+    this.resetStandin();
+    const g=this.canvas.getContext('2d');
+    if (!g || !standin(g,id,defeat,0)) return;
+    this.standin.dataset.move=defeat?'hit':'taunt';
+    this.canvas.hidden=false;
+    const start=performance.now();
+    const show=(now:number)=>{
+      const elapsed=Math.max(0, (now-start)/1500);
+      standin(g,id,defeat,elapsed);
+      if (elapsed<1) this.fallbackFrame=requestAnimationFrame(show);
+    };
+    this.fallbackFrame=requestAnimationFrame(show);
   }
 
   finish() {
@@ -143,7 +184,7 @@ export class Knockout {
     if (!this.completed) return;
     this.completed = undefined;
     this.scoreCount.cancel();
-    this.moves.reset();
+    this.resetStandin();
     this.standin.hidden=true;
     clearTimeout(this.watchdog);
     this.pulse?.cancel();

@@ -84,7 +84,7 @@ function combine(html, name) {
   const bundled=html.replace(/<script (?:defer )?src="([^"]+)"(?: defer)?><\/script>/g,(tag,file)=>{
     if(file==='game/screen-glitch.js')return tag;
     // The hosted room never displays the LAN QR code.
-    if(file!=='room.js') scripts.push(asset(file).replaceAll('assets/fighter-','compact/fighter-'));
+    if(file!=='room.js') scripts.push(asset(file).replace(/assets\/(fighter-[\w-]+\.webp)/g,'compact/$1?v=cyborg2'));
     return '';
   });
   const script=bundle(name,'js',scripts.join('\n;\n'));
