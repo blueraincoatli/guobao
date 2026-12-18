@@ -22,6 +22,13 @@ async function playtest(browser, origin) {
   const confirm = p => flow(p).locator('[data-action="start"]:visible').first().click();
   const view = p => p.evaluate(() => ThreeLab.getView());
   const playing = p => p.waitForFunction(() => window.ThreeLab?.getView()?.phase === 'playing');
+  async function pass(p) {
+    await p.locator('#pass').click();
+    const dialog = p.getByRole('dialog', {name:'轮空与战术重组'});
+    assert.equal(await dialog.locator('[aria-pressed="true"]').count(), 0);
+    await dialog.getByRole('button', {name:'直接轮空'}).click();
+    await dialog.waitFor({state:'detached'});
+  }
   async function deploy(p) {
     await p.waitForFunction(()=>ThreeLab.ready);
     const move = await p.evaluate(() => {
@@ -148,8 +155,8 @@ async function playtest(browser, origin) {
     await local.locator('#take-seat').click();
     assert.equal((await view(local)).seat,1);
     assert.match(await local.locator('#tactical-owner').innerText(),/砾山/);
-    await local.locator('#pass').click(); await local.locator('#take-seat').click();
-    await local.locator('#pass').click();
+    await pass(local); await local.locator('#take-seat').click();
+    await pass(local);
     await local.locator('#ending').waitFor();
     const result=(await view(local)).result;
     assert.equal(await local.locator('#ending-score').innerText(),result.total.join(' : '));
@@ -186,15 +193,15 @@ async function playtest(browser, origin) {
       assert(!('hand' in await p.evaluate(()=>ThreeLab.getPublicView())));
     }
     assert(await players[1].locator('#pass').isDisabled());
-    await players[0].locator('#pass').click();
+    await pass(players[0]);
     await players[1].waitForFunction(()=>ThreeLab.getView().turn===1);
     await players[1].reload();await playing(players[1]);
     assert.equal((await view(players[1])).seat,1);
     await deploy(players[1]);
     await players[0].waitForFunction(()=>ThreeLab.getView().phase==='playing' && ThreeLab.getView().turn===0);
     assert((await view(host)).board.some(cell=>cell.card?.owner===1));
-    await players[0].locator('#pass').click();
-    await players[1].locator('#pass').click();
+    await pass(players[0]);
+    await pass(players[1]);
     for(const p of [host,...players]) await p.locator('#ending').waitFor();
     await host.locator('#ending-again').click();await host.locator('#room-panel[open]').waitFor();
     assert.equal((await view(host)).phase,'swap');
