@@ -40,7 +40,7 @@ function copyScene(directory) {
     if (entry.isDirectory()) copyScene(name);
     else if (entry.isFile() &&
         (/\.(?:html|css|js|png|jpe?g|webp|mp4|json|bin|txt)$/i.test(name) ||
-          entry.name === 'README.md' || entry.name.startsWith('LICENSE'))) {
+          entry.name.startsWith('LICENSE'))) {
       fs.mkdirSync(path.dirname(path.join(output, name)), { recursive: true });
       fs.copyFileSync(path.join(source, name), path.join(output, name));
     }
@@ -60,6 +60,8 @@ fs.writeFileSync(homePath, home);
 const scenePath = path.join(output, 'three-lab/index.html');
 const scene = fs.readFileSync(scenePath, 'utf8')
   .replace('<html lang="zh-CN"', '<html data-hosted lang="zh-CN"')
+  .replace('href="three-lab/README.md"', 'href="/help.html#battle"')
+  .replace('href="index.html#home">进入正式试玩', 'href="/three-lab/index.html?menu=home">返回首页')
   .replace('href="index.html#home">返回正式入口', 'href="/online.html">在线双人房间');
 fs.writeFileSync(scenePath, scene);
 
@@ -90,15 +92,28 @@ function combine(html, name) {
   const script=bundle(name,'js',scripts.join('\n;\n'));
   return bundled.replace('</title>','</title><script defer src="/'+script+'"></script>');
 }
-const accountFile=name=>fs.readFileSync(path.join(__dirname,'assets',name),'utf8');
-let menu=combine(asset('index.html'),'menu');
+const hostedFile=name=>fs.readFileSync(path.join(__dirname,'assets',name),'utf8');
+// 本地安装说明、试验记录和部署文档只随离线包分发。规则和卡牌仍来自共用帮助页。
+const help=asset('help.html')
+  .replace('组牌、三设备客厅、真实对局与48张卡牌规则','组牌、在线对战与48张卡牌规则')
+  .replace('选择主题，展开查看。离线可读。','选择主题，展开查看。')
+  .replace('成长只属于本机单人征战，没有云存档。','绑定邮箱后，单人战绩、信用点、收藏和牌组会自动同步。')
+  .replace('在 3D 棋盘预演部署后','在棋盘预演部署后')
+  .replace('客厅由房主终局后重开','双人房间由房主终局后重开')
+  .replace('试玩说明','游戏与存档')
+  .replace(/<section class="help-section" id="preview"[\s\S]*?<\/section>\s*<section class="help-section" id="tactics"[\s\S]*?<\/section>/,hostedFile('help-online.html'))
+  .replace('义体过保 / 离线帮助','义体过保 / 游戏帮助')
+  .replaceAll('href="index.html#setup"','href="/three-lab/index.html?menu=setup"')
+  .replaceAll('href="index.html#home"','href="/three-lab/index.html?menu=home"');
+fs.writeFileSync(path.join(output,'help.html'),help);
+let menu=combine(asset('index.html').replace('<small>真实对局试玩</small>',''),'menu');
 const sheets=[];
 menu=menu.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
   sheets.push(styles(asset(file)).replace(/url\((['"]?)(?!\/|data:)([^'")]+)\1\)/g,(_match,quote,url)=>
     'url("'+new URL(url,'https://local/'+file).pathname+'")'));
   return '';
 });
-const menuStyle=bundle('menu','css',sheets.join('\n')+'\n'+accountFile('account.css'));
+const menuStyle=bundle('menu','css',sheets.join('\n')+'\n'+hostedFile('account.css'));
 fs.writeFileSync(path.join(output,'index.html'),menu.replace('</head>','<link rel="stylesheet" href="/'+menuStyle+'"></head>'));
 // Start fetching the opening before the game bundle executes. Reuse this exact
 // media element so the browser can keep its buffered bytes and range requests.
@@ -131,7 +146,7 @@ function preloadIntro(){
   document.documentElement.dataset.introPending='true';
 }
 const entry=combine(scene,'entry').replace('</title>', '</title><script>('+preloadIntro.toString()+')()</script>');
-const account=bundle('account','js',accountFile('account.js'));
+const account=bundle('account','js',hostedFile('account.js'));
 const runtime=fs.readdirSync(path.join(output,'three-lab/runtime'));
 const menuFiles=[menuStyle,...Array.from(asset('index.html').matchAll(/src="\/(bundle\/[^"]+\.js)"/g),m=>m[1])];
 const imports=runtime.filter(name=>asset('three-lab/runtime/scene.js').includes('from "./'+name+'"')).map(name=>
