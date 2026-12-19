@@ -171,12 +171,12 @@ async function u() {
 			}, "", e);
 		}
 		let c = performance.getEntriesByType("navigation")[0]?.type, l = s || a && c !== "reload" && c !== "back_forward" && !history.state?.threeSetup?.route, u = !1, d = !1, f = !1, p = () => {
-			u || (u = !0, import("./main-W1WLke4p.js").catch(() => {}));
+			u || (u = !0, import("./main-hI7dvtZP.js").catch(() => {}));
 		}, m = () => {
 			if (d) return;
 			d = !0, p();
 			let e = () => {
-				f || document.hidden || import("./main-W1WLke4p.js").then((e) => {
+				f || document.hidden || import("./main-hI7dvtZP.js").then((e) => {
 					if (!f) return e.preloadGraphics();
 				}).catch(() => {});
 			};
@@ -201,7 +201,7 @@ async function u() {
 			ready: !1
 		};
 	}
-	await (await import("./main-W1WLke4p.js")).init(r);
+	await (await import("./main-hI7dvtZP.js")).init(r);
 }
 u().catch((e) => {
 	for (let e of document.querySelectorAll("dialog[open]")) e.close();

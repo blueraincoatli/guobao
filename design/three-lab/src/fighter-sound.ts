@@ -4,7 +4,7 @@ import cues from './fighter-cues.json';
 
 type Cue = keyof typeof cues;
 type Pack = 'ring'|'crowd'|'overload';
-type Film = 'scores'|'victory'|'defeat'|null;
+type Film = 'scores'|'victory'|'defeat'|'outro'|null;
 const buffers = new Map<Pack,AudioBuffer>();
 const pending = new Set<Pack>();
 const retry = new Map<Pack,number>();
@@ -22,10 +22,10 @@ function route(master:GainNode){
     node.connect(to);
     return node;
   };
-  const score=channel(master),crowd=channel(master);
+  const score=channel(master),crowd=channel(master),cheers=channel(master);
   const duck=channel(score);
   score.gain.value=crowd.gain.value=0;
-  return {audio,score,crowd,duck,master};
+  return {audio,score,crowd,cheers,duck,master};
 }
 function ready(){
   if(!buses&&settings.master)buses=route(settings.master);
@@ -66,6 +66,13 @@ function level(node:GainNode,target:number){
 }
 function mixLevels(){
   if(!buses)return;
+  level(buses.cheers,film==='outro'?0:1);
+  if(film==='outro'){
+    // 最后 400ms 与画面一起淡出。练习预览结束后则继续原来的比赛音乐。
+    level(buses.score,match?.145:0);
+    level(buses.crowd,match?.070:0);
+    return;
+  }
   level(buses.score,film==='scores'?.074:film==='defeat'?.046:film==='victory'?.105:.145);
   level(buses.crowd,film?.049:.070);
 }
@@ -97,7 +104,7 @@ export function inRing(active:boolean){
 export function cinema(role:Film){
   if(film===role)return;
   film=role;
-  cut(reaction);reaction=undefined;
+  if(role!=='outro'){cut(reaction);reaction=undefined}
   stop();
   sync();
 }
@@ -140,7 +147,7 @@ function cheer(key:'rally'|'cheer'|'roar',time:number,gain:number){
   const mix=buses;
   if(!mix||!settings.volume||!settings.enabled.crowd||document.hidden)return;
   cut(reaction);
-  reaction=sample(mix.master,'crowd',key,time,gain);
+  reaction=sample(mix.cheers,'crowd',key,time,gain);
 }
 function duck(t:number){
   const mix=buses;

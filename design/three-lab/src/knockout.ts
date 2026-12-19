@@ -119,6 +119,7 @@ export class Knockout {
       this.resetStandin();
       this.standin.hidden=true;
       if(defeat){this.playClip(view,1);return;}
+      cinema('outro');
       this.transition=this.dialog.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});
       later(400,()=>this.finish());
     };

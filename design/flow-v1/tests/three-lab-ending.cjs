@@ -26,6 +26,22 @@ async function verifyEndings(browser, origin) {
     if(sample.offline)await page.route(/\/knockout\/(?:hd\/)?(?:portrait\/)?[^/]+-defeat\.mp4(?:\?.*)?$/,route=>route.abort());
     await page.goto(origin + '/three-lab/index.html?scenario=ai');
     await page.waitForFunction(() => window.ThreeLab?.ready);
+    if(sample.name==='desktop'){
+      await page.evaluate(()=>{
+        const start=AudioBufferSourceNode.prototype.start;
+        window.roomAudio={starts:0,active:0};
+        AudioBufferSourceNode.prototype.start=function(){
+          if(this.loop){
+            window.roomAudio.starts++;
+            window.roomAudio.active++;
+            this.addEventListener('ended',()=>window.roomAudio.active--);
+          }
+          return start.apply(this,arguments);
+        };
+      });
+      await page.keyboard.press('Shift');
+      await page.waitForFunction(()=>roomAudio.active===2);
+    }
     const result = await page.evaluate(({draw, baici}) => {
       if (baici) {
         document.getElementById('fighter-left').value = 'baici';
@@ -127,6 +143,10 @@ async function verifyEndings(browser, origin) {
       }
     }
     await page.locator('#ending').waitFor({state:'visible', timeout:12000});
+    if(sample.name==='desktop'){
+      await page.waitForFunction(()=>roomAudio.active===0);
+      assert.equal(await page.evaluate(()=>roomAudio.starts),2,'场馆和伴奏应连续播放到终场，每层只启动一次');
+    }
     assert.deepEqual(await page.locator('#ending-breakdown [data-total]').allTextContents(), expected.map(String));
     assert.equal(await page.locator('#ending-breakdown .score-row').count(), 3);
     assert(await page.locator('#knockout').isHidden());

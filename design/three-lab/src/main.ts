@@ -220,6 +220,8 @@ function paint() {
   }
   syncConsole();
   if (!replay && v.phase === 'ended' && (v.result || v.lesson?.completed) && endingKey !== v.id) showEnding(v);
+  // 先由计分接过背景声，再释放对局。避免同一帧先停播、再从第一小节重放。
+  inRing(!v.paused&&(v.phase==='playing'||v.phase==='animating'));
   if(v.online && v.phase==='ended'){
     room?.updateRematch(v);
     const note=el('ending-record'),rank=v.ladder?.ranks?.[v.seat!];
@@ -440,7 +442,6 @@ function select(hi: number) {
   el('viewport').focus({preventScroll:true}); return true;
 }
 function paintFighters(view: View) {
-  inRing(!view.paused&&(view.phase==='playing'||view.phase==='animating'));
   const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1,hongling:-1,linghao:-1};
   const installed = window.GuobaoPresentation.installed(view,E.cards);
   ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=fighterInfo(view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
