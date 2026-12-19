@@ -1,3 +1,4 @@
+import { inRing } from './fighter-sound';
 import { createWireDrag } from './wire-drag';
 import { BoardRenderer } from './renderer';
 import { AiTurn } from './ai-turn';
@@ -7,7 +8,7 @@ import { FighterLight } from './fighter-light';
 import { Knockout } from './knockout';
 import { renderScores } from './score-count';
 import { FighterMoves, idleOutlines, staticFeet } from './fighter-moves';
-import { streetBout, streetResult, fighterInfo, abilityInfo } from './street';
+import { streetBout, streetResult, fighterInfo, abilityInfo, fightPortrait } from './street';
 import type { Move } from './fighter-duel';
 import { readSolo, soloMatch, forgetSolo } from './solo-save';
 import { showLogs } from './match-log';
@@ -439,10 +440,12 @@ function select(hi: number) {
   el('viewport').focus({preventScroll:true}); return true;
 }
 function paintFighters(view: View) {
+  inRing(!view.paused&&(view.phase==='playing'||view.phase==='animating'));
   const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1,hongling:-1,linghao:-1};
   const installed = window.GuobaoPresentation.installed(view,E.cards);
   ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=fighterInfo(view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
-    if(image.getAttribute('src')!==fighter.art){image.onload=layoutFeet;image.src=fighter.art;}
+    const src=fightPortrait(fighter.art);
+    if(image.getAttribute('src')!==src){image.onload=layoutFeet;image.src=src;}
     const facing = (side === 0 ? 1 : -1) === facings[fighter.id] ? 1 : -1;
     image.style.setProperty('--facing', String(facing));
     el(side===0?'fighter-name-left':'fighter-name-right').textContent=fighter.name;

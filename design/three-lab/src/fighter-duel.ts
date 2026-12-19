@@ -1,7 +1,8 @@
-// 棋盘两侧共享 60 Hz 动作时钟。角度和透视来自拳手的独立原画，待机使用 64 帧骨架图集。
+// 棋盘两侧共享 60 Hz 动作时钟。每一招用独立原画，待机用 64 帧骨骼矩阵驱动高清拳架。
 import rig from './fighter-rig.json';
 import machines from './machine-rig.json';
-import {fighterMedia} from './street';
+import {fighterInfo, fighterMedia, fightPortrait} from './street';
+import {guardLayer, drawGuard} from './fighter-guard';
 import type { Side } from './types';
 
 type Point = [number,number];
@@ -125,27 +126,67 @@ function sample(plan:Plan,defender:string,t:number){
  }
  return {attacker:a||stance(plan.id,0),defender:b||stance(defender,0),drive,recoil,phase};
 }
-const sheets=new Map<string,Promise<HTMLImageElement>>();
-const art=new Map<string,HTMLImageElement>(),rests=new Map<string,HTMLImageElement>();
+type Atlas={image:HTMLImageElement; frames?:number[][]};
+const art=new Map<string,Atlas>(),rests=new Map<string,HTMLImageElement>();
+let rosterVersion=0;
 export const spriteURL=(id:string,idle=false)=>fighterMedia(id,'three-lab/assets/fighters-v2/'+(idle?'guard/':'')+id+'.webp');
 
-function load(url:string){
- const pending=sheets.get(url);
- if(pending)return pending;
+async function load(url:string){
  const image=new Image();
  image.src=url;
- const job=image.decode().then(()=>image).catch(error=>{sheets.delete(url);throw error});
- sheets.set(url,job);return job;
+ await image.decode();
+ return image;
+}
+async function actionSheet(id:string):Promise<Atlas>{
+ const url='three-lab/assets/fighters-v2/motion2x/'+id;
+ try{
+   const [image,meta]=await Promise.all([load(url+'.webp?v=1'),
+     fetch(url+'.json?v=1',{signal:AbortSignal.timeout(8000)}).then(r=>r.json())]);
+   const {width,height,frames}=meta;
+   if(width===image.naturalWidth&&height===image.naturalHeight&&Array.isArray(frames)&&frames.length===56&&
+      frames.every((f:number[])=>f.length===8&&f.every(n=>Number.isInteger(n)&&n>=0)&&
+        f.slice(4).every(n=>n>0)&&f[0]+f[6]<=width&&f[1]+f[7]<=height&&f[2]+f[4]<=cell&&f[3]+f[5]<=cell))
+     return {image,frames};
+ }catch{ /* 网络或解码异常时才下载标准图集。 */ }
+ const image=await load(spriteURL(id));
+ if(image.naturalWidth!==cell*8||image.naturalHeight!==cell*7)throw Error('拳手图集损坏 '+id);
+ return {image};
+}
+async function fallbackGuard(id:string,version:number){
+ const spec=roster[id].guard;
+ const sheet=await load(spriteURL(id,true)).catch(()=>null);
+ if(version===rosterVersion&&sheet&&sheet.naturalWidth===spec.width*spec.columns&&sheet.naturalHeight===cell*spec.outlines.length/spec.columns)
+   rests.set(id,sheet);
 }
 export async function preload(ids:string[]){
+ const version=++rosterVersion;
+ for(const map of [art,rests])for(const id of map.keys())if(!ids.includes(id))map.delete(id);
+ const layer=guardLayer(()=>{
+   for(const id of art.keys())if(!rests.has(id))void fallbackGuard(id,rosterVersion);
+ });
+ layer?.retain(ids);
+ async function standing(id:string){
+   if(layer?.has(id)||rests.has(id))return;
+   if(layer){
+     try{
+       const [data,texture]=await Promise.all([
+         fetch('three-lab/assets/fighters-v2/skin/'+id+'.bin?v=1',{signal:AbortSignal.timeout(8000)}).then(r=>{
+           if(!r.ok)throw Error('拳架载入失败');
+           return r.arrayBuffer();
+         }),
+         load(fightPortrait(fighterInfo(id)!.art))
+       ]);
+       if(version===rosterVersion)layer.install(id,data,texture);
+       return;
+     }catch{ /* 在不支持独立骨架渲染或资源丢失时，使用旧版 64 帧拳架。 */ }
+   }
+   await fallbackGuard(id,version);
+ }
  await Promise.all([...new Set(ids)].map(async id=>{
    const guard=roster[id]?.guard;
    if(!guard)throw Error('未找到拳手 '+id);
-   const [action,standing]=await Promise.all([load(spriteURL(id)),load(spriteURL(id,true)).catch(()=>null)]);
-   if(action.naturalWidth!==cell*8||action.naturalHeight!==cell*7)throw Error('拳手图集损坏 '+id);
-   art.set(id,action);
-   if(standing&&standing.naturalWidth===guard.width*guard.columns&&standing.naturalHeight===cell*guard.outlines.length/guard.columns)
-     rests.set(id,standing);
+   const [action]=await Promise.all([art.get(id)??actionSheet(id),standing(id)]);
+   if(version===rosterVersion)art.set(id,action);
  }));
 }
 export function layout(w:number,h:number,portrait=false,top=0){
@@ -188,11 +229,15 @@ function place(view:Viewport,id:string,side:number,pose:Pose,shift=0){
    if(!sheet)throw Error('缺失图集 '+id);
    const scale=h/ref;
    g.save();g.translate(x,y);g.scale(flip*scale,scale);
+   if(pose.guard!==undefined&&drawGuard(g,id,pose.guard,cx,cy)){g.restore();return}
    const rest=guard&&rests.get(id);
    if(rest&&guard&&pose.guard!==undefined){
      const {columns,width,left}=guard;
      g.drawImage(rest,pose.guard%columns*width,Math.floor(pose.guard/columns)*cell,width,cell,left-cx,-cy,width,cell);
-   }else g.drawImage(sheet,pose.n*cell,track.row*cell,cell,cell,-cx,-cy,cell,cell);
+   }else if(sheet.frames){
+     const [sx,sy,x,y,w,h,dw,dh]=sheet.frames[track.row*8+pose.n];
+     g.drawImage(sheet.image,sx,sy,dw,dh,x-cx,y-cy,w,h);
+   }else g.drawImage(sheet.image,pose.n*cell,track.row*cell,cell,cell,-cx,-cy,cell,cell);
    g.restore()
   }
  };

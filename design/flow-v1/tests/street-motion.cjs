@@ -13,7 +13,7 @@ async function probe(browser,width,height,index){
  const requested=new Set();
  p.on('request',req=>{
    const url=new URL(req.url());
-   if(url.pathname.includes('/'+id+'.webp')||url.pathname.includes('/'+id+'-'))requested.add(url.pathname+url.search);
+   if(url.pathname.includes('/'+id+'.')||url.pathname.includes('/'+id+'-'))requested.add(url.pathname+url.search);
  });
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  p.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon.ico'))errors.push(r.status()+' '+new URL(r.url()).pathname)});
@@ -71,7 +71,7 @@ async function probe(browser,width,height,index){
   for(const winner of [0,1]){
     await settings();await p.locator('#impact-end-'+winner).click();
     const role=winner?'victory':'defeat';
-    const key='/three-lab/assets/knockout/'+(width<height?'portrait/':'')+id+'-'+role+'.mp4';
+    const key='/three-lab/assets/knockout/hd/'+(width<height?'portrait/':'')+id+'-'+role+'.mp4';
     await p.waitForFunction(key=>[...document.querySelectorAll('#knockout video')].some(v=>!v.hidden&&v.currentSrc.includes(key)&&v.currentTime>1.85),key,{timeout:20000});
     await p.locator('.ko-stage[data-role='+role+'] .ko-caption').waitFor({timeout:5000});
     assert(await p.locator('.ko-standin').isHidden());
@@ -80,11 +80,12 @@ async function probe(browser,width,height,index){
     assert.equal(await p.evaluate(()=>ThreeLab.getView().revision),before.revision);
   }
   assert.equal(await p.evaluate(()=>GuobaoStreet.progress(GuobaoProfile.campaign(),'lishan')),index);
-  if(version){
-    const files=['/assets/street/'+id+'.webp','/three-lab/assets/fighters-v2/'+id+'.webp','/three-lab/assets/fighters-v2/guard/'+id+'.webp'];
-    for(const role of ['defeat','victory'])files.push('/three-lab/assets/knockout/'+(width<height?'portrait/':'')+id+'-'+role+'.mp4');
-    for(const file of files)assert(requested.has(file+'?v='+version),'未加载同一版本的素材 '+file);
-  }
+  if(version)assert(requested.has('/assets/street/'+id+'.webp?v='+version));
+  const dir='/three-lab/assets/fighters-v2/';
+  for(const file of ['skin/'+id+'.bin','motion2x/'+id+'.webp','motion2x/'+id+'.json'])
+    assert(requested.has(dir+file+'?v=1'),'未加载高清素材 '+file);
+  for(const role of ['defeat','victory'])
+    assert(requested.has('/three-lab/assets/knockout/hd/'+(width<height?'portrait/':'')+id+'-'+role+'.mp4?v=ring1'));
   assert.deepEqual(errors,[]);console.log(id,width,'真实续局、待机、三连、胜负两片通过',first);
  }catch(e){await capture('failure');console.log(errors);throw e}
  finally{await ctx.close()}

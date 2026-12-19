@@ -23,7 +23,7 @@ async function verifyEndings(browser, origin) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    if(sample.offline)await page.route(/\/knockout\/(?:portrait\/)?[^/]+-defeat\.mp4(?:\?.*)?$/,route=>route.abort());
+    if(sample.offline)await page.route(/\/knockout\/(?:hd\/)?(?:portrait\/)?[^/]+-defeat\.mp4(?:\?.*)?$/,route=>route.abort());
     await page.goto(origin + '/three-lab/index.html?scenario=ai');
     await page.waitForFunction(() => window.ThreeLab?.ready);
     const result = await page.evaluate(({draw, baici}) => {
@@ -115,7 +115,7 @@ async function verifyEndings(browser, origin) {
             assert.match(await victory.evaluate(video => new URL(video.currentSrc).pathname), /baici-victory\.mp4$/);
             const duration = await victory.evaluate(video => video.duration);
             assert(Math.abs(duration - 92 / 30) < 1 / 60, '白瓷胜出应完整播放 92 帧');
-            assert.deepEqual(await victory.evaluate(v=>[v.videoWidth,v.videoHeight]),[720,1280]);
+            assert.deepEqual(await victory.evaluate(v=>[v.videoWidth,v.videoHeight]),[1080,1920]);
           }
           const word = page.locator('.ko-caption strong');
           assert.equal(await word.innerText(), 'WINNER');
@@ -158,7 +158,7 @@ async function verifyEndings(browser, origin) {
 }
 module.exports = {verifyEndings};
 if (require.main === module) (async () => {
-  const app = createLabServer({port:0}), address = await app.listen();
+  const app = createLabServer({port:0,host:'127.0.0.1'}), address = await app.listen();
   const browser = await chromium.launch({
     executablePath:process.env.CHROMIUM_EXECUTABLE || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     args:['--enable-unsafe-swiftshader'],

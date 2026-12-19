@@ -1,4 +1,5 @@
 import { CARD_ART } from './card-art';
+import { fightPortrait } from './street';
 
 const panel=document.getElementById('battle-loading')!;
 const bar=panel.querySelector('progress')!;
@@ -132,7 +133,7 @@ export function warmLineup(cards:string[], fighter:string, reduced:boolean){
     if(!reduced && !matchMedia('(prefers-reduced-motion:reduce)').matches &&
       !(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData &&
       window.FlowData.fighters.some(f=>f.id===fighter)){
-      prefetchImage('three-lab/assets/fighters-v2/guard/'+fighter+'.webp');
+      prefetchImage(fightPortrait(window.FlowData.fighters.find(f=>f.id===fighter)!.art));
     }
   },180);
 }

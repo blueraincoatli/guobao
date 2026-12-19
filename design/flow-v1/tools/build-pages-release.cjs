@@ -54,7 +54,7 @@ function buildPagesRelease() {
     for (const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})) {
       const name=dir+'/'+entry.name;
       if (entry.isDirectory()) addSceneTree(name);
-      else if (entry.isFile() && (/\.(?:html|css|js|png|jpe?g|webp|mp4|json|bin|txt)$/i.test(name) ||
+      else if (entry.isFile() && (/\.(?:html|css|js|png|jpe?g|webp|mp4|mp3|json|bin|txt)$/i.test(name) ||
                entry.name==='README.md' || entry.name.startsWith('LICENSE'))) {
         files.set(name,fs.readFileSync(path.join(root,name)));
       }

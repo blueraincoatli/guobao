@@ -2,8 +2,7 @@
 // 画面坐标采用 448 像素标准拳架，Z 正向朝相机。骨点按每位拳手的站姿单独定位。
 // 前脚与后脚以出拳方向区分，手臂顺序从画面左到右。
 const {Vector3:V,Quaternion:Q,Matrix4:M,Euler}=require('../../three-lab/node_modules/three/build/three.core.js');
-const {actors}=require('./base.json');
-const width=384,height=448,cols=8,count=64;
+const height=448,cols=8,count=64;
 const person={
  hongling:{
   waist:[214,220,0],sternum:[196,147,0],neck:[194,107,3],head:[181,78,14],
@@ -36,8 +35,8 @@ function hinge(a,b,c,p,r){
  const u=(L*L-R*R+d*d)/(2*d),v=Math.sqrt(Math.max(0,L*L-u*u));
  return {mid:p.clone().addScaledVector(axis,u).addScaledVector(bend,v),reach:p.clone().addScaledVector(axis,d),over:distance-d};
 }
-function rig(id){
- const cfg=person[id],actor=actors[id],face=actor.dir;
+function rig(id,actor=require('./base.json').actors[id],cfg=person[id],width=384){
+ const face=actor.dir;
  const [skull,body,arm,thigh,calf]=cfg.size;
  const waist=line(cfg.waist),sternum=line(cfg.sternum),neck=line(cfg.neck),head=line(cfg.head);
  const arms=cfg.arms.map(limb),legs=cfg.legs.map(limb);
@@ -73,6 +72,8 @@ function rig(id){
      let weight=priority*Math.exp(-dist2/(r*r)*1.08);
      if(name==='head'&&y>neck.y+5)weight*=.3;
      if(name==='head'&&y<neck.y-9)weight*=2;
+     if(name==='trim'&&id==='linjin'&&y>174)weight*=8;
+     if(name==='trim'&&id==='lishan'&&x<304)weight*=.04;
      if(name==='trim'&&id==='hongling'&&x>260)weight*=6;
      if(name==='trim'&&id==='linghao')weight*=.35;
      if(name.startsWith('boot')&&y>cuffs[Number(name.at(-1))]-4)weight*=6;
@@ -91,7 +92,7 @@ function rig(id){
  }
  const samples=[];
  function sample(f){
-   const u=f/count*2*PI,two=id==='hongling',tempo=two?2:1;
+   const u=f/count*2*PI,two=id==='hongling'||id==='youzhun'||id==='linjin',tempo=two?2:1;
    const wave=(n,p=0)=>Math.sin(n*u+p)-Math.sin(p);
    const raised=(n,offset=0)=>.5-.5*Math.cos(n*u+offset);
    // 一次换重心，一次回收。红绫有第二拍轻试步，零号把力量留在后腿。
@@ -129,7 +130,7 @@ function rig(id){
      matrices['arm'+i]=transfer(a,b,p,mid);matrices['fore'+i]=transfer(b,c,mid,reach);
      matrices['fist'+i]=pose(c,rotate(.02*shift,.036*breath,face*.034*wave(2,near?.45:-.62)),reach);
    }
-   const carrier=id==='hongling'?gaze:chest;
+   const carrier=id==='linjin'?matrices.fore1:id==='lishan'?pelvic:id==='baici'||id==='hongling'?gaze:id==='linghao'?chest:matrices.arm0;
    matrices.trim=pose(origin,rotate(0,0,swing*(.56*wave(tempo,-.47)+.44*wave(tempo+1,-1.15))),point(origin,carrier));
    samples.push(metrics);
    return bones.flatMap(b=>matrices[b.name].elements);

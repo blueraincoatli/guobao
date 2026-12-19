@@ -39,7 +39,7 @@ function copyScene(directory) {
     const name = directory + '/' + entry.name;
     if (entry.isDirectory()) copyScene(name);
     else if (entry.isFile() &&
-        (/\.(?:html|css|js|png|jpe?g|webp|mp4|json|bin|txt)$/i.test(name) ||
+        (/\.(?:html|css|js|png|jpe?g|webp|mp4|mp3|json|bin|txt)$/i.test(name) ||
           entry.name.startsWith('LICENSE'))) {
       fs.mkdirSync(path.dirname(path.join(output, name)), { recursive: true });
       fs.copyFileSync(path.join(source, name), path.join(output, name));

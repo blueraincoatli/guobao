@@ -27,6 +27,8 @@ export function fighterMedia(id:string,url:string,defaultVersion=''){
   return version?url+'?v='+version:url;
 }
 export const fighterInfo=(id:string):Fighter|undefined=>window.FlowData.fighters.find(f=>f.id===id)||machine(id);
+// 网站的菜单使用紧凑图。开赛后只有本局两名拳手需要全尺寸立绘。
+export const fightPortrait=(art:string)=>art.replace(/^compact\/(fighter-[\w-]+\.webp)(?:\?.*)?$/,'assets/$1');
 export const abilityInfo=(id:string)=>window.GuobaoEngine.abilities[id]||machine(id)?.ability!;
 
 export function streetResult(stage:Bout,view:View,progress:number){

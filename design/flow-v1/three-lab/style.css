@@ -543,6 +543,9 @@ html[data-intro-pending] #battle-loading::before{content:'义体过保';color:va
 
 .lab-settings .sound-level{display:flex;align-items:center;gap:.65em;padding-block:.5em}
 .lab-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
+.lab-settings .arena-mix{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:0 0 .55rem}
+.lab-settings .arena-mix label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.6em;min-height:42px;border:1px solid #455352;background:#11191d88;margin:0;cursor:pointer;font:14px/1.4 system-ui,sans-serif;color:#e7e5d7}
+.lab-settings .arena-mix label input[type=checkbox]{width:17px;height:17px;flex:none;margin:0;accent-color:#d8b572}
 .lab-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
 
 /* 起手卡面直接多选，与装配区共用卡面。 */

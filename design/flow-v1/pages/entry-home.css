@@ -183,6 +183,9 @@ body[data-route=home] #screen{min-height:0}
   .three-setup-flow .eh-home-menu::before{inset:-4px -6px -5px}
 }
 .eh-settings .sound-level input{flex:1;min-width:0;accent-color:#d8b572}
+.eh-settings .arena-mix{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:0 0 .55rem}
+#dialog-body .eh-settings .arena-mix label{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.6em;min-height:42px;border:1px solid #455352;background:#11191d88;margin:0;cursor:pointer;font:14px/1.4 system-ui,sans-serif;color:#e7e5d7}
+.eh-settings .arena-mix label input[type=checkbox]{width:17px;height:17px;flex:none;margin:0;accent-color:#d8b572}
 .eh-settings .sound-level output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:760px) and (max-height:700px){
   .eh-home .eh-home-art{height:72px}

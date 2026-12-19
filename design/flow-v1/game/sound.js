@@ -2,6 +2,10 @@
 (() => {
   'use strict';
   const key = 'guobao_sfx_volume';
+  const layers = { music: 'guobao_music', crowd: 'guobao_crowd' };
+  function readLayer(name) {
+    try { return localStorage.getItem(layers[name]) !== 'off'; } catch { return true; }
+  }
   const defaultVolume = 50;
   function readVolume() {
     try {
@@ -71,6 +75,7 @@
 
   function mixer() {
     let volume = readVolume(), context, gain, resuming, epoch = 0, lastTick = -Infinity;
+    const enabled = {music: readLayer('music'), crowd: readLayer('crowd')};
     const buffers = new Map(), voices = new Set();
     function stop() {
       epoch++;
@@ -87,6 +92,7 @@
           gain = context.createGain();
           gain.gain.value = volume / 100;
           gain.connect(context.destination);
+          window.dispatchEvent(new Event('guobao-audio-ready'));
         }
         if (context.state !== 'running' && !resuming) {
           resuming = context.resume().catch(() => {}).finally(() => { resuming = null; });
@@ -114,23 +120,36 @@
       if (context.state === 'running') start();
       else if (resuming) resuming.then(start);
     }
-    function setVolume(value, save) {
-      volume = value;
-      if (save) { try { localStorage.setItem(key, String(value)); } catch {} }
-      if (!value) stop();
-      if (gain) gain.gain.setTargetAtTime(value / 100, context.currentTime, .008);
+    function syncVideo() {
       document.querySelectorAll('#knockout video').forEach(video => {
-        video.volume = value / 100;
-        if (!value) video.muted = true;
+        try { video.volume = volume / 100; } catch { /* 部分手机只支持系统音量。 */ }
+        video.muted = !volume || document.hidden || video.hasAttribute('data-autoplay-muted');
       });
+    }
+    function setVolume(value, save) {
+      volume = Math.max(0,Math.min(100,Number(value)||0));
+      if (save) { try { localStorage.setItem(key, String(volume)); } catch {} }
+      if (!volume) stop();
+      if (gain) gain.gain.setTargetAtTime(volume / 100, context.currentTime, .008);
+      syncVideo();
       window.dispatchEvent(new Event('guobao-volume'));
+    }
+    function setLayer(name, value, save=true) {
+      if (!Object.prototype.hasOwnProperty.call(layers,name)) return;
+      enabled[name] = !!value;
+      if (save) { try { localStorage.setItem(layers[name], value ? 'on' : 'off'); } catch {} }
+      window.dispatchEvent(new Event('guobao-mix'));
     }
     window.addEventListener('storage', event => {
       if (event.key === key || event.key === null) setVolume(readVolume(), false);
+      for (const name of Object.keys(layers)) {
+        if (event.key === layers[name] || event.key === null) setLayer(name,readLayer(name),false);
+      }
     });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); syncVideo(); });
     window.addEventListener('pagehide', stop);
-    return { play, unlock, stop, get volume() { return volume; }, setVolume };
+    return { play, unlock, stop, get volume() { return volume; }, setVolume,
+      get master() { return gain; }, enabled, setLayer };
   }
 
   let parentAudio;
@@ -159,6 +178,7 @@
   }
   const audio = window.GuobaoSound = {
     play: output.play, unlock: output.unlock, setVolume: output.setVolume,
+    enabled: output.enabled, setLayer: output.setLayer, get master() { return output.master; },
     get volume() { return output.volume; }, motion,
     reset() { lastMotion = ''; output.stop(); }, stop: output.stop
   };
@@ -169,21 +189,30 @@
       input.setAttribute('aria-valuetext', text);
       input.parentElement.querySelector('output').textContent = text;
     });
+    document.querySelectorAll('[data-sound-layer]').forEach(input => {
+      input.checked = audio.enabled[input.dataset.soundLayer];
+    });
   }
   audio.syncControls = syncControls;
   syncControls();
   const owner = parentAudio ? parent : window;
-  owner.addEventListener('guobao-volume', syncControls);
-  if (parentAudio) window.addEventListener('pagehide', () => owner.removeEventListener('guobao-volume',syncControls), {once:true});
+  for (const event of ['guobao-volume','guobao-mix']) {
+    owner.addEventListener(event, syncControls);
+    if (parentAudio) window.addEventListener('pagehide', () => owner.removeEventListener(event,syncControls), {once:true});
+  }
   for (const type of ['pointerdown','pointerup','keydown','click']) {
     document.addEventListener(type, event => { if (event.isTrusted) audio.unlock(); }, true);
   }
   document.addEventListener('input', event => {
-    if (event.target.matches('[data-sound-volume]')) audio.setVolume(Number(event.target.value), true);
+    if (event.target.matches('[data-sound-volume]')) {
+      audio.setVolume(Number(event.target.value), true);
+      if (event.isTrusted) audio.unlock();
+    }
   });
   document.addEventListener('change', event => {
     if (!event.target.matches('select,input[type=checkbox],input[type=radio],input[type=range]')) return;
     if (event.target.matches('[data-sound-volume]')) audio.unlock();
+    if (event.target.matches('[data-sound-layer]')) audio.setLayer(event.target.dataset.soundLayer, event.target.checked);
     audio.play('tick');
   }, true);
   document.addEventListener('click', event => {

@@ -49,9 +49,6 @@ export class FighterMoves {
     this.observer.observe(this.figures[0]);
     window.addEventListener('resize', this.resize);
     document.addEventListener('visibilitychange', this.visibility);
-    document.addEventListener('pointerdown', sound.unlock, {passive:true});
-    document.addEventListener('keydown', sound.unlock);
-    window.addEventListener('guobao-volume', this.playSound);
   }
   sync(pair:string[], reduced:boolean) {
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('[data-impact-option]').forEach(b=>b.disabled=reduced);
@@ -85,8 +82,8 @@ export class FighterMoves {
     if (portrait) h=fighter.bottom-box.top+2;
     else if (innerWidth>760) h=Math.min(h,innerHeight);
     if (w<1 || h<1) return;
-    // 屏幕已经足以显示 448 像素原画时不再额外分配大画布。
-    const scale=Math.min(2, devicePixelRatio||1, Math.max(1,1920/w));
+    // 高清拳架和文字按物理像素对齐。竖屏只分配上方人物区，横屏上限约为一帧 4K。
+    const scale=Math.min(3,devicePixelRatio||1,4096/w,4096/h,Math.sqrt(8388608/(w*h)));
     const rw=Math.round(w*scale),rh=Math.round(h*scale);
     if (rw!==this.stage.width || rh!==this.stage.height) {
       this.stage.width=rw;
@@ -153,7 +150,7 @@ export class FighterMoves {
     this.schedule();
   };
   private playSound = () => {
-    if (this.plan) sound.play(this.plan,this.side,this.speed,this.at);
+    if (this.plan) sound.play(this.plan,this.side,this.speed,this.at,this.ids[1-this.side]);
   };
   private visibility = () => {
     this.previous=0;
@@ -213,8 +210,6 @@ export class FighterMoves {
     this.observer.disconnect();
     window.removeEventListener('resize',this.resize);
     document.removeEventListener('visibilitychange',this.visibility);
-    document.removeEventListener('pointerdown',sound.unlock);
-    document.removeEventListener('keydown',sound.unlock);
-    window.removeEventListener('guobao-volume',this.playSound);
+    sound.inRing(false);
   }
 }

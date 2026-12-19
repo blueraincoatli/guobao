@@ -61,7 +61,7 @@
       '<label class="eh-motion-setting"><span><strong>减少动态</strong><small id="eh-motion-note">勾选后，自动跳过开场动画并关闭屏幕闪烁效果。</small>' +
       (matchMedia('(prefers-reduced-motion: reduce)').matches ? '<small>系统已开启减少动态，取消勾选后仍会生效。</small>' : '') +
       '</span><input type="checkbox" name="eh-reduced-motion" aria-describedby="eh-motion-note"' + (Flow.state.reducedMotion ? ' checked' : '') + '></label>' +
-      '<label class="sound-level">音效音量<input type="range" min="0" max="100" step="5" data-sound-volume><output></output></label>' +
+      '<label class="sound-level">总音量<input type="range" min="0" max="100" step="5" data-sound-volume><output></output></label><div class="arena-mix" role="group" aria-label="赛场声音"><label><input type="checkbox" data-sound-layer="music">金属伴奏</label><label><input type="checkbox" data-sound-layer="crowd">观众声</label></div>' +
       '<p class="muted eh-dialog-note">角色、双方牌组、组牌草稿和设置会自动保存在本机浏览器。</p>' +
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
       (!Flow.threeSetup?.enterRoom?'<p class="muted eh-dialog-note">要跨设备继续，请先导出备份，再到<a href="https://play.heedvice.com/" target="_blank" rel="noopener">公网版</a>的场景设置导入，回首页绑定邮箱。</p>':'')+

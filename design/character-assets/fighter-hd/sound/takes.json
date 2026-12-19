@@ -1,0 +1,207 @@
+{
+  "h10": {
+    "file": "hit10.mp3.flac",
+    "start": 0,
+    "samples": 35520
+  },
+  "h14": {
+    "file": "hit14.mp3.flac",
+    "start": 35520,
+    "samples": 35520
+  },
+  "h16": {
+    "file": "hit16.mp3.flac",
+    "start": 71040,
+    "samples": 35520
+  },
+  "h20": {
+    "file": "hit20.mp3.flac",
+    "start": 106560,
+    "samples": 35520
+  },
+  "h22": {
+    "file": "hit22.mp3.flac",
+    "start": 142080,
+    "samples": 35520
+  },
+  "h24": {
+    "file": "hit24.mp3.flac",
+    "start": 177600,
+    "samples": 35520
+  },
+  "h28": {
+    "file": "hit28.mp3.flac",
+    "start": 213120,
+    "samples": 35520
+  },
+  "h32": {
+    "file": "hit32.mp3.flac",
+    "start": 248640,
+    "samples": 32652
+  },
+  "h33": {
+    "file": "hit33.mp3.flac",
+    "start": 281292,
+    "samples": 35520
+  },
+  "h34": {
+    "file": "hit34.mp3.flac",
+    "start": 316812,
+    "samples": 35520
+  },
+  "h36": {
+    "file": "hit36.mp3.flac",
+    "start": 352332,
+    "samples": 35520
+  },
+  "p2": {
+    "file": "qubodupPunch02.flac",
+    "start": 387852,
+    "samples": 24000
+  },
+  "p3": {
+    "file": "qubodupPunch03.flac",
+    "start": 411852,
+    "samples": 24000
+  },
+  "p4": {
+    "file": "qubodupPunch04.flac",
+    "start": 435852,
+    "samples": 24000
+  },
+  "p5": {
+    "file": "qubodupPunch05.flac",
+    "start": 459852,
+    "samples": 24000
+  },
+  "t3": {
+    "file": "wet_towel_on_floor-03.flac",
+    "start": 483852,
+    "samples": 26625
+  },
+  "t6": {
+    "file": "wet_towel_on_floor-06.flac",
+    "start": 510477,
+    "samples": 29686
+  },
+  "t7": {
+    "file": "wet_towel_on_floor-07.flac",
+    "start": 540163,
+    "samples": 32206
+  },
+  "t10": {
+    "file": "wet_towel_on_floor-10.flac",
+    "start": 572369,
+    "samples": 35547
+  },
+  "m1": {
+    "file": "metal_button_press1.wav",
+    "start": 607916,
+    "samples": 33802
+  },
+  "m2": {
+    "file": "metal_button_press2.wav",
+    "start": 641718,
+    "samples": 37900
+  },
+  "m3": {
+    "file": "metal_interaction1.wav",
+    "start": 679618,
+    "samples": 27741
+  },
+  "m4": {
+    "file": "metal_interaction2.wav",
+    "start": 707359,
+    "samples": 23992
+  },
+  "m5": {
+    "file": "metal_swing1.wav",
+    "start": 731351,
+    "samples": 42016
+  },
+  "v2attack1": {
+    "file": "Type 2/attack1.wav",
+    "start": 773367,
+    "samples": 18169
+  },
+  "v2attack2": {
+    "file": "Type 2/attack2.wav",
+    "start": 791536,
+    "samples": 18867
+  },
+  "v2attack3": {
+    "file": "Type 2/attack3.wav",
+    "start": 810403,
+    "samples": 16150
+  },
+  "v2jump1": {
+    "file": "Type 2/jump1.wav",
+    "start": 826553,
+    "samples": 11025
+  },
+  "v3attack1": {
+    "file": "Type 3/attack1.wav",
+    "start": 837578,
+    "samples": 13988
+  },
+  "v3attack2": {
+    "file": "Type 3/attack2.wav",
+    "start": 851566,
+    "samples": 16921
+  },
+  "v3attack3": {
+    "file": "Type 3/attack3.wav",
+    "start": 868487,
+    "samples": 19173
+  },
+  "v3jump1": {
+    "file": "Type 3/jump1.wav",
+    "start": 887660,
+    "samples": 14260
+  },
+  "1yell9": {
+    "file": "1yell9.wav",
+    "start": 901920,
+    "samples": 48000
+  },
+  "1yell15": {
+    "file": "1yell15.wav",
+    "start": 949920,
+    "samples": 48000
+  },
+  "3yell3": {
+    "file": "3yell3.wav",
+    "start": 997920,
+    "samples": 48000
+  },
+  "3yell4": {
+    "file": "3yell4.wav",
+    "start": 1045920,
+    "samples": 48000
+  },
+  "3grunt4": {
+    "file": "3grunt4.wav",
+    "start": 1093920,
+    "samples": 24000
+  },
+  "c3": {
+    "file": "Gregor Quendel - Crowd Cheering Sounds - 03 - Strong cheering - I.mp3",
+    "start": 1117920,
+    "samples": 230400
+  },
+  "c4": {
+    "file": "Gregor Quendel - Crowd Cheering Sounds - 04 - Strong cheering - II - Short.mp3",
+    "start": 1348320,
+    "samples": 211200
+  },
+  "c6": {
+    "file": "Gregor Quendel - Crowd Cheering Sounds - 06 - Soft cheering - II.mp3",
+    "start": 1559520,
+    "samples": 163200
+  },
+  "c10": {
+    "file": "Gregor Quendel - Crowd Cheering Sounds - 10 - Ambience.mp3",
+    "start": 1722720,
+    "samples": 1200000
+  }
+}

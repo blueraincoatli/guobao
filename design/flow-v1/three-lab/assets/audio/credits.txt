@@ -1,0 +1,32 @@
+《义体过保》赛场声音
+
+原创配乐《过载》
+作曲、编配、双轨吉他处理、贝司、鼓组、义体伺服与冲击混音均为本游戏制作。
+电吉他拨弦来自 FreePats 项目的 Electric Guitar FSBS (clean) / Bridge small
+https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html
+CC0 1.0  https://creativecommons.org/publicdomain/zero/1.0/
+
+观众席录音
+Free Crowd Cheering Sounds — Gregor Quendel
+https://opengameart.org/content/free-crowd-cheering-sounds
+https://www.gregorquendel.com/
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
+选用第 03、04、06、10 段。已节选、转为单声道、均衡、分层、拼接循环并混入赛场。
+作者未参与本游戏，使用录音不代表作者认可或推荐本产品。
+
+拳声、器械与角色发力录音
+以下素材均按 CC0 1.0 提供，已做节选、变速、均衡、混响或分层混音。
+https://creativecommons.org/publicdomain/zero/1.0/
+
+37 Hits/Punches — Independent.nu，经 qubodup 发布
+https://opengameart.org/content/37-hitspunches
+Punch — qubodup
+https://opengameart.org/content/punch
+12 Wet Towel Hitting/Falling/Punching Floor Sounds — qubodup
+https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds
+Metal Interactions — qubodup
+https://opengameart.org/content/metal-interactions
+Male Grunt/Yelling Sounds — HaelDB
+https://opengameart.org/content/male-gruntyelling-sounds
+Female RPG Voice Starter Pack — cicifyre
+https://opengameart.org/content/female-rpg-voice-starter-pack

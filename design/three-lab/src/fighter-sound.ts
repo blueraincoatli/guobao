@@ -1,138 +1,223 @@
-// 使用和动画相同的节拍，变速只调整合成时间，保持打击音高。
 import type { Plan } from './fighter-duel';
 import type { Side } from './types';
-const rate=48000,pi2=2*Math.PI;
-class Mix{
- n:number;
- left:Float32Array;
- right:Float32Array;
- seed:number;
- constructor(duration:number,seed=576){
-   this.n=Math.round(duration*rate);this.left=new Float32Array(this.n);this.right=new Float32Array(this.n);this.seed=seed;
- }
- rand(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/2147483648-1}
- event(at:number,duration:number,pan:number,fn:(t:number,u:number)=>number){
-   const i0=Math.round(at*rate),len=Math.round(duration*rate),l=Math.sqrt((1-pan)*.5),r=Math.sqrt((1+pan)*.5);
-   for(let j=0;j<len&&i0+j<this.n;j++){
-     const s=fn(j/rate,j/len);
-     if(i0+j<0)continue;
-     this.left[i0+j]+=s*l;this.right[i0+j]+=s*r;
-   }
- }
- tone(at:number,dur:number,pan:number,vol:number,from:number,to=from,fall=4,attack=.002){
-   let phase=0;
-   this.event(at,dur,pan,(t,u)=>{
-     phase+=pi2/rate*(to+(from-to)*(from>to?Math.exp(-8*u):1-u));
-     return vol*Math.sin(phase)*Math.exp(-fall*u)*Math.min(t/attack,1)*(1-u*u);
-   })
- }
- grit(at:number,dur:number,pan:number,vol:number,bottom:number,top:number,peak=.01,sweep=0){
-   let hi=0,lo=0;
-   this.event(at,dur,pan,(t,u)=>{
-     const z=this.rand(),r=pi2/rate*(1+u*sweep);
-     hi+=(z-hi)*Math.min(1,r*top);lo+=(z-lo)*Math.min(1,r*bottom);
-     const k=u<peak?Math.sin(u/peak*Math.PI*.5)**2:Math.exp(-4*(u-peak)/(1-peak))*(1-u*u);
-     return vol*(hi-lo)*k;
-   })
- }
- click(t:number,p:number,v:number,hz:number){
-   this.grit(t,.032,p,.46*v,1400,7900);
-   for(const [k,d,a] of [[1,.18,.31],[1.44,.15,.19],[2.74,.11,.12],[4.27,.08,.055]])this.tone(t,d,p,v*a,hz*k,hz*k*.95);
- }
- rush(t:number,p:number,amp=1,length=.195){
-   this.grit(t-length,length+.068,p,.49*amp,90,1650,.66,1.18);
-   this.grit(t-length*.58,length*.66,-p,.24*amp,2200,7200,.64);
-   this.tone(t-length*.75,length*.9,p,.047*amp,120,525,1.12,length*.47);
- }
- thump(t:number,p:number,amp=1,bass=54){
-   this.tone(t,.38,p,.65*amp,bass*3.2,bass,5.2,.0014);
-   this.tone(t+.009,.37,-.22*p,.29*amp,bass*1.74,bass*.85,5.1);
-   this.grit(t,.163,p,.79*amp,300,5800,.013,-.84);
-   this.grit(t+.009,.32,p,1.37*amp,67,1360,.035,-.83);
-   this.grit(t+.067,.41,-p,.27*amp,120,3800,.02,-.48)
- }
- combat(plan:Plan,side:Side,speed=1,offset=0){
-   const p=side===0?-.61:.61,tag={linjin:1255,baici:2080,youzhun:1650,lishan:725,hongling:2120,linghao:486}[plan.id]??1100;
-   for(const e of plan.events){
-     const t=offset+e.when/(60*speed),at=offset+e.receive/(60*speed),v=e.power;
-     const leg=e.target==='leg'||plan.id==='baici'&&e.key!=='cross';
-     const wind=leg||e.key==='spin'?.225:e.target==='smash'?.30:.157;
-     this.grit(offset+e.start/(60*speed),.122,p,.20,180,1500,.11);
-     this.rush(t,p,.97*v,wind/speed);
-     this.click(t,p,v*.57,tag);
-     this.thump(at,-p*.72,v,plan.id==='lishan'?44:e.target==='body'?56:65);
-     this.click(at+.007,-p,v*.42,tag*.66);
-     if(leg)this.grit(t-.015,.32,p,.36,1540,5300,.045,-.88);
-     if(e.target==='lift')this.tone(t-.085,.27,p,.094,240,1285,2.3,.065);
-     if(e.target==='smash'){
-       this.thump(t+.115/speed,p,1.05,40);
-       for(let j=0;j<12;j++)this.click(t+.126+.11*Math.abs(this.rand()),p*.82,.085,740+410*this.rand());
-     }
-     if(e.last){
-       this.grit(at+.18/speed,.31,-p,.29,95,1850,.075);
-       this.tone(at+.225/speed,.22,p,.214,127,57);
-       this.click(t+.32/speed,p,.16,tag*.77)
-     }
-   }
- }
- finish(gain=1.75){
-   const out=[new Float32Array(this.n),new Float32Array(this.n)];
-   for(let i=0;i<this.n;i++){
-     const taper=Math.min(1,i/360,(this.n-i)/3400);
-     for(let ch=0;ch<2;ch++){
-       const s=ch?this.right:this.left,op=ch?this.left:this.right;
-       const v=s[i]+.162*(op[i-3187]||0)+.124*(s[i-5659]||0)+.066*(op[i-8977]||0)+.031*(s[i-13891]||0);
-       out[ch][i]=.58*Math.tanh(v*gain)*taper;
-     }
-   }
-   return out;
- }
+import cues from './fighter-cues.json';
+
+type Cue = keyof typeof cues;
+type Pack = 'ring'|'crowd'|'overload';
+type Film = 'scores'|'victory'|'defeat'|null;
+const buffers = new Map<Pack,AudioBuffer>();
+const pending = new Set<Pack>();
+const retry = new Map<Pack,number>();
+const punches = new Set<AudioScheduledSourceNode>();
+const settings = window.GuobaoSound;
+let match=false,film:Film=null,sequence=0;
+let music:AudioBufferSourceNode|undefined,room:AudioBufferSourceNode|undefined;
+let reaction:AudioBufferSourceNode|undefined;
+let buses:ReturnType<typeof route>|undefined;
+
+function route(master:GainNode){
+  const audio=master.context;
+  const channel=(to:GainNode)=>{
+    const node=audio.createGain();
+    node.connect(to);
+    return node;
+  };
+  const score=channel(master),crowd=channel(master);
+  const duck=channel(score);
+  score.gain.value=crowd.gain.value=0;
+  return {audio,score,crowd,duck,master};
+}
+function ready(){
+  if(!buses&&settings.master)buses=route(settings.master);
+  return buses;
 }
 
-const buffers = new Map<string, AudioBuffer>();
-let context: AudioContext | undefined;
-let source: AudioBufferSourceNode | undefined;
-let volume: GainNode | undefined;
-
-export function unlock() {
-  if (!window.GuobaoSound.volume) return;
-  try {
-    if (!context) {
-      context = new AudioContext();
-      volume = context.createGain();
-      volume.connect(context.destination);
-    }
-    if (context.state === 'suspended') void context.resume().catch(() => {});
-  } catch { /* AudioContext 不可用时仍然正常播放动作。 */ }
+// 音频只在进入对局后按需加载，资源不可用不会阻塞开局或出拳。
+function load(pack:Pack){
+  const mix=ready();
+  if(!mix||pending.has(pack)||buffers.has(pack)||performance.now()<(retry.get(pack)??0))return;
+  pending.add(pack);
+  void fetch('three-lab/assets/audio/'+pack+'.mp3?v=1',{signal:AbortSignal.timeout(16000)})
+    .then(r=>{if(!r.ok)throw Error(pack);return r.arrayBuffer()})
+    .then(bytes=>mix.audio.decodeAudioData(bytes))
+    .then(buffer=>{buffers.set(pack,buffer);sync()})
+    .catch(()=>retry.set(pack,performance.now()+20000))
+    .finally(()=>pending.delete(pack));
 }
-export function stop() {
-  if (!source) return;
+function cut(source?:AudioScheduledSourceNode){
+  if(!source)return;
   source.stop();
   source.disconnect();
-  source = undefined;
 }
-export function play(plan: Plan, side: Side, speed: number, tick: number) {
-  stop();
-  if (!context || !volume || !window.GuobaoSound.volume || !plan.events.length || document.hidden) return;
-  const key = [plan.id, plan.kind, side, speed].join('|');
-  let buffer = buffers.get(key);
-  if (!buffer) {
-    const mix = new Mix(plan.seconds / speed + .1);
-    mix.combat(plan, side, speed);
-    const [left, right] = mix.finish();
-    buffer = context.createBuffer(2, left.length, rate);
-    buffer.getChannelData(0).set(left);
-    buffer.getChannelData(1).set(right);
-    buffers.set(key, buffer);
-    if (buffers.size > 10) buffers.delete(buffers.keys().next().value!);
+function loop(pack:Pack,bus:GainNode,span?:number[]){
+  const buffer=buffers.get(pack);
+  if(!buffer)return;
+  const source=bus.context.createBufferSource();
+  source.buffer=buffer;
+  source.loop=true;
+  source.loopStart=span?.[0]??0;
+  source.loopEnd=span?span[0]+span[1]:buffer.duration;
+  source.connect(bus);
+  source.start(0,source.loopStart);
+  return source;
+}
+function level(node:GainNode,target:number){
+  node.gain.setTargetAtTime(target,node.context.currentTime,.075);
+}
+function mixLevels(){
+  if(!buses)return;
+  level(buses.score,film==='scores'?.074:film==='defeat'?.046:film==='victory'?.105:.145);
+  level(buses.crowd,film?.049:.070);
+}
+function sync(){
+  if(document.hidden||!settings.volume||(!match&&!film)){
+    cut(music);cut(room);cut(reaction);
+    music=room=reaction=undefined;
+    stop();
+    return;
   }
-  const voice = source = context.createBufferSource();
-  voice.buffer = buffer;
-  voice.connect(volume);
-  volume.gain.value = window.GuobaoSound.volume / 100;
-  voice.onended = () => {
-    if (source === voice) source = undefined;
-    voice.disconnect();
-  };
-  voice.start(0, Math.max(0, tick / 60 / speed));
+  const mix=ready();
+  if(!mix)return;
+  load('ring');
+  if(settings.enabled.music){
+    load('overload');
+    music??=loop('overload',mix.duck);
+  }else{cut(music);music=undefined}
+  if(settings.enabled.crowd){
+    load('crowd');
+    room??=loop('crowd',mix.crowd,cues.arena);
+  }else{cut(room);cut(reaction);room=reaction=undefined}
+  mixLevels();
 }
+export function inRing(active:boolean){
+  if(match===active)return;
+  match=active;
+  sync();
+}
+export function cinema(role:Film){
+  if(film===role)return;
+  film=role;
+  cut(reaction);reaction=undefined;
+  stop();
+  sync();
+}
+export function stop(){
+  for(const source of punches)cut(source);
+  punches.clear();
+  if(!buses)return;
+  const t=buses.audio.currentTime;
+  buses.duck.gain.cancelScheduledValues(t);
+  buses.duck.gain.setTargetAtTime(1,t,.065);
+}
+// 低时延预排出拳、发力和受击。续播只读剩余部分，不把已经打过的拳重复播放。
+function sample(bus:GainNode,pack:Pack,key:Cue,at:number,level:number,pan=0,rate=1){
+  const buffer=buffers.get(pack);
+  if(!buffer)return;
+  const [start,length,contact]=cues[key];
+  const ctx=bus.context,begin=at-contact/rate,when=Math.max(ctx.currentTime,begin);
+  const missed=(when-begin)*rate;
+  if(missed>=length-.003)return;
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=buffer;
+  source.playbackRate.value=rate;
+  gain.gain.value=level;
+  source.connect(gain);
+  if(pan&&ctx.createStereoPanner){
+    const panner=ctx.createStereoPanner();
+    panner.pan.value=pan;
+    gain.connect(panner).connect(bus);
+  }else gain.connect(bus);
+  source.onended=()=>{
+    punches.delete(source);
+    if(source===reaction)reaction=undefined;
+    source.disconnect();gain.disconnect();
+  };
+  source.start(when,start+missed,length-missed);
+  if(pack==='ring')punches.add(source);
+  return source;
+}
+function cheer(key:'rally'|'cheer'|'roar',time:number,gain:number){
+  const mix=buses;
+  if(!mix||!settings.volume||!settings.enabled.crowd||document.hidden)return;
+  cut(reaction);
+  reaction=sample(mix.master,'crowd',key,time,gain);
+}
+function duck(t:number){
+  const mix=buses;
+  if(!mix||!music||t<mix.audio.currentTime)return;
+  const a=mix.duck.gain;
+  a.setTargetAtTime(.26,Math.max(mix.audio.currentTime,t-.064),.017);
+  a.setTargetAtTime(1,t+.105,.16);
+}
+export function filmCue(scene:'impact'|'reveal'){
+  const mix=buses;
+  if(!mix||!film||!settings.volume||document.hidden)return;
+  const now=mix.audio.currentTime;
+  if(scene==='impact'){
+    duck(now+.006);
+    if(film==='defeat')cheer('rally',now+.082,.136);
+    else if(film==='victory')cheer('cheer',now+.068,.206);
+  }else if(film==='victory'&&settings.enabled.music){
+    level(mix.score,.22);
+  }
+}
+function fallback(at:number,power:number){
+  const mix=buses!;
+  if(at<mix.audio.currentTime)return;
+  const tone=mix.audio.createOscillator(),gain=mix.audio.createGain();
+  tone.frequency.setValueAtTime(263,at);
+  tone.frequency.exponentialRampToValueAtTime(72,at+.095);
+  tone.type='triangle';
+  gain.gain.setValueAtTime(0,at);
+  gain.gain.linearRampToValueAtTime(.41*power,at+.002);
+  gain.gain.exponentialRampToValueAtTime(.001,at+.19);
+  tone.connect(gain).connect(mix.master);
+  punches.add(tone);
+  tone.onended=()=>{punches.delete(tone);tone.disconnect();gain.disconnect()};
+  tone.start(at);tone.stop(at+.195);
+}
+const machine=(id:string)=>id==='hongling'||id==='linghao';
+const pitches:Record<string,number>={linjin:1.02,baici:1.06,youzhun:1.1,lishan:.89,hongling:1.08,linghao:.84};
+export function play(plan:Plan,side:Side,speed:number,tick:number,defender:string){
+  stop();
+  const mix=ready();
+  if(!mix||!settings.volume||!plan.events.length||document.hidden||film)return;
+  load('ring');
+  const id=plan.id,pan=side===0?-.42:.42,rate=pitches[id]??1;
+  const clock=mix.audio.currentTime-tick/60/speed;
+  if(!tick)sequence++;
+  const foley=(key:Cue,time:number,gain:number,x:number,rate=1)=>sample(mix.master,'ring',key,time,gain,x,rate);
+  for(const e of plan.events){
+    const contact=clock+e.receive/60/speed;
+    const swing=clock+e.when/60/speed;
+    const heavy=e.i===2;
+    const alt=(sequence+e.index)%2===1;
+    const force=e.power;
+    duck(contact);
+    if(!buffers.has('ring')){
+      fallback(contact,force);
+      continue;
+    }
+    foley(heavy?'swingC':alt?'swingB':'swingA',swing+.012,.225*force,pan,rate);
+    if(machine(id)){
+      foley(id,swing-.063,heavy?.43:.32,pan,1);
+    }else if(e.last){
+      // 发力只在收招时出现一次，短拳用轻吐气。机械拳手只用伺服机构。
+      const variants=id==='linjin'||id==='baici'?3:2;
+      const voice=e.i===0?0:1+(sequence+e.i)%variants;
+      const amount=e.i===0?.17:id==='lishan'?.284:.342;
+      foley((id+voice) as Cue,contact-(e.i===0?.157:.22),amount,pan,alt?1.021:.982);
+    }
+    const strike=heavy?(e.target==='smash'?'drop':alt?'crushA':'crushB'):
+      e.target==='leg'?'kick':e.i===1?(alt?'hookA':'hookB'):(alt?'jabA':'jabB');
+    foley(strike,contact,Math.min(.85,.76*force),-pan*.62,rate*(alt?.994:1.012));
+    if(machine(defender)||heavy&&machine(id))
+      foley('armor',contact+.013,machine(defender)?.294:.185,-pan,pitches[defender]??1);
+    if(e.last&&(heavy||plan.events.length>1)&&contact>=mix.audio.currentTime){
+      cheer(heavy?'roar':'rally',contact+.092,heavy?.165:.10);
+    }
+  }
+}
+for(const event of ['guobao-mix','guobao-volume','guobao-audio-ready'])window.addEventListener(event,sync);
+document.addEventListener('visibilitychange',sync);
+window.addEventListener('pagehide',()=>{match=false;film=null;sync()});

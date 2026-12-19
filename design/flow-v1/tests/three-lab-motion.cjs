@@ -88,7 +88,7 @@ async function check(browser, width, height) {
     for(const [j,role] of ['defeat','victory'].entries()){
       await p.locator('.ko-stage[data-role="'+role+'"] .ko-caption').waitFor({state:'visible',timeout:14000});
       const video=await p.locator('#knockout video:not([hidden])').evaluate(v=>[new URL(v.currentSrc).pathname,v.videoWidth,v.videoHeight]);
-      assert.deepEqual(video,['/three-lab/assets/knockout/'+(width>height?'':'portrait/')+game.names[1-j]+'-'+role+'.mp4',...(width>height?[1120,640]:[720,1280])]);
+      assert.deepEqual(video,['/three-lab/assets/knockout/hd/'+(width>height?'':'portrait/')+game.names[1-j]+'-'+role+'.mp4',...(width>height?[2240,1280]:[1080,1920])]);
       assert(await p.locator('.ko-standin').isHidden());
       await p.waitForTimeout(340);await capture(role);
     }
