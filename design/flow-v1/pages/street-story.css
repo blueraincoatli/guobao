@@ -169,7 +169,7 @@ body[data-route=challenge]:has(.street) :is(.flow-header,.flow-footer){display:n
   .street-thumb{height:12vw}
   .street button.street-start{min-height:68px}
 }
-@media(max-width:700px) and (max-height:760px){
+@media(max-width:800px) and (max-height:760px){
   .street-hero{min-height:clamp(198px,32svh,243px);padding-top:30px}
   .street-caption h2{font-size:32px}
   .street-caption p{font-size:14px;line-height:1.45}
@@ -179,22 +179,61 @@ body[data-route=challenge]:has(.street) :is(.flow-header,.flow-footer){display:n
   .street-ticket{padding-block:6px}
   .street-bottom p{margin-bottom:6px}
 }
-.street:lang(zh) .street-ticket p{line-break:strict}
-@media(min-width:801px) and (max-height:575px){
-  .street-hero{position:sticky;top:0;align-self:start;min-height:calc(100dvh - 52px);padding-top:58px}
-  .street-caption h2{font-size:38px}
-  .street-caption p{font-size:15px}
-  .street-cast{margin-top:10px}
-  .street-bill{padding-block:10px}
-  .street-content{align-items:start;min-height:0}
-  .street-ticket{padding-block:8px}
-  .street-ticket span{display:none}
-  .street-round,.street-trackhead,.street-bottom{margin-top:7px}
+.street:lang(zh) .street-ticket p{line-break:strict;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+/* 矮横屏把返修单和赛程留在右栏，给换行的剧情和备战按钮留足空间。 */
+@media(min-width:560px) and (orientation:landscape) and (max-height:620px){
+  .street{--margin:clamp(12px,2.6vw,44px)}
+  .street-head{height:44px}
+  .street-content{display:grid;grid-template-columns:47% minmax(0,1fr);min-height:calc(100dvh - 44px)}
+  .street-hero{min-height:0;padding:50px var(--margin) clamp(10px,4vh,24px)}
+  .street-caption h2{font-size:clamp(29px,8vh,42px);margin:2px 0 5px}
+  .street-caption p{font-size:clamp(13px,1.75vw,16px);line-height:1.45}
+  .street-cast{margin-top:10px;gap:6px}
+  .street-cast button{height:clamp(44px,13vh,64px)}
+  .street-bill{padding:8px var(--margin) 8px 2%}
+  .street-ticket{padding:7px 65px 7px 15px;min-height:44px;display:grid;align-content:center}
+  .street-ticket strong{font-size:16px}
+  .street-ticket span{font-size:10px}
+  .street-ticket p{font-size:13px;line-height:1.4;margin-top:2px}
+  .street-ticket::after{right:58px}
+  .street-ticket i{font-size:13px;right:12px;padding:4px}
+  .street-round,.street-trackhead,.street-bottom{margin-top:clamp(5px,1.6vh,10px)}
   .street-trackhead{margin-bottom:4px;height:20px}
-  .street-round h2{font-size:22px;margin:4px 0}
-  .street-thumb{height:47px}
-  .street-scene,.street-tip,.street-bottom p{font-size:13px}
-  .street button.street-start{padding-block:6px;min-height:44px}
+  .street-trackhead strong{font-size:15px}
+  .street-trackhead button{min-height:30px}
+  .street-track button>b{margin-bottom:2px;line-height:14px}
+  .street-thumb{height:clamp(44px,11.5vh,60px)}
+  .street-venue,.street-round h2 small{font-size:12px}
+  .street-round h2{font-size:21px;line-height:1.2;margin:4px 0;gap:9px}
+  .street-scene{font-size:14px;line-height:1.4}
+  .street-round .street-tip,.street-bottom p{font-size:12px;line-height:1.4}
+  .street-round .street-tip{margin-top:3px}
+  .street-bottom{padding-top:5px}
+  .street-bottom p{margin-bottom:5px}
+  .street button.street-start{font-size:18px;padding:5px 14px;min-height:44px}
+}
+@media(min-width:560px) and (orientation:landscape) and (max-height:430px){
+  .street-ticket>div{display:none}
+  .street-ticket p{margin:0}
+  .street-bill{padding-block:5px}
+  .street-ticket{padding-block:5px}
+}
+@media(min-width:560px) and (orientation:landscape) and (max-height:380px){
+  .street-trackhead{margin:3px 0 1px}
+  .street-ticket{padding-inline:9px 59px}
+  .street-ticket p,.street-scene{font-size:12px}
+  .street-round h2{font-size:18px;margin-block:2px}
+  .street-bottom,.street-round{margin-top:4px}
+  .street-bottom{padding-top:3px}
+  .street-bottom p{margin-bottom:3px}
+}
+@media(min-width:560px) and (max-height:345px){
+  .street-track button>b{position:absolute;top:1px;left:1px;z-index:1;background:#10191ceb;padding-inline:2px}
+  .street-track button>b::after,.street-start span{display:none}
+  .street-bottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding-top:0;border:0}
+  .street-bottom p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+  .street-bottom p b{white-space:nowrap}
+  .street button.street-start{font-size:16px;padding-inline:10px;gap:8px}
 }
 @media(max-width:800px) and (min-height:790px){
   .street-hero{min-height:clamp(282px,39svh,390px)}
