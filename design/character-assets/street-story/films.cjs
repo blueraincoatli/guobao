@@ -127,6 +127,7 @@ async function studio({art,sprites,red}){
  try{
   const p=await b.newPage();
   for(const id of ['hongling','linghao']){
+    if(process.argv.length>2&&!process.argv.slice(2).includes(id))continue;
     const red=id==='hongling';
     const png=name=>'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,name+'.png')).toString('base64');
     await p.evaluate(studio,{art:png(red?'redKO':'zeroKO'),sprites:png(id+'Story'),red});

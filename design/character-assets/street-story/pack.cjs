@@ -4,6 +4,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('../../../.cache/mobile-qa/node_modules/playwright');
 const out=path.resolve(__dirname,'../../flow-v1/three-lab/assets/fighters-v2');
 const cell=448;
+// 选角、战绩与减少动态效果时共用同一张透明立绘。
+async function portrait(url){
+  const img=new Image();img.src=url;await img.decode();
+  const canvas=document.createElement('canvas');
+  canvas.height=1024;canvas.width=Math.round(img.width*canvas.height/img.height);
+  const g=canvas.getContext('2d');g.imageSmoothingQuality='high';
+  g.drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/webp',.92).split(',')[1];
+}
 const spec={
   hongling:{name:'红绫',tint:'#fa735e',h:.966,unit:302,split:[0,316,622,926,1254],
     names:['探针直拳','剪线高踢','俯冲钩拳'],targets:['head','head','body'],angles:[-4,-28,33],
@@ -67,6 +76,9 @@ async function render({url,id,ref,cell,clips}){
  const b=await chromium.launch({channel:'chrome'}),manifest={size:cell,actors:{}};
  try{
   const page=await b.newPage();
+  const stand='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'linghaoOlive.png')).toString('base64');
+  const art=await page.evaluate(portrait,stand);
+  fs.writeFileSync(path.resolve(__dirname,'../../flow-v1/assets/street/linghao.webp'),Buffer.from(art,'base64'));
   for(const [id,ref] of Object.entries(spec)){
     const url='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,id+'Story.png')).toString('base64');
     const {parts,actor,data}=await page.evaluate(render,{url,id,ref,cell,clips});

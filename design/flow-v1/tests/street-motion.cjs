@@ -1,6 +1,7 @@
 'use strict';
 // 独立匿名浏览器。仅在本上下文的档案里补齐前置关卡，不联网建房。
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {machines}=require('../game/street-story');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||path.resolve(__dirname,'../../../.cache/mobile-qa/node_modules/playwright'));
 const out=process.env.STREET_EVIDENCE;
 const origin=process.argv[2]||'http://127.0.0.1:8798';
@@ -8,6 +9,12 @@ async function probe(browser,width,height,index){
  const id=index===3?'hongling':'linghao';
  const ctx=await browser.newContext({viewport:{width,height},isMobile:width<650,hasTouch:width<650});
  const p=await ctx.newPage(),ui=p.frameLocator('#setup iframe'),errors=[];
+ const version=machines.find(m=>m.id===id).mediaVersion;
+ const requested=new Set();
+ p.on('request',req=>{
+   const url=new URL(req.url());
+   if(url.pathname.includes('/'+id+'.webp')||url.pathname.includes('/'+id+'-'))requested.add(url.pathname+url.search);
+ });
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  p.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon.ico'))errors.push(r.status()+' '+new URL(r.url()).pathname)});
  const capture=async file=>{if(out){fs.mkdirSync(out,{recursive:true});await p.screenshot({path:path.join(out,id+'-'+width+'-'+file+'.jpg'),quality:89})}};
@@ -73,6 +80,11 @@ async function probe(browser,width,height,index){
     assert.equal(await p.evaluate(()=>ThreeLab.getView().revision),before.revision);
   }
   assert.equal(await p.evaluate(()=>GuobaoStreet.progress(GuobaoProfile.campaign(),'lishan')),index);
+  if(version){
+    const files=['/assets/street/'+id+'.webp','/three-lab/assets/fighters-v2/'+id+'.webp','/three-lab/assets/fighters-v2/guard/'+id+'.webp'];
+    for(const role of ['defeat','victory'])files.push('/three-lab/assets/knockout/'+(width<height?'portrait/':'')+id+'-'+role+'.mp4');
+    for(const file of files)assert(requested.has(file+'?v='+version),'未加载同一版本的素材 '+file);
+  }
   assert.deepEqual(errors,[]);console.log(id,width,'真实续局、待机、三连、胜负两片通过',first);
  }catch(e){await capture('failure');console.log(errors);throw e}
  finally{await ctx.close()}

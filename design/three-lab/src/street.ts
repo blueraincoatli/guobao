@@ -3,7 +3,7 @@ import type {Encounter} from './setup';
 
 export type StoryRef={hero:string;index:number};
 type Fighter={id:string;name:string;art:string};
-type Machine=Fighter&{ability:{name:string;text:string}};
+type Machine=Fighter&{ability:{name:string;text:string};mediaVersion?:string};
 type Bout=StoryRef&{npc:number;name:string;line:string;tip:string;opponent:{name:string;id:string}};
 declare global {
   interface Window {
@@ -22,6 +22,10 @@ export function streetBout(encounter:Encounter|undefined, fighters:string[]){
   return stage&&stage.hero===fighters[0]&&stage.opponent.id===fighters[1]?stage:null;
 }
 export const machine=(id:string)=>window.GuobaoStreet.machines.find(m=>m.id===id);
+export function fighterMedia(id:string,url:string,defaultVersion=''){
+  const version=machine(id)?.mediaVersion||defaultVersion;
+  return version?url+'?v='+version:url;
+}
 export const fighterInfo=(id:string):Fighter|undefined=>window.FlowData.fighters.find(f=>f.id===id)||machine(id);
 export const abilityInfo=(id:string)=>window.GuobaoEngine.abilities[id]||machine(id)?.ability!;
 

@@ -31,10 +31,12 @@
       ending:'修好按键的零号打了卡，在台阶上坐下来。过了一会儿，它往旁边挪了半个身位。'
     }
   };
+  // 同一次改色的立绘、拳架、出招和终局共用缓存版本。
+  const zeroPaint='olive1';
   const machines=[
     {id:'hongling',name:'红绫',art:'assets/street/hongling.webp',style:'验保机',
       ability:{name:'封签',text:'接管你一处未保护的空接口，变为它的一级接口。'}},
-    {id:'linghao',name:'零号',art:'assets/street/linghao.webp',style:'十一年不败的陪练机',
+    {id:'linghao',name:'零号',art:'assets/street/linghao.webp?v='+zeroPaint,mediaVersion:zeroPaint,style:'十一年不败的陪练机',
       ability:{name:'回震',text:'你的未屏蔽牌威力 −2，零号同路最靠前的牌威力 +2。'}}
   ];
   const venues=[

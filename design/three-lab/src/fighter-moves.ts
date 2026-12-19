@@ -7,9 +7,9 @@ export const idleOutlines: Record<string,{left:number[];right:number[]}> = {"lin
 export const staticFeet: Record<string,number[][]> = {"linjin":[[18.16,99.09],[78.91,99.15]],"baici":[[24.12,98.7],[71.88,98.37]],"youzhun":[[21.39,98.5],[76.07,98.57]],"lishan":[[21.68,98.96],[76.76,98.96]]};
 
 idleOutlines.hongling={left:[.300,.222,.186,.170,.191,.146,.168,.206,.209,.186,.162,0],right:[.281,.271,.209,.191,.147,.107,.114,.144,.218,.318,.331,.314]};
-idleOutlines.linghao={left:[.401,.382,.313,.317,.31,.363,.4,.406,.404,.363,.24,.207],right:[.376,.359,.29,.279,.234,.265,.338,.343,.358,.367,.342,.225]};
+idleOutlines.linghao={left:[.386,.369,.303,.308,.301,.353,.386,.391,.388,.347,.271,.210],right:[.384,.367,.301,.291,.245,.275,.348,.355,.370,.379,.353,.239]};
 staticFeet.hongling=[[19,97.5],[78,98]];
-staticFeet.linghao=[[19,97.2],[78,97.2]];
+staticFeet.linghao=[[18.4,97.7],[74,97.7]];
 
 const field = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
 const attacks:Move[] = ['first','double','second','third','triple'];

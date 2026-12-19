@@ -1,4 +1,4 @@
-import {fighterInfo} from './street';
+import {fighterInfo, fighterMedia} from './street';
 import { FighterLight } from './fighter-light';
 import { standin } from './fighter-duel';
 import { ScoreCount } from './score-count';
@@ -52,8 +52,9 @@ export class Knockout {
         try { video.volume = window.GuobaoSound.volume / 100; } catch { /* 部分手机只允许系统控制音量。 */ }
         video.muted = !window.GuobaoSound.volume;
         const role = index === 0 ? 'defeat' : 'victory';
-        video.src = 'three-lab/assets/knockout/' + (portrait?'portrait/':'') +
-          fighters[index === 0 ? 1-winner : winner] + '-' + role + '.mp4?v=2';
+        const id = fighters[index === 0 ? 1-winner : winner];
+        video.src = fighterMedia(id, 'three-lab/assets/knockout/' + (portrait?'portrait/':'') +
+          id + '-' + role + '.mp4', '2');
         video.load();
       });
     }

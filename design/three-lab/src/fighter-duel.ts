@@ -1,6 +1,7 @@
 // 棋盘两侧共享 60 Hz 动作时钟。角度和透视来自拳手的独立原画，待机使用 64 帧骨架图集。
 import rig from './fighter-rig.json';
 import machines from './machine-rig.json';
+import {fighterMedia} from './street';
 import type { Side } from './types';
 
 type Point = [number,number];
@@ -126,7 +127,7 @@ function sample(plan:Plan,defender:string,t:number){
 }
 const sheets=new Map<string,Promise<HTMLImageElement>>();
 const art=new Map<string,HTMLImageElement>(),rests=new Map<string,HTMLImageElement>();
-export const spriteURL=(id:string,idle=false)=>'three-lab/assets/fighters-v2/'+(idle?'guard/':'')+id+'.webp';
+export const spriteURL=(id:string,idle=false)=>fighterMedia(id,'three-lab/assets/fighters-v2/'+(idle?'guard/':'')+id+'.webp');
 
 function load(url:string){
  const pending=sheets.get(url);
