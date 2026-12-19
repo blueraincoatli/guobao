@@ -7,6 +7,7 @@ import { FighterLight } from './fighter-light';
 import { Knockout } from './knockout';
 import { renderScores } from './score-count';
 import { FighterMoves, idleOutlines, staticFeet } from './fighter-moves';
+import { streetBout, streetResult, fighterInfo, abilityInfo } from './street';
 import type { Move } from './fighter-duel';
 import { readSolo, soloMatch, forgetSolo } from './solo-save';
 import { showLogs } from './match-log';
@@ -139,7 +140,7 @@ function paint() {
   }
   wireDrag.show(targets,wire);
   confirmButton.disabled = !playable || tile < 0; cancelButton.disabled = mode === 'card' && selected < 0;
-  const ability = E.abilities[v.fighters[seat]];
+  const ability = abilityInfo(v.fighters[seat]);
   const remaining = E.reconnectLimit - (v.reconnectSpent?.[seat] ?? 0);
   const abilityAvailable = playable && E.abilityOptions(v, seat).length > 0;
   const reconnectAvailable = playable && E.reconnectOptions(v, seat).length > 0;
@@ -168,8 +169,8 @@ function paint() {
     el('tactical-owner').textContent = '公共观战屏';
     el('spectator-skills').replaceChildren(...v.fighters.map((id, i) => {
       const line = document.createElement('div');
-      const name = window.FlowData.fighters.find(f => f.id === id)!.name;
-      line.textContent = (i ? '右席 ' : '左席 ') + name + ' · ' + E.abilities[id].name + (v.abilitySpent?.[i] ? ' 0/1' : ' 1/1') + ' · 接入 ' + (E.reconnectLimit - (v.reconnectSpent?.[i] || 0)) + '/' + E.reconnectLimit;
+      const name = fighterInfo(id)!.name;
+      line.textContent = (i ? '右席 ' : '左席 ') + name + ' · ' + abilityInfo(id).name + (v.abilitySpent?.[i] ? ' 0/1' : ' 1/1') + ' · 接入 ' + (E.reconnectLimit - (v.reconnectSpent?.[i] || 0)) + '/' + E.reconnectLimit;
       return line;
     }));
   }
@@ -343,7 +344,8 @@ function schedule() {
       match.finish(); updateSeat(); paint(); schedule();
     },isReduced()?150:950);
   }else if(playMode!=='shared' && v.phase==='playing' && v.turn===1){
-    const action=match.chooseAction(1);
+    const stage=playMode==='challenge'?streetBout(encounter,v.fighters):null;
+    const action=stage?window.GuobaoStreet.choose(match,stage.index)!:match.chooseAction(1);
     if(action.cid)battleAssets.warm([action.cid]);
     timer=window.setTimeout(()=>{
       if(token!==generation)return;
@@ -437,9 +439,9 @@ function select(hi: number) {
   el('viewport').focus({preventScroll:true}); return true;
 }
 function paintFighters(view: View) {
-  const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1};
+  const facings: Record<string,number> = {linjin:1,baici:-1,youzhun:1,lishan:-1,hongling:-1,linghao:-1};
   const installed = window.GuobaoPresentation.installed(view,E.cards);
-  ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=window.FlowData.fighters.find(f=>f.id===view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
+  ['.lab-left','.lab-right'].forEach((selector,side) => { const figure = document.querySelector<HTMLElement>(selector)!,fighter=fighterInfo(view.fighters[side])||window.FlowData.fighters[side],image=figure.querySelector('img')!;
     if(image.getAttribute('src')!==fighter.art){image.onload=layoutFeet;image.src=fighter.art;}
     const facing = (side === 0 ? 1 : -1) === facings[fighter.id] ? 1 : -1;
     image.style.setProperty('--facing', String(facing));
@@ -476,6 +478,10 @@ function showEnding(view: View) {
   const edit=el<HTMLAnchorElement>('ending-edit'), again=el<HTMLButtonElement>('ending-again');
   const panel=el('ending'), note=el('ending-record');
   const inStreet=playMode==='challenge' && !!encounter;
+  const stage=inStreet?streetBout(encounter,view.fighters):null;
+  el('ending-story').hidden=true;
+  edit.classList.remove('street-next');
+  el('ending-home').after(edit);
   const lesson=view.lesson;
   el('ending-replay').hidden=!!lesson || !view.result || view.result.winner<0;
   el('ending-log').hidden=!(playMode==='solo'||inStreet);
@@ -505,14 +511,15 @@ function showEnding(view: View) {
     try{
       const rewarded=!!encounter?.campaign && (playMode==='solo' || inStreet);
       const campaign=window.GuobaoCampaign;
-      const {tx,rank}=window.GuobaoProfile.updateCampaign(c=>{
-        const tx=campaign.recordSolo(c,view.id,npc,view.result!,rewarded);
-        return {tx,rank:rewarded?campaign.rankText(campaign.soloRank(c,view.id)):''};
+      const {tx,rank,progress}=window.GuobaoProfile.updateCampaign(c=>{
+        const tx=campaign.recordSolo(c,view.id,npc,view.result!,rewarded,stage||undefined);
+        return {tx,rank:rewarded?campaign.rankText(campaign.soloRank(c,view.id)):'',progress:stage?window.GuobaoStreet.progress(c,stage.hero):0};
       });
       const collection=el<HTMLAnchorElement>('ending-collection');
       collection.hidden=!tx.cards.length;
       if(tx.cards.length)collection.href='three-lab/index.html?menu=collection&card='+encodeURIComponent(tx.cards[0]);
       forgetSolo(view.id);
+      if(stage)streetResult(stage,view,progress);
       const names=tx.cards.map(id=>E.cards[id]?.name || id);
       note.textContent=rewarded?rank+' · 信用点 +'+tx.dust+(names.length?' · 解锁 '+names.join('、'):''):'已记入战绩册';
     }catch(error){note.textContent='战绩保存失败：'+(error instanceof Error?error.message:String(error));}
@@ -522,7 +529,7 @@ function showEnding(view: View) {
   const {winner, total} = view.result!;
   panel.dataset.variant = String(finale.variant);
   el('ending-score').textContent = total.join(' : ');
-  el('ending-title').textContent = winner < 0 ? '不分胜负' : (window.FlowData.fighters.find(f=>f.id===view.fighters[winner])?.name || view.names[winner])+'胜出';
+  el('ending-title').textContent = winner < 0 ? '不分胜负' : (fighterInfo(view.fighters[winner])?.name || view.names[winner])+'胜出';
   if(view.online && winner>=0)el('ending-title').textContent=winner===view.seat?'你赢了':'惜败';
   renderScores(el('ending-breakdown'), view);
   document.querySelectorAll<HTMLElement>('.lab-fighter').forEach((f,i)=>f.dataset.finale=finale.poses[i]);
@@ -530,7 +537,7 @@ function showEnding(view: View) {
   if (isReduced() || view.lesson || view.rematch?.[view.seat!]) { panel.hidden = false; return; }
   knockout.play(view, () => {
     panel.hidden = false;
-    (el('ending-again').hidden ? panel.querySelector('a')! : el('ending-again')).focus({preventScroll:true});
+    (edit.classList.contains('street-next')?edit:again.hidden ? panel.querySelector('a')! : again).focus({preventScroll:true});
   });
 }
 function inspectBay(ti:number|null){

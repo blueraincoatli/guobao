@@ -20,7 +20,7 @@ export function workshopEnvironment(renderer:THREE.WebGLRenderer, consoleView=fa
   pmrem.dispose();geometry.dispose();materials.forEach(m=>m.dispose());return target;
 }
 export function fighterColor(id:string){
-  return new THREE.Color(({linjin:'#f4aa58',baici:'#89c9e4',youzhun:'#a1d1aa',lishan:'#b1a2de'} as Record<string,string>)[id]??'#c2b8a5');
+  return new THREE.Color(({linjin:'#f4aa58',baici:'#89c9e4',youzhun:'#a1d1aa',lishan:'#b1a2de',hongling:'#e6938b',linghao:'#8cd6ef'} as Record<string,string>)[id]??'#c2b8a5');
 }
 
 // 实时手牌和牌库卡图使用相同的基础布光；互动光源由对局单独控制。

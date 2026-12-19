@@ -72,7 +72,9 @@ check('10000个随机合法回合的牌张守恒、实例唯一与正常结束',
   let rnd=177;function random(n){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;return rnd%n;}
   let games=0;
   while(report.randomTurns<10000){const decks=[E.decks[games%3].cards,E.decks[(games+1)%3].cards],fighters=Object.keys(E.abilities),m=E.create({decks,seed:games,fighters:[fighters[games%4],fighters[(games+1)%4]]});m.act(0,{type:'ready'});m.act(1,{type:'ready'});let n=0;
-    while(m.view(-1).phase!=='ended'&&n++<90){const v=m.view(m.view(-1).turn),p=v.seat,actions=[];for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(E.legal(v,p,v.hand[hi],ti)){actions.push({type:'place',hi,ti});if(['c04','c08'].includes(v.hand[hi]))for(const wire of ['up','down'])actions.push({type:'place',hi,ti,wire});}E.abilityOptions(v,p).forEach(ti=>actions.push({type:'ability',ti}));E.reconnectOptions(v,p).forEach(ti=>actions.push({type:'reconnect',ti}));assert(actions.length);assert(m.act(p,actions[random(actions.length)]).ok);invariant(m,decks);if(m.view(-1).phase==='animating')m.finish();report.randomTurns++;}
+    while(m.view(-1).phase!=='ended'&&n++<90){const v=m.view(m.view(-1).turn),p=v.seat,actions=[];for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(E.legal(v,p,v.hand[hi],ti)){actions.push({type:'place',hi,ti});if(['c04','c08'].includes(v.hand[hi]))for(const wire of ['up','down'])actions.push({type:'place',hi,ti,wire});}E.abilityOptions(v,p).forEach(ti=>actions.push({type:'ability',ti}));E.reconnectOptions(v,p).forEach(ti=>actions.push({type:'reconnect',ti}));
+      if(!actions.length && v.regroupLimit)actions.push({type:'regroup',indices:[0]});
+      assert(actions.length);assert(m.act(p,actions[random(actions.length)]).ok);invariant(m,decks);if(m.view(-1).phase==='animating')m.finish();report.randomTurns++;}
     assert.equal(m.view(-1).phase,'ended');games++;
   }
   report.randomGames=games;

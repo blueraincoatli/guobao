@@ -249,16 +249,19 @@
       var oldPool = root.querySelector('#setup-pool .setup-card-list');
       var poolScroll = oldPool ? oldPool.scrollTop : restored&&restored.poolScroll||0;
       var seatTitle=flow.state.mode==='pvp'?'玩家'+(flow.state.setupSeat+1)+' · 赛前装配':flow.state.mode==='room'?(flow.threeSetup?(flow.threeSetup.playerSeat?'右席':'左席')+' · 赛前装配':'你的赛前装配'):'赛前装配';
-      if(flow.state.threeChallenge)seatTitle=(flow.state.campaign?'收藏征战':'全卡试打')+' · 对阵'+GuobaoChallenges[flow.state.challengeIndex].name;
+      const story=flow.state.threeChallenge&&flow.state.story&&GuobaoStreet.bout(flow.state.story.hero,flow.state.story.index);
+      if(story)seatTitle='第'+(story.index+1)+'战 · 对阵'+story.opponent.name;
+      else if(flow.state.threeChallenge)seatTitle=(flow.state.campaign?'收藏征战':'全卡试打')+' · 对阵'+GuobaoChallenges[flow.state.challengeIndex].name;
       var startLabel=flow.state.mode==='room'?'装配就绪':flow.state.mode==='pvp'&&flow.state.setupSeat===0?'下一位配置':'确认开赛';
       root.innerHTML = '<div class="setup-page screen-inner card-grid-setup deck-builder">' +
         '<header class="setup-header"><div><p class="eyebrow">PRE-FIGHT / 装配区</p><h1 class="page-title">'+seatTitle+'</h1>' + (flow.state.mode==='pvp'?'<nav class="setup-seat-picker" aria-label="双方配置"><button data-action="seat" data-seat="0" aria-pressed="'+(flow.state.setupSeat===0)+'">玩家一</button><button data-action="seat" data-seat="1" aria-pressed="'+(flow.state.setupSeat===1)+'">玩家二</button></nav>':'') + '</div><div class="setup-header-actions"><a class="btn text" href="help.html#decks" target="_blank">帮助</a><button class="btn text" data-action="home" data-focus="home">'+(flow.state.threeChallenge?'返回街区征战':'返回首页')+'</button></div></header>' +
         '<div class="setup-layout"><section class="setup-fighter" aria-label="选择拳手"><div class="setup-section-label"><span>01 / 拳手</span><span>NO. ' + esc(fighter.number || '01') + '</span></div>' +
-        '<div class="setup-fighter-stage"><div class="setup-fighter-type" aria-hidden="true">' + esc(fighter.name) + '</div><span class="setup-ground"></span><img class="setup-fighter-art" src="' + esc(fighter.art) + '" alt="' + esc(fighter.name) + '全身立绘"><div class="setup-fighter-info"><span>' + esc(fighter.tag) + '</span><h2>' + esc(fighter.name) + '</h2><p>' + esc(fighter.line) + '</p></div></div>' +
+        '<div class="setup-fighter-stage"><div class="setup-fighter-type" aria-hidden="true">' + esc(fighter.name) + '</div><span class="setup-ground"></span><img class="setup-fighter-art" src="' + esc(fighter.art) + '" alt="' + esc(fighter.name) + '全身立绘"><div class="setup-fighter-info"><span>' + esc(fighter.tag) + '</span><h2>' + esc(fighter.name) + '</h2><p>' + esc(story?story.tip:fighter.line) + '</p></div></div>' +
         (fighter.ability?'<p class="setup-ability"><strong>绝技 · '+esc(fighter.ability.name)+'</strong> '+esc(fighter.ability.text)+' <small>每局一次，占一回合，不抽牌。</small></p>':'')+
+        (story?'<div class="story-loadout"><strong>对手绝技 · '+esc(story.opponent.ability.name)+'</strong><span>'+esc(story.opponent.ability.text)+'</span></div>':
         '<div class="setup-fighter-picker" aria-label="四位拳手">' + fighters.map(function (f) {
           return '<button class="setup-fighter-option' + (fighter.id === f.id ? ' is-selected' : '') + '" data-action="fighter" data-id="' + esc(f.id) + '" data-focus="fighter-' + esc(f.id) + '" aria-pressed="' + (fighter.id === f.id) + '"><img src="' + esc(f.art) + '" alt=""><span>' + esc(f.name) + '</span></button>';
-        }).join('') + '</div><details class="setup-presets"><summary>载入预组</summary><div class="setup-deck-picker" aria-label="载入预组">' + decks.map(function (d) {
+        }).join('') + '</div>') + '<details class="setup-presets"><summary>载入预组</summary><div class="setup-deck-picker" aria-label="载入预组">' + decks.map(function (d) {
           return '<button data-action="deck" data-id="' + esc(d.id) + '" data-focus="deck-' + esc(d.id) + '" class="' + (!flow.state.setupCustom && d.id === flow.state.deck ? 'is-selected' : '') + '"><span>' + esc(d.title) + '</span><small>15张</small></button>';
         }).join('') + '</div></details></section>' +
         '<nav class="setup-mobile-bar" aria-label="组牌区域"><button data-action="view" data-view="pool" data-focus="view-pool" aria-pressed="' + !showDeck + '">完整牌库</button><button data-action="view" data-view="deck" data-focus="view-deck" aria-pressed="' + showDeck + '">当前牌组 <b>' + ids.length + '/15</b></button><button data-action="start" ' + (!report.valid ? 'disabled' : '') + '>'+startLabel+' →</button></nav>' +
@@ -387,7 +390,7 @@
         }
         return;
       }
-      if (action === 'fighter') flow.update({ fighter: id });
+      if (action === 'fighter' && !flow.state.story) flow.update({ fighter: id });
       if (action === 'deck') {
         if(flow.state.campaign){notice='收藏模式请使用六个牌组槽；全卡预组在自由试打中使用。';render();return;}
         var deck = decks.filter(function (d) { return d.id === id; })[0];

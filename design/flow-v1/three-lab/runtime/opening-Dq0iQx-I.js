@@ -163,16 +163,26 @@ function h(e, t, n) {
 		u().assets.then((t) => t.warm(e)), !n && !matchMedia("(prefers-reduced-motion:reduce)").matches && !navigator.connection?.saveData && window.FlowData.fighters.some((e) => e.id === t) && f("three-lab/assets/fighters-v2/guard/" + t + ".webp");
 	}, 180);
 }
+// src/street.ts
+function g(e, t) {
+	let n = window.GuobaoStreet.resolve(e);
+	return n && n.hero === t[0] && n.opponent.id === t[1] ? n : null;
+}
+var _ = (e) => window.GuobaoStreet.machines.find((t) => t.id === e), v = (e) => window.FlowData.fighters.find((t) => t.id === e) || _(e), y = (e) => window.GuobaoEngine.abilities[e] || _(e)?.ability;
+function b(e, t, n) {
+	let r = document.getElementById("ending-story"), i = document.querySelector("#ending-edit"), a = document.getElementById("ending-again"), o = window.GuobaoStreet, { index: s, hero: c } = e, l = o.story(c), u = t.result?.winner === 0, d = u && s === o.count - 1, f = o.bout(c, s + 1), p = r.querySelector("strong"), m = r.querySelector("p");
+	p.textContent = l.title + " · " + (d ? "尾声" : "第 " + (s + 1) + " 战　" + e.name), m.textContent = d ? l.ending : u && f ? "下一站 · " + f.name + "　对阵" + f.opponent.name : e.tip, r.hidden = !1, i.href = "three-lab/index.html?menu=challenge&hero=" + c, i.textContent = d ? "查看结局" : u && n === s + 1 ? "前往下一战" : "返回赛程", i.classList.toggle("street-next", u), a.textContent = u ? "重赛本场" : "再战本场", u && a.before(i);
+}
 // src/match-log.ts
-var g = "guobao_three_logs_v1", _ = 10, v = window.GuobaoEngine, y = (e) => window.FlowData.fighters.find((t) => t.id === e)?.name || e, b = (e) => v.cards[e]?.name || e, x = (e) => "上中下"[Math.floor(e / 5)] + (e % 5 + 1), S = (e) => e === 0 ? "左" : e === 1 ? "右" : "中立", C = (e) => S(e.owner) + e.pawns + "级" + (e.reconnectGuard === void 0 ? "" : "护");
-function w(e, t, n, r, i, a) {
-	let o = [], s = [], c = a?.placement.cid, l = i.ti, u = (e) => y(t.fighters[e]), d = n.reconnectSpent, f = n.abilitySpent, p = i.type === "pass" ? "主动轮空" : i.type === "regroup" ? "战术重组" : "旧版行动";
+var x = "guobao_three_logs_v1", S = 10, C = window.GuobaoEngine, w = (e) => v(e)?.name || e, T = (e) => C.cards[e]?.name || e, E = (e) => "上中下"[Math.floor(e / 5)] + (e % 5 + 1), D = (e) => e === 0 ? "左" : e === 1 ? "右" : "中立", O = (e) => D(e.owner) + e.pawns + "级" + (e.reconnectGuard === void 0 ? "" : "护");
+function k(e, t, n, r, i, a) {
+	let o = [], s = [], c = a?.placement.cid, l = i.ti, u = (e) => w(t.fighters[e]), d = n.reconnectSpent, f = n.abilitySpent, p = i.type === "pass" ? "主动轮空" : i.type === "regroup" ? "战术重组" : "旧版行动";
 	if (c) {
-		let e = v.cards[c].type;
-		p = (e === "spell" ? "施放" : e === "replace" ? "换装" : "部署") + b(c), i.wire && (p += i.wire === "up" ? " · 斜上飞线" : " · 斜下飞线");
-	} else i.type === "ability" ? p = "绝技 · " + v.abilities[t.fighters[r]].name : i.type === "reconnect" && (p = "应急接入 · 已用 " + d[r] + "/" + v.reconnectLimit);
-	let m = u(r) + " · " + (l === void 0 ? "" : x(l) + " ") + p, h = a?.preview.expanded || [];
-	c && h.length && o.push("布线 " + h.map(x).join("、"));
+		let e = C.cards[c].type;
+		p = (e === "spell" ? "施放" : e === "replace" ? "换装" : "部署") + T(c), i.wire && (p += i.wire === "up" ? " · 斜上飞线" : " · 斜下飞线");
+	} else i.type === "ability" ? p = "绝技 · " + y(t.fighters[r]).name : i.type === "reconnect" && (p = "应急接入 · 已用 " + d[r] + "/" + C.reconnectLimit);
+	let m = u(r) + " · " + (l === void 0 ? "" : E(l) + " ") + p, h = a?.preview.expanded || [];
+	c && h.length && o.push("布线 " + h.map(E).join("、"));
 	let g = a?.preview.powerChanges || [], _ = {
 		deathGrow: "回收成长",
 		grow: "被动成长",
@@ -180,10 +190,10 @@ function w(e, t, n, r, i, a) {
 		damage: "减损",
 		ability: "绝技"
 	};
-	for (let e of g) o.push(x(e.ti) + " " + (_[e.kind] || e.kind) + " " + (e.amount > 0 ? "+" : "") + e.amount);
+	for (let e of g) o.push(E(e.ti) + " " + (_[e.kind] || e.kind) + " " + (e.amount > 0 ? "+" : "") + e.amount);
 	return n.board.forEach((e, n) => {
 		let r = t.board[n], i = r.card, a = e.card;
-		i && i.instance !== a?.instance && o.push(x(n) + " 移除 " + u(i.owner) + "的" + b(i.cid) + "（原威力 " + i.power + "）"), C(r) !== C(e) && o.push(x(n) + " 接口 " + C(r) + " → " + C(e));
+		i && i.instance !== a?.instance && o.push(E(n) + " 移除 " + u(i.owner) + "的" + T(i.cid) + "（原威力 " + i.power + "）"), O(r) !== O(e) && o.push(E(n) + " 接口 " + O(r) + " → " + O(e));
 	}), n.phase === "playing" && n.turn === r ? (s.push(+(r === 0)), o.push(u(s[0]) + "无可用行动，自动轮空")) : n.phase === "ended" && (i.type === "pass" ? n.turn === r ? o.push("双方连续轮空，结算") : (s.push(n.turn), o.push(u(n.turn) + "无可用行动，自动轮空后结算")) : (s.push(+(r === 0), r), o.push("双方均无可用行动，自动轮空后结算"))), {
 		index: e,
 		seat: r,
@@ -199,18 +209,18 @@ function w(e, t, n, r, i, a) {
 		powerChanges: g
 	};
 }
-function T() {
+function A() {
 	try {
-		let e = JSON.parse(localStorage.getItem(g) || "[]");
+		let e = JSON.parse(localStorage.getItem(x) || "[]");
 		return Array.isArray(e) ? e.filter((e) => e?.version === 1 && e.teams?.length === 2 && e.steps?.length && e.result?.total) : [];
 	} catch {
 		return [];
 	}
 }
-var E, D = !1;
-function O(e, t, n) {
+var j, M = !1;
+function N(e, t, n) {
 	let { id: r, mode: i, seed: a, teams: o, actions: s, art: c } = e;
-	E = {
+	j = {
 		version: 1,
 		rulesVersion: n.rulesVersion,
 		id: r,
@@ -222,20 +232,20 @@ function O(e, t, n) {
 		art: c,
 		steps: t,
 		result: n.result
-	}, D = !1;
-	let l = [E, ...T().filter((e) => e.id !== r)].slice(0, _);
+	}, M = !1;
+	let l = [j, ...A().filter((e) => e.id !== r)].slice(0, S);
 	for (; l.length;) try {
-		localStorage.setItem(g, JSON.stringify(l)), D = !0;
+		localStorage.setItem(x, JSON.stringify(l)), M = !0;
 		break;
 	} catch {
 		l.pop();
 	}
 }
-function k() {
-	let e = T();
-	if (E) {
-		let t = e.findIndex((e) => e.id === E.id);
-		t >= 0 && e.splice(t, 1), e.unshift(E);
+function P() {
+	let e = A();
+	if (j) {
+		let t = e.findIndex((e) => e.id === j.id);
+		t >= 0 && e.splice(t, 1), e.unshift(j);
 	}
 	let t = document.querySelector("#match-log"), n = t.querySelector("select"), r = t.querySelector("p"), i = t.querySelector("ol"), a = t.querySelector("[data-export]");
 	n.replaceChildren(...e.map((e, t) => new Option(new Date(e.at).toLocaleString("zh-CN", {
@@ -243,7 +253,7 @@ function k() {
 		day: "numeric",
 		hour: "2-digit",
 		minute: "2-digit"
-	}) + "  " + e.teams.map((e) => y(e.fighter)).join(" / ") + "  " + e.result.total.join(" ∶ "), String(t)))), n.hidden = a.disabled = !e.length;
+	}) + "  " + e.teams.map((e) => w(e.fighter)).join(" / ") + "  " + e.result.total.join(" ∶ "), String(t)))), n.hidden = a.disabled = !e.length;
 	function o() {
 		i.replaceChildren();
 		let t = e[n.selectedIndex];
@@ -254,9 +264,9 @@ function k() {
 		let a = t.steps.at(-1), o = [0, 0], s = 0;
 		t.steps.forEach((e, n) => {
 			s = t.steps[n - 1]?.seat === e.seat ? s + 1 : 1, o[e.seat] = Math.max(o[e.seat], s);
-		}), r.textContent = t === E && !D ? "本机保存失败，请现在导出。" : "", t.teams.forEach((e, t) => {
+		}), r.textContent = t === j && !M ? "本机保存失败，请现在导出。" : "", t.teams.forEach((e, t) => {
 			let n = document.createElement("span");
-			n.dataset.side = String(t), n.textContent = y(e.fighter) + "　应急接入 " + a.reconnectSpent[t] + "/" + v.reconnectLimit + "　绝技 " + Number(a.abilitySpent[t]) + "/1　最长连续行动 " + o[t] + " 次", r.append(n);
+			n.dataset.side = String(t), n.textContent = w(e.fighter) + "　应急接入 " + a.reconnectSpent[t] + "/" + C.reconnectLimit + "　绝技 " + Number(a.abilitySpent[t]) + "/1　最长连续行动 " + o[t] + " 次", r.append(n);
 		});
 		for (let e = t.steps.length - 1; e >= 0; e--) {
 			let n = t.steps[e], r = document.createElement("li"), a = document.createElement("details"), o = document.createElement("summary");
@@ -268,7 +278,7 @@ function k() {
 			let u = document.createElement("div");
 			u.className = "log-board", n.board.forEach((e, t) => {
 				let n = document.createElement("span"), r = e.card;
-				n.dataset.side = String(r?.owner ?? e.owner), n.textContent = x(t) + "　" + (r ? String(r.power) : "") + "\n" + (r ? b(r.cid) : C(e)), u.append(n);
+				n.dataset.side = String(r?.owner ?? e.owner), n.textContent = E(t) + "　" + (r ? String(r.power) : "") + "\n" + (r ? T(r.cid) : O(e)), u.append(n);
 			}), a.open = e === t.steps.length - 1, a.append(o, u), r.append(a), a.after(l), i.append(r);
 		}
 		i.scrollTop = 0;
@@ -279,75 +289,76 @@ function k() {
 	}, o(), t.showModal();
 }
 // src/solo-save.ts
-var A = "guobao_three_active_v1";
-function j() {
+var F = "guobao_three_active_v1";
+function I() {
 	try {
-		let e = JSON.parse(localStorage.getItem(A) || "null");
-		return e?.version !== 1 || !["solo", "challenge"].includes(e.mode) || !Number.isInteger(e.seed) || !/^gb-[a-z0-9-]+$/.test(e.id) || e.teams?.length !== 2 || !e.teams.every((e) => window.GuobaoEngine.validateDeck(e.cards).valid) || !Array.isArray(e.actions) || e.mode === "challenge" && !window.GuobaoChallenges[e.encounter?.npc] ? null : e;
+		let e = JSON.parse(localStorage.getItem(F) || "null");
+		return e?.version !== 1 || !["solo", "challenge"].includes(e.mode) || !Number.isInteger(e.seed) || !/^gb-[a-z0-9-]+$/.test(e.id) || e.teams?.length !== 2 || !e.teams.every((e) => window.GuobaoEngine.validateDeck(e.cards).valid) || !Array.isArray(e.actions) || (e.encounter?.story ? e.mode !== "challenge" || !g(e.encounter, e.teams.map((e) => e.fighter)) : e.mode === "challenge" && !window.GuobaoChallenges[e.encounter?.npc]) ? null : e;
 	} catch {
 		return null;
 	}
 }
-function M(e) {
+function L(e) {
 	try {
-		j()?.id === e && localStorage.removeItem(A);
+		I()?.id === e && localStorage.removeItem(F);
 	} catch {}
 }
-function N(e, t, n, r, i) {
-	let a = i?.seed ?? crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0], o = window.GuobaoEngine.create({
+function R(e, t, n, r, i) {
+	let a = i?.seed ?? crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0], o = t.map((e) => e.fighter), s = e === "challenge" ? g(r, o) : null, c = window.GuobaoEngine.create({
 		seed: a,
+		street: !!s,
 		matchId: i?.id,
-		names: [window.GuobaoProfile.playerName(0), "电脑"],
-		fighters: t.map((e) => e.fighter),
+		names: [window.GuobaoProfile.playerName(0), s?.name || "电脑"],
+		fighters: o,
 		decks: t.map((e) => e.cards)
-	}), s = i ?? {
+	}), l = i ?? {
 		version: 1,
-		id: o.view(-1).id,
+		id: c.view(-1).id,
 		seed: a,
 		teams: t,
 		mode: e,
 		encounter: r,
 		actions: []
-	}, c = [], l = s.art ??= {}, u = !0, d, f = () => {
+	}, u = [], d = l.art ??= {}, f = !0, p, m = () => {
 		try {
-			localStorage.setItem(A, JSON.stringify(s));
+			localStorage.setItem(F, JSON.stringify(l));
 		} catch {
 			let e = document.querySelector("#save-status");
 			e && (e.textContent = "本机无法保存本局进度");
 		}
 	};
-	function p(e, t, r, i) {
-		let a = o.view(-1), p = u ? o.restoreAction(t, r) : o.act(t, r, i);
-		if (!p.ok) return p;
-		u || s.actions.push([t, ["place", "ability"].includes(r.type) ? {
+	function h(e, t, r, i) {
+		let a = c.view(-1), o = f ? c.restoreAction(t, r) : c.act(t, r, i);
+		if (!o.ok) return o;
+		f || l.actions.push([t, ["place", "ability"].includes(r.type) ? {
 			...r,
 			rulesVersion: a.rulesVersion
 		} : r]);
-		let m = p.motion?.preview.placement == null ? void 0 : p.motion.placement.cid;
-		m && !u && (l[e] = { start: n(m) });
+		let s = o.motion?.preview.placement == null ? void 0 : o.motion.placement.cid;
+		s && !f && (d[e] = { start: n(s) });
 		let h = () => {
-			m && !u && (l[e].end = n(m));
-			let i = o.view(-1);
-			a.phase === "playing" && c.push(w(e, a, i, t, r, p.motion)), i.phase === "ended" && O(s, c, i);
+			s && !f && (d[e].end = n(s));
+			let i = c.view(-1);
+			a.phase === "playing" && u.push(k(e, a, i, t, r, o.motion)), i.phase === "ended" && N(l, u, i);
 		};
-		return p.motion ? d = h : h(), u || f(), p;
+		return o.motion ? p = h : h(), f || m(), o;
 	}
-	let m = {
-		...o,
-		act: (e, t, n) => p(s.actions.length, e, t, n),
+	let _ = {
+		...c,
+		act: (e, t, n) => h(l.actions.length, e, t, n),
 		finish() {
-			let e = o.finish();
-			return d?.(), d = void 0, u || f(), e;
+			let e = c.finish();
+			return p?.(), p = void 0, f || m(), e;
 		}
 	};
-	return s.actions.forEach(([e, t], n) => {
-		let r = p(n, e, t);
+	return l.actions.forEach(([e, t], n) => {
+		let r = h(n, e, t);
 		if (!r.ok) throw Error("无法恢复上局的行动记录");
-		r.motion && m.finish();
-	}), u = !1, f(), m;
+		r.motion && _.finish();
+	}), f = !1, m(), _;
 }
 // src/boot-cover.ts
-async function P(e, t) {
+async function z(e, t) {
 	let n = document.documentElement.hasAttribute("data-hosted") && matchMedia("(pointer:coarse)").matches && (e === "machining.webp" || e === "foundry-radiance.webp") ? "compact/" + e : "three-lab/assets/boot/" + e, r = await fetch(n, { signal: t });
 	if (!r.ok) throw Error("无法读取开场材质");
 	return createImageBitmap(await r.blob(), {
@@ -356,7 +367,7 @@ async function P(e, t) {
 		imageOrientation: e.endsWith(".jpg") ? "flipY" : "none"
 	});
 }
-async function F(e, t, n) {
+async function B(e, t, n) {
 	delete document.documentElement.dataset.introPending;
 	let r = matchMedia("(prefers-reduced-motion: reduce)");
 	if (e === "auto") {
@@ -455,7 +466,7 @@ async function F(e, t, n) {
 				"enclosure.webp",
 				"machining.webp",
 				"service-bay.jpg"
-			].map((e) => P(e, u.signal).catch(() => null))), Promise.all([import("./boot-terminal-DaIW8IL7.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: n, loadBootLook: r }, i]) => {
+			].map((e) => z(e, u.signal).catch(() => null))), Promise.all([import("./boot-terminal-vbacsicc.js"), m]).then(([{ WebGLRenderer: e, bootTerminal: n, loadBootLook: r }, i]) => {
 				if (x) return;
 				performance.mark("guobao-intro-assets");
 				let o = r(i);
@@ -500,27 +511,27 @@ async function F(e, t, n) {
 	}
 }
 // src/setup.ts
-var I = [!0, !0], L = (e) => "guobao_three_lineup_" + e;
-function R(e) {
+var V = [!0, !0], H = (e) => "guobao_three_lineup_" + e;
+function U(e) {
 	try {
 		return JSON.parse(localStorage.getItem(e) || "null");
 	} catch {
 		return null;
 	}
 }
-function z() {
+function W() {
 	let e = document.querySelector("#motion"), t = "guobao_three_display";
-	e.checked = R(t)?.reducedMotion === !0, e.addEventListener("change", () => {
+	e.checked = U(t)?.reducedMotion === !0, e.addEventListener("change", () => {
 		try {
 			localStorage.setItem(t, JSON.stringify({
 				background: "alley",
-				...R(t),
+				...U(t),
 				reducedMotion: e.checked
 			}));
 		} catch {}
 	});
 }
-function B(e) {
+function G(e) {
 	let t = {
 		fighter: e ? "baici" : "linjin",
 		cards: window.GuobaoCampaign.starter.slice(),
@@ -538,7 +549,7 @@ function B(e) {
 		].fill(null),
 		activeDeck: null,
 		soloOpponent: "baici"
-	}, n = R(L(e)), r = (e) => Array.isArray(e) && e.length <= 15 && e.every((e) => typeof e == "string" && Object.hasOwn(window.GuobaoEngine.cards, e));
+	}, n = U(H(e)), r = (e) => Array.isArray(e) && e.length <= 15 && e.every((e) => typeof e == "string" && Object.hasOwn(window.GuobaoEngine.cards, e));
 	if (!n || !window.FlowData.fighters.some((e) => e.id === n.fighter) || !r(n.cards)) return t;
 	let i = {};
 	for (let [e, t] of Object.entries(n.setupDrafts || {})) ["starter", "custom"].includes(e) && r(t) && (i[e] = t);
@@ -560,14 +571,14 @@ function B(e) {
 		soloOpponent: s
 	};
 }
-function V(e) {
-	let t = B(e);
+function K(e) {
+	let t = G(e);
 	return {
 		fighter: t.fighter,
 		cards: window.GuobaoEngine.validateDeck(t.cards).valid ? t.cards : window.GuobaoCampaign.starter.slice()
 	};
 }
-async function H() {
+async function q() {
 	let e = await fetch("/api/rooms", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -576,7 +587,7 @@ async function H() {
 	if (!e.ok) throw Error(t.error || "创建客厅失败");
 	sessionStorage.setItem("guobao_three_host_" + t.roomId, JSON.stringify(t)), location.assign("three-lab/index.html?room=" + encodeURIComponent(t.roomId) + "&role=host");
 }
-function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
+function J(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	let s = document.querySelector("#setup"), c = document.createElement("iframe");
 	c.title = t ? (n ? "右席" : "左席") + "赛前装配" : "后巷首页与赛前装配";
 	let l = history.state?.threeSetup, u = new URLSearchParams(location.search), d = u.get("edit"), f = l?.route || u.get("menu"), p = t || d ? "setup" : [
@@ -584,12 +595,12 @@ function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		"challenge",
 		"collection",
 		"practice"
-	].includes(f) ? f : "home", m = t ? "room" : (d || l?.mode) === "shared" ? "pvp" : "ai", g = R("guobao_three_display") || {
+	].includes(f) ? f : "home", m = t ? "room" : (d || l?.mode) === "shared" ? "pvp" : "ai", g = U("guobao_three_display") || {
 		background: "alley",
 		reducedMotion: !1
 	}, _ = {
-		showLogs: k,
-		replayIntro: t ? void 0 : () => F("play", () => {}, () => {}),
+		showLogs: P,
+		replayIntro: t ? void 0 : () => B("play", () => {}, () => {}),
 		warmLineup(e, t, n) {
 			h(e.slice(), t, n);
 		},
@@ -599,19 +610,20 @@ function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		ready() {
 			v.remove(), performance.mark("guobao-menu-ready");
 		},
+		storyHero: p === "challenge" ? u.get("hero") : null,
 		mode: m,
 		playerSeat: n,
 		online: i,
 		roomNumber: a,
 		ranked: !1,
-		reviewHand: I,
+		reviewHand: V,
 		rewardCard: u.get("card"),
-		canContinue: !!j(),
+		canContinue: !!I(),
 		continueGame: () => location.assign("three-lab/index.html?continue=1"),
 		side: +(m === "pvp" && l?.side === 1),
-		load: B,
+		load: G,
 		display: g,
-		createRoom: H,
+		createRoom: q,
 		resume: p === "setup" && !t ? l?.encounter : null,
 		remember(e, n, r, i) {
 			t || history.replaceState({
@@ -626,7 +638,7 @@ function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 		},
 		save(e, t, n) {
 			try {
-				return localStorage.setItem(L(e), JSON.stringify(t)), (g.background !== n.background || g.reducedMotion !== n.reducedMotion) && (localStorage.setItem("guobao_three_display", JSON.stringify(n)), Object.assign(g, n), window.GuobaoGlitch?.refresh()), !0;
+				return localStorage.setItem(H(e), JSON.stringify(t)), (g.background !== n.background || g.reducedMotion !== n.reducedMotion) && (localStorage.setItem("guobao_three_display", JSON.stringify(n)), Object.assign(g, n), window.GuobaoGlitch?.refresh()), !0;
 			} catch {
 				return !1;
 			}
@@ -658,7 +670,7 @@ function U(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	}, { once: !0 }), s.replaceChildren(c, v), s.oncancel = (e) => e.preventDefault(), r.then(() => s.showModal());
 }
 // src/opening.ts
-function W(e, t, n) {
+function Y(e, t, n) {
 	let r = document.createElement("fieldset");
 	r.className = "opening-cards";
 	let i = document.createElement("legend");
@@ -696,4 +708,4 @@ function W(e, t, n) {
 		});
 	}, r.append(c), r;
 }
-export { e as _, U as a, j as c, i as d, u as f, p as g, s as h, I as i, N as l, a as m, z as n, F as o, r as p, V as r, M as s, W as t, k as u };
+export { r as _, J as a, p as b, I as c, y as d, v as f, u as g, i as h, V as i, R as l, b as m, W as n, B as o, g as p, K as r, L as s, Y as t, P as u, a as v, e as x, s as y };

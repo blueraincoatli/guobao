@@ -1,3 +1,4 @@
+import {abilityInfo} from './street';
 import type { BoardRenderer } from './renderer';
 import type { Action, View } from './types';
 
@@ -37,13 +38,14 @@ function describe(view:View, action:Action) {
     return {verb,name:card.name,location,detail:parts.join(' · ')};
   }
   if(action.type==='ability' && ti!==undefined){
-    const ability=engine.abilities[view.fighters[1]], next=engine.previewAbility(view,1,ti);
+    const ability=abilityInfo(view.fighters[1]), next=engine.previewAbility(view,1,ti);
     const old=view.board[ti].card, cell=next?.board[ti];
     let detail=ability.text;
     if(cell){
       if(old)detail=nameAt(ti)+(cell.card?' 威力 '+old.power+' → '+cell.card.power:' 被击破，接口归零');
       else detail=cell.owner===1?'接通 '+cell.pawns+' 级接口':'拆除接口，恢复中立';
     }
+    if(view.fighters[1]==='linghao'&&next?.powerChanges?.some(c=>c.ti!==ti))detail+=' · 同路前排 +2';
     return {verb:'绝技',name:ability.name,location,detail};
   }
   if(action.type==='reconnect')return {verb:'使用',name:'应急接入',location,

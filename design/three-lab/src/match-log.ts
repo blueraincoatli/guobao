@@ -1,10 +1,11 @@
 import type {Action, Motion, Side, Tile, View} from './types';
+import {fighterInfo,abilityInfo} from './street';
 import type {Saved} from './solo-save';
 
 const key='guobao_three_logs_v1';
 const limit=10;
 const engine=window.GuobaoEngine;
-const fighter=(id:string)=>window.FlowData.fighters.find(f=>f.id===id)?.name || id;
+const fighter=(id:string)=>fighterInfo(id)?.name || id;
 const card=(cid:string)=>engine.cards[cid]?.name || cid;
 const pos=(i:number)=>'上中下'[Math.floor(i/5)]+(i%5+1);
 const sideName=(p:number)=>p===0?'左':p===1?'右':'中立';
@@ -33,7 +34,7 @@ export function describeStep(index:number, before:View, after:View, seat:Side, a
     const kind=engine.cards[cid].type;
     label=(kind==='spell'?'施放':kind==='replace'?'换装':'部署')+card(cid);
     if(action.wire)label+=action.wire==='up'?' · 斜上飞线':' · 斜下飞线';
-  }else if(action.type==='ability')label='绝技 · '+engine.abilities[before.fighters[seat]].name;
+  }else if(action.type==='ability')label='绝技 · '+abilityInfo(before.fighters[seat]).name;
   else if(action.type==='reconnect')label='应急接入 · 已用 '+reconnectSpent[seat]+'/'+engine.reconnectLimit;
   const title=who(seat)+' · '+(ti===undefined?'':pos(ti)+' ')+label;
   const expanded=motion?.preview.expanded || [];

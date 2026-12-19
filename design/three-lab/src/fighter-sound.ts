@@ -52,7 +52,7 @@ class Mix{
    this.grit(t+.067,.41,-p,.27*amp,120,3800,.02,-.48)
  }
  combat(plan:Plan,side:Side,speed=1,offset=0){
-   const p=side===0?-.61:.61,tag={linjin:1255,baici:2080,youzhun:1650,lishan:725}[plan.id]??1100;
+   const p=side===0?-.61:.61,tag={linjin:1255,baici:2080,youzhun:1650,lishan:725,hongling:2120,linghao:486}[plan.id]??1100;
    for(const e of plan.events){
      const t=offset+e.when/(60*speed),at=offset+e.receive/(60*speed),v=e.power;
      const leg=e.target==='leg'||plan.id==='baici'&&e.key!=='cross';

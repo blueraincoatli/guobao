@@ -1,4 +1,4 @@
-import { a as e, c as t, d as n, f as r, g as i, n as a, o, t as s } from "./opening-DfNdDzxh.js";
+import { a as e, b as t, c as n, g as r, h as i, n as a, o, t as s } from "./opening-Dq0iQx-I.js";
 // src/room.ts
 var c = (e) => document.getElementById(e), l = class {
 	view;
@@ -144,25 +144,25 @@ var c = (e) => document.getElementById(e), l = class {
 // src/entry.ts
 async function u() {
 	a();
-	let n = new URLSearchParams(location.search), r = {
+	let r = new URLSearchParams(location.search), i = {
 		teams: [],
 		resume: null
 	};
-	if (!n.has("room") && n.has("continue") && (r.resume = t())) {
-		let { mode: e, teams: t, encounter: n } = r.resume;
-		Object.assign(r, {
+	if (!r.has("room") && r.has("continue") && (i.resume = n())) {
+		let { mode: e, teams: t, encounter: n } = i.resume;
+		Object.assign(i, {
 			mode: e,
 			teams: t,
 			encounter: n
 		});
 	}
-	if (!r.mode && !n.has("room") && !n.has("scenario") && !n.has("bay")) {
-		let t = n.get("intro"), a = ![
+	if (!i.mode && !r.has("room") && !r.has("scenario") && !r.has("bay")) {
+		let n = r.get("intro"), a = ![
 			"edit",
 			"menu",
 			"ladder",
 			"continue"
-		].some((e) => n.has(e)), s = a && (t === "auto" || t === "play" || t === "1");
+		].some((e) => r.has(e)), s = a && (n === "auto" || n === "play" || n === "1");
 		if (s) {
 			let e = new URL(location.href);
 			e.searchParams.delete("intro"), history.replaceState({
@@ -171,22 +171,22 @@ async function u() {
 			}, "", e);
 		}
 		let c = performance.getEntriesByType("navigation")[0]?.type, l = s || a && c !== "reload" && c !== "back_forward" && !history.state?.threeSetup?.route, u = !1, d = !1, f = !1, p = () => {
-			u || (u = !0, import("./main-CV2ubkWP.js").catch(() => {}));
+			u || (u = !0, import("./main-CHYm4YvF.js").catch(() => {}));
 		}, m = () => {
 			if (d) return;
 			d = !0, p();
 			let e = () => {
-				f || document.hidden || import("./main-CV2ubkWP.js").then((e) => {
+				f || document.hidden || import("./main-CHYm4YvF.js").then((e) => {
 					if (!f) return e.preloadGraphics();
 				}).catch(() => {});
 			};
 			window.requestIdleCallback ? window.requestIdleCallback(e, { timeout: 1200 }) : window.setTimeout(e, 150);
-		}, h = l ? o(t === "1" ? "webgl" : t === "play" ? "play" : "auto", p, m) : Promise.resolve();
-		i(), h.then(m), await new Promise((t) => e((e, n, i) => {
-			Object.assign(r, {
+		}, h = l ? o(n === "1" ? "webgl" : n === "play" ? "play" : "auto", p, m) : Promise.resolve();
+		t(), h.then(m), await new Promise((t) => e((e, n, r) => {
+			Object.assign(i, {
 				mode: e,
 				teams: n,
-				encounter: i
+				encounter: r
 			}), t();
 		}, void 0, 0, h, !1, "", (e) => {
 			history.pushState(null, "", e), window.addEventListener("popstate", () => location.reload(), { once: !0 }), t();
@@ -194,18 +194,18 @@ async function u() {
 	}
 	let s = new URLSearchParams(location.search);
 	if (s.has("room")) {
-		let e = r.room = new l(s);
+		let e = i.room = new l(s);
 		window.addEventListener("pagehide", () => e.client.close(), { once: !0 }), window.ThreeLab = {
 			getView: () => e.view,
 			getPublicView: () => e.publicView,
 			ready: !1
 		};
 	}
-	await (await import("./main-CV2ubkWP.js")).init(r);
+	await (await import("./main-CHYm4YvF.js")).init(i);
 }
 u().catch((e) => {
 	for (let e of document.querySelectorAll("dialog[open]")) e.close();
-	n();
+	i();
 	let t = document.getElementById("reload-game");
 	t.hidden = !1, t.onclick = () => location.reload(), document.getElementById("fallback-message").textContent = e.message || "此设备暂不能创建 WebGL2 画面。", document.getElementById("fallback").hidden = !1;
 });

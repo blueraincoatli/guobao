@@ -123,7 +123,8 @@ function factory() {
       var c=t.card,valid=false;
       if(fighter==='linjin')valid=!!c&&c.owner!==seat&&!(CMAP[c.cid].eff&&CMAP[c.cid].eff.type==='shield');
       if(fighter==='baici')valid=!!c&&c.owner===seat;
-      if(fighter==='lishan')valid=!c&&!interfaceProtected(t,seat)&&t.owner===1-seat&&t.pawns>0;
+      if(fighter==='lishan'||fighter==='hongling')valid=!c&&!interfaceProtected(t,seat)&&t.owner===1-seat&&t.pawns>0;
+      if(fighter==='linghao')valid=!!c&&c.owner!==seat&&!(CMAP[c.cid].eff&&CMAP[c.cid].eff.type==='shield');
       if(fighter==='youzhun')valid=!c&&!interfaceProtected(t,seat)&&!(t.owner===seat&&t.pawns>=2)&&view.board.some(function(source){var distance=Math.abs(source.r-t.r)+Math.abs(source.c-t.c);return source.owner===seat&&source.pawns>0&&distance>0&&distance<=2;});
       return valid?i:-1;
     }).filter(function(i){return i>=0;});
@@ -135,6 +136,15 @@ function factory() {
     if(fighter==='baici')changePower(state,ti,3,'ability',ti);
     if(fighter==='youzhun'){target.owner=seat;target.pawns=Math.max(2,target.pawns);}
     if(fighter==='lishan'){target.owner=-1;target.pawns=0;}
+    // 仅剧情右席。验保机接管一处未保护的空接口，陪练机打出一次同路反击。
+    if(fighter==='hongling'){target.owner=seat;target.pawns=1;}
+    if(fighter==='linghao'){
+      var row=Math.floor(ti/5)*5;
+      var ally=state.board.slice(row,row+5).findIndex(function(t){return t.card&&t.card.owner===seat;});
+      if(ally>=0)changePower(state,row+ally,2,'ability',ti);
+      changePower(state,ti,-2,'ability',ti);
+      if(target.card.power<=0)destroyCard(state,ti,seat);
+    }
     flushDestructionGrowth(state);
     releaseReconnect(state,seat);
   }
@@ -145,7 +155,7 @@ function factory() {
     view.board.forEach(function(tile,index){var old=tile.card,next=state.board[index].card;
       if(old&&!next){changed[index]=-old.power;removed.push(index);}else if(old&&next&&old.power!==next.power)changed[index]=next.power-old.power;
     });
-    return {board:copy(state.board),lanes:scores(state.board),affected:[ti],expanded:state.fighters[seat]==='youzhun'?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,powerChanges:copy(state.powerChanges||[])};
+    return {board:copy(state.board),lanes:scores(state.board),affected:state.fighters[seat]==='linghao'?[ti].concat(Object.keys(changed).map(Number).filter(function(i){return i!==ti;})):[ti],expanded:['youzhun','hongling'].includes(state.fighters[seat])?[ti]:[],removedInterfaces:view.board[ti].owner!==-1&&state.board[ti].owner===-1?[ti]:[],changed:changed,removed:removed,placement:null,powerChanges:copy(state.powerChanges||[])};
   }
   function seeded(seed) {
     var x = typeof seed === 'number' ? seed >>> 0 : String(seed).split('').reduce(function(a,c) { return (Math.imul(a,31) + c.charCodeAt(0)) >>> 0; },2166136261);
@@ -164,7 +174,10 @@ function factory() {
     var presentationSeed=Math.floor(seeded('visual:'+(config.seed==null?id:config.seed))()*4294967296);
     var piles = chosen.map(shuffle);
     var labels = Array.isArray(config.names) && config.names.length === 2 ? config.names.map(function(n) { return String(n).slice(0,32); }) : ['玩家一','玩家二'];
-    var fighters = Array.isArray(config.fighters) && config.fighters.length === 2 ? config.fighters.map(function(id,i) { return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i]; }) : ['linjin','baici'];
+    var fighters = Array.isArray(config.fighters) && config.fighters.length === 2 ? config.fighters.map(function(id,i) {
+      if(i===1 && !activity && config.street===true && (id==='hongling'||id==='linghao'))return id;
+      return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i];
+    }) : ['linjin','baici'];
     var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
       swapDone: [false,false], abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };

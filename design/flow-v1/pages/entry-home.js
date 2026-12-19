@@ -65,7 +65,7 @@
       '<p class="muted eh-dialog-note">角色、双方牌组、组牌草稿和设置会自动保存在本机浏览器。</p>' +
       '<div class="eh-save-actions"><button type="button" class="btn" data-save-export>导出存档备份</button><label class="btn">导入备份<input type="file" accept=".json,application/json" data-save-import hidden></label></div>' +
       (!Flow.threeSetup?.enterRoom?'<p class="muted eh-dialog-note">要跨设备继续，请先导出备份，再到<a href="https://play.heedvice.com/" target="_blank" rel="noopener">公网版</a>的场景设置导入，回首页绑定邮箱。</p>':'')+
-      '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。单人对战使用已解锁卡牌，全卡自由试打可在街区征战中进入。')+'</p></div>');
+      '<p class="muted eh-dialog-note" data-save-status>'+esc(window.GuobaoProfile&&window.GuobaoProfile.error()||'备份包含同一地址下的旧版收藏。更换设备、访问地址或清理浏览器前，请先导出。单人对战使用已解锁卡牌，全卡试打从街区征战右上角的“自由挑战”进入。')+'</p></div>');
     if (!dialog || !dialog.querySelectorAll) return;
     window.GuobaoSound.syncControls();
     dialog.querySelector('[data-save-export]').onclick=function(){Flow.exportSave();};
@@ -151,7 +151,7 @@
       '<a class="btn primary eh-fight-button" href="room.html" data-local-room><span><small>LIVING ROOM</small>三设备客厅</span><b aria-hidden="true">→</b></a>' +
       '<button class="btn eh-deck-button" data-eh-mode="pvp"><span><small>TWO PLAYERS</small>电脑同屏双人</span><b aria-hidden="true">→</b></button>' +
       '<button class="btn eh-deck-button" data-eh-mode="ai"><span><small>SOLO MATCH</small>单人对战</span><b aria-hidden="true">→</b></button>' +
-      '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战 · 收藏成长</button></div>' +
+      '<button class="btn eh-deck-button" data-eh-route="challenge">街区征战·剧情模式</button></div>' +
       '<div class="eh-personal-actions"><button class="btn eh-profile" data-rename><strong></strong><small>修改昵称</small></button><button class="btn eh-record-button" data-record-book>天梯与战绩<small></small></button><button class="btn" data-eh-route="collection">收藏与商店</button><button class="btn" data-eh-route="practice">训练场</button></div>' +
       '<div class="eh-secondary-actions"><button class="btn text" data-eh-rules>帮助</button><span aria-hidden="true">/</span><button class="btn text" data-eh-settings>场景设置</button>' +
       (Flow.threeSetup?.replayIntro?'<span aria-hidden="true">/</span><button class="btn text" data-play-intro>播放开场</button>':'') + '</div>' +

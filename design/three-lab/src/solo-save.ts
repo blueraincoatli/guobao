@@ -1,4 +1,5 @@
 import type {Action,Match,Side} from './types';
+import {streetBout} from './street';
 import type {Encounter,Lineup} from './setup';
 import {archiveLog,describeStep,type ArtSample,type ArtStatus} from './match-log';
 
@@ -13,7 +14,9 @@ export function readSolo():Saved|null{
     const s=JSON.parse(localStorage.getItem(key)||'null');
     if(s?.version!==1 || !['solo','challenge'].includes(s.mode) || !Number.isInteger(s.seed) ||
       !/^gb-[a-z0-9-]+$/.test(s.id) || s.teams?.length!==2 || !s.teams.every((t:Lineup)=>window.GuobaoEngine.validateDeck(t.cards).valid) ||
-      !Array.isArray(s.actions) || (s.mode==='challenge' && !window.GuobaoChallenges[s.encounter?.npc]))return null;
+      !Array.isArray(s.actions) || (s.encounter?.story
+        ? s.mode!=='challenge'||!streetBout(s.encounter,s.teams.map((team:Lineup)=>team.fighter))
+        : s.mode==='challenge' && !window.GuobaoChallenges[s.encounter?.npc]))return null;
     return s;
   }catch{return null;}
 }
@@ -22,7 +25,9 @@ export function forgetSolo(id:string){
 }
 export function soloMatch(mode:Saved['mode'],teams:Lineup[],artStatus:(id:string)=>ArtStatus,encounter?:Encounter,saved?:Saved){
   const seed=saved?.seed??crypto.getRandomValues(new Uint32Array(1))[0];
-  const match=window.GuobaoEngine.create({seed,matchId:saved?.id,names:[window.GuobaoProfile.playerName(0),'电脑'],fighters:teams.map(t=>t.fighter),decks:teams.map(t=>t.cards)});
+  const fighters=teams.map(t=>t.fighter);
+  const stage=mode==='challenge'?streetBout(encounter,fighters):null;
+  const match=window.GuobaoEngine.create({seed,street:!!stage,matchId:saved?.id,names:[window.GuobaoProfile.playerName(0),stage?.name||'电脑'],fighters,decks:teams.map(t=>t.cards)});
   const journal:Saved=saved??{version:1,id:match.view(-1).id,seed,teams,mode,encounter,actions:[]};
   const steps:ReturnType<typeof describeStep>[]=[];
   const art=journal.art??={};

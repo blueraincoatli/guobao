@@ -10,7 +10,7 @@
   }
   function recent(t){
     var outcome=t.winner===0?'胜':t.winner===1?'负':'平';
-    var opponent=GuobaoChallenges[t.npc].name;
+    var opponent=GuobaoChallenges[t.npc]?.name||GuobaoStreet.machines[t.npc-4]?.name||'街区对手';
     var when=new Date(t.match.at).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
     return '<li><span>'+when+' · '+opponent+'</span><strong>'+t.match.total.join(' ∶ ')+'</strong><span>'+outcome+'</span></li>';
   }

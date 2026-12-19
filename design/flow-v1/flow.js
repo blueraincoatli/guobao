@@ -15,7 +15,8 @@
     state.mode=threeSetup.mode;state.setupSeat=threeSetup.side;
     Object.assign(state,state.lineups[state.setupSeat],threeSetup.display);
     var resume=threeSetup.resume;
-    if(resume && window.GuobaoChallenges[resume.npc]){
+    if(resume && (window.GuobaoChallenges[resume.npc]||GuobaoStreet.resolve(resume))){
+      state.story=GuobaoStreet.resolve(resume)?resume.story:null;
       state.threeChallenge=true;state.challengeIndex=resume.npc;state.campaign=resume.campaign;
       if(resume.team)Object.assign(state,resume.team);
     }
@@ -44,7 +45,7 @@
   if(!threeSetup&&window.GuobaoProfile){restoreProfile(window.GuobaoProfile.load());try{window.GuobaoProfile.campaign();}catch(e){state.campaignError=e.message;}}
   function rememberPage(){
     if(threeSetup){threeSetup.remember(route,state.mode,state.setupSeat,route==='setup' && state.threeChallenge ?
-      {npc:state.challengeIndex,campaign:state.campaign,team:state.campaign?activeLineup():null} : null);return;}
+      {npc:state.challengeIndex,campaign:state.campaign,story:state.story,team:state.campaign?activeLineup():null} : null);return;}
     if(room||(route!=='setup'&&route!=='battle')||location.hash!=='#'+route)return;
     var page={route:route,mode:state.mode,setupSeat:state.setupSeat,challengeIndex:state.challengeIndex||0,challengeMatch:!!state.challengeMatch,
       practice:state.practice||null,practiceSlot:state.practiceSlot,practiceFighter:state.practiceFighter,campaignLineup:state.campaign?activeLineup():null};
@@ -80,7 +81,7 @@
   }
   function openShop(card,editor){
     var saved={version:1,state:{},slot:state.campaign?window.GuobaoProfile.campaign().slot:null,card:card||null,editor:editor};
-    editKeys.concat(['mode','setupSeat','campaign','threeChallenge','challengeMatch','challengeIndex','lineups']).forEach(function(key){if(state[key]!==undefined)saved.state[key]=clone(state[key]);});
+    editKeys.concat(['mode','setupSeat','campaign','threeChallenge','challengeMatch','challengeIndex','story','lineups']).forEach(function(key){if(state[key]!==undefined)saved.state[key]=clone(state[key]);});
     try{sessionStorage.setItem(shopReturnKey,JSON.stringify(saved));}
     catch(_){showDialog('暂时无法打开商店','<p>浏览器无法保留组牌草稿，请先导出备份。当前配置仍留在装配页。</p>');return;}
     state.shopCard=card||null;go('collection');
@@ -96,11 +97,20 @@
   }
   function buildConfig(){
     if(state.practice)return {mode:'ai',practice:state.practice,decks:[GuobaoProfile.trainingDeck(state.practiceSlot).cards,GuobaoEngine.decks[1].cards],fighters:[state.practiceFighter||'linjin','baici'],names:[GuobaoProfile.playerName(0),'电脑'],background:state.background,reducedMotion:!!state.reducedMotion};
-    rememberSeat();var opponent=state.threeChallenge||state.challengeMatch?window.GuobaoChallenges[state.challengeIndex||0]:window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
-    return {campaign:!!state.campaign,challenge:!!state.challengeMatch,npc:window.GuobaoChallenges.indexOf(opponent),mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':GuobaoProfile.playerName(i))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
+    rememberSeat();var opponent=state.threeChallenge||state.challengeMatch?(selectedOpponent()||window.GuobaoChallenges[0]):window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1],players=state.mode==='ai'?[state.campaign?{fighter:state.fighter,cards:state.cards}:state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck}]:state.lineups;
+    return {campaign:!!state.campaign,challenge:!!state.challengeMatch,npc:state.story?state.challengeIndex:window.GuobaoChallenges.indexOf(opponent),mode:state.mode==='ai'?'ai':'pvp',decks:players.map(function(p){return p.cards.slice();}),fighters:players.map(function(p){return p.fighter;}),names:players.map(function(p,i){return (state.mode==='ai'&&i===1?'电脑':GuobaoProfile.playerName(i))+' · '+(find(data.fighters,p.fighter)||data.fighters[i]).name;}),background:state.background,reducedMotion:!!state.reducedMotion};
   }
-  function startMode(mode){if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();clearShopReturn();state.challengeMatch=false;state.threeChallenge=false;state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.mode==='ai')enterProgression();persist();go('setup');}
-  function startChallenge(index,borrowed,compareCard){state.compareOwned=compareCard||null;rememberSeat();clearShopReturn();state.challengeMatch=true;state.threeChallenge=!!threeSetup;state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign)enterProgression();go('setup');}
+  function startMode(mode){state.story=null;if(room){location.href='index.html?mode='+encodeURIComponent(mode==='ai'?'ai':'pvp')+'#setup';return;}rememberSeat();clearShopReturn();state.challengeMatch=false;state.threeChallenge=false;state.campaign=false;state.practice=null;state.challengeIndex=0;state.mode=mode==='ai'?'ai':'pvp';state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.mode==='ai')enterProgression();persist();go('setup');}
+  function selectedOpponent(){
+    const stage=state.story&&GuobaoStreet.bout(state.story.hero,state.story.index);
+    return stage?{fighter:stage.opponent.id,deck:stage.deck}:window.GuobaoChallenges[state.challengeIndex];
+  }
+  function startStory(hero,index){
+    const stage=GuobaoStreet.bout(hero,index);
+    if(!threeSetup||!stage||index>GuobaoStreet.progress(GuobaoProfile.campaign(),hero))return;
+    startChallenge(stage.npc,false,null,{hero,index});
+  }
+  function startChallenge(index,borrowed,compareCard,story){state.story=story||null;state.compareOwned=compareCard||null;rememberSeat();clearShopReturn();state.challengeMatch=true;state.threeChallenge=!!threeSetup;state.mode='ai';state.practice=null;state.campaign=!borrowed;state.challengeIndex=index;state.setupSeat=0;state.result=null;state.liveConfig=null;Object.assign(state,clone(state.lineups[0]));if(state.campaign)enterProgression();if(story)update({fighter:story.hero});go('setup');}
   function startPractice(id,slot){if(threeSetup){threeSetup.practice(id,slot,state.fighter);return;}state.practiceSlot=slot;state.practiceFighter=state.fighter;rememberSeat();Object.assign(state,clone(state.lineups[0]));state.setupSeat=0;state.campaign=false;state.practice=id;state.mode='ai';state.result=null;go('battle');}
   function loadRoomClient(){return new Promise(function(resolve,reject){if(window.GuobaoRoom){resolve();return;}var script=document.createElement('script');script.src='game/room-client.js';script.onload=resolve;script.onerror=function(){reject(Error('连接组件未能载入，请刷新重试'));};document.head.appendChild(script);});}
   function configureRoom(){
@@ -130,8 +140,14 @@
     if(!first.valid||!second.valid){selectSeat(first.valid?1:0);return Promise.reject(Error('请先完成双方的15张牌组'));}
     if(threeSetup){
       if(state.threeChallenge){
-        var npc=window.GuobaoChallenges[state.challengeIndex];
-        threeSetup.finish('ai',[activeLineup(),{fighter:npc.fighter,cards:npc.deck}],state,{npc:state.challengeIndex,campaign:state.campaign});
+        var npc=selectedOpponent();
+        if(state.story){
+          const round=GuobaoStreet.bout(state.story.hero,state.story.index);
+          if(!round||round.npc!==state.challengeIndex||!state.campaign||state.fighter!==round.hero||round.index>GuobaoStreet.progress(GuobaoProfile.campaign(),round.hero)){
+            return Promise.reject(Error('剧情进度已变化，请返回街区重新选场。'));
+          }
+        }
+        threeSetup.finish('ai',[activeLineup(),{fighter:npc.fighter,cards:npc.deck}],state,{npc:state.challengeIndex,campaign:state.campaign,story:state.story});
       }else if(state.mode==='ai'){
         var opponent=window.GuobaoChallenges.find(function(n){return n.fighter===(state.soloOpponent||'baici');})||window.GuobaoChallenges[1];
         threeSetup.finish('ai',[state.campaign?activeLineup():state.lineups[0],{fighter:opponent.fighter,cards:opponent.deck.slice()}],state,{npc:window.GuobaoChallenges.indexOf(opponent),campaign:!!state.campaign,solo:true});
@@ -177,7 +193,7 @@
       }
     }
   }catch(_){}
-  window.Flow={threeSetup:threeSetup,state:state,data:data,go:go,update:update,fighter:function(){return find(data.fighters,state.fighter)||data.fighters[0];},deck:function(){return state.setupCustom?{id:'custom',name:'自选牌组',title:'自选牌组',cards:state.cards.slice()}:find(data.decks,state.deck)||data.decks[0];},showDialog:showDialog,getRoute:function(){return route;},startMode:startMode,startChallenge:startChallenge,startPractice:startPractice,selectSetupSeat:selectSeat,rememberSeat:rememberSeat,confirmSetup:confirmSetup,buildConfig:buildConfig,validateCards:validateCards};
+  window.Flow={threeSetup:threeSetup,state:state,data:data,go:go,update:update,fighter:function(){return find(data.fighters,state.fighter)||data.fighters[0];},deck:function(){return state.setupCustom?{id:'custom',name:'自选牌组',title:'自选牌组',cards:state.cards.slice()}:find(data.decks,state.deck)||data.decks[0];},showDialog:showDialog,getRoute:function(){return route;},startMode:startMode,startChallenge:startChallenge,startStory:startStory,startPractice:startPractice,selectSetupSeat:selectSeat,rememberSeat:rememberSeat,confirmSetup:confirmSetup,buildConfig:buildConfig,validateCards:validateCards};
   window.Flow.openShop=openShop;
   window.Flow.hasSetupReturn=function(){return !!shopReturn();};
   window.Flow.shopCard=function(){return state.shopCard||(shopReturn()||{}).card||null;};
@@ -189,7 +205,7 @@
   function render(){
     var previous=route,next=location.hash.slice(1)||(room?'setup':'enter');route=['enter','home','setup','battle','result','challenge','collection','practice'].indexOf(next)>=0?next:'enter';
     if(route==='home' && state.mode!=='room'){
-      rememberSeat();state.mode='ai';state.setupSeat=0;state.threeChallenge=false;state.challengeMatch=false;state.campaign=false;Object.assign(state,clone(state.lineups[0]));
+      rememberSeat();state.mode='ai';state.setupSeat=0;state.story=null;state.threeChallenge=false;state.challengeMatch=false;state.campaign=false;Object.assign(state,clone(state.lineups[0]));
     }
     if(threeSetup && !(state.mode==='room'?['home','setup']:['home','setup','challenge','collection','practice']).includes(route)){
       history.replaceState(null,'',state.mode==='room'?'#setup':'#home');render();return;
@@ -233,7 +249,7 @@
       GuobaoDisplay.bindButton(document.getElementById('battle-fullscreen'));
       updateRoomControls();
     }else if(window.FlowPages[route])window.FlowPages[route](screen);else screen.innerHTML='<div class="screen-inner"><h1 class="page-title">义体过保</h1><p>页面正在载入。</p></div>';
-    document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算',challenge:'街区征战',collection:'收藏与兑换',practice:'训练场'}[route]);
+    document.title='义体过保 · '+({enter:'地下拳赛',home:'后巷',setup:'出赛配置',battle:'牌局',result:'终局结算',challenge:'街区征战·剧情模式',collection:'收藏与兑换',practice:'训练场'}[route]);
     rememberPage();
     window.scrollTo(0,0);screen.focus({preventScroll:true});
   }

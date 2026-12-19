@@ -1,3 +1,4 @@
+import {fighterInfo} from './street';
 import { FighterLight } from './fighter-light';
 import { standin } from './fighter-duel';
 import { ScoreCount } from './score-count';
@@ -85,7 +86,7 @@ export class Knockout {
   private playClip(view:View, index:0|1) {
     const done=this.completed, winner=view.result!.winner;
     const defeat=index===0, side=defeat ? 1-winner : winner;
-    const fighter=window.FlowData.fighters.find(f=>f.id===view.fighters[side])!;
+    const fighter=fighterInfo(view.fighters[side])!;
     const video=this.videos[index];
     this.stage.dataset.role=defeat?'defeat':'victory';
     this.caption.hidden=true;

@@ -12,9 +12,9 @@ export interface LightCue {
   frameMs: number;
 }
 
-const directions: Record<string, number> = {linjin:-9, baici:203, youzhun:-5, lishan:182};
+const directions: Record<string, number> = {linjin:-9, baici:203, youzhun:-5, lishan:182, hongling:184, linghao:192};
 const colors: Record<string, number[]> = {
-  linjin:[1,.37,.065], lishan:[1,.55,.12], baici:[.19,.57,1], youzhun:[.08,.86,.82],
+  linjin:[1,.37,.065], lishan:[1,.55,.12], baici:[.19,.57,1], youzhun:[.08,.86,.82], hongling:[1,.23,.14], linghao:[.47,.87,1],
 };
 
 const material = () => new THREE.ShaderMaterial({

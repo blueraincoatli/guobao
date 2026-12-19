@@ -13353,7 +13353,9 @@ function Gu(e) {
 		linjin: "#f4aa58",
 		baici: "#89c9e4",
 		youzhun: "#a1d1aa",
-		lishan: "#b1a2de"
+		lishan: "#b1a2de",
+		hongling: "#e6938b",
+		linghao: "#8cd6ef"
 	}[e] ?? "#c2b8a5");
 }
 function Ku(e) {

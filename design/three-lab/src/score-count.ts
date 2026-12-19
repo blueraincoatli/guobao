@@ -1,3 +1,4 @@
+import {fighterInfo} from './street';
 import type { View } from './types';
 
 export function renderScores(root: HTMLElement, view: View) {
@@ -14,7 +15,7 @@ export function renderScores(root: HTMLElement, view: View) {
     view.result!.total[0] + '</b><span aria-hidden="true">/</span><b data-total="1">' +
     view.result!.total[1] + '</b></div>';
   root.querySelectorAll<HTMLElement>('.score-names span').forEach((label, side) => {
-    const fighter=window.FlowData.fighters.find(f => f.id === view.fighters[side])?.name;
+    const fighter=fighterInfo(view.fighters[side])?.name;
     label.textContent = fighter ?? view.names[side];
     if(view.names[side] && view.names[side]!==fighter){
       const player=document.createElement('small');

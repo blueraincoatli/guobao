@@ -6,6 +6,11 @@ import * as sound from './fighter-sound';
 export const idleOutlines: Record<string,{left:number[];right:number[]}> = {"linjin":{"left":[0.276,0.266,0.254,0.236,0.203,0.204,0.214,0.217,0.188,0.193,0.187,0.121],"right":[0.275,0.19,0.18,0.18,0.167,0.229,0.229,0.195,0.226,0.226,0.208,0.082]},"baici":{"left":[0.204,0.145,0.163,0.171,0.168,0.129,0.1,0.132,0.145,0.145,0.145,0.1],"right":[0.21,0.184,0.16,0.158,0.116,0.137,0.134,0.168,0.158,0.137,0.093,0.09]},"youzhun":{"left":[0.258,0.258,0.203,0.192,0.159,0.137,0.184,0.203,0.226,0.201,0.147,0.045],"right":[0.261,0.198,0.232,0.254,0.252,0.207,0.185,0.21,0.215,0.215,0.2,0.136]},"lishan":{"left":[0.234,0.193,0.191,0.234,0.227,0.194,0.165,0.203,0.211,0.206,0.154,0.095],"right":[0.238,0.204,0.204,0.297,0.31,0.256,0.209,0.194,0.207,0.204,0.179,0.076]}};
 export const staticFeet: Record<string,number[][]> = {"linjin":[[18.16,99.09],[78.91,99.15]],"baici":[[24.12,98.7],[71.88,98.37]],"youzhun":[[21.39,98.5],[76.07,98.57]],"lishan":[[21.68,98.96],[76.76,98.96]]};
 
+idleOutlines.hongling={left:[.300,.222,.186,.170,.191,.146,.168,.206,.209,.186,.162,0],right:[.281,.271,.209,.191,.147,.107,.114,.144,.218,.318,.331,.314]};
+idleOutlines.linghao={left:[.401,.382,.313,.317,.31,.363,.4,.406,.404,.363,.24,.207],right:[.376,.359,.29,.279,.234,.265,.338,.343,.358,.367,.342,.225]};
+staticFeet.hongling=[[19,97.5],[78,98]];
+staticFeet.linghao=[[19,97.2],[78,97.2]];
+
 const field = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
 const attacks:Move[] = ['first','double','second','third','triple'];
 
@@ -92,6 +97,16 @@ export class FighterMoves {
     });
     this.context.setTransform(rw/w,0,0,rh/h,0,0);
     this.view=layout(w,h,portrait,portrait?fighter.top-box.top:Math.min(h*.24,113));
+    // 两台机器最宽的是拳套和膝，不沿用人形的肩宽。只在剧情横屏按右侧仪表净宽收窄取景。
+    const rival=this.ids[1];
+    if(!portrait && (rival==='hongling'||rival==='linghao')){
+      const gauges=Array.from(document.querySelectorAll<HTMLElement>('#scores [data-row][data-side="1"]'));
+      const free=Math.min(...gauges.map(g=>box.right-g.getBoundingClientRect().right-6),w*.206);
+      const room=Math.max(.13*w,free);
+      this.view.size=Math.min(this.view.size,(room-w*.009)/(rival==='linghao'?.895:.653));
+      this.view.base=Math.min(this.view.base,room*.5);
+      this.view.edge=room/w;
+    }
     this.paint();
   };
   private setMoves() {

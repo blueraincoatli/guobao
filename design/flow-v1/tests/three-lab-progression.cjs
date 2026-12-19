@@ -12,6 +12,7 @@ async function verifyProgression(browser, origin) {
   page.on('dialog', d => d.accept());
   const editor = page.frameLocator('#setup iframe');
   const entry = origin + '/three-lab/index.html';
+  const pass=async()=>{await page.locator('#pass').click();await page.locator('.regroup-confirm').click();};
   try {
     await context.addInitScript(starter => {
       if(!localStorage.getItem('guobao_three_lineup_0') && window===window.top){
@@ -21,6 +22,7 @@ async function verifyProgression(browser, origin) {
     },campaign.starter);
     await page.goto(entry);
     await editor.locator('[data-eh-route="challenge"]').click();
+    await editor.locator('[data-street-free]').click();
     await editor.locator('[data-challenge="0"]').click();
     await editor.locator('[data-action="view"][data-view="deck"]').click();
     await editor.locator('[data-save-deck]').click();
@@ -30,11 +32,12 @@ async function verifyProgression(browser, origin) {
     assert.equal(await editor.locator('.setup-equipped-heading h2').textContent(), '街区测试');
     assert(await editor.locator('#setup-pool .setup-device').first().isVisible());
     // Fix the shuffle only. Both players still use the production rules, and all actions enter the live board.
-    await page.evaluate(() => {
+    const seed=7;
+    await page.evaluate(seed => {
       const create = GuobaoEngine.create;
-      GuobaoEngine.create = config => create({...config,seed:1});
-    });
-    const shadow = engine.create({seed:1,fighters:['linjin',roster[0].fighter],decks:[campaign.starter,roster[0].deck]});
+      GuobaoEngine.create = config => create({...config,seed});
+    },seed);
+    const shadow = engine.create({seed,fighters:['linjin',roster[0].fighter],decks:[campaign.starter,roster[0].deck]});
     shadow.act(0,{type:'ready'}); shadow.act(1,{type:'ready'});
     await editor.locator('[data-action="start"]:visible').first().click();
     await page.waitForFunction(() => window.ThreeLab?.ready);
@@ -51,7 +54,7 @@ async function verifyProgression(browser, origin) {
           if(m.wire){const wire=document.querySelector('#wire');wire.value=m.wire;wire.dispatchEvent(new Event('change'));}
           return ThreeLab.pick(m.ti)&&ThreeLab.commit();
         },move));
-      }else await page.locator('#pass').click();
+      }else await pass();
       assert(shadow.act(0,move?{...move,type:'place'}:{type:'pass'}).ok);
     }
     await page.locator('#ending:visible').waitFor();
@@ -73,6 +76,7 @@ async function verifyProgression(browser, origin) {
     await firstDetails.locator('summary').click();
     assert(await editor.locator('[data-buy="'+campaign.rewards[0]+'"]').isDisabled());
     await editor.locator('[data-challenges]').click();
+    await editor.locator('[data-street-free]').click();
     await editor.locator('[data-borrow="3"]').click();
     await editor.locator('[data-action="start"]:visible').first().click();
     await page.waitForFunction(()=>window.ThreeLab?.ready);
@@ -83,7 +87,7 @@ async function verifyProgression(browser, origin) {
       await page.waitForFunction(()=>['playing','ended'].includes(ThreeLab.getView().phase) &&
         (ThreeLab.getView().phase==='ended'||ThreeLab.getView().turn===0));
       if(await page.evaluate(()=>ThreeLab.getView().phase==='ended'))break;
-      await page.locator('#pass').click();
+      await pass();
     }
     await page.locator('#ending:visible').waitFor();
     const entries=await ledger();

@@ -1,5 +1,6 @@
 // 棋盘两侧共享 60 Hz 动作时钟。角度和透视来自拳手的独立原画，待机使用 64 帧骨架图集。
 import rig from './fighter-rig.json';
+import machines from './machine-rig.json';
 import type { Side } from './types';
 
 type Point = [number,number];
@@ -19,7 +20,7 @@ export type Strike = Attack & {
 export type Move = 'first'|'second'|'third'|'double'|'triple'|'idle'|'taunt';
 export type Plan = {id:string;kind:Move;events:Strike[];moves:Track;react:Track;end:number;seconds:number;both?:boolean};
 type Viewport = ReturnType<typeof layout>;
-const roster=rig.actors as unknown as Record<string,Actor>,cell=rig.size;
+const roster={...rig.actors,...machines.actors} as unknown as Record<string,Actor>,cell=rig.size;
 const limit=(v:number,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 function smooth(a:number,b:number,t:number){const f=limit((t-a)/(b-a));return f*f*(3-2*f)}
@@ -30,6 +31,8 @@ const pacing:Record<string,{contacts:number[];single:number[];tail:number;stride
  linjin: {contacts:[16,40,72],single:[22,25,30],tail:39,stride:[.036,.064,.031]},
  baici:  {contacts:[18,48,84],single:[24,29,34],tail:40,stride:[.052,.060,.076]},
  youzhun:{contacts:[14,38,66],single:[20,24,25],tail:35,stride:[.057,.066,.082]},
+ hongling:{contacts:[14,41,72],single:[20,26,30],tail:35,stride:[.052,.069,.074]},
+ linghao:{contacts:[21,55,99],single:[25,33,39],tail:47,stride:[.042,.056,.049]},
  lishan: {contacts:[20,53,93],single:[30,29,40],tail:43,stride:[.084,.064,.076]}
 };
 const memo=new Map<string,Plan>();
@@ -58,6 +61,8 @@ export function pattern(id:string,kind:Move='triple'):Plan{
    'youzhun-spin':[[0,1],[.31,2],[.70,3]],
    // 第四张抬膝过渡的机械臂方向与邻帧冲突，直接从最高点落锤。
    'lishan-slam':[[0,1],[.34,2]],
+   'hongling-base':[[0,1]],'hongling-second':[[0,1],[.40,2]],'hongling-third':[[0,1],[.48,2]],
+   'linghao-base':[[0,1]],'linghao-second':[[0,1],[.44,2]],'linghao-third':[[0,1],[.38,2]],
    'lishan-body':[[0,1],[.38,2],[.75,3]]
  };
  for(const [ix,e] of events.entries()){
@@ -145,10 +150,10 @@ export async function preload(ids:string[]){
 export function layout(w:number,h:number,portrait=false,top=0){
  if(portrait){
    const size=Math.min((h-top)*.90,w*.377);
-   return {w,h,portrait,size,base:w*.34,floor:h-3};
+   return {w,h,portrait,size,base:w*.34,floor:h-3,edge:.76};
  }
  // 横屏的两席共用固定的场边范围。中央四成留给棋盘，位移只作小幅重心转移。
- return {w,h,portrait,size:Math.min(w*.301,(h-top)*.883,h*.71),base:w*.104,floor:h-Math.max(7,h*.036)};
+ return {w,h,portrait,size:Math.min(w*.301,(h-top)*.883,h*.71),base:w*.104,floor:h-Math.max(7,h*.036),edge:.306};
 }
 function place(view:Viewport,id:string,side:number,pose:Pose,shift=0){
  const spec=roster[id],mirror=side===0?1:-1,flip=spec.dir*mirror;
@@ -159,7 +164,7 @@ function place(view:Viewport,id:string,side:number,pose:Pose,shift=0){
  // 用整个循环的包围范围约束位置，避免换重心时鞋底跟随轮廓左右滑。
  const min=spec.dir>0?(guard?.min??left):-(guard?.max??right);
  const max=spec.dir>0?(guard?.max??right):-(guard?.min??left);
- const edge=view.portrait?.76:.306;
+ const edge=guard?view.edge:view.portrait?.76:.306;
  const anchor=limit(view.base+shift*h,.006*view.w-min*h,edge*view.w-max*h);
  const x=side?view.w-anchor:anchor, y=view.floor;
  const px=(u:number,v:number):Point=>[x+u*h*flip,y+v*h];
@@ -312,7 +317,7 @@ export function draw(g:Context,view:Viewport,ids:string[],side:Side,plan:Plan|nu
      const pair=resolve(view,ids,side,plan,e.when),mark=resolve(view,ids,side,plan,e.receive);
      const origin=pair[side].px(...e.at);
      const receiver=mark[1-side];
-     const target:Record<string,number>={linjin:.09,baici:.17,youzhun:.108,lishan:.044};
+     const target:Record<string,number>={linjin:.09,baici:.17,youzhun:.108,lishan:.044,hongling:.132,linghao:.104};
      const point=e.target==='leg'?[target[receiver.id],-.49]:reception[e.target];
      const dest:Point=[receiver.x+receiver.mirror*receiver.h*point[0],receiver.y+receiver.h*point[1]];
      contacts.push({e,origin,dest});
@@ -352,7 +357,7 @@ export function draw(g:Context,view:Viewport,ids:string[],side:Side,plan:Plan|nu
 export function standin(g:Context,id:string,defeat:boolean,progress:number){
  if(!art.has(id))return false;
  const {width:w,height:h}=g.canvas;
- const view={w,h,base:w*.50,portrait:true,floor:h*.965,size:Math.min(w*.72,h*.89)};
+ const view={w,h,base:w*.50,portrait:true,floor:h*.965,size:Math.min(w*.72,h*.89),edge:.96};
  const frame=Math.min(7,Math.floor(progress*11));
  const actor=place(view,id,0,{key:defeat?'hit':'win',n:frame});
  g.clearRect(0,0,w,h);actor.shadow(g);actor.paint(g);return true;

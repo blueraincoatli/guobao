@@ -6,7 +6,7 @@ import type { Side } from './types';
 
 export const reviewHand=[true,true];
 export type PlayMode = 'solo' | 'shared' | 'challenge';
-export interface Encounter {npc:number; campaign:boolean;solo?:boolean}
+export interface Encounter {npc:number; campaign:boolean;solo?:boolean;story?:import('./street').StoryRef}
 export interface Lineup { fighter: string; cards: string[] }
 interface Draft extends Lineup {
   deck: string;
@@ -85,6 +85,7 @@ export function setup(onStart:(mode:PlayMode, teams:Lineup[], encounter?:Encount
       onRoom(url);
     } : undefined,
     ready(){opening.remove();performance.mark('guobao-menu-ready');},
+    storyHero:route==='challenge'?params.get('hero'):null,
     mode, playerSeat, online, roomNumber, ranked:false, reviewHand, rewardCard:params.get('card'), canContinue:!!readSolo(), continueGame:()=>location.assign('three-lab/index.html?continue=1'), side:mode === 'pvp' && savedPage?.side === 1 ? 1 : 0,
     load:draft, display, createRoom, resume:route==='setup' && !roomPlayer ? savedPage?.encounter : null,
     remember(route:string, mode:string, side:number, encounter?:Encounter) {

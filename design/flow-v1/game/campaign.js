@@ -2,7 +2,8 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.GuobaoCampaign=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   var STARTER=['c01','c01','c02','c02','c03','c03','c04','c04','c05','c13','c14','c06','c07','c08','c11'];
-  var rewards=['c09','c10','c12','c22'],difficulty=[1,2,2,3];
+  var rewards=['c09','c10','c12','c22','c38','c32'],difficulty=[1,2,2,3,4,5];
+  function validNpc(npc){return Number.isInteger(npc)&&npc>=0&&npc<rewards.length;}
   var drop=['c11','c13','c14','c15','c16','c17','c18','c19','c20','c21','c23','c24','c25','c26','c27','c28','c29','c30','c31','c32','s01','s02','s03','s04','r01','r02','r03','u01','u02','c33','c34','c35','c36','c37','c38','c39'];
   function copy(v){return JSON.parse(JSON.stringify(v));}
   function unique(a){return Array.from(new Set(a));}
@@ -10,7 +11,7 @@
   function validName(name){
     return typeof name==='string' && name===name.trim() && /^[\p{L}\p{N} ·_-]{1,12}$/u.test(name) && /[\p{L}\p{N}]/u.test(name);
   }
-  function valid(c){return !!c&&[c.nickname,c.partner].every(n=>n===undefined||validName(n))&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&new Set(c.transactions.map(function(t){return t&&t.id;})).size===c.transactions.length&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(t.match===undefined||validMatch(t))&&(!t.reward||Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&[-1,0,1].indexOf(t.winner)>=0);})&&Number.isSafeInteger(balance(c))&&balance(c)>=0;}
+  function valid(c){return !!c&&[c.nickname,c.partner].every(n=>n===undefined||validName(n))&&c.version===1&&Number.isSafeInteger(c.baseDust)&&c.baseDust>=0&&Array.isArray(c.owned)&&c.owned.every(id)&&Array.isArray(c.slots)&&c.slots.length===6&&c.slots.every(function(s){return s&&typeof s.name==='string'&&s.name.length<=24&&Array.isArray(s.cards)&&s.cards.length<=15&&s.cards.every(id);})&&Number.isInteger(c.slot)&&c.slot>=0&&c.slot<6&&c.baseWins&&c.baseFirst&&Array.isArray(c.transactions)&&new Set(c.transactions.map(function(t){return t&&t.id;})).size===c.transactions.length&&c.transactions.every(function(t){return t&&typeof t.id==='string'&&t.id.length<160&&Number.isSafeInteger(t.dust)&&Array.isArray(t.cards)&&t.cards.every(id)&&(t.match===undefined||validMatch(t))&&(!t.reward||validNpc(t.npc)&&[-1,0,1].indexOf(t.winner)>=0);})&&Number.isSafeInteger(balance(c))&&balance(c)>=0;}
   function migrate(old){
     old=old||{};var slots=[];
     for(var i=0;i<6;i++){var s=(old.decks||[])[i];slots.push({name:String(s&&s.name||'牌组'+(i+1)).slice(0,24),cards:((s&&s.cards)||(i===0?(old.deck||STARTER):[])).filter(id).slice(0,15)});}
@@ -39,7 +40,7 @@
   function first(c,npc){return !!c.baseFirst['npc'+npc]||c.transactions.some(function(t){return t.reward&&t.npc===npc&&t.winner===0;});}
   function wins(c,npc){return (Number(c.baseWins['npc'+npc])||0)+c.transactions.filter(function(t){return t.reward&&t.npc===npc&&t.winner===0;}).length;}
   function claim(c,matchId,npc,winner,random){
-    if(typeof matchId!=='string'||!matchId||!Number.isInteger(npc)||npc<0||npc>3||[-1,0,1].indexOf(winner)<0)throw Error('征战结果无效');
+    if(typeof matchId!=='string'||!matchId||!validNpc(npc)||[-1,0,1].indexOf(winner)<0)throw Error('征战结果无效');
     var key='reward:'+matchId,existing=c.transactions.find(function(t){return t.id===key;});if(existing)return existing;
     var cards=[],have=owned(c);random=random||Math.random;
     if(winner===0){if(!first(c,npc)){if(have.indexOf(rewards[npc])<0)cards.push(rewards[npc]);}else if(random()<0.5){var pool=drop.filter(function(cid){return have.indexOf(cid)<0;});if(pool.length)cards.push(pool[Math.floor(random()*pool.length)]);}}
@@ -83,14 +84,15 @@
   function validMatch(t){
     var m=t.match;
     if(!m||!Array.isArray(m.total)||m.total.length!==2||!m.total.every(function(n){return Number.isSafeInteger(n)&&n>=0;}))return false;
-    return Number.isInteger(t.npc)&&t.npc>=0&&t.npc<4&&Number.isSafeInteger(m.at)&&m.at>0&&m.at<=8640000000000000&&
+    return validNpc(t.npc)&&Number.isSafeInteger(m.at)&&m.at>0&&m.at<=8640000000000000&&
       t.winner===(m.total[0]===m.total[1]?-1:m.total[0]>m.total[1]?0:1);
   }
-  function recordSolo(c,matchId,npc,result,isCampaign){
+  function recordSolo(c,matchId,npc,result,isCampaign,story){
     var key=(isCampaign?'reward:':'solo:')+matchId;
     var tx=c.transactions.find(function(t){return t.id===key;});
     if(tx&&tx.match)return tx;
     var match={at:Date.now(),total:result.total.slice()};
+    if(isCampaign&&story)match.story={hero:story.hero,index:story.index};
     if(!validMatch({match:match,npc:npc,winner:result.winner}))throw Error('单人比分无效');
     if(isCampaign)tx=claim(c,matchId,npc,result.winner);
     else if(!tx){
