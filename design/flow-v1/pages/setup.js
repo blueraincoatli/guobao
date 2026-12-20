@@ -1,6 +1,19 @@
 (function () {
   'use strict';
   var closeActiveInspector=null;
+  // 宽屏在牌组下方提交，窄屏在吸顶栏提交。转屏时移动同一个勾选框，保留本局选择。
+  const compactSetup=window.matchMedia('(max-width:760px), (max-height:610px)');
+  function placeRankedChoice(choice) {
+    if (!choice) return;
+    const page=choice.closest('.deck-builder') || document.querySelector('.deck-builder');
+    const start=page?.querySelector(compactSetup.matches?'.setup-mobile-bar [data-action="start"]':'.setup-equipped-footer .setup-start');
+    if(start){
+      const focus=choice.contains(document.activeElement);
+      start.before(choice);
+      if(focus)choice.querySelector('input').focus({preventScroll:true});
+    }
+  }
+  compactSetup.addEventListener('change',()=>placeRankedChoice(document.querySelector('.setup-ranked')));
   document.addEventListener('click',function(event){
     if(closeActiveInspector&&window.Flow&&Flow.getRoute()==='setup'&&!event.target.closest('.setup-card-select,.setup-inspector,.deck-comparison,button,input,select,a,summary'))closeActiveInspector(false);
   });
@@ -302,11 +315,12 @@
             room.append(copy);
           }
           const choice=document.createElement('label');
-          choice.innerHTML='<input type="checkbox" data-ranked>参加天梯 · 公开昵称';
+          choice.className='setup-ranked';
+          choice.innerHTML='<input type="checkbox" data-ranked aria-labelledby="ranked-title" aria-describedby="ranked-note"><span><strong id="ranked-title">参加天梯</strong><small id="ranked-note">双方勾选后计分并公开昵称</small></span>';
           const box=choice.querySelector('input');
           box.checked=flow.threeSetup.ranked;
           box.onchange=()=>{flow.threeSetup.ranked=box.checked;};
-          identity.append(choice);
+          placeRankedChoice(choice);
         }
         root.querySelector('.setup-header-actions').prepend(identity);
       }

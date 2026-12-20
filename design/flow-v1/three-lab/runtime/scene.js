@@ -48,7 +48,7 @@ var l = (e) => document.getElementById(e), u = class {
 				!this.render && this.view === e && t.request(e.hand || []);
 			})), this.update();
 		}), this.client.onstatus(({ status: e }) => {
-			e === "reconnecting" && (this.pending = !1, this.configuring === "submitting" && (this.configuring = null), this.show("连接中断，正在恢复本席"));
+			e === "reconnecting" && (this.pending = !1, this.configuring === "submitting" && (this.configuring = null), this.view && this.view.phase === "playing" && this.render?.(this.view), this.show("连接中断，正在恢复本席"));
 		}), this.client.onerror(({ message: e }) => {
 			this.pending = !1, this.configuring === "submitting" ? (this.configuring = null, this.show(e, "重新装配", () => this.update())) : (this.view && this.view.phase !== "lobby" && this.render?.(this.view), this.update(), this.info.textContent = e, this.view?.online && this.view.phase === "ended" ? l("rematch-status").textContent = e : this.panel.open || (l("status").textContent = e));
 		});
@@ -171,12 +171,12 @@ async function d() {
 			}, "", e);
 		}
 		let c = performance.getEntriesByType("navigation")[0]?.type, l = o || a && c !== "reload" && c !== "back_forward" && !history.state?.threeSetup?.route, u = !1, d = !1, f = !1, p = () => {
-			u || (u = !0, import("./main-TY41GMrj.js").catch(() => {}));
+			u || (u = !0, import("./main-CeJd7z4x.js").catch(() => {}));
 		}, m = () => {
 			if (d) return;
 			d = !0, p();
 			let e = () => {
-				f || document.hidden || import("./main-TY41GMrj.js").then((e) => {
+				f || document.hidden || import("./main-CeJd7z4x.js").then((e) => {
 					if (!f) return e.preloadGraphics();
 				}).catch(() => {});
 			};
@@ -201,7 +201,7 @@ async function d() {
 			ready: !1
 		};
 	}
-	await (await import("./main-TY41GMrj.js")).init(r);
+	await (await import("./main-CeJd7z4x.js")).init(r);
 }
 d().catch((e) => {
 	for (let e of document.querySelectorAll("dialog[open]")) e.close();

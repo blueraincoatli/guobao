@@ -29,6 +29,7 @@ export class FighterMoves {
   private load?: Promise<void>;
   private ready = false;
   private reduced = false;
+  private acting?: Side;
   private turns = [0,0];
   private clock = 0;
   private previous = 0;
@@ -50,9 +51,14 @@ export class FighterMoves {
     window.addEventListener('resize', this.resize);
     document.addEventListener('visibilitychange', this.visibility);
   }
-  sync(pair:string[], reduced:boolean) {
+  sync(pair:string[], reduced:boolean, acting?:Side) {
     document.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('[data-impact-option]').forEach(b=>b.disabled=reduced);
-    if (pair.join()===this.ids.join() && reduced===this.reduced) return;
+    const changed=this.acting!==acting;
+    this.acting=acting;
+    if (pair.join()===this.ids.join() && reduced===this.reduced) {
+      if(changed)this.paint();
+      return;
+    }
     const version = ++this.version;
     this.reset(true);
     this.ids = pair.slice();
@@ -125,7 +131,7 @@ export class FighterMoves {
     this.context.clearRect(0,0,w,h);
     const fx=field<HTMLInputElement>('particles').checked?
       Math.sqrt(+field<HTMLInputElement>('fx-strength').value/100):0;
-    draw(this.context,this.view,this.ids,this.side,this.plan,this.at,{fx,clock:this.clock});
+    draw(this.context,this.view,this.ids,this.side,this.plan,this.at,{fx,clock:this.clock,acting:this.acting});
   }
   private schedule(){
     if (this.ready && !this.request && !document.hidden) this.request=requestAnimationFrame(this.tick);

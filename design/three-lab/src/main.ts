@@ -76,12 +76,19 @@ const canAct = () => {
   return !passingDevice && !replay && (!room || room.player && room.connected) && v.phase === 'playing' && v.turn === seat;
 };
 function turnLabel(v: View) {
-  if (v.paused) return '等待重连';
+  if (v.paused || (room && room.client.status !== 'connected')) return '等待重连';
   if (v.phase === 'swap') return '等待出阵';
+  if (passingDevice) return '交接中';
+  if (room && !room.connected) return '提交中';
   if(room && !room.player)return (v.turn?'右席':'左席')+' · '+v.names[v.turn]+'行动';
   if (playMode === 'shared') return (v.turn ? '右席' : '左席') + '行动';
   if (v.turn === seat) return '你的回合';
   return room ? '对手回合' : '电脑回合';
+}
+// 按公开回合显示行动方。自己的席位、起手顺序和上次出拳方都不能代表当前回合。
+function actingSide(v: View) {
+  return v.phase==='playing' && !replay && !passingDevice && !v.paused && (!room || room.connected)
+    ? v.turn : undefined;
 }
 function rangeMarkup(cid: string, activeWire = '',facing=1) {
   const card = E.cards[cid], y = activeWire ? [[activeWire === 'up' ? -1 : 1, 1]] : card.Y, r = card.R;
@@ -103,8 +110,15 @@ function paint() {
     const shown=scoreMotion?.after.id===v.id && scoreMotion.after.revision===v.revision?scoreMotion.before.lanes[row][side]:base;
     return '<b class="lane-value '+(side===0?'warm':'cool')+(base>v.lanes[row][1-side]?' winning':'')+(delta?' projected':'')+'" data-row="'+row+'" data-side="'+side+'" data-value="'+value+'" data-base="'+base+'" aria-label="'+(side===0?'左':'右')+'方第'+(row+1)+'路威力'+value+'，'+comparison+(delta?'，当前'+base+'，预演'+(delta>0?'增加':'减少')+Math.abs(delta):'')+'"><span class="lane-number"'+(String(shown).length>2?' data-long':'')+'>'+shown+'</span><i class="lane-indicator" aria-hidden="true"></i></b>';
   }).join('')).join('');
-  const phase=replay?'公开回放':v.phase==='ended'?'终局':preview?'预演':v.phase==='animating'?'结算中':v.lesson?'训练':turnLabel(v);
-  el('lab-phase').textContent=phase;el('lab').dataset.preview=String(!!preview);
+  const actor=actingSide(v), lab=el('lab'), phase=el('lab-phase');
+  const title=replay?'公开回放':v.phase==='ended'?'终局':v.phase==='animating'?'结算中':turnLabel(v);
+  if(phase.textContent!==title)phase.textContent=title;
+  const context=actor===undefined?'':preview?'预演':v.lesson?'训练':'';
+  if(context)phase.dataset.context=context;
+  else delete phase.dataset.context;
+  if(actor===undefined)delete lab.dataset.turn;
+  else lab.dataset.turn=String(actor);
+  lab.dataset.preview=String(!!preview);
   const blocked=preview ? preview.blocked :
     shieldMotion?.after.id===v.id && shieldMotion.after.revision===v.revision ? shieldMotion.preview.blocked : undefined;
   el('protected-interfaces').innerHTML = (preview?.board || v.board).map((cell, i) =>
@@ -162,7 +176,7 @@ function paint() {
     const named=!!room || playMode!=='scenario';
     badge.classList.toggle('player-badge',named);
     badge.title=badge.textContent=named?v.names[side]:(side?'02':'01');
-    el(id).parentElement!.classList.toggle('acting-seat',watching && v.phase==='playing' && v.turn===side && !v.paused);
+    el(id).parentElement!.classList.toggle('acting-seat',actor===side);
   }
   el('spectator-skills').hidden = !watching;
   el('tactical-actions').querySelector<HTMLElement>('.tactical-buttons')!.hidden = watching;
@@ -457,7 +471,7 @@ function paintFighters(view: View) {
     rig.innerHTML=installed[side].lanes.map(n=>'<i class="'+(n?'lit':'')+'" style="--installed:'+n+'"></i>').join('')+'<b class="'+(installed[side].cores?'lit':'')+'"></b>';
   });
   layoutFeet();
-  fighterMoves.sync(view.fighters,isReduced());
+  fighterMoves.sync(view.fighters,isReduced(),actingSide(view));
 }
 function characterMotion(motion: Motion) {
   const actor = motion.placement.p;

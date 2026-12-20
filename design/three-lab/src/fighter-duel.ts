@@ -349,12 +349,23 @@ function flare(g:Context,x:number,y:number,c:string,face:number,angle:number,t:n
  g.restore();
 }
 const reception:Record<string,Point>={head:[.01,-.819],body:[.032,-.581],lift:[.035,-.804],side:[.018,-.836],leg:[.07,-.49],smash:[.039,-.692]};
-export function draw(g:Context,view:Viewport,ids:string[],side:Side,plan:Plan|null,t:number,{fx=1,clock=t}={}){
+export function draw(g:Context,view:Viewport,ids:string[],side:Side,plan:Plan|null,t:number,
+ {fx=1,clock=t,acting}:{fx?:number;clock?:number;acting?:Side}={}){
  const current=resolve(view,ids,side,plan,t,clock);
  const a=current[side],b=current[1-side];
  const active=plan&&plan.events.length&&t>=0&&t<plan.end;
  const color=roster[a.id].tint;
  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ // 回合灯跟随拳手的站位，不影响出拳、击中和终局的演出光。
+ if(acting!==undefined){
+   const {x,y,h}=current[acting],light=acting===0?'#ffad46':'#52ddff';
+   g.save();g.translate(x,y-.56*h);g.scale(.68,1);
+   glow(g,0,0,.64*h,light,.55);
+   g.restore();
+   g.save();g.translate(x,y);g.scale(1,.11);
+   glow(g,0,0,.43*h,light,.86);
+   g.restore();
+ }
  for(const fighter of current)fighter.shadow(g);
  const contacts:{e:Strike;origin:Point;dest:Point}[]=[];
  if(active&&fx){
@@ -371,7 +382,15 @@ export function draw(g:Context,view:Viewport,ids:string[],side:Side,plan:Plan|nu
      glow(g,...dest,.32*b.h,color,.38*pulse(-1,1,3,15,t-e.receive)*fx);
    }
  }
- b.paint(g);a.paint(g);
+ for(const fighter of [b,a]){
+   g.save();
+   if(acting!==undefined){
+     if(typeof g.filter==='string')g.filter=fighter.side===acting?'brightness(1.12)':'brightness(.67) saturate(.64)';
+     else if(fighter.side!==acting)g.globalAlpha=.66;
+   }
+   fighter.paint(g);
+   g.restore();
+ }
  if(active&&fx){
    for(const {e,origin,dest} of contacts){
      const time=t-e.when,hit=t-e.receive,profile=e.target;

@@ -17,8 +17,50 @@ body[data-background=industrial] .lab-world{background-image:linear-gradient(0de
 .wordmark{font:28px Guobao,serif;text-decoration:none;color:#eee6d5;border-right:1px solid #737b7a66;padding-right:20px;white-space:nowrap}
 .lab-tag{color:#a9b3b5;font:10px/1.1 system-ui,sans-serif;letter-spacing:3px;display:flex;align-items:center;gap:12px}
 .lab-tag em{font:500 27px Doto,monospace;color:#bbc0bd;font-style:normal;letter-spacing:0}
-#lab-phase{margin-left:auto;font-size:12px;letter-spacing:2px;border-left:2px solid var(--warm);padding:2px 12px;color:#e1d6bf}
-#lab[data-preview=true] #lab-phase{color:#f4cf83}
+#quick-settings{margin-left:auto}
+#lab[data-turn="0"]{--turn-ink:#ffca78;--turn-light:255 164 62}
+#lab[data-turn="1"]{--turn-ink:#88e6ff;--turn-light:71 207 255}
+#lab-phase{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;
+  width:max-content;min-width:190px;max-width:48vw;padding:8px 36px;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:700 21px/1.25 system-ui,sans-serif;letter-spacing:.07em;
+  background:#202c34;color:#e0e6e8;clip-path:var(--cut);
+  box-shadow:inset 0 1px #ffffff57,inset 0 -3px #0004;
+}
+#lab[data-turn] #lab-phase{
+  color:#10191e;background:linear-gradient(#ffffff30,transparent 58%,#0001),var(--turn-ink);
+  box-shadow:inset 0 2px #ffffff68,inset 0 -3px #0003;
+}
+#lab[data-turn] #lab-phase:before{
+  content:"";position:absolute;top:50%;left:14px;transform:translateY(-50%);
+  width:20px;height:18px;background:currentColor;
+  clip-path:polygon(0 50%,38% 0,62% 0,24% 50%,62% 100%,38% 100%,0 50%,38% 50%,76% 0,100% 0,62% 50%,100% 100%,76% 100%,38% 50%);
+}
+#lab[data-turn="1"] #lab-phase:before{left:auto;right:14px;transform:translateY(-50%) scaleX(-1)}
+#lab-phase[data-context]:after{
+  content:attr(data-context);display:inline-block;margin-left:.65em;padding-left:.65em;
+  border-left:1px solid #14202a77;font-size:.72em;vertical-align:middle;
+}
+#lab[data-turn] .fighter-name.acting-seat{
+  color:var(--turn-ink);border-color:var(--turn-ink);
+  background:linear-gradient(to top,rgb(var(--turn-light)/.22),transparent);
+  box-shadow:0 2px var(--turn-ink),0 6px 16px -6px rgb(var(--turn-light)/.8);
+}
+#lab[data-turn] .acting-seat .player-badge{color:#fff}
+/* 减少动态或图集尚未就绪时，静态立绘保留与动态拳手相同的席位灯。 */
+#lab[data-turn] .lab-fighter[data-model=portrait]{filter:brightness(calc(var(--fighter-exposure,1) * .67)) saturate(.64) drop-shadow(0 8px 9px #0008)}
+#lab[data-turn="0"] .lab-left[data-model=portrait],#lab[data-turn="1"] .lab-right[data-model=portrait]{
+  filter:brightness(calc(var(--fighter-exposure,1) * 1.1)) drop-shadow(0 0 10px rgb(var(--turn-light)/.58));
+}
+@media(max-width:1100px){.lab-top .lab-tag{display:none}}
+@media(max-width:760px),(orientation:portrait) and (max-width:1024px){
+  #lab-phase{font-size:16px;min-width:124px;max-width:calc(100% - 210px);padding:3px 22px;letter-spacing:.025em}
+  #lab[data-turn] #lab-phase:before{width:14px;height:14px;left:6px}
+  #lab[data-turn="1"] #lab-phase:before{left:auto;right:6px}
+  #lab-phase[data-context]:after{display:none}
+}
+@media(max-width:355px){.lab-top .wordmark{font-size:19px}#lab-phase{min-width:112px;max-width:calc(100% - 183px);font-size:15px}}
 #ai-action{
   position:absolute;z-index:9;left:50%;top:8px;transform:translateX(-50%);pointer-events:none;scroll-margin-top:8px;
   width:max-content;max-width:min(420px,calc(100% - 24px));min-width:min(300px,calc(100% - 24px));
@@ -40,6 +82,14 @@ body[data-background=industrial] .lab-world{background-image:linear-gradient(0de
 #ai-action[data-stage=resolve]+#ai-aim{opacity:.55}
 #ai-action:not([hidden])~.fighter-name-right{border-color:#74e5fb;color:#aceefe}
 @media(max-width:1150px){#lab:has(#ai-action:not([hidden])) .lab-tag{visibility:hidden}}
+@media(min-width:801px) and (orientation:landscape){
+  #lab:has(#ai-action:not([hidden])) #lab-phase{
+    left:auto;right:110px;transform:translateY(-50%);min-width:clamp(124px,13vw,190px);
+    padding-inline:26px;font-size:clamp(16px,1.55vw,21px);
+  }
+  #lab:has(#ai-action:not([hidden])) #lab-phase:before{width:15px;height:15px;right:7px}
+  #ai-action{max-width:min(420px,calc(100% - 500px))}
+}
 @media(min-width:761px) and (max-width:1150px) and (orientation:landscape){
   .command-heading:has(.last-action){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px}
   .command-heading #selected-name.last-action{font-size:clamp(12px,4vw - 19px,17px);white-space:normal}
@@ -201,7 +251,7 @@ body[data-screen-tone=amber]{--screen-ink:#efca92}
 @media(max-width:1000px) and (orientation:portrait){.lab-fighter{display:none}}
 @media(max-width:760px){
  :root{--dock-height:356px;--card-width:82px}
- .lab-top{padding:10px 12px;height:64px;gap:8px}.wordmark{font-size:23px;border:0;padding-right:0}.lab-tag{display:none}#lab-phase{font-size:10px;padding:0 6px;letter-spacing:0}
+ .lab-top{padding:10px 12px;height:64px;gap:8px}.wordmark{font-size:23px;border:0;padding-right:0}.lab-tag{display:none}
  .lab-settings summary,#quick-settings{font-size:11px;padding:6px 7px}.lab-settings[open]{position:fixed;right:12px;bottom:12px;top:auto;width:min(280px,calc(100vw - 24px));max-height:calc(100svh - 24px)}
  #viewport{height:calc(100svh - var(--dock-height));min-height:300px}.lab-world{background-position:center 55%}.lab-fighter,.fighter-name{display:none}
  .lab-score{--gauge-width:38px;--gauge-height:45px}.lane-value{padding:3px 4px 6px}.lane-value:before{inset:4px 3px 8px}.lane-number{font-size:23px}.lane-indicator{left:13px;width:12px;bottom:4px}.lane-value:after{display:none}.lane-delta{font-size:8px;letter-spacing:-.3px}.lane-value:has(.lane-delta:not([hidden])) .lane-number{font-size:18px}.score-spines path{stroke-width:5}
@@ -564,7 +614,6 @@ html[data-intro-pending] #battle-loading::before{content:'义体过保';color:va
 .lab-settings label,.lab-status #status,.command-screen #card-effect{font:14px/1.5 system-ui,sans-serif}
 .command-screen #card-effect,.lab-status #status{color:#e6eee4}
 
-.public-projection .acting-seat{outline:2px solid currentColor}
 @media(min-width:1024px) and (orientation:landscape){
   .public-projection #lab-phase{font:600 clamp(18px,1.8vw,32px)/1.2 system-ui,sans-serif;color:#fff2d8}
   .public-projection .lane-number{font-weight:700}

@@ -64,6 +64,7 @@ export class RoomSession {
       if (status === 'reconnecting') {
         this.pending = false;
         if(this.configuring==='submitting')this.configuring=null;
+        if(this.view && this.view.phase==='playing')this.render?.(this.view);
         this.show('连接中断，正在恢复本席');
       }
     });

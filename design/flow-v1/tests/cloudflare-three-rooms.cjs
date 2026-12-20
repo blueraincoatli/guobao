@@ -33,6 +33,22 @@ async function playtest(browser, origin, ranked=false) {
   }
   const view = page => page.evaluate(() => ThreeLab.getView());
   const menu = page => page.frameLocator('#setup iframe');
+  async function checkTurn(page){
+    // 重连时先恢复房间快照，再挂载 3D 棋盘。
+    await page.waitForFunction(()=>window.ThreeLab?.ready);
+    await page.locator('#lab-phase').waitFor({state:'visible'});
+    const v=await view(page),side=v.turn?'right':'left';
+    assert.equal(v.phase,'playing');
+    assert.equal(await page.locator('#lab').getAttribute('data-turn'),String(v.turn));
+    assert.equal(await page.locator('#lab-phase').innerText(),v.seat===v.turn?'你的回合':'对手回合');
+    assert.equal(await page.locator('.fighter-name.acting-seat').count(),1);
+    assert(await page.locator('.fighter-name-'+side+'.acting-seat').isVisible());
+    assert(await page.locator('#lab-phase').evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return el.scrollWidth<=el.clientWidth && box.left>=document.querySelector('.wordmark').getBoundingClientRect().right &&
+        box.right<=document.querySelector('#quick-settings').getBoundingClientRect().left;
+    }),'回合提示不能遮住标题或设置');
+  }
   const pass = async page => {
     await page.locator('#pass').click();
     await page.getByRole('button',{name:'直接轮空',exact:true}).click();
@@ -91,11 +107,29 @@ async function playtest(browser, origin, ranked=false) {
     await menu(right).locator('[data-action="start"]:visible').first().waitFor();
     await right.screenshot({path:path.join(root,'.cache/number-setup.png')});
     for (const [seat, page] of (race?[...pages.entries()].reverse():pages.entries())) {
+      const choice=menu(page).getByRole('checkbox',{name:'参加天梯'});
+      assert(await choice.isVisible() && !await choice.isChecked(),'默认友谊赛，天梯必须主动勾选');
+      assert(await choice.evaluate(box=>{
+        const starts=[...document.querySelectorAll('[data-action=start]')].filter(b=>b.getClientRects().length);
+        return starts.length===1 && starts[0].previousElementSibling===box.closest('label') &&
+          box.labels[0].textContent.includes('公开昵称');
+      }),'天梯和公开昵称说明应紧邻唯一可见的就绪按钮');
+      if(!ranked && race && seat===0)await choice.check(); // 仅一人报名仍是友谊赛。
       if(ranked){
         await menu(page).locator('[data-rename]').click();
         await menu(page).locator('#nickname').fill(names[seat]);
         await menu(page).getByRole('button',{name:'保存昵称'}).click();
-        await menu(page).locator('[data-ranked]').check();
+        await menu(page).locator('.setup-ranked strong').click();
+        if(seat===1 && race){
+          await page.setViewportSize({width:844,height:390});
+          await menu(page).locator('.setup-mobile-bar [data-ranked]').waitFor();
+          await page.setViewportSize({width:1280,height:720});
+          await menu(page).locator('.setup-equipped-footer [data-ranked]').waitFor();
+          await page.setViewportSize({width:390,height:844});
+          await menu(page).locator('.setup-mobile-bar [data-ranked]').waitFor();
+          await menu(page).locator('[data-view=deck]').click();
+        }
+        assert(await choice.isChecked(),'转屏、切换牌组视图后保留选择');
         await page.screenshot({path:path.join(root,'.cache/rank-setup-'+seat+'.png')});
       }
       await menu(page).locator('[data-action="start"]:visible').first().click();
@@ -128,6 +162,7 @@ async function playtest(browser, origin, ranked=false) {
     for (const [seat, page] of pages.entries()) {
       await page.waitForFunction(() => ThreeLab.ready);
       assert.equal((await view(page)).seat, seat);
+      await checkTurn(page);
       assert.equal((await view(page)).hand.length, 5);
       assert(!Object.hasOwn(await page.evaluate(() => ThreeLab.getPublicView()), 'hand'));
       assert(await page.locator('#viewport canvas').count() > 0, '应渲染真实 3D 棋盘');
@@ -168,6 +203,8 @@ async function playtest(browser, origin, ranked=false) {
     await active.locator('[data-hi="' + move.hi + '"]').click();
     await active.mouse.click(move.point.x, move.point.y);
     assert(await active.locator('#confirm').isEnabled());
+    await checkTurn(active);
+    assert.equal(await active.locator('#lab-phase').getAttribute('data-context'),'预演');
     await active.locator('#confirm').click();
     for (const page of pages) {
       await page.waitForFunction(({actor, ti}) => {
@@ -176,9 +213,19 @@ async function playtest(browser, origin, ranked=false) {
       }, {actor, ti:move.ti});
     }
     const before = await view(active);
-    await active.reload();
+    if(race){
+      // 保留原标签页凭证。在恢复连接前检查另一席，避免短暂的离线状态被漏测。
+      const waiting=pages[1-actor],url=active.url();
+      await active.goto('about:blank');
+      await waiting.waitForFunction(()=>ThreeLab.getView().paused);
+      assert.equal(await waiting.locator('#lab-phase').textContent(),'等待重连');
+      assert.equal(await waiting.locator('#lab').getAttribute('data-turn'),null);
+      assert.equal(await waiting.locator('.acting-seat').count(),0);
+      await active.goto(url);
+    }else await active.reload();
     await Promise.all(pages.map(playing));
     const after = await view(active);
+    for(const p of pages) await checkTurn(p);
     for (const key of ['id','seat','revision','hand','board','turn','initiative']) {
       assert.deepEqual(after[key], before[key], '刷新应恢复 ' + key);
     }
@@ -264,6 +311,7 @@ async function playtest(browser, origin, ranked=false) {
       for(const [i,p] of pages.entries()){
         await p.locator('#ending').waitFor({timeout:24000});
         const v=await view(p);
+        assert.equal(await p.locator('#lab').getAttribute('data-turn'),null,'终局不应再点亮行动方');
         assert.equal(v.result.winner,winner);
         assert.deepEqual(await p.evaluate(()=>window.films.splice(0)),[
           v.fighters[1-winner]+'-defeat.mp4',v.fighters[winner]+'-victory.mp4'
@@ -297,6 +345,7 @@ async function playtest(browser, origin, ranked=false) {
     }
     await Promise.all(pages.map(playing));
     const nextActor=pages[1-actor];
+    for(const p of pages) await checkTurn(p);
     assert.equal((await view(nextActor)).turn,1-actor);
     const next=await nextActor.evaluate(()=>{
       const v=ThreeLab.getView();
