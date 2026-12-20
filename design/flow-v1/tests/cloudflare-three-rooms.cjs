@@ -33,6 +33,10 @@ async function playtest(browser, origin, ranked=false) {
   }
   const view = page => page.evaluate(() => ThreeLab.getView());
   const menu = page => page.frameLocator('#setup iframe');
+  const pass = async page => {
+    await page.locator('#pass').click();
+    await page.getByRole('button',{name:'直接轮空',exact:true}).click();
+  };
   const playing = page => page.waitForFunction(() =>
     window.ThreeLab?.getView()?.phase === 'playing' && !ThreeLab.getView().paused);
   try {
@@ -108,6 +112,10 @@ async function playtest(browser, origin, ranked=false) {
         !ThreeLab.getView().paused);
       assert.equal(await page.locator('#setup').isVisible(),false,'确认出阵时不应残留装配窗口');
       assert.equal(!!(await view(page)).ranked,ranked);
+      const opening=await view(page);
+      assert.deepEqual(opening.initiative,{first:opening.turn,rotated:false});
+      assert.equal(await page.locator('#room-panel .initiative').getAttribute('data-first'),String(opening.turn));
+      assert.match(await page.locator('#room-panel .initiative strong').innerText(),opening.seat===opening.turn?/^你先手/:/^对手先手/);
       if(ranked){
         const v=await view(page);
         assert.deepEqual(v.names,names);
@@ -144,6 +152,7 @@ async function playtest(browser, origin, ranked=false) {
     await right.screenshot({path:path.join(root,'.cache/number-hand.png')});
     release();
     const actor = (await view(left)).turn;
+    for(const p of pages)assert.equal((await view(p)).initiative.first,actor);
     const active = pages[actor];
     const move = await active.evaluate(() => {
       const v = ThreeLab.getView();
@@ -170,7 +179,7 @@ async function playtest(browser, origin, ranked=false) {
     await active.reload();
     await Promise.all(pages.map(playing));
     const after = await view(active);
-    for (const key of ['id','seat','revision','hand','board','turn']) {
+    for (const key of ['id','seat','revision','hand','board','turn','initiative']) {
       assert.deepEqual(after[key], before[key], '刷新应恢复 ' + key);
     }
     if(!ranked)for(const p of pages){
@@ -180,7 +189,7 @@ async function playtest(browser, origin, ranked=false) {
         for(const video of document.querySelectorAll('#knockout video')){
           video.addEventListener('timeupdate',()=>{
             if(video.currentTime>.65 && video.videoWidth && video.getBoundingClientRect().width && !video.hidden){
-              const src=video.currentSrc.split('/').at(-1);
+              const src=new URL(video.currentSrc).pathname.split('/').at(-1);
               if(!window.films.includes(src))window.films.push(src);
             }
           });
@@ -202,9 +211,9 @@ async function playtest(browser, origin, ranked=false) {
       });
       window.restoreFrames=()=>{window.requestAnimationFrame=request;};
     });
-    await pages[after.turn].locator('#pass').click();
+    await pass(pages[after.turn]);
     await active.waitForFunction(actor => ThreeLab.getView().turn === actor, actor);
-    await active.locator('#pass').click();
+    await pass(active);
     for (const page of pages) {
       await page.locator('#ending').waitFor();
       assert.equal((await view(page)).phase, 'ended');
@@ -227,12 +236,14 @@ async function playtest(browser, origin, ranked=false) {
           await p.waitForFunction(()=>ThreeLab.getView().phase==='swap');
           const fresh=await view(p);
           assert(fresh.ranked && !fresh.ladder && fresh.id!==after.id);
+          assert.deepEqual(fresh.initiative,{first:1-actor,rotated:true});
           await p.locator('#room-action').click();
         }
         await Promise.all(pages.map(playing));
-        await left.locator('#pass').click();
-        await right.waitForFunction(()=>ThreeLab.getView().turn===1);
-        await right.locator('#pass').click();
+        assert.equal((await view(left)).turn,1-actor);
+        await pass(pages[1-actor]);
+        await active.waitForFunction(p=>ThreeLab.getView().turn===p,actor);
+        await pass(active);
         for(const p of pages){
           await p.waitForFunction(()=>ThreeLab.getView().ladder?.ranks);
           assert.equal((await view(p)).result.winner,-1);
@@ -275,6 +286,8 @@ async function playtest(browser, origin, ranked=false) {
       const v=await view(p);
       assert.equal(p.url(),urls[i]);
       assert.deepEqual(v.fighters,after.fighters);
+      assert.deepEqual(v.initiative,{first:1-actor,rotated:true});
+      assert.match(await p.locator('#room-panel .initiative').innerText(),/再战轮换/);
       assert.equal(v.hand.length,5);
       assert.equal(v.seat,i);
       assert(v.board.every(cell=>!cell.card));
@@ -283,31 +296,31 @@ async function playtest(browser, origin, ranked=false) {
       await p.locator('#room-action').click();
     }
     await Promise.all(pages.map(playing));
-    await left.locator('#pass').click();
-    await right.waitForFunction(()=>ThreeLab.getView().turn===1);
-    const next=await right.evaluate(()=>{
+    const nextActor=pages[1-actor];
+    assert.equal((await view(nextActor)).turn,1-actor);
+    const next=await nextActor.evaluate(()=>{
       const v=ThreeLab.getView();
       for(const [hi,cid] of v.hand.entries()){
         if(GuobaoEngine.cards[cid].type==='spell')continue;
-        const ti=v.board.findIndex((_,i)=>GuobaoEngine.legal(v,1,cid,i));
+        const ti=v.board.findIndex((_,i)=>GuobaoEngine.legal(v,v.seat,cid,i));
         if(ti>=0)return {hi,ti};
       }
     });
     assert(next);
-    await right.locator('[data-hi="'+next.hi+'"]').click();
-    await right.evaluate(ti=>ThreeLab.pick(ti),next.ti);
-    await right.locator('#confirm').click();
-    await left.waitForFunction(()=>{const v=ThreeLab.getView();return v.phase==='playing' && v.turn===0 && v.board.some(t=>t.card);});
-    await left.locator('#pass').click();
-    await right.waitForFunction(()=>ThreeLab.getView().turn===1);
-    await right.locator('#pass').click();
+    await nextActor.locator('[data-hi="'+next.hi+'"]').click();
+    await nextActor.evaluate(ti=>ThreeLab.pick(ti),next.ti);
+    await nextActor.locator('#confirm').click();
+    await active.waitForFunction(p=>{const v=ThreeLab.getView();return v.phase==='playing' && v.turn===p && v.board.some(t=>t.card);},actor);
+    await pass(active);
+    await nextActor.waitForFunction(p=>ThreeLab.getView().turn===p,1-actor);
+    await pass(nextActor);
     if(race){
       await Promise.all(pages.map(async (p,i)=>{
         await p.locator('.ko-stage[data-role="defeat"] .ko-caption').waitFor({timeout:13000});
         await p.screenshot({path:path.join(root,'.cache/rematch-defeat-'+i+'.png')});
       }));
     }
-    await verifyFilms(1);
+    await verifyFilms(1-actor);
     console.log('双方交换胜负后均看到了受击与胜利画面，原房间邀请、取消和再战通过。');
     await active.locator('#ending-edit').click();
     await active.getByRole('button', {name:'创建双人房间'}).waitFor();

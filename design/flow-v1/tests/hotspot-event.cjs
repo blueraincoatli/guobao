@@ -98,12 +98,14 @@ async function test(origin, restart, directory) {
     await act(players[0],{type:'ready'});
     await until(()=>players[1].view.swapDone[0]);
     await act(players[1],{type:'ready'});
-    await until(()=>players[0].view.phase==='playing');
+    await until(()=>players.every(p=>p.view.phase==='playing'));
+    const first=players[0].view.turn;
+    for(const p of players)assert.deepEqual(p.view.initiative,{first,rotated:false});
     // 第一场走真实落牌与收尾动画，其余场用合法轮空检查整个赛程。
     if(i===0) {
-      const p=players[0];let move;
+      const p=players[first];let move;
       p.view.hand.some((card,hi)=>Array.from({length:15},(_,ti)=>ti).some(ti=>{
-        if(!engine.legal(p.view,0,card,ti))return false;
+        if(!engine.legal(p.view,first,card,ti))return false;
         move={type:'place',hi,ti};return true;
       }));
       assert(move);
@@ -118,7 +120,7 @@ async function test(origin, restart, directory) {
         } finally { fs.rmdirSync(blocked); }
       }
       await act(p,move);
-      await until(()=>players.every(p=>p.view.phase==='playing'&&p.view.turn===1));
+      await until(()=>players.every(p=>p.view.phase==='playing'&&p.view.turn===1-first));
       if(restart) {
         const previous=players.map(p=>p.view);
         await restart();
@@ -128,7 +130,7 @@ async function test(origin, restart, directory) {
         assert.equal(observers.view.hand,undefined);
         for(const seat of [0,1]){
           players[seat]=await connect(seats[seat]);
-          for(const key of ['id','revision','board','lanes','turn','hand','deckCounts','swapDone'])
+          for(const key of ['id','revision','board','lanes','turn','hand','deckCounts','swapDone','initiative'])
             assert.deepEqual(players[seat].view[key],previous[seat][key]);
         }
         await until(()=>players.every(p=>!p.view.paused));

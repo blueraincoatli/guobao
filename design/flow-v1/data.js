@@ -1154,7 +1154,7 @@ window.FlowData = {
       "type": "replace",
       "typeLabel": "换装",
       "rank": 0,
-      "power": 4,
+      "power": 3,
       "rar": "rare",
       "Y": [
         [
@@ -1163,7 +1163,7 @@ window.FlowData = {
         ]
       ],
       "R": [],
-      "flavor": "摧毁一张己方牌并在原格换装，无视接口等级；向前方连通一个接口。基础威力 4。",
+      "flavor": "摧毁一张己方牌并在原格换装，无视接口等级；向前方连通一个接口。基础威力 3。",
       "art": "assets/cards-v3/r01.webp"
     },
     {

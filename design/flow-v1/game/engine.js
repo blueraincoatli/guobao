@@ -1,7 +1,7 @@
 /* 自动生成：node tools/build-engine.cjs；规则来源为旧正式程序。 */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.GuobaoEngine=factory();})(typeof globalThis!=='undefined'?globalThis:this,function factory() {
   'use strict';
-  var RULES_VERSION='candidate-v15.14';
+  var RULES_VERSION='candidate-v15.15';
   var RECONNECT_LIMIT=2,RECONNECT_LEVEL=2;
   var ABILITIES={"linjin":{"name":"焚线","text":"一张未被屏蔽的敌牌威力 −3。击破后，该格变为中立零级。"},"baici":{"name":"返修","text":"一张己方牌威力 +3。"},"youzhun":{"name":"跃接","text":"从己方接口跨越最多两格，将空格接为己方至少二级接口。"},"lishan":{"name":"断桩","text":"拆除一个敌方空接口，使其成为中立零级格。"}};
 var CARDS=[
@@ -932,7 +932,7 @@ var CARDS=[
     "type": "replace",
     "name": "热插拔",
     "rank": 0,
-    "power": 4,
+    "power": 3,
     "rar": "rare",
     "sym": "",
     "Y": [
@@ -942,7 +942,7 @@ var CARDS=[
       ]
     ],
     "R": [],
-    "flavor": "献祭：摧毁己方任意一张卡牌并在该格落位（无视阵地等级），向前延伸一格阵地。",
+    "flavor": "摧毁一张己方牌并在原格换装，无视接口等级；向前方连通一个接口。基础威力 3。",
     "original": "星屑转生"
   },
   {
@@ -1853,6 +1853,16 @@ function lessonOutcome(state,id){
   var serial = 0;
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function isSeat(value) { return value === 0 || value === 1; }
+  // 双人开局只由本机同屏或房间服务决定一次。恢复对局直接读取已保存的结果。
+  function nextInitiative(previous, draw) {
+    if (previous) {
+      // 旧版没有记录先手，固定由左席开局。
+      return { first: previous.initiative && previous.initiative.first === 1 ? 0 : 1, rotated: true };
+    }
+    var first = draw ? draw() : (globalThis.crypto.getRandomValues(new Uint8Array(1))[0] & 1);
+    if (!isSeat(first)) throw Error('无效的先手席位');
+    return { first: first, rotated: false };
+  }
   function integer(value) { return typeof value === 'number' && Number.isInteger(value); }
   function scores(board) { return laneScores(board).map(function(lane) { return lane.s.slice(); }); }
   function validateDeck(ids) {
@@ -1884,8 +1894,8 @@ function lessonOutcome(state,id){
       .filter(function(p) { return p[0] >= 0 && p[0] < 3 && p[1] >= 0 && p[1] < 5; })
       .map(function(p) { return p[0] * 5 + p[1]; });
   }
-  function diff(before, after, cid, ti, seat) {
-    var card = CMAP[cid], changed = {}, removed = [];
+  function diff(before, after, card, ti, seat) {
+    var changed = {}, removed = [];
     before.board.forEach(function(tile,i) {
       var old = tile.card, next = after.board[i].card;
       if (old && !next) { removed.push(i); changed[i] = -old.power; }
@@ -1907,7 +1917,7 @@ function lessonOutcome(state,id){
     resolvePlacement(state,seat,card,ti);
     if(wire&&state.board[ti].card)state.board[ti].card.wire=wire;
     state.board.forEach(function(t,i) { if (t.card && !t.card.instance) t.card.instance = 'preview-' + cid + '-' + ti + '-' + i; });
-    return diff(view,state,cid,ti,seat);
+    return diff(view,state,CMAP[cid],ti,seat);
   }
   function flylineCard(card,wire){
     if(!wire)return card;
@@ -1976,7 +1986,9 @@ function lessonOutcome(state,id){
       if(i===1 && !activity && config.street===true && (id==='hongling'||id==='linghao'))return id;
       return ['linjin','baici','youzhun','lishan'].indexOf(id) >= 0 ? id : ['linjin','baici'][i];
     }) : ['linjin','baici'];
-    var state = { id: id, revision: 0, phase: 'swap', turn: 0, board: makeBoard(), names: labels,
+    var initiative = !activity && config.initiative && isSeat(config.initiative.first)
+      ? { first: config.initiative.first, rotated: config.initiative.rotated === true } : null;
+    var state = { id: id, revision: 0, phase: 'swap', turn: initiative ? initiative.first : 0, board: makeBoard(), names: labels,
       fighters: fighters, hands: piles.map(function(a) { return a.slice(0,5); }), decks: piles.map(function(a) { return a.slice(5); }),
       swapDone: [false,false], abilitySpent:[false,false],reconnectSpent:[0,0], passes: 0, log: [], played: [[],[]], result: null, notice: '' };
     if(activity)state.board=trainingBoard(activity);
@@ -2022,6 +2034,7 @@ function lessonOutcome(state,id){
       var output = { rulesVersion:RULES_VERSION,presentationSeed:presentationSeed,id: id, revision: state.revision, phase: state.phase, turn: state.turn, seat: isSeat(seat) ? seat : -1,
         swapDone: state.swapDone.slice(), board: copy(state.board), lanes: scores(state.board), handCounts: state.hands.map(function(a) { return a.length; }),
         deckCounts: state.decks.map(function(a) { return a.length; }), fighters: state.fighters.slice(), names: state.names.slice(), abilitySpent:state.abilitySpent.slice(),reconnectSpent:state.reconnectSpent.slice(), result: state.result ? copy(state.result) : null, notice: state.notice };
+      if(initiative)output.initiative=copy(initiative);
       if(map)output.trainingMap={id:map.id,title:map.title,prompt:map.prompt};
       if(lesson||(map&&state.phase==='ended')){
         var done=state.phase==='ended';
@@ -2089,7 +2102,12 @@ function lessonOutcome(state,id){
       if (type === 'place') {
         var hi = action.hi, ti = action.ti;
         if (!integer(hi) || hi < 0 || hi >= state.hands[seat].length || !integer(ti) || !legal(state,seat,state.hands[seat][hi],ti)) return fail('这张牌不能放在该格');
-        var cid = state.hands[seat][hi], card = flylineCard(CMAP[cid],action.wire), before = view(-1);
+        var cid = state.hands[seat][hi], baseCard = CMAP[cid];
+        // 旧日志已部署的热插拔保留 4 点。续局新出牌始终使用当前卡表。
+        if(restoring && cid==='r01' && (!action.rulesVersion || ['candidate-v15.13','candidate-v15.14'].includes(action.rulesVersion))){
+          baseCard=Object.assign({},baseCard,{power:4});
+        }
+        var card = flylineCard(baseCard,action.wire), before = view(-1);
         if(!card)return fail('这张牌不能使用该飞线方向');
         state.notice = '';
         state.hands[seat].splice(hi,1); state.played[seat].push(cid);
@@ -2100,7 +2118,7 @@ function lessonOutcome(state,id){
         draw(seat);
         if (card.type !== 'spell' && card.eff && card.eff.type === 'draw') draw(seat);
         regroupStreak=0; state.passes = 0; state.phase = 'animating'; state.revision++;
-        var after = view(-1), preview = diff(before,state,cid,ti,seat);
+        var after = view(-1), preview = diff(before,state,baseCard,ti,seat);
         return { ok: true, revision: state.revision, motion: { before: before, after: after, placement: { p: seat, hi: hi, ti: ti, cid: cid }, preview: preview } };
       }
       if(type==='regroup'){
@@ -2152,5 +2170,5 @@ function lessonOutcome(state,id){
   var training=trainingCatalog().map(function(x){
     return {id:x.id,kind:x.kind,title:x.title,prompt:x.prompt,opponent:x.opponent,board:trainingBoard(x)};
   });
-  return { version:RULES_VERSION,training:training,cards: copy(CMAP), decks: copy(DECKS), create: create, validateDeck: validateDeck, previewView: previewView, legal: legal, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
+  return { version:RULES_VERSION,training:training,cards: copy(CMAP), decks: copy(DECKS), create: create, nextInitiative: nextInitiative, validateDeck: validateDeck, previewView: previewView, legal: legal, scores: scores, flylineCard:flylineCard,abilities:copy(ABILITIES),abilityOptions:abilityOptions,previewAbility:previewAbility,reconnectLimit:RECONNECT_LIMIT,reconnectLevel:RECONNECT_LEVEL,reconnectOptions:reconnectOptions,previewReconnect:previewReconnect,analyzeAction:analyzeAction,searchActions:searchActions,simulateAction:simulateAction };
 });

@@ -44,7 +44,8 @@ async function run(){
     check(JSON.stringify(p1Hand)===JSON.stringify(app.rooms.get(room.roomId).match.view(1).hand),'手机仅收到其绑定座位真实手牌');
     const ready0=(await view(left)).revision;await action(left,{type:'ready'},'ready-0');await waitRevision(right,ready0+1);
     await action(right,{type:'ready'},'ready-1');await host.waitForFunction(()=>client.latest.view.phase==='playing');
-    check((await view(host)).turn===0,'双方ready后从玩家一开始');
+    const first=(await view(host)).initiative.first,actor=first?right:left,other=first?left:right;
+    check((await view(host)).turn===first,'双方ready后由抽到先手的玩家开始');
     await send(left,{type:'configure',fighter:'youzhun',cards:Engine.decks[2].cards,name:'下一局配置'});
     await left.waitForFunction(()=>failures.some(e=>e.message==='对局已经开始'));
     check(JSON.stringify(app.rooms.get(room.roomId).players[0].cards)===JSON.stringify(Engine.decks[0].cards),'活动对局拒绝重配，不改变当前牌组');
@@ -52,23 +53,23 @@ async function run(){
     await send(host,{type:'action',action:{type:'pass'},revision:before,actionId:'host-forged',seat:0});
     await host.waitForFunction(()=>failures.some(e=>e.actionId==='host-forged'));
     check((await view(host)).revision===before,'投影不能伪造玩家行动');
-    await send(right,{type:'action',action:{type:'pass'},revision:before,actionId:'seat-forged',seat:0});
-    await right.waitForFunction(()=>failures.some(e=>e.actionId==='seat-forged'));
+    await send(other,{type:'action',action:{type:'pass'},revision:before,actionId:'seat-forged',seat:first});
+    await other.waitForFunction(()=>failures.some(e=>e.actionId==='seat-forged'));
     check((await view(host)).revision===before,'消息中的伪造seat无效，按连接身份校验');
     function firstMove(v){for(let hi=0;hi<v.hand.length;hi++)for(let ti=0;ti<15;ti++)if(Engine.legal(v,v.seat,v.hand[hi],ti))return{hi,ti};return null;}
-    let v=await view(left),mv=firstMove(v),message={type:'action',action:{type:'place',hi:mv.hi,ti:mv.ti},revision:v.revision,matchId:v.id,actionId:'first-place'};
-    await send(left,message);await left.waitForFunction(()=>client.latest.view.phase==='animating');
-    await send(left,message);await left.waitForFunction(()=>failures.some(e=>e.actionId==='first-place'));
-    check((await view(left)).revision===v.revision+1,'重复actionId不重复落牌或抽牌');
-    await right.evaluate(()=>client.close());await host.waitForFunction(()=>client.latest.view.paused);
+    let v=await view(actor),mv=firstMove(v),message={type:'action',action:{type:'place',hi:mv.hi,ti:mv.ti},revision:v.revision,matchId:v.id,actionId:'first-place'};
+    await send(actor,message);await actor.waitForFunction(()=>client.latest.view.phase==='animating');
+    await send(actor,message);await actor.waitForFunction(()=>failures.some(e=>e.actionId==='first-place'));
+    check((await view(actor)).revision===v.revision+1,'重复actionId不重复落牌或抽牌');
+    await other.evaluate(()=>client.close());await host.waitForFunction(()=>client.latest.view.paused);
     await new Promise(r=>setTimeout(r,200));
     check(app.rooms.get(room.roomId).match.view(-1).phase==='animating','一手机断开时暂停动画收尾与回合推进');
-    const resumed=await connect(right,{roomId:room.roomId,role:'player',joinCode:room.joinCode});
-    check(resumed.seat===1&&resumed.resume===p1.resume,'刷新式重连恢复同座位与令牌');
+    const resumed=await connect(other,{roomId:room.roomId,role:'player',joinCode:room.joinCode});
+    check(resumed.seat===1-first&&resumed.resume===[p0,p1][1-first].resume,'刷新式重连恢复同座位与令牌');
     await host.waitForFunction(()=>!client.latest.view.paused&&client.latest.view.phase==='playing');
-    check((await view(host)).turn===1,'恢复连接后动画结束，正常轮到下一位');
+    check((await view(host)).turn===1-first,'恢复连接后动画结束，正常轮到下一位');
     const staleRevision=(await view(host)).revision-1;
-    await send(right,{type:'action',action:{type:'pass'},revision:staleRevision,actionId:'stale'});await right.waitForFunction(()=>failures.some(e=>e.actionId==='stale'));
+    await send(other,{type:'action',action:{type:'pass'},revision:staleRevision,actionId:'stale'});await other.waitForFunction(()=>failures.some(e=>e.actionId==='stale'));
     check((await view(host)).revision!==staleRevision,'过期revision被拒绝');
     let turns=1;
     while((await view(host)).phase!=='ended'&&turns<100){
@@ -102,6 +103,11 @@ async function run(){
     check((await view(host)).fighters[0]==='youzhun'&&(await view(host)).names[0]==='爸爸第二局','新局使用重新配置的角色与名字');
     await action(left,{type:'ready'},'v14-ready-0');await right.waitForFunction(()=>client.latest.view.swapDone[0]);await action(right,{type:'ready'},'v14-ready-1');await host.waitForFunction(()=>client.latest.view.phase==='playing');
     await left.waitForFunction(()=>client.latest.view.phase==='playing');
+    check((await view(host)).turn===1-first,'再战从上局后手开始');
+    if(first===0){
+      await action(right,{type:'pass'},'rematch-pass');
+      await left.waitForFunction(()=>client.latest.view.turn===0);
+    }
     const skillView=await view(left),skillTarget=Engine.abilityOptions(skillView,0)[0],skillHand=skillView.hand.slice();assert(Number.isInteger(skillTarget));
     await action(left,{type:'ability',ti:skillTarget},'v14-ability');await host.waitForFunction(()=>client.latest.view.abilitySpent&&client.latest.view.abilitySpent[0]);await left.waitForFunction(()=>client.latest.view.abilitySpent&&client.latest.view.abilitySpent[0]);
     check((await view(host)).abilitySpent[0]&&(await view(host)).board[skillTarget].pawns>=2,'服务器真正结算游隼主动绝技');

@@ -12,7 +12,7 @@ import { streetBout, streetResult, fighterInfo, abilityInfo, fightPortrait } fro
 import type { Move } from './fighter-duel';
 import { readSolo, soloMatch, forgetSolo } from './solo-save';
 import { showLogs } from './match-log';
-import { openingControls } from './opening';
+import { openingControls, showInitiative } from './opening';
 import { lineup, reviewHand, type Encounter, type Lineup, type PlayMode } from './setup';
 import type { RoomSession } from './room';
 import { gameAssets, prepareBattleAssets, loadStage, finishLoading, nextPaint } from './battle-loading';
@@ -378,13 +378,15 @@ function showOpening(){
 function nextOpening(initial=false){
   const v=publicView();
   if(v.phase!=='swap'){updateSeat();paint();schedule();return;}
-  const next:Side=v.swapDone?.[0]?1:0;
+  const first=v.initiative?.first ?? 0;
+  const next:Side=v.swapDone?.[first] ? (first===0 ? 1 : 0) : first;
   if(playMode==='shared' && (next!==seat || initial)){
     seat=next;hidePrivateHand();
   }else {seat=next;paint();showOpening();}
 }
 function hidePrivateHand(){
   passingDevice=true;resetSelection();
+  showInitiative(el('handover'),publicView());
   el('handover-name').textContent='交给'+(seat?'右席':'左席')+' · '+window.FlowData.fighters.find(f=>f.id===publicView().fighters[seat])!.name;
   el<HTMLDialogElement>('handover').showModal();paint();
 }
@@ -395,6 +397,7 @@ function updateSeat() {
   if (v.phase !== 'playing' || v.turn === seat) return;
   passingDevice = true;
   seat = v.turn;
+  showInitiative(el('handover'),v);
   resetSelection();
   el('handover-name').textContent = '交给' + (seat ? '右席' : '左席') + ' · ' + window.FlowData.fighters.find(f => f.id === v.fighters[seat])!.name;
   el<HTMLDialogElement>('handover').showModal();
@@ -565,6 +568,7 @@ function clearScene() {
 }
 function start(scenario = scenarioInput.value) {
   if (room) return;
+  const previous = scenario==='shared' && playMode==='shared' && match ? match.view(-1) : undefined;
   clearScene();
   const normal = scenario === 'solo' || scenario === 'shared' || scenario === 'challenge' && !!encounter;
   playMode = normal ? scenario as PlayMode : 'scenario';
@@ -585,7 +589,11 @@ function start(scenario = scenarioInput.value) {
     el<HTMLSelectElement>('fighter-right').value = right.fighter;
     if (![...scenarioInput.options].some(option => option.value === scenario)) scenarioInput.add(new Option(scenario === 'challenge' ? '街区对战' : scenario === 'shared' ? '双人同屏' : '单人对电脑', scenario));
     scenarioInput.value = scenario;
-    if(playMode==='shared')match=E.create({names:[0,1].map(side=>window.GuobaoProfile.playerName(side)),fighters:[left.fighter,right.fighter],decks:[left.cards,right.cards]});
+    if(playMode==='shared'){
+      // 未结束时重新开局沿用先手，避免反复重抽。再战只轮换行动顺序。
+      const initiative = previous && previous.phase!=='ended' ? previous.initiative : E.nextInitiative(previous);
+      match=E.create({initiative,names:[0,1].map(side=>window.GuobaoProfile.playerName(side)),fighters:[left.fighter,right.fighter],decks:[left.cards,right.cards]});
+    }
     else {
       match=soloMatch(scenario==='challenge'?'challenge':'solo',[left,right],battleAssets.status,encounter,resume||undefined);
       battleAssets.warm(right.cards);

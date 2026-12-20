@@ -32,7 +32,7 @@ async function verifyProgression(browser, origin) {
     assert.equal(await editor.locator('.setup-equipped-heading h2').textContent(), '街区测试');
     assert(await editor.locator('#setup-pool .setup-device').first().isVisible());
     // Fix the shuffle only. Both players still use the production rules, and all actions enter the live board.
-    const seed=7;
+    const seed=9;
     await page.evaluate(seed => {
       const create = GuobaoEngine.create;
       GuobaoEngine.create = config => create({...config,seed});

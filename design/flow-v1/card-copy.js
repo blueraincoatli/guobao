@@ -26,4 +26,9 @@
         return (route?'布线：'+route+'。':'不布线，以威力争夺本路。')+(['c04','c08'].indexOf(card.id)>=0?'可飞线：威力 −1，接通斜上或斜下1格。':'');
     }
   }};
+  // 整卡图印有威力。热插拔调整后用新地址，避免命中旧版 4 点卡面。
+  window.CardCopy.setupArt = function (card, thumbnail) {
+    const version = card.id === 'r01' ? '?power=' + card.power : '';
+    return 'three-lab/assets/setup-cards/' + (thumbnail ? 'thumbs/' : '') + encodeURIComponent(card.id) + '.webp' + version;
+  };
 }());

@@ -17,7 +17,7 @@ check('双方被减分归零时仅自适应核按损失张数成长',()=>{
 });
 check('换装献祭一次成长，被换装的核心不能继续触发',()=>{
   const v=view();v.board[0].card=card('c33',0);v.board[5].card=card('c33',0,6);
-  const next=E.previewView(v,0,'r01',5);assert.equal(next.board[0].card.power,4);assert.equal(next.board[5].card.cid,'r01');assert.equal(next.board[5].card.power,4);
+  const next=E.previewView(v,0,'r01',5);assert.equal(next.board[0].card.power,4);assert.equal(next.board[5].card.cid,'r01');assert.equal(next.board[5].card.power,3);
 });
 check('主动拆解触发成长，回收臂仍继承受害牌的原威力',()=>{
   const v=view();v.board[0].card=card('c33',0);v.board[2].card=card('c04',0,5);
@@ -110,14 +110,20 @@ check('真实出牌的献祭成长和预演一致，重复提交不追加成长'
   assert(tested,'应找到从接口倍增到部署核心再献祭的真实牌序');
 });
 check('旧局回放保留原威力，新版回放与续局行动按新规则结算',()=>{
-  for(const version of [undefined,'candidate-v15.13',E.version]){
+  for(const [version,corePower,swapPower] of [
+    [undefined,3,4],['candidate-v15.13',3,4],['candidate-v15.14',4,4],[E.version,4,3]
+  ]){
     const m=E.create({decks:[E.decks[2].cards,E.decks[1].cards],seed:report.seed});
     for(const p of [0,1])assert(m.restoreAction(p,{type:'ready'}).ok);
     for(const [cid,ti] of [['c09',5],['c01',4],['c33',0],['c04',9],['r01',5]]){
       const p=m.view(-1).turn,hi=m.view(p).hand.indexOf(cid);
-      assert(m.restoreAction(p,{type:'place',hi,ti,rulesVersion:version}).ok);m.finish();
+      const result=m.restoreAction(p,{type:'place',hi,ti,rulesVersion:version});
+      assert(result.ok);
+      if(cid==='r01')assert(!Object.hasOwn(result.motion.preview.changed,ti));
+      m.finish();
     }
-    assert.equal(m.view(-1).board[0].card.power,version===E.version?4:3);
+    assert.equal(m.view(-1).board[0].card.power,corePower);
+    assert.equal(m.view(-1).board[5].card.power,swapPower);
   }
   // 还原到旧版刚装好回收核的局面，再分别重放旧绝技或继续新对局。
   for(const mode of ['old','current','live']){
@@ -137,5 +143,6 @@ check('旧局回放保留原威力，新版回放与续局行动按新规则结�
   assert(!live.restoreAction(0,{type:'pass'}).ok);
   assert(live.act(0,{type:'place',hi:0,ti:6,rulesVersion:'candidate-v15.13'}).ok);
   assert.equal(live.view(0).board[5].card.power,4);
+  assert.equal(live.view(0).board[6].card.power,3);
 });
 report.passed=true;fs.writeFileSync(path.join(__dirname,'death-grow-results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));

@@ -677,11 +677,32 @@ function X(e, t, n = 0, r = Promise.resolve(), i = !1, a = "", o) {
 	}, { once: !0 }), s.replaceChildren(c, _), s.oncancel = (e) => e.preventDefault(), r.then(() => s.showModal());
 }
 // src/opening.ts
-function Z(e, t, n) {
+function Z(e, t) {
+	let n = e.querySelector(".initiative"), r = t.initiative;
+	if (!r || t.phase !== "swap") {
+		n?.remove();
+		return;
+	}
+	if (n?.dataset.match === t.id) return;
+	n?.remove();
+	let i = document.createElement("div");
+	i.className = "initiative", i.dataset.match = t.id, i.dataset.first = String(r.first), i.setAttribute("role", "status");
+	let a = document.createElement("span");
+	a.textContent = r.rotated ? "再战轮换" : "首局抽签";
+	let o = document.createElement("i");
+	o.setAttribute("aria-hidden", "true");
+	let s = document.createElement("strong"), c = r.first ? "右席" : "左席";
+	s.textContent = t.seat === 0 || t.seat === 1 ? (t.seat === r.first ? "你先手" : "对手先手") + " · " + c : c + "先手", i.append(a, o, s), e.prepend(i);
+	let l = document.querySelector("#motion")?.checked || matchMedia("(prefers-reduced-motion:reduce)").matches;
+	r.rotated || l || t.revision !== 0 || t.paused || (i.classList.add("drawing"), window.GuobaoSound.play("tick"), o.addEventListener("animationend", () => {
+		i.isConnected && e.matches("[open]") && window.GuobaoSound.play("up");
+	}, { once: !0 }));
+}
+function Q(e, t, n) {
 	let r = document.createElement("fieldset");
 	r.className = "opening-cards";
 	let i = document.createElement("legend");
-	i.textContent = "你的起手牌", r.append(i);
+	i.textContent = "你的起手牌", e.initiative && !e.players && (i.textContent += e.initiative.first === e.seat ? " · 先手" : " · 后手"), r.append(i);
 	let a = document.createElement("p");
 	a.textContent = "点击卡牌标记替换，可多选；不选则保留全部起手。", r.append(a);
 	let o = document.createElement("div");
@@ -692,7 +713,7 @@ function Z(e, t, n) {
 		a.type = "button", a.className = "opening-card", a.dataset.openingIndex = String(r), a.setAttribute("aria-label", i.name + "，点击选择替换"), a.setAttribute("aria-pressed", "false");
 		let l = document.createElement("img");
 		l.alt = i.name;
-		let u = "three-lab/assets/setup-cards/" + (e.online ? "thumbs/" : "") + encodeURIComponent(t) + ".webp";
+		let u = window.CardCopy.setupArt(i, e.online);
 		if (n?.[t]) {
 			l.src = n[t].src;
 			let e = new Image();
@@ -715,4 +736,4 @@ function Z(e, t, n) {
 		});
 	}, r.append(c), r;
 }
-export { e as C, s as S, o as _, X as a, r as b, R as c, d, _ as f, b as g, m as h, U as i, B as l, f as m, K as n, H as o, u as p, J as r, z as s, Z as t, I as u, a as v, t as x, i as y };
+export { s as C, t as S, b as _, U as a, i as b, z as c, I as d, d as f, m as g, f as h, J as i, R as l, u as m, Z as n, X as o, _ as p, K as r, H as s, Q as t, B as u, o as v, e as w, r as x, a as y };

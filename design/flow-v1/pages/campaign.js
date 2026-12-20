@@ -14,7 +14,7 @@
     let notice='', filter='all', expanded=Flow.data.cards.find(card=>card.id===(Flow.shopCard()||Flow.threeSetup?.rewardCard))?.id||'';
     function cardTile(card,owned,dust){
       const cost=C.price(card),id=esc(card.id);
-      const art=Flow.threeSetup?'<img loading="lazy" decoding="async" width="210" height="266" src="three-lab/assets/setup-cards/thumbs/'+encodeURIComponent(card.id)+'.webp" alt="">':'';
+      const art=Flow.threeSetup?'<img loading="lazy" decoding="async" width="210" height="266" src="'+esc(CardCopy.setupArt(card,true))+'" alt="">':'';
       const label=owned?'已解锁':dust>=cost?'兑换 · '+cost+' 信用点':'还差 '+(cost-dust)+' 信用点';
       return '<article class="campaign-card'+(owned?'':' locked')+'"><details data-card="'+id+'" '+(expanded===card.id?'open':'')+'><summary>'+art+'<strong>'+esc(card.name)+'</strong></summary>'+
         '<p>接口 '+card.rank+' · '+(card.type==='spell'?'协议':'威力 '+card.power)+'</p><p>'+esc(CardCopy.text(card))+'</p><a href="help.html#card-'+id+'" target="_blank">范围与完整规则</a>'+(owned?'<button class="btn" data-compare-owned="'+id+'">与当前牌组比较</button>':'')+'</details>'+

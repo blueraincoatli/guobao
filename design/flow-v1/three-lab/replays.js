@@ -5,19 +5,635 @@ window.ThreeLabReplays=[
     "title": "斜向飞线",
     "source": {
       "seed": 1,
-      "revision": 10,
-      "side": 0,
+      "revision": 28,
+      "side": 1,
       "action": {
         "type": "place",
-        "hi": 1,
+        "hi": 4,
         "cid": "c04",
         "ti": 7,
-        "wire": "down"
+        "wire": "up"
       }
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
+        "presentationSeed": 2851406332,
+        "id": "replay-1",
+        "revision": 28,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": -1,
+            "pawns": 0,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 5,
+              "bonus": 0,
+              "instance": "replay-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "r03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "replay-1-card-9"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          }
+        ],
+        "lanes": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          4,
+          5
+        ],
+        "fighters": [
+          "baici",
+          "youzhun"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "abilitySpent": [
+          true,
+          true
+        ],
+        "reconnectSpent": [
+          0,
+          0
+        ],
+        "result": null,
+        "notice": ""
+      },
+      "after": {
+        "rulesVersion": "candidate-v15.15",
+        "presentationSeed": 2851406332,
+        "id": "replay-1",
+        "revision": 29,
+        "phase": "animating",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 5,
+              "bonus": 0,
+              "instance": "replay-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c04",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-10",
+              "wire": "up"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "r03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "replay-1-card-9"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          }
+        ],
+        "lanes": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          4,
+          4
+        ],
+        "fighters": [
+          "baici",
+          "youzhun"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "abilitySpent": [
+          true,
+          true
+        ],
+        "reconnectSpent": [
+          0,
+          0
+        ],
+        "result": null,
+        "notice": ""
+      },
+      "placement": {
+        "p": 1,
+        "hi": 4,
+        "ti": 7,
+        "cid": "c04"
+      },
+      "preview": {
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 5,
+              "bonus": 0,
+              "instance": "replay-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c04",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-10",
+              "wire": "up"
+            }
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "r03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "replay-1-card-9"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          }
+        ],
+        "lanes": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "expanded": [
+          1
+        ],
+        "removedInterfaces": [],
+        "affected": [],
+        "changed": {
+          "7": -1
+        },
+        "removed": [],
+        "placement": 7,
+        "powerChanges": [],
+        "blocked": []
+      }
+    }
+  },
+  {
+    "id": "ability",
+    "title": "角色绝技",
+    "source": {
+      "seed": 1,
+      "revision": 10,
+      "side": 0,
+      "action": {
+        "type": "ability",
+        "ti": 5
+      }
+    },
+    "motion": {
+      "before": {
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 10,
@@ -46,8 +662,8 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -55,7 +671,13 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
@@ -93,15 +715,15 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
             "card": null
           },
           {
             "r": 1,
             "c": 3,
-            "owner": 1,
-            "pawns": 1,
+            "owner": -1,
+            "pawns": 0,
             "card": null
           },
           {
@@ -110,11 +732,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "c14",
               "owner": 1,
-              "power": 4,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-2"
             }
           },
           {
@@ -156,11 +778,11 @@ window.ThreeLabReplays=[
         "lanes": [
           [
             0,
-            0
+            1
           ],
           [
             2,
-            4
+            2
           ],
           [
             0,
@@ -195,7 +817,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 11,
@@ -224,8 +846,8 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -233,7 +855,13 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
@@ -250,7 +878,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c03",
               "owner": 0,
-              "power": 1,
+              "power": 4,
               "bonus": 0,
               "instance": "replay-1-card-1"
             }
@@ -271,22 +899,15 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-5",
-              "wire": "down"
-            }
+            "card": null
           },
           {
             "r": 1,
             "c": 3,
-            "owner": 1,
-            "pawns": 1,
+            "owner": -1,
+            "pawns": 0,
             "card": null
           },
           {
@@ -295,11 +916,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "c14",
               "owner": 1,
-              "power": 4,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-2"
             }
           },
           {
@@ -326,7 +947,7 @@ window.ThreeLabReplays=[
           {
             "r": 2,
             "c": 3,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
             "card": null
           },
@@ -341,11 +962,11 @@ window.ThreeLabReplays=[
         "lanes": [
           [
             0,
-            0
+            1
           ],
           [
-            4,
-            4
+            5,
+            2
           ],
           [
             0,
@@ -357,570 +978,8 @@ window.ThreeLabReplays=[
           5
         ],
         "deckCounts": [
-          7,
+          8,
           8
-        ],
-        "fighters": [
-          "baici",
-          "youzhun"
-        ],
-        "names": [
-          "玩家一",
-          "玩家二"
-        ],
-        "abilitySpent": [
-          false,
-          false
-        ],
-        "reconnectSpent": [
-          0,
-          0
-        ],
-        "result": null,
-        "notice": ""
-      },
-      "placement": {
-        "p": 0,
-        "hi": 1,
-        "ti": 7,
-        "cid": "c04"
-      },
-      "preview": {
-        "board": [
-          {
-            "r": 0,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-1"
-            }
-          },
-          {
-            "r": 1,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
-          },
-          {
-            "r": 1,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-5",
-              "wire": "down"
-            }
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "r01",
-              "owner": 1,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-4"
-            }
-          },
-          {
-            "r": 2,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 3,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          }
-        ],
-        "lanes": [
-          [
-            0,
-            0
-          ],
-          [
-            4,
-            4
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "expanded": [
-          13
-        ],
-        "removedInterfaces": [],
-        "affected": [],
-        "changed": {
-          "7": -1
-        },
-        "removed": [],
-        "placement": 7,
-        "powerChanges": []
-      }
-    }
-  },
-  {
-    "id": "ability",
-    "title": "角色绝技",
-    "source": {
-      "seed": 1,
-      "revision": 14,
-      "side": 0,
-      "action": {
-        "type": "ability",
-        "ti": 5
-      }
-    },
-    "motion": {
-      "before": {
-        "rulesVersion": "candidate-v15.14",
-        "presentationSeed": 2851406332,
-        "id": "replay-1",
-        "revision": 14,
-        "phase": "playing",
-        "turn": 0,
-        "seat": -1,
-        "swapDone": [
-          true,
-          true
-        ],
-        "board": [
-          {
-            "r": 0,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 3,
-            "owner": 1,
-            "pawns": 3,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-1"
-            }
-          },
-          {
-            "r": 1,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
-          },
-          {
-            "r": 1,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-5",
-              "wire": "down"
-            }
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "c09",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-6"
-            }
-          },
-          {
-            "r": 1,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "r01",
-              "owner": 1,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-4"
-            }
-          },
-          {
-            "r": 2,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          }
-        ],
-        "lanes": [
-          [
-            0,
-            0
-          ],
-          [
-            4,
-            5
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "handCounts": [
-          5,
-          5
-        ],
-        "deckCounts": [
-          7,
-          7
-        ],
-        "fighters": [
-          "baici",
-          "youzhun"
-        ],
-        "names": [
-          "玩家一",
-          "玩家二"
-        ],
-        "abilitySpent": [
-          false,
-          false
-        ],
-        "reconnectSpent": [
-          0,
-          0
-        ],
-        "result": null,
-        "notice": ""
-      },
-      "after": {
-        "rulesVersion": "candidate-v15.14",
-        "presentationSeed": 2851406332,
-        "id": "replay-1",
-        "revision": 15,
-        "phase": "animating",
-        "turn": 0,
-        "seat": -1,
-        "swapDone": [
-          true,
-          true
-        ],
-        "board": [
-          {
-            "r": 0,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 3,
-            "owner": 1,
-            "pawns": 3,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-1"
-            }
-          },
-          {
-            "r": 1,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
-          },
-          {
-            "r": 1,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-5",
-              "wire": "down"
-            }
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "c09",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-6"
-            }
-          },
-          {
-            "r": 1,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "r01",
-              "owner": 1,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-4"
-            }
-          },
-          {
-            "r": 2,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          }
-        ],
-        "lanes": [
-          [
-            0,
-            0
-          ],
-          [
-            7,
-            5
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "handCounts": [
-          5,
-          5
-        ],
-        "deckCounts": [
-          7,
-          7
         ],
         "fighters": [
           "baici",
@@ -965,16 +1024,22 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 3,
             "owner": 1,
-            "pawns": 3,
-            "card": null
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
@@ -1012,29 +1077,16 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-5",
-              "wire": "down"
-            }
+            "card": null
           },
           {
             "r": 1,
             "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "c09",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-6"
-            }
+            "owner": -1,
+            "pawns": 0,
+            "card": null
           },
           {
             "r": 1,
@@ -1042,11 +1094,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "c14",
               "owner": 1,
-              "power": 4,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-2"
             }
           },
           {
@@ -1088,11 +1140,11 @@ window.ThreeLabReplays=[
         "lanes": [
           [
             0,
-            0
+            1
           ],
           [
-            7,
-            5
+            5,
+            2
           ],
           [
             0,
@@ -1129,14 +1181,14 @@ window.ThreeLabReplays=[
       "side": 0,
       "action": {
         "type": "place",
-        "hi": 1,
-        "cid": "c05",
+        "hi": 4,
+        "cid": "s01",
         "ti": 10
       }
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 26,
@@ -1165,16 +1217,22 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 3,
             "owner": 1,
-            "pawns": 3,
-            "card": null
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
@@ -1212,8 +1270,8 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -1221,7 +1279,13 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
           },
           {
             "r": 1,
@@ -1231,9 +1295,9 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "r03",
               "owner": 1,
-              "power": 6,
+              "power": 4,
               "bonus": 0,
-              "instance": "replay-1-card-10"
+              "instance": "replay-1-card-9"
             }
           },
           {
@@ -1248,15 +1312,21 @@ window.ThreeLabReplays=[
             "c": 1,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
           },
           {
             "r": 2,
             "c": 2,
             "owner": 0,
-            "pawns": 1,
+            "pawns": 2,
             "card": {
-              "cid": "c13",
+              "cid": "c06",
               "owner": 0,
               "power": 1,
               "bonus": 0,
@@ -1266,32 +1336,26 @@ window.ThreeLabReplays=[
           {
             "r": 2,
             "c": 3,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-9"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           }
         ],
         "lanes": [
           [
             0,
-            0
+            1
           ],
           [
             5,
-            6
+            5
           ],
           [
             2,
@@ -1304,7 +1368,7 @@ window.ThreeLabReplays=[
         ],
         "deckCounts": [
           5,
-          4
+          5
         ],
         "fighters": [
           "baici",
@@ -1316,7 +1380,7 @@ window.ThreeLabReplays=[
         ],
         "abilitySpent": [
           true,
-          false
+          true
         ],
         "reconnectSpent": [
           0,
@@ -1326,7 +1390,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
         "revision": 27,
@@ -1355,8 +1419,435 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 5,
+              "bonus": 0,
+              "instance": "replay-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "r03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "replay-1-card-9"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          }
+        ],
+        "lanes": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          4,
+          5
+        ],
+        "fighters": [
+          "baici",
+          "youzhun"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "abilitySpent": [
+          true,
+          true
+        ],
+        "reconnectSpent": [
+          0,
+          0
+        ],
+        "result": null,
+        "notice": ""
+      },
+      "placement": {
+        "p": 0,
+        "hi": 4,
+        "ti": 10,
+        "cid": "s01"
+      },
+      "preview": {
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 1,
             "owner": -1,
             "pawns": 0,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 5,
+              "bonus": 0,
+              "instance": "replay-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "r03",
+              "owner": 1,
+              "power": 4,
+              "bonus": 0,
+              "instance": "replay-1-card-9"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 2,
+            "card": null
+          }
+        ],
+        "lanes": [
+          [
+            0,
+            1
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "expanded": [],
+        "removedInterfaces": [],
+        "affected": [
+          5,
+          11
+        ],
+        "changed": {
+          "5": 1,
+          "11": 1
+        },
+        "removed": [],
+        "placement": null,
+        "powerChanges": [
+          {
+            "ti": 5,
+            "amount": 1,
+            "kind": "buff",
+            "source": 10
+          },
+          {
+            "ti": 11,
+            "amount": 1,
+            "kind": "buff",
+            "source": 10
+          }
+        ],
+        "blocked": []
+      }
+    }
+  },
+  {
+    "id": "debuff",
+    "title": "干扰减损",
+    "source": {
+      "seed": 3,
+      "revision": 20,
+      "side": 1,
+      "action": {
+        "type": "ability",
+        "ti": 1
+      }
+    },
+    "motion": {
+      "before": {
+        "rulesVersion": "candidate-v15.15",
+        "presentationSeed": 3875584255,
+        "id": "replay-3",
+        "revision": 20,
+        "phase": "playing",
+        "turn": 1,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-3-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c08",
+              "owner": 0,
+              "power": 5,
+              "bonus": 0,
+              "instance": "replay-3-card-5"
+            }
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 0,
+            "pawns": 1,
             "card": null
           },
           {
@@ -1370,8 +1861,14 @@ window.ThreeLabReplays=[
             "r": 0,
             "c": 4,
             "owner": 1,
-            "pawns": 2,
-            "card": null
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-3-card-3"
+            }
           },
           {
             "r": 1,
@@ -1379,25 +1876,19 @@ window.ThreeLabReplays=[
             "owner": 0,
             "pawns": 1,
             "card": {
-              "cid": "c03",
+              "cid": "c14",
               "owner": 0,
-              "power": 4,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-1"
+              "instance": "replay-3-card-1"
             }
           },
           {
             "r": 1,
             "c": 1,
             "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
+            "pawns": 2,
+            "card": null
           },
           {
             "r": 1,
@@ -1411,87 +1902,82 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-3-card-6"
+            }
           },
           {
             "r": 1,
             "c": 4,
             "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "r03",
-              "owner": 1,
-              "power": 6,
-              "bonus": 0,
-              "instance": "replay-1-card-10"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 0,
             "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c05",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-11"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 1,
             "owner": 0,
-            "pawns": 2,
-            "card": null
+            "pawns": 1,
+            "card": {
+              "cid": "c02",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-3-card-7"
+            }
           },
           {
             "r": 2,
             "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-7"
-            }
+            "owner": -1,
+            "pawns": 0,
+            "card": null
           },
           {
             "r": 2,
             "c": 3,
             "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-9"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 4,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c04",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-3-card-2",
+              "wire": "up"
+            }
           }
         ],
         "lanes": [
           [
-            0,
-            0
+            6,
+            2
           ],
           [
-            7,
-            6
+            2,
+            1
           ],
           [
-            3,
-            0
+            1,
+            3
           ]
         ],
         "handCounts": [
@@ -1499,12 +1985,12 @@ window.ThreeLabReplays=[
           5
         ],
         "deckCounts": [
-          4,
-          4
+          6,
+          6
         ],
         "fighters": [
-          "baici",
-          "youzhun"
+          "lishan",
+          "linjin"
         ],
         "names": [
           "玩家一",
@@ -1521,447 +2007,11 @@ window.ThreeLabReplays=[
         "result": null,
         "notice": ""
       },
-      "placement": {
-        "p": 0,
-        "hi": 1,
-        "ti": 10,
-        "cid": "c05"
-      },
-      "preview": {
-        "board": [
-          {
-            "r": 0,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 3,
-            "owner": 1,
-            "pawns": 3,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 4,
-            "owner": 1,
-            "pawns": 2,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-1"
-            }
-          },
-          {
-            "r": 1,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
-          },
-          {
-            "r": 1,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "r03",
-              "owner": 1,
-              "power": 6,
-              "bonus": 0,
-              "instance": "replay-1-card-10"
-            }
-          },
-          {
-            "r": 2,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c05",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-11"
-            }
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "owner": 0,
-            "pawns": 2,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-7"
-            }
-          },
-          {
-            "r": 2,
-            "c": 3,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-9"
-            }
-          },
-          {
-            "r": 2,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          }
-        ],
-        "lanes": [
-          [
-            0,
-            0
-          ],
-          [
-            7,
-            6
-          ],
-          [
-            3,
-            0
-          ]
-        ],
-        "expanded": [
-          11
-        ],
-        "removedInterfaces": [],
-        "affected": [
-          6
-        ],
-        "changed": {
-          "6": 2
-        },
-        "removed": [],
-        "placement": 10,
-        "powerChanges": [
-          {
-            "ti": 6,
-            "amount": 2,
-            "kind": "buff",
-            "source": 10
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "debuff",
-    "title": "干扰减损",
-    "source": {
-      "seed": 1,
-      "revision": 48,
-      "side": 1,
-      "action": {
-        "type": "place",
-        "hi": 1,
-        "cid": "c13",
-        "ti": 1
-      }
-    },
-    "motion": {
-      "before": {
-        "rulesVersion": "candidate-v15.14",
-        "presentationSeed": 2851406332,
-        "id": "replay-1",
-        "revision": 48,
-        "phase": "playing",
-        "turn": 1,
-        "seat": -1,
-        "swapDone": [
-          true,
-          true
-        ],
-        "board": [
-          {
-            "r": 0,
-            "c": 0,
-            "owner": 1,
-            "pawns": 2,
-            "card": {
-              "cid": "c33",
-              "owner": 1,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-17"
-            }
-          },
-          {
-            "r": 0,
-            "c": 1,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 2,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-15"
-            }
-          },
-          {
-            "r": 0,
-            "c": 3,
-            "owner": 1,
-            "pawns": 3,
-            "card": {
-              "cid": "c03",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-14"
-            }
-          },
-          {
-            "r": 0,
-            "c": 4,
-            "owner": 0,
-            "pawns": 2,
-            "card": {
-              "cid": "c12",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-16"
-            }
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-1"
-            }
-          },
-          {
-            "r": 1,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
-          },
-          {
-            "r": 1,
-            "c": 2,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "c01",
-              "owner": 1,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-12"
-            }
-          },
-          {
-            "r": 1,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "r03",
-              "owner": 1,
-              "power": 6,
-              "bonus": 0,
-              "instance": "replay-1-card-10"
-            }
-          },
-          {
-            "r": 2,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c05",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-11"
-            }
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "owner": 0,
-            "pawns": 2,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-13",
-              "wire": "up"
-            }
-          },
-          {
-            "r": 2,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-7"
-            }
-          },
-          {
-            "r": 2,
-            "c": 3,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-9"
-            }
-          },
-          {
-            "r": 2,
-            "c": 4,
-            "owner": 0,
-            "pawns": 2,
-            "card": null,
-            "reconnectGuard": 0
-          }
-        ],
-        "lanes": [
-          [
-            3,
-            4
-          ],
-          [
-            7,
-            8
-          ],
-          [
-            6,
-            0
-          ]
-        ],
-        "handCounts": [
-          5,
-          5
-        ],
-        "deckCounts": [
-          1,
-          0
-        ],
-        "fighters": [
-          "baici",
-          "youzhun"
-        ],
-        "names": [
-          "玩家一",
-          "玩家二"
-        ],
-        "abilitySpent": [
-          true,
-          true
-        ],
-        "reconnectSpent": [
-          2,
-          0
-        ],
-        "result": null,
-        "notice": ""
-      },
       "after": {
-        "rulesVersion": "candidate-v15.14",
-        "presentationSeed": 2851406332,
-        "id": "replay-1",
-        "revision": 49,
+        "rulesVersion": "candidate-v15.15",
+        "presentationSeed": 3875584255,
+        "id": "replay-3",
+        "revision": 21,
         "phase": "animating",
         "turn": 1,
         "seat": -1,
@@ -1973,66 +2023,54 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 0,
-            "owner": 1,
-            "pawns": 2,
+            "owner": 0,
+            "pawns": 1,
             "card": {
-              "cid": "c33",
-              "owner": 1,
-              "power": 2,
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-17"
+              "instance": "replay-3-card-4"
             }
           },
           {
             "r": 0,
             "c": 1,
-            "owner": 1,
-            "pawns": 1,
+            "owner": 0,
+            "pawns": 2,
             "card": {
-              "cid": "c13",
-              "owner": 1,
-              "power": 1,
+              "cid": "c08",
+              "owner": 0,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-18"
+              "instance": "replay-3-card-5"
             }
           },
           {
             "r": 0,
             "c": 2,
-            "owner": 1,
+            "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-15"
-            }
+            "card": null
           },
           {
             "r": 0,
             "c": 3,
             "owner": 1,
             "pawns": 3,
-            "card": {
-              "cid": "c03",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-14"
-            }
+            "card": null
           },
           {
             "r": 0,
             "c": 4,
-            "owner": 0,
-            "pawns": 2,
+            "owner": 1,
+            "pawns": 1,
             "card": {
-              "cid": "c12",
-              "owner": 0,
-              "power": 3,
+              "cid": "c03",
+              "owner": 1,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-16"
+              "instance": "replay-3-card-3"
             }
           },
           {
@@ -2041,31 +2079,25 @@ window.ThreeLabReplays=[
             "owner": 0,
             "pawns": 1,
             "card": {
-              "cid": "c03",
+              "cid": "c14",
               "owner": 0,
-              "power": 3,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-1"
+              "instance": "replay-3-card-1"
             }
           },
           {
             "r": 1,
             "c": 1,
             "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
+            "pawns": 2,
+            "card": null
           },
           {
             "r": 1,
             "c": 2,
-            "owner": 1,
-            "pawns": 1,
+            "owner": -1,
+            "pawns": 0,
             "card": null
           },
           {
@@ -2074,11 +2106,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "c01",
+              "cid": "c09",
               "owner": 1,
-              "power": 2,
+              "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-12"
+              "instance": "replay-3-card-6"
             }
           },
           {
@@ -2086,101 +2118,82 @@ window.ThreeLabReplays=[
             "c": 4,
             "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "r03",
-              "owner": 1,
-              "power": 6,
-              "bonus": 0,
-              "instance": "replay-1-card-10"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 0,
             "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c05",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-11"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 1,
             "owner": 0,
-            "pawns": 2,
+            "pawns": 1,
             "card": {
-              "cid": "c04",
+              "cid": "c02",
               "owner": 0,
-              "power": 3,
+              "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-13",
-              "wire": "up"
+              "instance": "replay-3-card-7"
             }
           },
           {
             "r": 2,
             "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-7"
-            }
+            "owner": -1,
+            "pawns": 0,
+            "card": null
           },
           {
             "r": 2,
             "c": 3,
             "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-9"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 4,
-            "owner": 0,
-            "pawns": 2,
-            "card": null,
-            "reconnectGuard": 0
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c04",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-3-card-2",
+              "wire": "up"
+            }
           }
         ],
         "lanes": [
           [
             3,
-            5
+            2
           ],
           [
-            6,
-            8
+            2,
+            1
           ],
           [
-            6,
-            0
+            1,
+            3
           ]
         ],
         "handCounts": [
           5,
-          4
+          5
         ],
         "deckCounts": [
-          1,
-          0
+          6,
+          6
         ],
         "fighters": [
-          "baici",
-          "youzhun"
+          "lishan",
+          "linjin"
         ],
         "names": [
           "玩家一",
@@ -2191,7 +2204,7 @@ window.ThreeLabReplays=[
           true
         ],
         "reconnectSpent": [
-          2,
+          0,
           0
         ],
         "result": null,
@@ -2199,75 +2212,62 @@ window.ThreeLabReplays=[
       },
       "placement": {
         "p": 1,
-        "hi": 1,
         "ti": 1,
-        "cid": "c13"
+        "ability": "linjin"
       },
       "preview": {
         "board": [
           {
             "r": 0,
             "c": 0,
-            "owner": 1,
-            "pawns": 2,
+            "owner": 0,
+            "pawns": 1,
             "card": {
-              "cid": "c33",
-              "owner": 1,
-              "power": 2,
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-17"
+              "instance": "replay-3-card-4"
             }
           },
           {
             "r": 0,
             "c": 1,
-            "owner": 1,
-            "pawns": 1,
+            "owner": 0,
+            "pawns": 2,
             "card": {
-              "cid": "c13",
-              "owner": 1,
-              "power": 1,
+              "cid": "c08",
+              "owner": 0,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-18"
+              "instance": "replay-3-card-5"
             }
           },
           {
             "r": 0,
             "c": 2,
-            "owner": 1,
+            "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-15"
-            }
+            "card": null
           },
           {
             "r": 0,
             "c": 3,
             "owner": 1,
             "pawns": 3,
-            "card": {
-              "cid": "c03",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-14"
-            }
+            "card": null
           },
           {
             "r": 0,
             "c": 4,
-            "owner": 0,
-            "pawns": 2,
+            "owner": 1,
+            "pawns": 1,
             "card": {
-              "cid": "c12",
-              "owner": 0,
-              "power": 3,
+              "cid": "c03",
+              "owner": 1,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-16"
+              "instance": "replay-3-card-3"
             }
           },
           {
@@ -2276,31 +2276,25 @@ window.ThreeLabReplays=[
             "owner": 0,
             "pawns": 1,
             "card": {
-              "cid": "c03",
+              "cid": "c14",
               "owner": 0,
-              "power": 3,
+              "power": 2,
               "bonus": 0,
-              "instance": "replay-1-card-1"
+              "instance": "replay-3-card-1"
             }
           },
           {
             "r": 1,
             "c": 1,
             "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 3,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
+            "pawns": 2,
+            "card": null
           },
           {
             "r": 1,
             "c": 2,
-            "owner": 1,
-            "pawns": 1,
+            "owner": -1,
+            "pawns": 0,
             "card": null
           },
           {
@@ -2309,11 +2303,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "c01",
+              "cid": "c09",
               "owner": 1,
-              "power": 2,
+              "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-12"
+              "instance": "replay-3-card-6"
             }
           },
           {
@@ -2321,105 +2315,86 @@ window.ThreeLabReplays=[
             "c": 4,
             "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "r03",
-              "owner": 1,
-              "power": 6,
-              "bonus": 0,
-              "instance": "replay-1-card-10"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 0,
             "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c05",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-11"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 1,
             "owner": 0,
-            "pawns": 2,
+            "pawns": 1,
             "card": {
-              "cid": "c04",
+              "cid": "c02",
               "owner": 0,
-              "power": 3,
+              "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-13",
-              "wire": "up"
+              "instance": "replay-3-card-7"
             }
           },
           {
             "r": 2,
             "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c13",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-7"
-            }
+            "owner": -1,
+            "pawns": 0,
+            "card": null
           },
           {
             "r": 2,
             "c": 3,
             "owner": 0,
             "pawns": 1,
-            "card": {
-              "cid": "c06",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-9"
-            }
+            "card": null
           },
           {
             "r": 2,
             "c": 4,
-            "owner": 0,
-            "pawns": 2,
-            "card": null,
-            "reconnectGuard": 0
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c04",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-3-card-2",
+              "wire": "up"
+            }
           }
         ],
         "lanes": [
           [
             3,
-            5
+            2
           ],
           [
-            6,
-            8
+            2,
+            1
           ],
           [
-            6,
-            0
+            1,
+            3
           ]
+        ],
+        "affected": [
+          1
         ],
         "expanded": [],
         "removedInterfaces": [],
-        "affected": [
-          5
-        ],
         "changed": {
-          "5": -1
+          "1": -3
         },
         "removed": [],
-        "placement": 1,
+        "placement": null,
         "powerChanges": [
           {
-            "ti": 5,
-            "amount": -1,
-            "kind": "damage",
+            "ti": 1,
+            "amount": -3,
+            "kind": "ability",
             "source": 1
           }
         ]
@@ -2442,7 +2417,7 @@ window.ThreeLabReplays=[
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 3956035897,
         "id": "replay-2",
         "revision": 22,
@@ -2645,7 +2620,7 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 3956035897,
         "id": "replay-2",
         "revision": 23,
@@ -3041,7 +3016,8 @@ window.ThreeLabReplays=[
             "kind": "damage",
             "source": 2
           }
-        ]
+        ],
+        "blocked": []
       }
     }
   },
@@ -3050,23 +3026,23 @@ window.ThreeLabReplays=[
     "title": "协议注入",
     "source": {
       "seed": 1,
-      "revision": 16,
-      "side": 1,
+      "revision": 22,
+      "side": 0,
       "action": {
         "type": "place",
-        "hi": 1,
+        "hi": 0,
         "cid": "s02",
-        "ti": 8
+        "ti": 0
       }
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
-        "revision": 16,
+        "revision": 22,
         "phase": "playing",
-        "turn": 1,
+        "turn": 0,
         "seat": -1,
         "swapDone": [
           true,
@@ -3090,16 +3066,22 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 3,
             "owner": 1,
-            "pawns": 3,
-            "card": null
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
@@ -3137,16 +3119,9 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c04",
-              "owner": 0,
-              "power": 2,
-              "bonus": 0,
-              "instance": "replay-1-card-5",
-              "wire": "down"
-            }
+            "card": null
           },
           {
             "r": 1,
@@ -3158,7 +3133,7 @@ window.ThreeLabReplays=[
               "owner": 1,
               "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-6"
+              "instance": "replay-1-card-8"
             }
           },
           {
@@ -3167,11 +3142,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "r02",
               "owner": 1,
-              "power": 4,
+              "power": 3,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-6"
             }
           },
           {
@@ -3186,14 +3161,26 @@ window.ThreeLabReplays=[
             "c": 1,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
           },
           {
             "r": 2,
             "c": 2,
             "owner": 0,
-            "pawns": 1,
-            "card": null
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
           },
           {
             "r": 2,
@@ -3213,198 +3200,14 @@ window.ThreeLabReplays=[
         "lanes": [
           [
             0,
-            0
-          ],
-          [
-            7,
-            5
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "handCounts": [
-          5,
-          5
-        ],
-        "deckCounts": [
-          7,
-          7
-        ],
-        "fighters": [
-          "baici",
-          "youzhun"
-        ],
-        "names": [
-          "玩家一",
-          "玩家二"
-        ],
-        "abilitySpent": [
-          true,
-          false
-        ],
-        "reconnectSpent": [
-          0,
-          0
-        ],
-        "result": null,
-        "notice": ""
-      },
-      "after": {
-        "rulesVersion": "candidate-v15.14",
-        "presentationSeed": 2851406332,
-        "id": "replay-1",
-        "revision": 17,
-        "phase": "animating",
-        "turn": 1,
-        "seat": -1,
-        "swapDone": [
-          true,
-          true
-        ],
-        "board": [
-          {
-            "r": 0,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 3,
-            "owner": 1,
-            "pawns": 3,
-            "card": null
-          },
-          {
-            "r": 0,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-1"
-            }
-          },
-          {
-            "r": 1,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
-          },
-          {
-            "r": 1,
-            "c": 2,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
-          },
-          {
-            "r": 1,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "c09",
-              "owner": 1,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-6"
-            }
-          },
-          {
-            "r": 1,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": {
-              "cid": "r01",
-              "owner": 1,
-              "power": 4,
-              "bonus": 0,
-              "instance": "replay-1-card-4"
-            }
-          },
-          {
-            "r": 2,
-            "c": 0,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 2,
-            "owner": 0,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          },
-          {
-            "r": 2,
-            "c": 4,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
-          }
-        ],
-        "lanes": [
-          [
-            0,
-            0
+            1
           ],
           [
             5,
-            5
+            4
           ],
           [
-            0,
+            2,
             0
           ]
         ],
@@ -3413,7 +3216,7 @@ window.ThreeLabReplays=[
           5
         ],
         "deckCounts": [
-          7,
+          6,
           6
         ],
         "fighters": [
@@ -3426,7 +3229,209 @@ window.ThreeLabReplays=[
         ],
         "abilitySpent": [
           true,
-          false
+          true
+        ],
+        "reconnectSpent": [
+          0,
+          0
+        ],
+        "result": null,
+        "notice": ""
+      },
+      "after": {
+        "rulesVersion": "candidate-v15.15",
+        "presentationSeed": 2851406332,
+        "id": "replay-1",
+        "revision": 23,
+        "phase": "animating",
+        "turn": 0,
+        "seat": -1,
+        "swapDone": [
+          true,
+          true
+        ],
+        "board": [
+          {
+            "r": 0,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 1,
+            "owner": -1,
+            "pawns": 0,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 0,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
+          },
+          {
+            "r": 0,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 4,
+              "bonus": 0,
+              "instance": "replay-1-card-1"
+            }
+          },
+          {
+            "r": 1,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-3"
+            }
+          },
+          {
+            "r": 1,
+            "c": 2,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 1,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
+          },
+          {
+            "r": 1,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "r02",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-6"
+            }
+          },
+          {
+            "r": 2,
+            "c": 0,
+            "owner": 0,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 1,
+            "owner": 0,
+            "pawns": 1,
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
+          },
+          {
+            "r": 2,
+            "c": 2,
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
+          },
+          {
+            "r": 2,
+            "c": 3,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          },
+          {
+            "r": 2,
+            "c": 4,
+            "owner": 1,
+            "pawns": 1,
+            "card": null
+          }
+        ],
+        "lanes": [
+          [
+            0,
+            1
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "handCounts": [
+          5,
+          5
+        ],
+        "deckCounts": [
+          5,
+          6
+        ],
+        "fighters": [
+          "baici",
+          "youzhun"
+        ],
+        "names": [
+          "玩家一",
+          "玩家二"
+        ],
+        "abilitySpent": [
+          true,
+          true
         ],
         "reconnectSpent": [
           0,
@@ -3436,9 +3441,9 @@ window.ThreeLabReplays=[
         "notice": ""
       },
       "placement": {
-        "p": 1,
-        "hi": 1,
-        "ti": 8,
+        "p": 0,
+        "hi": 0,
+        "ti": 0,
         "cid": "s02"
       },
       "preview": {
@@ -3460,16 +3465,22 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 3,
             "owner": 1,
-            "pawns": 3,
-            "card": null
+            "pawns": 1,
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
@@ -3507,8 +3518,8 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -3521,7 +3532,7 @@ window.ThreeLabReplays=[
               "owner": 1,
               "power": 1,
               "bonus": 0,
-              "instance": "replay-1-card-6"
+              "instance": "replay-1-card-8"
             }
           },
           {
@@ -3530,11 +3541,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "r02",
               "owner": 1,
-              "power": 4,
+              "power": 3,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-6"
             }
           },
           {
@@ -3549,14 +3560,26 @@ window.ThreeLabReplays=[
             "c": 1,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
           },
           {
             "r": 2,
             "c": 2,
             "owner": 0,
-            "pawns": 1,
-            "card": null
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
           },
           {
             "r": 2,
@@ -3576,39 +3599,27 @@ window.ThreeLabReplays=[
         "lanes": [
           [
             0,
-            0
+            1
           ],
           [
             5,
-            5
+            4
           ],
           [
-            0,
+            2,
             0
           ]
         ],
         "expanded": [],
-        "removedInterfaces": [
-          7
-        ],
+        "removedInterfaces": [],
         "affected": [
-          7
+          1
         ],
-        "changed": {
-          "7": -2
-        },
-        "removed": [
-          7
-        ],
+        "changed": {},
+        "removed": [],
         "placement": null,
-        "powerChanges": [
-          {
-            "ti": 7,
-            "amount": -2,
-            "kind": "damage",
-            "source": 8
-          }
-        ]
+        "powerChanges": [],
+        "blocked": []
       }
     }
   },
@@ -3617,21 +3628,21 @@ window.ThreeLabReplays=[
     "title": "热插拔换装",
     "source": {
       "seed": 1,
-      "revision": 8,
+      "revision": 40,
       "side": 1,
       "action": {
         "type": "place",
         "hi": 0,
         "cid": "r01",
-        "ti": 9
+        "ti": 7
       }
     },
     "motion": {
       "before": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
-        "revision": 8,
+        "revision": 40,
         "phase": "playing",
         "turn": 1,
         "seat": -1,
@@ -3643,22 +3654,28 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 0,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-12"
+            }
           },
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -3666,13 +3683,19 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           },
           {
@@ -3683,7 +3706,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c03",
               "owner": 0,
-              "power": 1,
+              "power": 5,
               "bonus": 0,
               "instance": "replay-1-card-1"
             }
@@ -3691,29 +3714,36 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 1,
-            "owner": 0,
-            "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
+            "owner": -1,
+            "pawns": 0,
+            "card": null
           },
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c04",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-10",
+              "wire": "up"
+            }
           },
           {
             "r": 1,
             "c": 3,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
           },
           {
             "r": 1,
@@ -3721,11 +3751,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "c14",
+              "cid": "r03",
               "owner": 1,
-              "power": 2,
+              "power": 4,
               "bonus": 0,
-              "instance": "replay-1-card-2"
+              "instance": "replay-1-card-9"
             }
           },
           {
@@ -3733,48 +3763,72 @@ window.ThreeLabReplays=[
             "c": 0,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c04",
+              "owner": 0,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-11"
+            }
           },
           {
             "r": 2,
             "c": 1,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
           },
           {
             "r": 2,
             "c": 2,
             "owner": 0,
-            "pawns": 1,
-            "card": null
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
           },
           {
             "r": 2,
             "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c09",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-13"
+            }
           },
           {
             "r": 2,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           }
         ],
         "lanes": [
           [
             0,
-            0
+            3
           ],
           [
-            2,
-            2
+            5,
+            7
           ],
           [
-            0,
+            7,
             0
           ]
         ],
@@ -3783,8 +3837,8 @@ window.ThreeLabReplays=[
           5
         ],
         "deckCounts": [
-          8,
-          9
+          2,
+          2
         ],
         "fighters": [
           "baici",
@@ -3795,21 +3849,21 @@ window.ThreeLabReplays=[
           "玩家二"
         ],
         "abilitySpent": [
-          false,
-          false
+          true,
+          true
         ],
         "reconnectSpent": [
-          0,
+          1,
           0
         ],
         "result": null,
         "notice": ""
       },
       "after": {
-        "rulesVersion": "candidate-v15.14",
+        "rulesVersion": "candidate-v15.15",
         "presentationSeed": 2851406332,
         "id": "replay-1",
-        "revision": 9,
+        "revision": 41,
         "phase": "animating",
         "turn": 1,
         "seat": -1,
@@ -3821,22 +3875,28 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 0,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-12"
+            }
           },
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -3844,13 +3904,19 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           },
           {
@@ -3861,7 +3927,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c03",
               "owner": 0,
-              "power": 1,
+              "power": 5,
               "bonus": 0,
               "instance": "replay-1-card-1"
             }
@@ -3869,29 +3935,35 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 1,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
+            "card": null
           },
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "r01",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-14"
+            }
           },
           {
             "r": 1,
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
           },
           {
             "r": 1,
@@ -3899,11 +3971,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "r03",
               "owner": 1,
               "power": 4,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-9"
             }
           },
           {
@@ -3911,48 +3983,72 @@ window.ThreeLabReplays=[
             "c": 0,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c04",
+              "owner": 0,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-11"
+            }
           },
           {
             "r": 2,
             "c": 1,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
           },
           {
             "r": 2,
             "c": 2,
             "owner": 0,
-            "pawns": 1,
-            "card": null
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
           },
           {
             "r": 2,
             "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c09",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-13"
+            }
           },
           {
             "r": 2,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           }
         ],
         "lanes": [
           [
             0,
-            0
+            3
           ],
           [
-            2,
-            4
+            5,
+            8
           ],
           [
-            0,
+            7,
             0
           ]
         ],
@@ -3961,8 +4057,8 @@ window.ThreeLabReplays=[
           5
         ],
         "deckCounts": [
-          8,
-          8
+          2,
+          1
         ],
         "fighters": [
           "baici",
@@ -3973,11 +4069,11 @@ window.ThreeLabReplays=[
           "玩家二"
         ],
         "abilitySpent": [
-          false,
-          false
+          true,
+          true
         ],
         "reconnectSpent": [
-          0,
+          1,
           0
         ],
         "result": null,
@@ -3986,7 +4082,7 @@ window.ThreeLabReplays=[
       "placement": {
         "p": 1,
         "hi": 0,
-        "ti": 9,
+        "ti": 7,
         "cid": "r01"
       },
       "preview": {
@@ -3994,22 +4090,28 @@ window.ThreeLabReplays=[
           {
             "r": 0,
             "c": 0,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
             "card": null
           },
           {
             "r": 0,
             "c": 1,
-            "owner": -1,
-            "pawns": 0,
-            "card": null
+            "owner": 1,
+            "pawns": 1,
+            "card": {
+              "cid": "c01",
+              "owner": 1,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-12"
+            }
           },
           {
             "r": 0,
             "c": 2,
-            "owner": -1,
-            "pawns": 0,
+            "owner": 1,
+            "pawns": 1,
             "card": null
           },
           {
@@ -4017,13 +4119,19 @@ window.ThreeLabReplays=[
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c03",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-4"
+            }
           },
           {
             "r": 0,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           },
           {
@@ -4034,7 +4142,7 @@ window.ThreeLabReplays=[
             "card": {
               "cid": "c03",
               "owner": 0,
-              "power": 1,
+              "power": 5,
               "bonus": 0,
               "instance": "replay-1-card-1"
             }
@@ -4042,29 +4150,35 @@ window.ThreeLabReplays=[
           {
             "r": 1,
             "c": 1,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": {
-              "cid": "c03",
-              "owner": 0,
-              "power": 1,
-              "bonus": 0,
-              "instance": "replay-1-card-3"
-            }
+            "card": null
           },
           {
             "r": 1,
             "c": 2,
-            "owner": 0,
+            "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "r01",
+              "owner": 1,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-14"
+            }
           },
           {
             "r": 1,
             "c": 3,
             "owner": 1,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c09",
+              "owner": 1,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-8"
+            }
           },
           {
             "r": 1,
@@ -4072,11 +4186,11 @@ window.ThreeLabReplays=[
             "owner": 1,
             "pawns": 1,
             "card": {
-              "cid": "r01",
+              "cid": "r03",
               "owner": 1,
               "power": 4,
               "bonus": 0,
-              "instance": "replay-1-card-4"
+              "instance": "replay-1-card-9"
             }
           },
           {
@@ -4084,60 +4198,85 @@ window.ThreeLabReplays=[
             "c": 0,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c04",
+              "owner": 0,
+              "power": 3,
+              "bonus": 0,
+              "instance": "replay-1-card-11"
+            }
           },
           {
             "r": 2,
             "c": 1,
             "owner": 0,
             "pawns": 1,
-            "card": null
+            "card": {
+              "cid": "c13",
+              "owner": 0,
+              "power": 2,
+              "bonus": 0,
+              "instance": "replay-1-card-5"
+            }
           },
           {
             "r": 2,
             "c": 2,
             "owner": 0,
-            "pawns": 1,
-            "card": null
+            "pawns": 2,
+            "card": {
+              "cid": "c06",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-7"
+            }
           },
           {
             "r": 2,
             "c": 3,
-            "owner": 1,
-            "pawns": 1,
-            "card": null
+            "owner": 0,
+            "pawns": 2,
+            "card": {
+              "cid": "c09",
+              "owner": 0,
+              "power": 1,
+              "bonus": 0,
+              "instance": "replay-1-card-13"
+            }
           },
           {
             "r": 2,
             "c": 4,
             "owner": 1,
-            "pawns": 1,
+            "pawns": 2,
             "card": null
           }
         ],
         "lanes": [
           [
             0,
-            0
+            3
           ],
           [
-            2,
-            4
+            5,
+            8
           ],
           [
-            0,
+            7,
             0
           ]
         ],
         "expanded": [
-          8
+          6
         ],
         "removedInterfaces": [],
         "affected": [],
         "changed": {},
         "removed": [],
-        "placement": 9,
-        "powerChanges": []
+        "placement": 7,
+        "powerChanges": [],
+        "blocked": []
       }
     }
   }

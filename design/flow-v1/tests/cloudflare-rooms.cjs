@@ -106,11 +106,16 @@ async function test(base) {
     players.forEach((peer,seat) => send(peer, {type:'configure', fighter:['linjin','baici'][seat], cards:decks[seat]}));
     await views(players, '自动开局', view => view.phase === 'swap');
     players.forEach((p,seat) => { assert.equal(p.view.hand.length, 5); verifyHand(p.view, seat); });
+    const draw=players[0].view.initiative;
+    assert([0,1].includes(draw.first));
+    assert.deepEqual(draw,{first:draw.first,rotated:false});
+    assert.deepEqual(players[1].view.initiative,draw);
 
     act(players[0], {type:'ready'});
     act(players[1], {type:'ready'});
     await views(players, '进入回合', view => view.phase === 'playing');
     const seat = players[0].view.turn, other = 1 - seat;
+    assert.equal(seat,draw.first);
     const {view} = players[seat];
     let move;
     for (const [hi,id] of view.hand.entries()) {
@@ -131,7 +136,7 @@ async function test(base) {
     players[seat] = await join({resumeToken});
     await views(players, '恢复对局', v => !v.paused && v.phase === 'playing');
     assert.equal(players[seat].joined.seat, seat);
-    for (const key of ['id','revision','board','turn','hand','deckCounts']) assert.deepEqual(players[seat].view[key], before[key], key);
+    for (const key of ['id','revision','board','turn','hand','deckCounts','initiative']) assert.deepEqual(players[seat].view[key], before[key], key);
     players.forEach((p,s) => verifyHand(p.view,s));
 
     act(players[other], {type:'pass'});
@@ -155,6 +160,7 @@ async function test(base) {
     const second=players[0].view.id;
     for(const [i,p] of players.entries()){
       verifyHand(p.view,i);
+      assert.deepEqual(p.view.initiative,{first:other,rotated:true});
       assert.equal(p.view.id,second);assert.equal(p.view.revision,0);
       assert(!p.view.result && !p.view.ladder && p.view.board.every(cell=>!cell.card));
     }
@@ -167,6 +173,7 @@ async function test(base) {
     assert(!players[1].view.swapDone[1]);
     for(const p of players)act(p,{type:'ready'});
     await views(players,'第二局确认',v=>v.phase==='playing' && v.id===second);
+    for(const p of players)assert.equal(p.view.turn,other);
     console.log('双人联机通过，含重连、取消、同时再战、私牌隔离和跨局旧消息处理。');
   } finally {
     for (const {socket} of peers) {

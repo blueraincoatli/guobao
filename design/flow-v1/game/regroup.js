@@ -40,7 +40,7 @@ window.openRegroup = function (view, submit) {
     image.alt = card.name;
     image.draggable = false;
     // 与开局换牌共用整卡图，保留接口、范围、牌名和威力。
-    const face = 'three-lab/assets/setup-cards/' + (view.online ? 'thumbs/' : '') + encodeURIComponent(id) + '.webp';
+    const face = window.CardCopy.setupArt(card,view.online);
     const demoArt = document.querySelector('#hand .hand-card[data-hand-index="' + index + '"] .card-art img');
     image.onerror = () => {
       image.hidden = true;

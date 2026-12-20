@@ -11,12 +11,12 @@ function fixture(){
   const actions=[[0,{type:'ready'}],[1,{type:'ready'}]];
   for(const [p,a] of actions)assert(m.act(p,a).ok);
   const boards=[];
-  // 固定旧存档的前 23 手，覆盖核心成长规则变更后旧锁定目标已消失的情况。
-  // 续局最后八手仍由当前电脑现场决定。
+  // 固定旧存档至游隼连动的第二手，保留旧锁定目标消失和干扰探针击破的局面。
+  // 余下六手由当前电脑决定，日志应将跨存档的八手记为同一次连动。
   const history=[
     [1,5],[3,9],[0,6],['ability',8],[4,1],[2,3],[1,0],[0,7],[1,11],[2,2],
     [4,12],[2,8],[1,10],[2,9],['reconnect',4],['windup',2],[3,4],[3,2],
-    ['reconnect',14],[2,2],['ability',1],[3,2],[0,14]
+    ['reconnect',14],[2,2],['ability',1],[3,2],[0,14],[1,7],[4,13]
   ];
   while(m.view(-1).phase==='playing'){
     const p=m.view(-1).turn,step=history[boards.length];
@@ -28,11 +28,11 @@ function fixture(){
     boards.push(m.view(-1).board);
     assert(actions.length<60);
   }
-  assert.equal(boards.length,history.length+8);
+  assert.equal(boards.length,history.length+6);
   const tail=actions.slice(-8);
   assert(tail.every(([p])=>p===1));
   assert.deepEqual(tail.filter(([,a])=>a.type==='reconnect').map(([,a])=>a.ti),[12,10]);
-  return {saved:{seed,teams,mode:'solo',version:1,id:m.view(-1).id,actions:actions.slice(0,-8)},actions,boards,result:m.view(-1).result};
+  return {saved:{seed,teams,mode:'solo',version:1,id:m.view(-1).id,actions:actions.slice(0,-6)},actions,boards,result:m.view(-1).result};
 }
 
 (async()=>{

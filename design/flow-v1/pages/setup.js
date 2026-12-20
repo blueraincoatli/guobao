@@ -13,7 +13,7 @@
     if(!Flow.threeSetup||warmCards.length)return;
     function warm(){
       if(warmCards.length)return;
-      warmCards=Flow.data.cards.slice(0,12).map(function(card){var image=new Image();image.decoding='async';image.fetchPriority='low';image.src='three-lab/assets/setup-cards/thumbs/'+encodeURIComponent(card.id)+'.webp';return image;});
+      warmCards=Flow.data.cards.slice(0,12).map(function(card){var image=new Image();image.decoding='async';image.fetchPriority='low';image.src=CardCopy.setupArt(card,true);return image;});
     }
     if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});else setTimeout(warm,200);
   };
@@ -70,8 +70,8 @@
       var label = card.name + '，接口 ' + card.rank + (type(card) === 'spell' ? '，协议' : '，威力 ' + card.power);
       return '<img class="setup-card-preview setup-device' + (thumbnail ? ' setup-thumb' : '') +
         '" data-cid="' + esc(card.id) + '" width="'+(thumbnail?210:360)+'" height="'+(thumbnail?266:504)+'" decoding="async" ' +
-        (thumbnail ? 'loading="'+(eager?'eager':'lazy')+'" ' : '') + 'src="three-lab/assets/setup-cards/' + (thumbnail?'thumbs/':'') + encodeURIComponent(card.id) +
-        '.webp" alt="' + esc(label) + '">';
+        (thumbnail ? 'loading="'+(eager?'eager':'lazy')+'" ' : '') + 'src="' + esc(CardCopy.setupArt(card,thumbnail)) +
+        '" alt="' + esc(label) + '">';
     }
     return '<div class="setup-card-preview type-' + type(card) + (card.rar === 'epic' ? ' is-epic' : '') + (thumbnail ? ' setup-thumb' : '') + '" data-cid="' + esc(card.id) + '">' +
       '<div class="setup-card-art"><img src="' + esc(card.art || FALLBACK_ART[type(card)] || FALLBACK_ART.unit) + '" alt="' + (thumbnail ? '' : esc(card.name) + '部件示意') + '">' + range(card) + '</div>' + window.CardUI.footer(card) + '</div>';

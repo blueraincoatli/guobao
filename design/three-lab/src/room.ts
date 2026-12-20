@@ -1,5 +1,5 @@
 import type { Action, Motion, RoomClient, View } from './types';
-import { openingControls } from './opening';
+import { openingControls, showInitiative } from './opening';
 import { gameAssets } from './battle-loading';
 import { setup } from './setup';
 
@@ -126,7 +126,7 @@ export class RoomSession {
     button.disabled=!!settling || (!!v.paused && !waiting);
     button.textContent=waiting?'取消等待':invited?'接受再战':'再来一局';
     note.textContent=v.paused?'对手已离线，等待重连':settling?'积分结算后可再战':
-      waiting?'已邀请对手，等待回应':invited?'对手想再来一局':'沿用双方角色和牌组，重新发牌';
+      waiting?'已邀请对手，等待回应':invited?'对手想再来一局':'再战轮换先手，沿用双方角色和牌组';
   }
   private show(message:string, label?:string, action?:()=>void) {
     this.info.textContent = message;
@@ -138,6 +138,7 @@ export class RoomSession {
   private update() {
     const v = this.view;
     if (!v) return;
+    showInitiative(this.panel,v);
     this.panel.querySelector('fieldset')?.remove();
     byId('invite-field').hidden = v.phase !== 'lobby' || this.player;
     byId('copy-invite').hidden = v.phase !== 'lobby' || (this.player && !v.online);

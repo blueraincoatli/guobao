@@ -60,7 +60,7 @@ async function run(){
         assert.equal(await frame.evaluate(()=>BattlePreview.getState().preview.board[0].card.power),2);
         await frame.locator('[data-hand-index="2"]').click();await frame.locator('[data-ti="14"]').click();
         assert.equal(await frame.locator('[data-effect-tile="0"]').innerText(),'成长 +1');
-        assert.equal(await frame.evaluate(()=>BattlePreview.getState().preview.board[14].card.power),4);
+        assert.equal(await frame.evaluate(()=>BattlePreview.getState().preview.board[14].card.power),3);
         await frame.locator('[data-hand-index="1"]').click();
         assert((await frame.locator('.inspector-effect').innerText()).includes('不增加牌的威力'));
         await page.setViewportSize({width:320,height:780});await page.clock.runFor(400);

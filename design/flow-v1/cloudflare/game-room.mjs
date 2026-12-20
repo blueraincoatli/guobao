@@ -133,6 +133,7 @@ export class GameRoom {
     this.room.ranked = !!(a.rankId && b.rankId && a.rankId!==b.rankId);
     this.room.config = {
       matchId: 'gb-' + crypto.randomUUID(), seed: crypto.randomUUID(),
+      initiative: engine.nextInitiative(this.room.config),
       decks: this.room.players.map(p => p.cards), fighters: this.room.players.map(p => p.fighter),
       names: this.room.players.map(p => p.name)
     };

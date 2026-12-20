@@ -9,7 +9,7 @@ for(let seed=1;seed<=32&&wanted.some(k=>!found[k]);seed++){
   const motion=response.motion;
   if(motion){
    const cid=motion.placement.cid,card=E.cards[cid],tags=[];
-   if(action.wire)tags.push('flyline');if(action.type==='ability')tags.push('ability');if(card?.type==='spell')tags.push('protocol');if(card?.type==='replace')tags.push('replace');
+   if(action.wire)tags.push('flyline');if(action.type==='ability')tags.push('ability');if(card?.type==='spell')tags.push('protocol');if(cid==='r01')tags.push('replace');
    motion.before.board.forEach((t,i)=>{const old=t.card,next=motion.after.board[i].card,same=old&&next&&old.instance===next.instance;
     if(same&&next.power>old.power&&card?.eff?.type==='buff')tags.push('enhance');if(same&&next.power<old.power)tags.push('debuff');
     if(old&&!same&&['grow','deathGrow'].includes(E.cards[old.cid].eff?.type))tags.push('corebreak');

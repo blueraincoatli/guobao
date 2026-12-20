@@ -86,6 +86,7 @@ function createServer(options = {}) {
   function startMatch(room) {
     stopFinish(room);room.remaining=null;
     const config={decks:room.players.map(p=>p.cards.slice()),fighters:room.players.map(p=>p.fighter),names:room.players.map(p=>p.name),seed:options.seed??crypto.randomBytes(4).readUInt32LE()};
+    config.initiative=engine.nextInitiative(room.match?.view(-1),()=>crypto.randomInt(2));
     room.match=engine.create(config);
     if (room.eventId) room.journal={config:{...config,matchId:room.match.view(-1).id},actions:[]};
   }
